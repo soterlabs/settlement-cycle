@@ -49,6 +49,7 @@ from .cash_flow import CashFlowReaderMixin
 from .cash_flow import register as register_cash_flow
 from .allocations import AllocationReaderMixin
 from .allocations import register as register_allocations
+from .monitoring import MonitoringReaderMixin, register as register_monitoring
 from .revenue import RevenueReaderMixin
 from .revenue import register as register_revenue
 
@@ -87,7 +88,7 @@ class Reader(Protocol):
     def close(self) -> None: ...
 
 
-class PostgresReader(RevenueReaderMixin, AllocationReaderMixin, CashFlowReaderMixin, BalanceSheetReaderMixin):
+class PostgresReader(MonitoringReaderMixin, RevenueReaderMixin, AllocationReaderMixin, CashFlowReaderMixin, BalanceSheetReaderMixin):
     def __init__(self, pool: Any, contracts: dict[str, str], notes: list[str],
                  tmf_effective_from: int) -> None:
         self._pool = pool
@@ -142,6 +143,8 @@ class PostgresReader(RevenueReaderMixin, AllocationReaderMixin, CashFlowReaderMi
             apply_revenue_schema(conn)
             from ..revenue.allocations import apply_schema as apply_allocation_schema
             apply_allocation_schema(conn)
+            from ..monitoring.store import apply_schema as apply_monitoring_schema
+            apply_monitoring_schema(conn)
 
     def close(self) -> None:
         with suppress(Exception):
@@ -278,6 +281,7 @@ def create_app(reader: Reader | None = None) -> FastAPI:
     register_cash_flow(app, get_reader, _document_response)
     register_revenue(app, get_reader, _document_response)
     register_allocations(app, get_reader, _document_response)
+    register_monitoring(app, get_reader, _document_response)
 
     @app.get("/healthz")
     def healthz() -> dict[str, Any]:
