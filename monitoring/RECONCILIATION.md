@@ -14,9 +14,9 @@ GET /v1/monitoring/{prime}/at/{date}?section={transfers|cash|bookings}
 ```
 
 Use yesterday’s UTC date and one of `spark`, `grove`, `obex`, `osero`, `keel`,
-`skybase`. First fetch a section, then reuse its `revision` on other requests
-(`&revision=...`) so the three checks use the same snapshot. Follow `next_offset`
-until it is null; preserve the returned coverage, evidence and block pins.
+`skybase`. Start each daily run without a revision, then reuse the returned
+`revision` on every subsequent section and page (`&revision=...`). Follow
+`next_offset` until it is null. Keep the coverage, evidence and block pins.
 
 | Check | Section | What to check |
 |---|---|---|
@@ -31,13 +31,15 @@ alone does not make the three checks complete.
 
 ## Monitor behavior
 
-- Alert on `exception`; retain the evidence IDs and explanatory reasons.
+- Use the whole-section `status`, not just the current page’s rows. Alert on
+  `exception`; retain the evidence IDs and explanatory reasons. Also inspect
+  `complete`: a detected exception can coexist with missing data.
 - Treat `unavailable` as incomplete coverage, never as a pass. Inspect the reason;
   missing source data needs a backfill or a producer update.
 - `not_applicable` means an explicitly empty ALM perimeter, not a failed scan.
   Keel and Skybase currently have no configured ALM. Do not silently substitute
   their treasury wallets.
-- A stale cutoff, failed attempt, missing page or HTTP error is a data-availability
+- A stale cutoff, failed/incomplete attempt, missing page or HTTP error is a data-availability
   issue. A previous successful publication must not hide a failed refresh.
 - Use raw token units and the supplied tolerances. Retain acknowledged exceptions
   and alert again when they change or worsen.
