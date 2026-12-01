@@ -6,7 +6,8 @@ its ALM proxies are the custody wallets we monitor.
 
 ## API contract
 
-The companion backend PR adds this read-only route (not available until deployed):
+[Backend PR #297](https://github.com/soterlabs/settlement-cycle/pull/297) adds this
+read-only route (not available until deployed):
 
 ```text
 GET /v1/monitoring/{prime}/at/{date}?section={transfers|cash|bookings}
@@ -22,6 +23,11 @@ until it is null; preserve the returned coverage, evidence and block pins.
 | Every transfer is explained | `transfers` | Each incoming/outgoing event has an accounting category and booking reference, or a documented exclusion. Flag unknown or unclassified events. A recognized address alone is insufficient. |
 | Cash balances add up | `cash` | Opening token units + incoming − outgoing = independently observed closing units. Also compare closing units with the idle balance used by accounting. Start with non-rebasing stablecoins. |
 | Nothing is counted twice | `bookings` | Each event’s allocated amounts agree with the receipt/payment. Principal repayments and internal transfers must not create income. A receipt split between principal and interest is legitimate; counting both the full receipt and its parts is not. |
+
+The initial collector covers ERC20/ERC721 transfer logs and configured
+non-rebasing stablecoin balances. Native gas and ERC1155 movements are outside
+that scope. Accounting witnesses are separate inputs: an observation backfill
+alone does not make the three checks complete.
 
 ## Monitor behavior
 
