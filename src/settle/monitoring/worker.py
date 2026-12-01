@@ -20,7 +20,7 @@ from ..revenue.verification import PRIMES, digest
 from ..store.db import connect
 from . import store
 from .checks import evaluate, validate_evidence
-from .collect import ROOT, collect, configuration
+from .collect import COLLECTOR_VERSION, ROOT, collect, configuration
 
 log = logging.getLogger(__name__)
 
@@ -52,6 +52,7 @@ def run_day(prime, cutoff, *, refresh_capture=False, collector=collect):
             if (
                 refresh_capture
                 or not capture
+                or capture.get("collector_version") != COLLECTOR_VERSION
                 or not capture["complete"]
                 or capture["configuration_hash"] != config_hash
                 or any(
@@ -113,7 +114,7 @@ def run_day(prime, cutoff, *, refresh_capture=False, collector=collect):
             return {
                 "prime": prime,
                 "cutoff": str(cutoff),
-                "status": "published",
+                "status": "published" if capture["complete"] else "incomplete",
                 "revision": revision,
                 "checks": statuses,
             }
@@ -160,7 +161,10 @@ def main():
     logging.basicConfig(level=logging.INFO)
     if args.import_evidence:
         prime, cutoff = import_evidence(args.import_evidence)
-        print(json.dumps(run_day(prime, cutoff)), flush=True)
+        report = run_day(prime, cutoff)
+        print(json.dumps(report), flush=True)
+        if report["status"] != "published":
+            raise SystemExit(1)
         return
     if bool(args.start) != bool(args.end):
         parser.error("--from and --to must be supplied together")
@@ -174,6 +178,8 @@ def main():
             cutoff = first + timedelta(days=n)
             try:
                 report = run_day(prime, cutoff, refresh_capture=args.refresh_capture)
+                if report["status"] != "published":
+                    failures += 1
             except Exception as exc:
                 failures += 1
                 report = {

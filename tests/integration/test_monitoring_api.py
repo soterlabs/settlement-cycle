@@ -20,7 +20,13 @@ def test_monitoring_worker_reuses_capture_and_updates_accounting(database, monke
     monkeypatch.setenv("DATABASE_URL", database)
     monkeypatch.setattr(worker, "configuration", lambda p: ({}, "config"))
     monkeypatch.setattr(worker.revenue_store, "read", lambda *a, **k: None)
-    raw = capture() | {"configuration_hash": "config", "pins": {}, "errors": [], "scope": "test"}
+    raw = capture() | {
+        "collector_version": worker.COLLECTOR_VERSION,
+        "configuration_hash": "config",
+        "pins": {},
+        "errors": [],
+        "scope": "test",
+    }
     calls = []
 
     def collect(*args):
@@ -63,3 +69,27 @@ def test_monitoring_worker_reuses_capture_and_updates_accounting(database, monke
             "/v1/monitoring/grove/at/2026-11-01?section=bookings&revision=" + first["revision"]
         ).json()
         assert old["status"] == "unavailable"
+
+
+def test_old_collector_capture_is_refreshed(database, monkeypatch):  # noqa: F811
+    monkeypatch.setenv("DATABASE_URL", database)
+    monkeypatch.setattr(worker, "configuration", lambda p: ({}, "config"))
+    monkeypatch.setattr(worker.revenue_store, "read", lambda *a, **k: None)
+    raw = capture() | {
+        "collector_version": "old",
+        "configuration_hash": "config",
+        "pins": {},
+        "errors": [],
+        "scope": "test",
+    }
+    calls = []
+
+    def collect(*args):
+        calls.append(args)
+        return raw.copy()
+
+    worker.run_day("grove", date(2026, 11, 1), collector=collect)
+    raw["collector_version"] = worker.COLLECTOR_VERSION
+    worker.run_day("grove", date(2026, 11, 1), collector=collect)
+    worker.run_day("grove", date(2026, 11, 1), collector=collect)
+    assert len(calls) == 2

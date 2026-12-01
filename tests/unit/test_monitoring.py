@@ -256,3 +256,16 @@ def test_extra_idle_witness_is_not_ignored():
     doc = evidence()
     doc["idle_balances"].append({"identity": "phantom", "amount_raw": "100"})
     assert evaluate(capture(), doc)["cash"]["status"] == "exception"
+
+
+@pytest.mark.parametrize("status", ["incomplete", "already_running"])
+def test_cli_incomplete_scan_is_unsuccessful(monkeypatch, status):
+    from settle.monitoring import worker
+
+    monkeypatch.setattr(
+        "sys.argv", ["worker", "--prime", "grove", "--from", "2026-11-01", "--to", "2026-11-01"]
+    )
+    monkeypatch.setattr(worker, "run_day", lambda *a, **k: {"status": status})
+    with pytest.raises(SystemExit) as exc:
+        worker.main()
+    assert exc.value.code == 1

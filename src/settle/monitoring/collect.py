@@ -11,6 +11,8 @@ from ..extract import hypersync, rpc
 from ..revenue.spark_onchain import certified_boundary
 from ..revenue.verification import digest
 
+COLLECTOR_VERSION = digest(Path(__file__).read_text())
+
 ROOT = Path(__file__).resolve().parents[3]
 TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 # Explicit plain stablecoin universe; yield-bearing receipt tokens are not cash.
@@ -86,6 +88,7 @@ def collect(prime, cutoff):
     config, config_hash = configuration(prime)
     wallets, tokens = wallet_scope(config), cash_tokens(config)
     result = {
+        "collector_version": COLLECTOR_VERSION,
         "prime": prime,
         "cutoff": str(cutoff),
         "configuration_hash": config_hash,
@@ -122,6 +125,7 @@ def collect(prime, cutoff):
                     or not row.transaction_hash
                     or not row.topic1
                     or not row.topic2
+                    or not opening["block"] < row.block_number <= closing["block"]
                 ):
                     raise ValueError("Malformed transfer identity")
                 sender, recipient = "0x" + row.topic1[-40:].lower(), "0x" + row.topic2[-40:].lower()

@@ -77,3 +77,5 @@ checks 1–5; backfilling observations alone cannot make them pass.
 For complete financial scopes, supply `positions_expected_ids` and
 `funding_expected_ids`; these must match the witness row IDs exactly. Completeness
 is a producer attestation, not inferred from the number of rows received.
+
+Incomplete captures remain readable but the backfill command exits nonzero. Captures are refreshed when the collector source changes; accounting packets must then bind the new capture hash.
