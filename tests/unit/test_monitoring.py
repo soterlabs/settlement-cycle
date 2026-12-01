@@ -238,3 +238,21 @@ def test_no_string_completeness_flags():
     }
     with pytest.raises(ValueError, match="boolean"):
         validate_evidence(doc, "grove", date(2026, 11, 1), raw)
+
+
+def test_missing_witness_clears_completeness():
+    result = evaluate(capture(), None)
+    assert result["cash"]["complete"] is False
+    assert result["bookings"]["complete"] is False
+
+
+def test_unclassified_booking_cannot_pass():
+    doc = evidence()
+    doc["bookings"][0]["category"] = "unclassified"
+    assert evaluate(capture(), doc)["bookings"]["status"] == "exception"
+
+
+def test_extra_idle_witness_is_not_ignored():
+    doc = evidence()
+    doc["idle_balances"].append({"identity": "phantom", "amount_raw": "100"})
+    assert evaluate(capture(), doc)["cash"]["status"] == "exception"

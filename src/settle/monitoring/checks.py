@@ -19,6 +19,7 @@ def number(value):
 
 def section(rows, complete, reason=None, *, applicable=True):
     states = {r["status"] for r in rows}
+    complete = (complete and "unavailable" not in states) if applicable else True
     status = (
         "not_applicable"
         if not applicable
@@ -66,6 +67,8 @@ def _evaluate(capture, accounting):
         trows.append({**base, "status": "exception" if reasons else "pass", "reasons": reasons})
         problems = []
         if claims:
+            if any(r["category"] == "unclassified" for r in claims):
+                problems.append("Booking classification unresolved")
             if (
                 (event.get("chain"), event.get("from")) in owners
                 and (event.get("chain"), event.get("to")) in owners
@@ -124,6 +127,16 @@ def _evaluate(capture, accounting):
                     status="exception" if delta or mismatch else "pass",
                 )
         crows.append(result)
+
+    observed_cash = {r["identity"] for r in capture["cash"]}
+    for identity in sorted(idle.keys() - observed_cash):
+        crows.append(
+            {
+                "identity": identity,
+                "status": "exception" if complete else "unavailable",
+                "reason": "Accounting idle balance has no independent observation",
+            }
+        )
 
     prows = []
     for row in accounting.get("positions", []):
