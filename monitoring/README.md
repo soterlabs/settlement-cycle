@@ -102,3 +102,7 @@ an ALM scan complete merely because every address matches this file. Alternate
 `position_holder` rows identify additional custody to investigate, not necessarily
 ALM proxies. No historical reports, accounting rules or monitoring services are
 changed by this export.
+
+## Daily reconciliation
+
+See [the monitoring guide](RECONCILIATION.md) for the three daily accounting checks and the companion API contract.
