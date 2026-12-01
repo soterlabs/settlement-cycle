@@ -128,6 +128,19 @@ def replay(wallet_inputs=None):
     # Operational driver that re-runs the unchanged daily worker one cutoff at a
     # time for stale observations; no settlement computation imports it.
     reporting_sources['src/settle/revenue/replay.py'] = '0f113a224f1dbc94fdb022c8101d2cc87f5b2c2e29f6cca58b41dcad3dd0e2fa'
+    # PR297 monitoring is called only by HTTP and the operational daily entrypoint.
+    # It reads published revenue and writes separate monitoring tables; no monthly
+    # revenue/borrowing formula imports it. Bind exact files, not a package exemption.
+    reporting_sources.update({
+        'src/settle/api/app.py': '45907716536053f3ff151ee316c8dc2910aaa2049a77314b6d6c2bf46a868399',
+        'src/settle/api/monitoring.py': 'b3c66e6c3bf2de87b1a9fc1d1985ff6936e4971b59a9aedd33535a9d2fdf257f',
+        'src/settle/revenue/worker.py': '97e645fa612d916cc8cee1f9aa14e008fb1972369c304f682a3b44a7eabc9e8c',
+        'src/settle/monitoring/__init__.py': 'fc520dc2c539cc68fda4b4868ba74294b99f817480ce0ff40f63c550bfe677a9',
+        'src/settle/monitoring/checks.py': 'f2a40faf40682dd032c2c8ddfdc6cf33356f351d332031a20235839378f67c6a',
+        'src/settle/monitoring/collect.py': '255a9d33744a5871dd492c6185e0b06e598f9e278178615255db06b3135e2198',
+        'src/settle/monitoring/store.py': '70567bfaa71050873328486f1df2aafe935b15eba7c424d1df29da76a652de66',
+        'src/settle/monitoring/worker.py': '1b7532a5b541f9455b63d840e206816ba33d0c9ae8051cce2a416fcb767a6fbe',
+    })
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)
