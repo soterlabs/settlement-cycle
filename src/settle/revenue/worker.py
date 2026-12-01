@@ -273,6 +273,14 @@ def main():
             _log.error('ALERT daily revenue worker failed for %s: %s', prime, type(exc).__name__)
         reports.append(report)
         print(json.dumps(report), flush=True)
+        # Independent monitoring runs even when revenue publication failed. It
+        # does not calculate settlement or infer absent accounting evidence.
+        try:
+            from ..monitoring.worker import run_day as monitor_day
+            monitored = monitor_day(prime, today - timedelta(days=1))
+            print(json.dumps({'monitoring': monitored}), flush=True)
+        except Exception as exc:
+            _log.error('ALERT monitoring failed for %s: %s', prime, type(exc).__name__)
     if any(r['status'] == 'failed' for r in reports):
         raise SystemExit(1)
 
