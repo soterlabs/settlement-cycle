@@ -109,11 +109,11 @@ def replay(wallet_inputs=None):
     reporting_sources.update({
         'src/settle/revenue/spark_anchorage_principal.v1.json': 'e582bba1d7e43848b417c40d0b85737b77b67ae9b08d760c89e64965d21ff6ef',
         'src/settle/revenue/anchorage_principal.py': 'b460138b9bc24f33bf54dea6c9418e0b1f530811d2afd21c22fa36d18a62fb37',
-        'src/settle/revenue/balance_sheet.py': '38490f3b23d1eb99f5f2613af9339bdb0aa567248464e7f2551190b1a235bb88',
-        'src/settle/revenue/balance_sheet_sources.py': '293f39ffce5f7507bb7189260f4b4798447ddcb85ee33834750e3b4bbd45e79c',
+        'src/settle/revenue/balance_sheet.py': '756db2b7fd1d4e9224019c82abccd307e7215eb676a4afc2c800576e38ec6833',
+        'src/settle/revenue/balance_sheet_sources.py': 'b1cb4a6af321adc16d18ebcc48efe377695de116039ad9111c87f4c1a674a8aa',
         'src/settle/revenue/balance_sheet_controls.py': 'c65b11e7563d0eb769e345d8a144004d813d2552c7b57340d696074429591c7f',
         'src/settle/revenue/balance_sheet_job.py': 'e25396e9ca2da46811aa04920da1b99fea91d9a6addd2ea44457d5d4f114fda6',
-        'src/settle/revenue/balance_sheet_store.py': 'efc1e354f0a463cbe7b83de0a20d550f807c34c34b91518beee45cd6768c8a36',
+        'src/settle/revenue/balance_sheet_store.py': '28518bcbd5bf4d71d73f3e9267c9edf758984f5003ff352a76b360be6dbea128',
         'src/settle/revenue/BALANCE_SHEET_GUIDE.md': 'faeb167ff5005593d4a30c79f641b7803a9d393827a6ff21b8f3d699863e31e1',
     })
     # Human-readable Anchorage receipt attribution only; retained MSC inputs unchanged.
@@ -142,7 +142,9 @@ def replay(wallet_inputs=None):
         'src/settle/monitoring/worker.py': 'b6774bed115c5d1a628b89800b25bcd3fbfbeca4df36a2f8800a44692d7756af',
     })
     # Closing accounting only; no MSC formula dependency.
-    reporting_sources['src/settle/revenue/balance_sheet_accounting.py'] = '44edb22e931f7c4ab1e35df1fd2ff5e77a77d0031f0bad1b2fb1df6d823dfe65'
+    reporting_sources['src/settle/revenue/balance_sheet_accounting.py'] = '9a5096215e5ffedcbb34f6c3a30be37d2e050b4236a5093865f21b25d4c35fe4'
+    # Receipt-backed genesis equity only; not imported by MSC calculations.
+    reporting_sources['src/settle/revenue/spark_genesis_capital.py'] = '5582058b1ead2c09c5231f1b9f84e2ee319eedd9dc200ce21822c0898bf3d245'
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)
