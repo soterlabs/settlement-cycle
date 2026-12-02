@@ -1,12 +1,13 @@
 # Spark balance-sheet accounting: review scope
 
-17 November 2026. Reporting only; this change does not amend MSC calculations or published settlement reports. Chain evidence establishes balances and transfers. Ownership policy and legal entitlement require their own sources.
+Updated 2 December 2026. Reporting only; this change does not amend MSC calculations or published settlement reports. Chain evidence establishes balances and transfers. Ownership policy and legal entitlement require their own sources.
 
 ## Included
 
 - Exclude historical SDE legs from Spark assets and offset the same values against debt. Keep gross on-chain debt and the deduction visible in a memo, outside liability totals. Missing ownership evidence makes net debt unavailable.
 - PSM3: value the ALM's USDC share as `USDC balance × ALM shares / totalShares`, at each chain's closing block; retain USDS/sUSDS in Spark assets. This is a balance-sheet ownership calculation, not a new borrowing-cost venue.
-- Split uncollected Uniswap fees by the closing principal value of Sky's and Spark's legs. Preserve gross pool value and show the split in retained evidence. This is a closing-claim convention; a historical income split must use ownership during the earning period.
+- S62 after designation: all uncollected fees belong to Sky. Exclude them from Spark assets and from the debt deduction; only USDT principal offsets debt. Preserve gross principal plus fees in the evidence. Other pools retain their existing treatment.
+- Recognize $25m genesis capital from four exact USDS Transfer receipts, including the $1 test and $1,999,999 remainder, the $2.4m advance, and the $20.6m mint. Missing evidence leaves capital unavailable. New accounting v2 snapshots use this policy; v1 snapshots remain reproducible.
 - Add the Arkis SAFE at **provisional $4m cost**, contingent on successful payment evidence. This is separate from the Arkis lending vault. Legal entitlement and impairment still need confirmation.
 - Preserve all Savings vault liabilities and controlled-holder eliminations, small holdings, and cumulative issuer reward accrual less receipts (negative = prepaid). These already exist; no new minimum holding threshold.
 - Preserve previously pinned statement publications. New rows/offsets apply only to newly collected accounting snapshots.
@@ -32,10 +33,10 @@ Retained September closing stocks were compared with fresh historical PSM3 gette
 | Gross on-chain debt | 3,686,615,117.41 |
 | PSM3 USDC excluded from Spark assets/debt | 12,036,805.62 |
 | S62 USDT principal attributable to Sky | 40,036,067.42 |
-| S62 uncollected fees attributable to Sky | 849.01 |
-| Total SDE deduction | 52,073,722.06 |
-| Reported net debt to Sky | 3,634,541,395.36 |
-| S62 uncollected fees attributable to Spark | 211.30 |
+| S62 uncollected fees attributable to Sky, excluded from debt deduction | 1,060.31 |
+| Total SDE deduction | 52,072,873.05 |
+| Reported net debt to Sky | 3,634,542,244.37 |
+| S62 uncollected fees attributable to Spark | 0.00 |
 | Provisional Arkis SAFE | 4,000,000.00 |
 
 Arkis payment: [2 Dec 2025 transaction](https://etherscan.io/tx/0x742a35dbd975d28770014edb1a55e52597555a6ca801c80980230651fde33ab3), Foundation `0x92e4629a4510af5819d7d1601464c233599ff5ec` to `0xd5ff8bdef23fc3c8ff6815c6b4051f9809c877a5`. The collector stores receipt and canonical block evidence; it does not infer SAFE ownership from arbitrary transfers to that recipient.
@@ -43,8 +44,8 @@ Arkis payment: [2 Dec 2025 transaction](https://etherscan.io/tx/0x742a35dbd975d2
 ## Remaining work before publication
 
 1. **Gross MSC receivable/payable:** replace the existing net balance with separate obligations. Recognise the earned month's accrual at month-end; an entry made on the first day of the following month still belongs to that closing period. Reduce each leg on its actual chain execution date. A correction needs an explicit accounting period; that was the meaning of “effective cycle.” Complete opening obligations and execution history are required. This PR does not claim that ledger is ready or change the existing MSC rows.
-2. **Trading-fee income:** current `spark_ownership.py` assigns S62's post-designation return to Sky. Reconcile that income split using holdings over the earning period before publishing the revised closing claims. Do not use a month-end weight for all historical income. This PR changes closing claims only; keep it draft until this alignment is resolved.
-3. **Equity:** opening equity and token-award valuation remain pending. The confirmed $20.6m genesis transfer alone does not establish the additional $4.4m advance. Reviewed buybacks need complete opening-to-closing coverage before a cumulative equity row is published. No balancing plug or invented zero.
+2. **Trading-fee income:** current `spark_ownership.py` already assigns S62 post-designation return to Sky. The revised closing treatment now agrees: no fee enters Spark assets or the debt offset.
+3. **Equity:** opening equity and token-award valuation remain pending. The full $25m genesis funding is now independently receipt-verified and implemented; token awards and opening earnings remain incomplete. Reviewed buybacks need complete opening-to-closing coverage before a cumulative equity row is published. No balancing plug or invented zero.
 4. **SAFE:** obtain the supporting agreement and confirm impairment treatment. The user approved provisional cost while this question is pending.
 
 The existing reporting dashboard renders API rows dynamically; no UI change is included. A separate, reviewed refresh is needed after merge. No production refresh is triggered here.
@@ -56,3 +57,33 @@ Daily EOD balances, ACT/365. RLUSD: 4.5% APR on idle ALM RLUSD, unborrowed Spark
 Outstanding claim = opening supported claim + earned accrual − receipts. A negative supported balance remains prepaid; absence of full historical terms is a coverage gap, not proof that a liability should be deleted. These terms do not change cash-based MSC revenue.
 
 ALM: `0x1601843c5e9bc251a3272907010afa41fa18347e`. RLUSD payer: `0xb70e0fad7d0cf4c187365a84e728802ab24ca78b`; PYUSD payer: `0xfc0539d019482d311c161ae3b756cdccdec45e87`. Morpho RLUSD: `0xfc8c624b6080a0a780583799f2a862de936f6e22`.
+
+## Updated statement inputs and September comparison
+
+The three methodologies and CSVs in the user's local `spark_stmt_input` folder are reference inputs, not authoritative balances or production import files. Their CSV exports do not retain the red-cell estimate flags. Source hashes, numerical comparison and limitations are retained in [the comparison artifact](spark-statement-reference-comparison.json).
+
+Read-only replay: retained September closing getters and LP fee checkpoints, plus newly fetched genesis receipts. No new monthly MSC calculation or production database write. Nineteen mapped lines match the supplied September sheet to the nearest dollar, including all six stablecoin SparkLend markets, three Spark Morpho vaults and Sentora, Anchorage, idle PYUSD/RLUSD, PSM3, Savings liabilities, genesis capital, SAFE and net Sky debt. S62 Spark principal is $9,964,152.95; net debt is $3,634,542,244.37. The sheet rounds these to $9,964,153 and $3,634,542,244.
+
+This is not a full statement reconciliation:
+
+| Item | Retained-data replay | Reference sheet | Outstanding issue |
+|---|---:|---:|---|
+| Cash | $225,472,230.91 known subtotal | $228,840,778 | Missing chain balances/transit; classification must also align. Not a certified cash gap. |
+| MSC receivable | $1,825,766 | $4,218,121 | Historical corrections and complete gross obligation ledger. |
+| Total assets | Incomplete | $4,531,722,750 | Cash, rewards, perimeter and other missing components. |
+| Total liabilities | Incomplete | $4,475,958,813 | Gross MSC payable and other payable coverage. |
+| Total equity | Incomplete | $54,249,026 | Opening earnings, awards, buybacks and complete income bridge. |
+
+Across the supplied CSVs, all 16 monthly income/cash-flow net-income figures agree; retained earnings movements agree within $1 rounding. Their September cash-flow gap is $43,870 and balance-sheet gap is $1,514,911; December 2025 balance-sheet gap is -$1,462,241. Those are internal checks of the references, not independent confirmations.
+
+### Disposition of additional methodology proposals
+
+- **Implemented here:** S62 fee ownership/principal-only deduction; independently evidenced genesis capital; `Equity investments` display label. Existing full-precision valuation, Savings coverage, SDE history and small holdings are retained.
+- **Issuer rewards:** do not silently replace contractual daily accrual with receipt-date interpolation. That interpolation is an estimated historical fallback, requires opening-period coverage, and cannot finalize a period until its following payment arrives. The extra PYUSD payer is already known in `capital_income_sources`; integrating it into a complete historical issuer-accrual ledger still requires coverage verification. No change to MSC receipts.
+- **Opening equity and token awards:** the updated May 2025 opening, programme allocations, contributor schedule, cash-settled awards and operating-wallet onboarding are useful specifications, but contain non-chain valuation/ownership assumptions. No spreadsheet equity totals are imported. The reference itself identifies unresolved opening USDe receivables and grant-funded expense coverage.
+- **Launch liquidity:** recoverable advances, expenses, returned principal and token-sale proceeds must be classified separately. Do not adopt the sheet's expense/credit convention merely from transfer direction; agreements or confirmed classifications are needed.
+- **Assets/cash:** staked tokens, bridge transit, pass-through user rewards, wrapped-token conversion and out-of-ALM savings holdings require source-specific evidence and consistent three-statement treatment. No balance is copied from the sheet to close a gap. The historical snapshots used here remain incomplete for some chains.
+- **Gross MSC balances:** the reference omits Reconciliation IV and has unresolved allocations of combined historical cycles. Complete the obligation/execution ledger before replacing existing balances.
+- **Daily checks:** remain solely in the local follow-up PRD; neither monitoring endpoints nor daily check implementation is added by this PR.
+
+Local reproduction/evidence: `/data/spark-bs-review-20261202/compare.py`, `genesis.json`, `september-stocks.json`, `september-report.json`. These contain retained public-chain evidence and local reference inputs; they do not travel with a Git checkout. Only the compact comparison artifact is tracked.

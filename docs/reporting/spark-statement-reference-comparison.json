@@ -1,0 +1,223 @@
+{
+  "cutoff": "2026-09-30",
+  "method": "Replay retained historical closing evidence with revised policy; no production writes",
+  "source_hashes": {
+    "Prime Financial Reporting Standard - Framework Proposal - Balance Sheet - Spark.csv": "406e2ed576a527962e1effa5033a5459b0b9358e37d222042571f3773875305b",
+    "Methodology - 1 Income statement.md": "8903a844d59091c7a2dde69767664c6be2e84c3512393a47d12ee5549a9c15ae",
+    "Prime Financial Reporting Standard - Framework Proposal - Cash Flow Statement - Spark.csv": "1a937e72423937a75fd8e1bc198b3d55b10bd854083554d2b96b84c83a63ab5e",
+    "Methodology - 3 Balance sheet.md": "05812e9b0161c9efcffe582291c7790220baa041ab2eb7f2f1824ccaa63fa4bb",
+    "Prime Financial Reporting Standard - Framework Proposal - Income Statement - Spark.csv": "5b255a4d4ebfc630a17ca77b67e63fe0557c11fd2ba6c7df45011a09f4c754f0",
+    "Methodology - 2 Cash flow statement.md": "7a56eea0e8aa717e1eb7a8115d2e5ae23f61c7bd23a7831fbc6b71d537129f8c"
+  },
+  "comparisons": [
+    {
+      "line": "Debt to Sky",
+      "api_key": "sky_debt",
+      "sheet": "3634542244",
+      "computed": "3634542244.368709805521160453723266637482646093504019938400647175835952412664660736979248247460961051",
+      "status": "available",
+      "difference": "0.368709805521160453723266637482646093504019938400647175835952412664660736979248247460961051",
+      "known_value": null
+    },
+    {
+      "line": "Contributions from Sky",
+      "api_key": "contributed_capital",
+      "sheet": "25000000",
+      "computed": "25000000",
+      "status": "available",
+      "difference": "0",
+      "known_value": null
+    },
+    {
+      "line": "Equity investments",
+      "api_key": "investment.arkis_safe",
+      "sheet": "4000000",
+      "computed": "4000000",
+      "status": "available",
+      "difference": "0",
+      "known_value": null
+    },
+    {
+      "line": "USDS market",
+      "api_key": "position.S1",
+      "sheet": "1334095103",
+      "computed": "1334095102.95210195033706903",
+      "status": "available",
+      "difference": "-0.04789804966293097",
+      "known_value": null
+    },
+    {
+      "line": "USDC market",
+      "api_key": "position.S2",
+      "sheet": "26311447",
+      "computed": "26311446.789352",
+      "status": "available",
+      "difference": "-0.210648",
+      "known_value": null
+    },
+    {
+      "line": "USDT market",
+      "api_key": "position.S3",
+      "sheet": "290670919",
+      "computed": "290670918.976529",
+      "status": "available",
+      "difference": "-0.023471",
+      "known_value": null
+    },
+    {
+      "line": "DAI market",
+      "api_key": "position.S4",
+      "sheet": "273954224",
+      "computed": "273954224.293170626876988154",
+      "status": "available",
+      "difference": "0.293170626876988154",
+      "known_value": null
+    },
+    {
+      "line": "PYUSD market",
+      "api_key": "position.S5",
+      "sheet": "143845443",
+      "computed": "143845442.717366",
+      "status": "available",
+      "difference": "-0.282634",
+      "known_value": null
+    },
+    {
+      "line": "RLUSD market",
+      "api_key": "position.S70",
+      "sheet": "10000313",
+      "computed": "10000313.309428039543889326",
+      "status": "available",
+      "difference": "0.309428039543889326",
+      "known_value": null
+    },
+    {
+      "line": "Spark Blue Chip USDC",
+      "api_key": "position.S10",
+      "sheet": "39487404",
+      "computed": "39487403.870844",
+      "status": "available",
+      "difference": "-0.129156",
+      "known_value": null
+    },
+    {
+      "line": "Spark Blue Chip USDT",
+      "api_key": "position.S65",
+      "sheet": "77975881",
+      "computed": "77975881.331051",
+      "status": "available",
+      "difference": "0.331051",
+      "known_value": null
+    },
+    {
+      "line": "Spark USDC (Base)",
+      "api_key": "position.S34",
+      "sheet": "318369619",
+      "computed": "318369618.626171",
+      "status": "available",
+      "difference": "-0.373829",
+      "known_value": null
+    },
+    {
+      "line": "Sentora RLUSD",
+      "api_key": "position.S72",
+      "sheet": "250000310",
+      "computed": "250000309.620000368768270194",
+      "status": "available",
+      "difference": "-0.379999631231729806",
+      "known_value": null
+    },
+    {
+      "line": "USDT / USDS",
+      "api_key": "position.S62",
+      "sheet": "9964153",
+      "computed": "9964152.95165496783066199900000000000000000000000000000000000000000000000000000000000000000000000000",
+      "status": "available",
+      "difference": "-0.04834503216933800100000000000000000000000000000000000000000000000000000000000000000000000000",
+      "known_value": null
+    },
+    {
+      "line": "Anchorage",
+      "api_key": "position.S23",
+      "sheet": "210000000",
+      "computed": "210000000",
+      "status": "available",
+      "difference": "0",
+      "known_value": null
+    },
+    {
+      "line": "PYUSD",
+      "api_key": "position.S28",
+      "sheet": "197178529",
+      "computed": "197178528.746132",
+      "status": "available",
+      "difference": "-0.253868",
+      "known_value": null
+    },
+    {
+      "line": "RLUSD",
+      "api_key": "position.S64",
+      "sheet": "96353735",
+      "computed": "96353734.961802937276127564",
+      "status": "available",
+      "difference": "-0.038197062723872436",
+      "known_value": null
+    },
+    {
+      "line": "PSM3",
+      "api_key": "allocations.psm",
+      "sheet": "42193335",
+      "computed": "42193334.85131754894893682503108408915065540894107993840064717583595241266466073697924824746096105135",
+      "status": "available",
+      "difference": "-0.14868245105106317496891591084934459105892006159935282416404758733533926302075175253903894865",
+      "known_value": null
+    },
+    {
+      "line": "Deposits",
+      "api_key": "savings",
+      "sheet": "829789131",
+      "computed": "829789131.03446040945953557300680564",
+      "status": "available",
+      "difference": "0.03446040945953557300680564",
+      "known_value": null
+    },
+    {
+      "line": "Cash",
+      "api_key": "cash",
+      "sheet": "228840778",
+      "computed": null,
+      "status": "partial",
+      "difference": null,
+      "known_value": "225472230.914123039543583089"
+    },
+    {
+      "line": "Total assets",
+      "api_key": "total_assets",
+      "sheet": "4531722750",
+      "computed": null,
+      "status": "partial",
+      "difference": null,
+      "known_value": "4527922869.040056182346908937827782942069880904857509573937418452308058460005690487520198831942867774"
+    },
+    {
+      "line": "Total liabilities",
+      "api_key": "total_liabilities",
+      "sheet": "4475958813",
+      "computed": null,
+      "status": "partial",
+      "difference": null,
+      "known_value": "4464331375.403170214980696026730072277482646093504019938400647175835952412664660736979248247460961051"
+    },
+    {
+      "line": "Total equity",
+      "api_key": "total_equity",
+      "sheet": "54249026",
+      "computed": null,
+      "status": "partial",
+      "difference": null,
+      "known_value": "19117098.31226298369980980698120392864293331829044181592498558"
+    }
+  ],
+  "corrected_s62_fee": "1060.310437363662477073000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "net_debt": "3634542244.368709805521160453723266637482646093504019938400647175835952412664660736979248247460961051"
+}

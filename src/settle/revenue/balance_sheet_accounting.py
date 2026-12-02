@@ -33,19 +33,22 @@ def active(key, day):
 
 
 def fee_share(gross, sky_principal, fees):
-    """Split fees by the value of Sky's leg / total LP principal, not fee token."""
+    """S62 after designation: all fees belong to Sky, none offsets Spark debt.
+
+    sky_value is the principal deduction, not Sky's total economic claim.
+    The separate sky_fees field preserves the gross ownership bridge.
+    """
     gross, sky_principal, fees = map(number, (gross, sky_principal, fees))
     with localcontext() as ctx:
         ctx.prec = 100
         principal = gross - fees
         if principal < 0 or sky_principal > principal or (not principal and fees):
             raise ValueError("LP fee ownership needs funded principal")
-        sky_fees = fees * sky_principal / principal if principal else D(0)
         return dict(
-            sky_fees=str(sky_fees),
-            prime_fees=str(fees - sky_fees),
-            sky_value=str(sky_principal + sky_fees),
-            prime_value=str(gross - sky_principal - sky_fees),
+            sky_fees=str(fees),
+            prime_fees="0",
+            sky_value=str(sky_principal),
+            prime_value=str(principal - sky_principal),
         )
 
 
@@ -54,7 +57,10 @@ def collect(reader, prime, doc, cutoff):
     from .balance_sheet_sources import rpc
     from .cash_flow.collector import TRANSFER
 
-    result = dict(schema_version="spark-bs-accounting.v1", atlas=ATLAS, sde={}, investments={})
+    result = dict(schema_version="spark-bs-accounting.v2", atlas=ATLAS, sde={}, investments={})
+    from .spark_genesis_capital import collect as collect_genesis
+
+    result["genesis_capital"] = collect_genesis(reader.pins["ethereum"]["block"], rpc)
     for key in ("S24", "S62"):
         if not active(key, cutoff):
             result["sde"][key] = dict(status="available", value="0")
@@ -133,8 +139,27 @@ PSMS = ("psm.base", "psm.arbitrum", "psm.optimism", "psm.unichain")
 def validate(doc):
     """Fail closed on incomplete offsets; retained legacy publications are untouched."""
     a = doc["accounting"]
-    if a["schema_version"] != "spark-bs-accounting.v1" or a["atlas"] != ATLAS:
+    if (
+        a["schema_version"] not in {"spark-bs-accounting.v1", "spark-bs-accounting.v2"}
+        or a["atlas"] != ATLAS
+    ):
         raise ValueError("Unknown closing accounting policy")
+    if a["schema_version"] == "spark-bs-accounting.v2":
+        from .spark_genesis_capital import validate as validate_genesis
+
+        validate_genesis(a["genesis_capital"], doc["pins"]["ethereum"]["block"])
+        ownership = doc["ownership"].get("S62", {})
+        if active("S62", date.fromisoformat(doc["cutoff"])) and ownership:
+            expected = fee_share(
+                ownership["gross_value"], ownership["sky_value"], ownership["uncollected_fee_value"]
+            )
+            if (
+                ownership.get("fee_allocation") != expected
+                or number(ownership["prime_value"]) != number(expected["prime_value"])
+                or number(ownership.get("excluded_sky_fees", "0")) != number(expected["sky_fees"])
+                or number(doc["positions"]["S62"]["value"]) != number(expected["prime_value"])
+            ):
+                raise ValueError("S62 fees must be excluded from Spark assets and debt offset")
     if set(a["sde"]) != {"S24", "S62", *PSMS} or set(a["investments"]) != {"arkis_safe"}:
         raise ValueError("Incomplete accounting perimeter")
     for family in ("sde", "investments"):
@@ -248,6 +273,8 @@ def project(doc):
         "investment.arkis_safe": a["investments"]["arkis_safe"],
         "sky_debt_gross": doc["sky_debt"],
     }
+    if "genesis_capital" in a:
+        out["contributed_capital"] = a["genesis_capital"]
     with localcontext() as ctx:
         ctx.prec = 100
         for key in PSMS:

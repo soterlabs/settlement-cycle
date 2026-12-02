@@ -84,13 +84,13 @@ def test_historical_boundaries_not_current_msc_config():
             assert not active(key, end + timedelta(days=1))
 
 
-def test_fee_split_conserves_value_and_uses_principal_not_fee_currency():
+def test_s62_fees_belong_to_sky_but_do_not_offset_debt():
     result = fee_share("1010", "800", "10")
-    assert D(result["sky_fees"]) == 8
-    assert D(result["prime_fees"]) == 2
-    assert D(result["sky_value"]) == 808
-    assert D(result["prime_value"]) == 202
-    assert fee_share("1010", "0", "10")["sky_fees"] == "0"
+    assert D(result["sky_fees"]) == 10
+    assert D(result["prime_fees"]) == 0
+    assert D(result["sky_value"]) == 800
+    assert D(result["prime_value"]) == 200
+    assert fee_share("1010", "0", "10")["sky_fees"] == "10"
     for args in [("10", "0", "10"), ("1", "2", "0"), ("NaN", "0", "0")]:
         with pytest.raises(ValueError):
             fee_share(*args)
@@ -111,6 +111,30 @@ def test_exactly_once_sde_offset_and_missing_evidence_fail_closed():
     assert result["sky_debt"]["status"] == "unavailable"
     assert result["position.psm.base"]["status"] == "unavailable"
     assert result["sky_debt_gross"]["status"] == "available"
+
+
+def test_v2_separates_fee_claim_from_principal_offset_and_missing_genesis():
+    doc = document()
+    a = doc["accounting"]
+    a["schema_version"] = "spark-bs-accounting.v2"
+    a["genesis_capital"] = dict(status="unavailable", value=None, reason="RPC unavailable")
+    f = fee_share("1010", "800", "10")
+    doc["ownership"]["S62"].update(
+        gross_value="1010",
+        sky_value="800",
+        prime_value="200",
+        excluded_sky_fees="10",
+        uncollected_fee_value="10",
+        fee_allocation=f,
+    )
+    doc["positions"]["S62"]["value"] = "200"
+    a["sde"]["S62"]["value"] = "800"
+    result = project(doc)
+    assert result["sky_debt_sde"]["value"] == "-804"
+    assert result["contributed_capital"]["value"] is None
+    doc["ownership"]["S62"]["excluded_sky_fees"] = "0"
+    with pytest.raises(ValueError, match="S62 fees"):
+        validate(doc)
 
 
 @pytest.mark.parametrize("mutation", ["missing", "negative", "excess", "lp", "safe"])

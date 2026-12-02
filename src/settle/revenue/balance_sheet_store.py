@@ -73,16 +73,22 @@ def validate(document):
                     raise ValueError("Invalid evidence reference")
             elif row["status"] != "unavailable" or row["value"] is not None:
                 raise ValueError("Stock availability differs")
-    for row in document["ownership"].values():
+    for venue, row in document["ownership"].items():
         with localcontext() as ctx:
             ctx.prec = 100
             gross, sky, prime = (
                 Decimal(row[k]) for k in ["gross_value", "sky_value", "prime_value"]
             )
+            fees = Decimal(row.get("excluded_sky_fees", "0"))
+            if fees and (
+                venue != "S62"
+                or document.get("accounting", {}).get("schema_version") != "spark-bs-accounting.v2"
+            ):
+                raise ValueError("Unsupported exclusion of closing fees")
             if (
-                not all(v.is_finite() for v in (gross, sky, prime))
-                or min(gross, sky, prime) < 0
-                or abs(gross - sky - prime) > Decimal("1e-70")
+                not all(v.is_finite() for v in (gross, sky, prime, fees))
+                or min(gross, sky, prime, fees) < 0
+                or abs(gross - sky - prime - fees) > Decimal("1e-70")
             ):
                 raise ValueError("Stock ownership does not reconcile")
     if (

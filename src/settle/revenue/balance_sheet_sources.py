@@ -556,17 +556,21 @@ def collect(cutoff, *, candidates=None, progress=None, include_entity_controls=F
             if window and window[0] <= cutoff <= window[1]
             else D(0)
         )
-        # Closing fee claims follow the underlying principal ownership.
+        # S62's post-designation fees are wholly Sky's. They are not principal
+        # and therefore must not reduce Spark's debt to Sky.
         fee_allocation = None
-        if window and window[0] <= cutoff <= window[1]:
+        excluded_sky_fees = D(0)
+        if v.id == "S62" and window and window[0] <= cutoff <= window[1]:
             from .balance_sheet_accounting import fee_share
 
             fee_allocation = fee_share(gross, sky - pending_usdt, pending_total)
             sky = D(fee_allocation["sky_value"])
+            excluded_sky_fees = D(fee_allocation["sky_fees"])
         ownership[v.id] = dict(
             gross_value=str(gross),
             sky_value=str(sky),
-            prime_value=str(gross - sky),
+            prime_value=str(gross - sky - excluded_sky_fees),
+            excluded_sky_fees=str(excluded_sky_fees),
             legs=[dict(token=t, value=str(q)) for t, q in legs],
             basis="Owned LP liquidity at pinned slot0; designated USDT leg only",
             uncollected_fees="included_from_fee_growth_checkpoints"
@@ -575,7 +579,7 @@ def collect(cutoff, *, candidates=None, progress=None, include_entity_controls=F
             fee_allocation=fee_allocation,
             uncollected_fee_value=str(pending_total),
         )
-        return gross - sky
+        return gross - sky - excluded_sky_fees
 
     for v in prime.venues:
         if not v.reporting_view.enabled or v.id in {"S67", "S68", "S69"}:

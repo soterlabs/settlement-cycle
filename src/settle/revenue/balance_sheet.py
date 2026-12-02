@@ -191,6 +191,12 @@ def annual(year, as_of, inputs, *, selection=None):
         and r["revision_id"] in selected_stocks
         for r in inputs.get("stocks", [])
     )
+    has_accounting_v2 = has_accounting and any(
+        r.get("document", {}).get("accounting", {}).get("schema_version")
+        == "spark-bs-accounting.v2"
+        and r["revision_id"] in selected_stocks
+        for r in inputs.get("stocks", [])
+    )
 
     def add(key, label, parent=None, kind=None, components=None):
         depth = next((r["depth"] + 1 for r in layout if r["id"] == parent), 0)
@@ -228,7 +234,11 @@ def annual(year, as_of, inputs, *, selection=None):
         add("reward_receivable." + venue, label, "reward_receivables")
     add("other_receivables", "Other receivables", "assets")
     if has_accounting:
-        add("investment.arkis_safe", "Arkis SAFE — provisional cost", "assets")
+        add(
+            "investment.arkis_safe",
+            "Equity investments" if has_accounting_v2 else "Arkis SAFE — provisional cost",
+            "assets",
+        )
     add("total_assets", "Total assets", kind="total")
     add("liabilities", "Liabilities", kind="section")
     add("sky_debt", "Debt to Sky", "liabilities")
@@ -604,6 +614,11 @@ def annual(year, as_of, inputs, *, selection=None):
         result["methodology"].update(
             sky_direct="Historical Atlas-designated legs are excluded from assets and deducted once from gross debt; uncollected LP fees are split by closing principal value. Missing SDE evidence makes net debt unavailable.",
             investments="Arkis SAFE at provisional $4m cost, supported by payment evidence; legal entitlement and impairment await confirmation.",
+        )
+    if has_accounting_v2:
+        result["methodology"].update(
+            sky_direct="Historical SDE principal is excluded from assets and deducted once from debt. S62 post-designation fees belong wholly to Sky and are excluded from both Spark assets and the debt deduction. Older v1 snapshots retain their original fee convention.",
+            equity="Genesis capital is supported by exact transfer receipts, including the $4.4m advances. Opening earnings, token awards and other equity movements remain unsourced; capital does not complete the equity roll-forward.",
         )
     if has_savings_control:
         result["methodology"].update(
