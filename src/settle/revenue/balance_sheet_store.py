@@ -109,6 +109,12 @@ def validate(document):
         from .balance_sheet_accounting import validate as validate_accounting
 
         validate_accounting(document)
+    if "msc_ledger" in document:
+        from .msc_gross_ledger import validate as validate_msc
+
+        if document["msc_ledger"]["cutoff"] != document["cutoff"]:
+            raise ValueError("Gross MSC cutoff differs")
+        validate_msc(document["msc_ledger"])
     return document
 
 

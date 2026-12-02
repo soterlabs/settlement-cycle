@@ -538,6 +538,7 @@ def annual(year, as_of, inputs, *, selection=None):
     cash = cash_annual("spark", year, as_of, inputs["cash"], selection=cash_selection)
     cash_lines = {r["id"]: r for r in cash["lines"]}
     earnings = []
+    has_gross_msc = False
     for period, selected in zip(periods, chosen, strict=True):
         month = period["key"]
         if period["state"] == "future":
@@ -557,6 +558,31 @@ def annual(year, as_of, inputs, *, selection=None):
                 )
             )
         ni = deepcopy(cash_lines["net-income"]["values"][month])
+        # A gross ledger supersedes the legacy net entitlement projection only
+        # for the explicitly selected closing snapshot. No cross-leg netting.
+        chosen_stock = next(
+            (
+                r
+                for r in inputs.get("stocks", [])
+                if selected and r["revision_id"] == selected.get("stocks")
+            ),
+            None,
+        )
+        ledger = (chosen_stock or {}).get("document", {}).get("msc_ledger")
+        if ledger is not None:
+            has_gross_msc = True
+            from .msc_gross_ledger import validate as validate_msc
+
+            if ledger["cutoff"] != period["actual_cutoff"]:
+                raise ValueError("Gross MSC ledger cutoff differs from selected publication")
+            gross = validate_msc(ledger)
+            stock_ref = "stocks:" + selected["stocks"]
+            for target, leg in [("msc_receivable", "receivable"), ("msc_payable", "payable")]:
+                rows[target][month] = (
+                    stock(gross[leg], ref=stock_ref)
+                    if gross["status"] == "available"
+                    else stock(reason=gross["reason"], ref=stock_ref)
+                )
         ni["source_refs"] = [ref] if ref else []
         earnings.append((month, 1, ni))
         rows["current_earnings"][month] = combine(earnings)
@@ -604,6 +630,12 @@ def annual(year, as_of, inputs, *, selection=None):
             completeness="Known subtotals only. Unmapped assets, Sky debt, opening equity and payables remain TBD; equity is never a balancing plug",
         ),
     )
+    if has_gross_msc:
+        result["methodology"]["msc"] = (
+            "Selected gross-ledger snapshots show approved cycle receivables and payables separately, "
+            "recognized at month-end and cleared on verified execution dates. This retrospective "
+            "obligation view does not restate income; unresolved correction cutoffs remain unavailable."
+        )
     if v2:
         result["methodology"].update(
             sky_direct="Owned LP liquidity split at closing: only historically designated USDT legs belong to Sky; prime assets include the remaining legs. Uncollected fees are separately identified in the evidence.",

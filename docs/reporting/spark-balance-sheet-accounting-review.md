@@ -43,7 +43,7 @@ Arkis payment: [2 Dec 2025 transaction](https://etherscan.io/tx/0x742a35dbd975d2
 
 ## Remaining work before publication
 
-1. **Gross MSC receivable/payable:** replace the existing net balance with separate obligations. Recognise the earned month's accrual at month-end; an entry made on the first day of the following month still belongs to that closing period. Reduce each leg on its actual chain execution date. A correction needs an explicit accounting period; that was the meaning of “effective cycle.” Complete opening obligations and execution history are required. This PR does not claim that ledger is ready or change the existing MSC rows.
+1. **Gross MSC receivable/payable implemented:** new snapshots use separately verified approved cycle obligations, recognised at month-end and cleared on execution. Receipts verify both the USDS transfer and normalized debt increment at the historical ilk rate. Coverage is January–September 2026 including opening outstanding cycle 4. Seven month-end pairs match the reference; June/July correction cutoffs remain partial and their API amounts unavailable. This is a retrospective approved-obligation ledger, not an income restatement. Older snapshots retain their original projection.
 2. **Trading-fee income:** current `spark_ownership.py` already assigns S62 post-designation return to Sky. The revised closing treatment now agrees: no fee enters Spark assets or the debt offset.
 3. **Equity:** opening equity and token-award valuation remain pending. The full $25m genesis funding is now independently receipt-verified and implemented; token awards and opening earnings remain incomplete. Reviewed buybacks need complete opening-to-closing coverage before a cumulative equity row is published. No balancing plug or invented zero.
 4. **SAFE:** obtain the supporting agreement and confirm impairment treatment. The user approved provisional cost while this question is pending.
@@ -62,16 +62,17 @@ ALM: `0x1601843c5e9bc251a3272907010afa41fa18347e`. RLUSD payer: `0xb70e0fad7d0cf
 
 The three methodologies and CSVs in the user's local `spark_stmt_input` folder are reference inputs, not authoritative balances or production import files. Their CSV exports do not retain the red-cell estimate flags. Source hashes, numerical comparison and limitations are retained in [the comparison artifact](spark-statement-reference-comparison.json).
 
-Read-only replay: retained September closing getters and LP fee checkpoints, plus newly fetched genesis receipts. No new monthly MSC calculation or production database write. Nineteen mapped lines match the supplied September sheet to the nearest dollar, including all six stablecoin SparkLend markets, three Spark Morpho vaults and Sentora, Anchorage, idle PYUSD/RLUSD, PSM3, Savings liabilities, genesis capital, SAFE and net Sky debt. S62 Spark principal is $9,964,152.95; net debt is $3,634,542,244.37. The sheet rounds these to $9,964,153 and $3,634,542,244.
+Read-only replay: retained September closing getters and LP fee checkpoints, plus newly fetched genesis receipts. No new monthly MSC calculation or production database write. Twenty-one mapped lines match the supplied September sheet to the nearest dollar, including all six stablecoin SparkLend markets, three Spark Morpho vaults and Sentora, Anchorage, idle PYUSD/RLUSD, PSM3, Savings liabilities, genesis capital, SAFE and net Sky debt. S62 Spark principal is $9,964,152.95; net debt is $3,634,542,244.37. The sheet rounds these to $9,964,153 and $3,634,542,244.
 
 This is not a full statement reconciliation:
 
 | Item | Retained-data replay | Reference sheet | Outstanding issue |
 |---|---:|---:|---|
 | Cash | $225,472,230.91 known subtotal | $228,840,778 | Missing chain balances/transit; classification must also align. Not a certified cash gap. |
-| MSC receivable | $1,825,766 | $4,218,121 | Historical corrections and complete gross obligation ledger. |
+| MSC receivable | $4,218,121 | $4,218,121 | Verified gross obligation. |
+| MSC payable | $11,627,438 | $11,627,438 | Verified gross obligation. |
 | Total assets | Incomplete | $4,531,722,750 | Cash, rewards, perimeter and other missing components. |
-| Total liabilities | Incomplete | $4,475,958,813 | Gross MSC payable and other payable coverage. |
+| Total liabilities | Incomplete | $4,475,958,813 | Other payable coverage. |
 | Total equity | Incomplete | $54,249,026 | Opening earnings, awards, buybacks and complete income bridge. |
 
 Across the supplied CSVs, all 16 monthly income/cash-flow net-income figures agree; retained earnings movements agree within $1 rounding. Their September cash-flow gap is $43,870 and balance-sheet gap is $1,514,911; December 2025 balance-sheet gap is -$1,462,241. Those are internal checks of the references, not independent confirmations.
@@ -83,7 +84,17 @@ Across the supplied CSVs, all 16 monthly income/cash-flow net-income figures agr
 - **Opening equity and token awards:** the updated May 2025 opening, programme allocations, contributor schedule, cash-settled awards and operating-wallet onboarding are useful specifications, but contain non-chain valuation/ownership assumptions. No spreadsheet equity totals are imported. The reference itself identifies unresolved opening USDe receivables and grant-funded expense coverage.
 - **Launch liquidity:** recoverable advances, expenses, returned principal and token-sale proceeds must be classified separately. Do not adopt the sheet's expense/credit convention merely from transfer direction; agreements or confirmed classifications are needed.
 - **Assets/cash:** staked tokens, bridge transit, pass-through user rewards, wrapped-token conversion and out-of-ALM savings holdings require source-specific evidence and consistent three-statement treatment. No balance is copied from the sheet to close a gap. The historical snapshots used here remain incomplete for some chains.
-- **Gross MSC balances:** the reference omits Reconciliation IV and has unresolved allocations of combined historical cycles. Complete the obligation/execution ledger before replacing existing balances.
+- **Gross MSC balances:** January–September execution evidence is complete. June/July correction recognition remains unresolved; later cycles and Reconciliation IV need explicitly reviewed recognition dates before extending coverage.
 - **Daily checks:** remain solely in the local follow-up PRD; neither monitoring endpoints nor daily check implementation is added by this PR.
 
 Local reproduction/evidence: `/data/spark-bs-review-20261202/compare.py`, `genesis.json`, `september-stocks.json`, `september-report.json`. These contain retained public-chain evidence and local reference inputs; they do not travel with a Git checkout. Only the compact comparison artifact is tracked.
+
+## Additional collection and gross-ledger evidence
+
+`msc_gross_ledger.py` stores and revalidates public receipts, block metadata and historical Vat rates. The checked-in compressed fixture reproduces the ten executions without RPC access. [Monthly comparison](spark-gross-msc-comparison.json) exposes June/July differences instead of selecting the sheet by default. Both legs are cleared by the same full historical executive; this manifest is not a generic implementation of partial future settlement-module executions.
+
+`scripts/collect_spark_cash_gaps.py --cutoff 2026-09-30 --output-dir <local-directory>` collects named XLayer, Gnosis and BSC stablecoin registries at historical closing blocks. It retains raw reads, chain pins and registry/config hashes, with per-chain checkpoints. Optional `--env-file` loads RPC configuration. No balances are published by this script. Empty or wholly failed reads are unavailable, never zero; registry completeness does not establish all-token or transfer-history completeness.
+
+Local run `/data/spark-bs-gaps-20261202/`: XLayer and Gnosis named cash balances are zero; BSC archive reads remain unavailable. A separate canonical native-USDS scan identifies $30,000 in ALM-to-ALM transit at September close. CCTP v1 USDC scan started separately, with checkpoints; no claim of CCTP v2, non-ALM or all-bridge coverage. These research outputs have not been added to production totals.
+
+Full pending accounting/evidence register: issuer opening claims and payment coverage; launch-liquidity classification; opening equity and pre-period awards; operating-wallet onboarding; token-award pricing/vesting and cash-settled awards; actual expenses versus budgets and accrued payables; complete buyback/dividend/capital coverage; Anchorage terms and accrued interest; SAFE legal claim/impairment; historical SDE caps and prime-funded seeding; MSC correction cutoffs and combined-cycle allocation; cash versus allocation classification and out-of-ALM/transit ownership; token pricing and wrapped/staked conversions; pass-through and unclaimed rewards; Savings ETH principal/yield/FX separation. Capital/liquidity definitions and daily-check tolerances remain follow-up PRD matters.

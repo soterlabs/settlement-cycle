@@ -742,6 +742,11 @@ def collect(cutoff, *, candidates=None, progress=None, include_entity_controls=F
         from .balance_sheet_accounting import collect as collect_accounting
 
         doc["accounting"] = collect_accounting(reader, prime, doc, cutoff)
+        from .msc_gross_ledger import collect as collect_msc
+
+        doc["msc_ledger"] = collect_msc(cutoff, rpc)
+        if doc["msc_ledger"]["result"]["status"] != "available":
+            errors["msc_ledger"] = doc["msc_ledger"]["result"]["reason"]
         for family in ("sde", "investments"):
             for key, value in doc["accounting"][family].items():
                 if value["status"] != "available":

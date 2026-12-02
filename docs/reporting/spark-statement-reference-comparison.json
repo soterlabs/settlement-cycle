@@ -1,6 +1,6 @@
 {
   "cutoff": "2026-09-30",
-  "method": "Replay retained historical closing evidence with revised policy; no production writes",
+  "method": "Retained closing-evidence replay plus receipt-verified gross MSC obligations; no production writes",
   "source_hashes": {
     "Prime Financial Reporting Standard - Framework Proposal - Balance Sheet - Spark.csv": "406e2ed576a527962e1effa5033a5459b0b9358e37d222042571f3773875305b",
     "Methodology - 1 Income statement.md": "8903a844d59091c7a2dde69767664c6be2e84c3512393a47d12ee5549a9c15ae",
@@ -16,7 +16,7 @@
       "sheet": "3634542244",
       "computed": "3634542244.368709805521160453723266637482646093504019938400647175835952412664660736979248247460961051",
       "status": "available",
-      "difference": "0.368709805521160453723266637482646093504019938400647175835952412664660736979248247460961051",
+      "difference": "0.3687098055211604537232666375",
       "known_value": null
     },
     {
@@ -133,7 +133,7 @@
       "sheet": "9964153",
       "computed": "9964152.95165496783066199900000000000000000000000000000000000000000000000000000000000000000000000000",
       "status": "available",
-      "difference": "-0.04834503216933800100000000000000000000000000000000000000000000000000000000000000000000000000",
+      "difference": "-0.04834503216933800100000000000",
       "known_value": null
     },
     {
@@ -169,7 +169,7 @@
       "sheet": "42193335",
       "computed": "42193334.85131754894893682503108408915065540894107993840064717583595241266466073697924824746096105135",
       "status": "available",
-      "difference": "-0.14868245105106317496891591084934459105892006159935282416404758733533926302075175253903894865",
+      "difference": "-0.1486824510510631749689159108",
       "known_value": null
     },
     {
@@ -197,7 +197,7 @@
       "computed": null,
       "status": "partial",
       "difference": null,
-      "known_value": "4527922869.040056182346908937827782942069880904857509573937418452308058460005690487520198831942867774"
+      "known_value": "4530315224.040056182346908937827782942069880904857509573937418452308058460005690487520198831942867774"
     },
     {
       "line": "Total liabilities",
@@ -206,7 +206,7 @@
       "computed": null,
       "status": "partial",
       "difference": null,
-      "known_value": "4464331375.403170214980696026730072277482646093504019938400647175835952412664660736979248247460961051"
+      "known_value": "4475958813.403170214980696026730072277482646093504019938400647175835952412664660736979248247460961051"
     },
     {
       "line": "Total equity",
@@ -216,6 +216,24 @@
       "status": "partial",
       "difference": null,
       "known_value": "19117098.31226298369980980698120392864293331829044181592498558"
+    },
+    {
+      "line": "MSC receivable",
+      "api_key": "msc_receivable",
+      "sheet": "4218121",
+      "computed": "4218121",
+      "status": "available",
+      "difference": "0",
+      "known_value": null
+    },
+    {
+      "line": "MSC payable",
+      "api_key": "msc_payable",
+      "sheet": "11627438",
+      "computed": "11627438",
+      "status": "available",
+      "difference": "0",
+      "known_value": null
     }
   ],
   "corrected_s62_fee": "1060.310437363662477073000000000000000000000000000000000000000000000000000000000000000000000000000000",

@@ -1,0 +1,65 @@
+{
+  "gnosis": {
+    "source": "https://tokens.honeyswap.org",
+    "tokens": {
+      "0x44fa8e6f47987339850636f88629646662444217": {
+        "symbol": "DAI",
+        "decimals": 18
+      },
+      "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83": {
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      "0x4ecaba5870353805a9f068101a40e0f32ed605c6": {
+        "symbol": "USDT",
+        "decimals": 6
+      },
+      "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d": {
+        "symbol": "WXDAI",
+        "decimals": 18
+      }
+    }
+  },
+  "bsc": {
+    "source": "https://tokens.pancakeswap.finance/pancakeswap-extended.json",
+    "tokens": {
+      "0x1af3f329e8be154074d8769d1ffa4ee058b1dbc3": {
+        "symbol": "DAI",
+        "decimals": 18
+      },
+      "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d": {
+        "symbol": "USDC",
+        "decimals": 18
+      },
+      "0x55d398326f99059ff775485246999027b3197955": {
+        "symbol": "USDT",
+        "decimals": 18
+      }
+    }
+  },
+  "xlayer": {
+    "source": "https://raw.githubusercontent.com/okx/xlayer-tokenlist/main/xlayer.tokenlist.json; config Spark Savings asset getters; https://docs.usdt0.to/technical-documentation/deployments",
+    "tokens": {
+      "0x74b7f16337b8972027f6196a17a631ac6de26d22": {
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      "0xc5015b9d9161dca7e18e32f6f25c4ad850731fd4": {
+        "symbol": "DAI",
+        "decimals": 18
+      },
+      "0xb6ceceab302e2e4948951ee7843fc24e92933061": {
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      "0x779ded0c9e1022225f8e0630b35a9b54be713736": {
+        "symbol": "USDT0",
+        "decimals": 6
+      },
+      "0x1e4a5963abfd975d8c9021ce480b42188849d41d": {
+        "symbol": "USDT",
+        "decimals": 6
+      }
+    }
+  }
+}
