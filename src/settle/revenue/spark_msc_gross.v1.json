@@ -120,8 +120,22 @@
       "source_post_sha256": "41cf6bff2063701ce1688b6442fa68fe3ce04bde5ca11455f9ea8c46226b9897",
       "execution_tx": "0x6edea9580f8cc7f74257ea1e5591137fb772258a1f3a2a569a9f4b51a42a3268",
       "recognition_date": "2026-06-30",
-      "recognition_review": "pending_correction_cutoff",
-      "expected_mint_usds": "16923682"
+      "recognition_review": "approved_cycle",
+      "expected_mint_usds": "16923682",
+      "reconciliation": {
+        "source_url": "https://forum.skyeco.com/t/msc-5-msc-9-reconciliation/28037",
+        "publication_date": "2026-07-09",
+        "covered_months": "2026-01/05",
+        "demand_usds": "-242916",
+        "prime_supply_usds": "5888835",
+        "sky_supply_usds": "-259479",
+        "receivable_correction_usds": "5645919",
+        "payable_correction_usds": "5629356",
+        "sheet_receivable_usds": "4100523",
+        "sheet_payable_usds": "11294326",
+        "receivable_rounding_residual_usds": "1",
+        "recognition_basis": "Included in approved settlement cycle; retrospective closing-obligation view, not known-at-date recognition or restatement of original earning months"
+      }
     },
     {
       "cycle": 11,
@@ -137,8 +151,22 @@
       "source_post_sha256": "19cdfb05d94ec48c18c388bd2be9c7a08ab08d36244360a5304b7b3d5afafcb4",
       "execution_tx": "0x4d4f4d480a53ec6af365068283b90c59cf722aac6654920166c38e4f5c637bf4",
       "recognition_date": "2026-07-31",
-      "recognition_review": "pending_correction_cutoff",
-      "expected_mint_usds": "9465419"
+      "recognition_review": "approved_cycle",
+      "expected_mint_usds": "9465419",
+      "reconciliation": {
+        "source_url": "https://forum.skyeco.com/t/settlement-reconciliation-msc-5-10-january-june-2026/28150",
+        "publication_date": "2026-08-06",
+        "covered_months": "2026-01/06",
+        "demand_usds": "-41908",
+        "prime_supply_usds": "563527",
+        "sky_supply_usds": "304476",
+        "receivable_correction_usds": "521619",
+        "payable_correction_usds": "868003",
+        "sheet_receivable_usds": "3921305",
+        "sheet_payable_usds": "8597416",
+        "receivable_rounding_residual_usds": "0",
+        "recognition_basis": "Included in approved settlement cycle; retrospective closing-obligation view, not known-at-date recognition or restatement of original earning months"
+      }
     },
     {
       "cycle": 12,

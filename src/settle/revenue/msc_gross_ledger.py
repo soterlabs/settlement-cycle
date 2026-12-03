@@ -123,6 +123,7 @@ def project(cutoff, proofs, policy=None):
                     recognition_date=r["recognition_date"],
                     source_url=r["source_url"],
                     execution_tx=r["execution_tx"],
+                    **({"reconciliation": r["reconciliation"]} if "reconciliation" in r else {}),
                     outstanding=outstanding,
                     **e,
                 )

@@ -31,10 +31,30 @@ def test_opening_carryover_remains_until_actual_execution(proofs):
     assert not r["rows"][0]["outstanding"]
 
 
-def test_correction_cutoffs_remain_partial_not_silently_adopted(proofs):
-    assert project(date(2026, 6, 30), proofs)["status"] == "partial"
-    assert project(date(2026, 7, 31), proofs)["status"] == "partial"
-    assert project(date(2026, 8, 31), proofs)["status"] == "available"
+def test_reconciliation_posts_explain_sheet_differences(proofs):
+    from decimal import Decimal as D
+
+    for month, expected in [(6, ("9746443", "16923682")), (7, ("4442924", "9465419"))]:
+        r = project(date(2026, month, 30 if month == 6 else 31), proofs)
+        assert r["status"] == "available"
+        assert (r["receivable"], r["payable"]) == expected
+        note = next(x for x in r["rows"] if x["outstanding"])["reconciliation"]
+        assert D(note["demand_usds"]) + D(note["prime_supply_usds"]) == D(
+            note["receivable_correction_usds"]
+        )
+        assert D(note["prime_supply_usds"]) + D(note["sky_supply_usds"]) == D(
+            note["payable_correction_usds"]
+        )
+        assert D(r["receivable"]) == D(note["sheet_receivable_usds"]) + D(
+            note["receivable_correction_usds"]
+        ) + D(note["receivable_rounding_residual_usds"])
+        assert D(r["payable"]) == D(note["sheet_payable_usds"]) + D(note["payable_correction_usds"])
+
+
+def test_unreviewed_recognition_still_stays_partial(proofs):
+    policy = deepcopy(manifest())
+    next(r for r in policy["records"] if r["cycle"] == 10)["recognition_review"] = "pending"
+    assert project(date(2026, 6, 30), proofs, policy)["status"] == "partial"
 
 
 def test_missing_execution_or_uncovered_period_is_not_zero(proofs):

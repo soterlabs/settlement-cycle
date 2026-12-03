@@ -146,8 +146,8 @@ def replay(wallet_inputs=None):
     # Receipt-backed genesis equity only; not imported by MSC calculations.
     reporting_sources['src/settle/revenue/spark_genesis_capital.py'] = '5582058b1ead2c09c5231f1b9f84e2ee319eedd9dc200ce21822c0898bf3d245'
     # Gross closing obligations and read-only cash registries; no MSC formula changes.
-    reporting_sources['src/settle/revenue/msc_gross_ledger.py'] = '89d295494395a55949b754334d30730e1b3aedf541c0a7d4ff195e030dae9d4b'
-    reporting_sources['src/settle/revenue/spark_msc_gross.v1.json'] = '9a3442059eb8d9822690d50face9b427a9ce58601ae66298d4d19ad14d29e5f8'
+    reporting_sources['src/settle/revenue/msc_gross_ledger.py'] = 'bf2f780bce9a7eb9483c0a989e8b33c055fd224cff67a14192880b382499c1ea'
+    reporting_sources['src/settle/revenue/spark_msc_gross.v1.json'] = '7d07cd0a00bd2796657f4d0504ad9ff25ba430a2c8ba6a1c8b7f882340255bb3'
     reporting_sources['src/settle/revenue/spark_cash_gap_tokens.v1.json'] = 'fc03fb218d7d0ae16f692ba184f1a21d78939acc15daad3c3584852469d35d60'
     for path, sha in reporting_sources.items():
         if path in changed:
