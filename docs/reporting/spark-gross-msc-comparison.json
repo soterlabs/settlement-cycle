@@ -1,0 +1,113 @@
+[
+  {
+    "cutoff": "2026-01-31",
+    "status": "available",
+    "receivable": "8459163",
+    "payable": "33626465",
+    "sheet_receivable": "$8,459,163",
+    "sheet_payable": "$33,626,465",
+    "reason": null
+  },
+  {
+    "cutoff": "2026-02-28",
+    "status": "available",
+    "receivable": "2652956",
+    "payable": "15826021",
+    "sheet_receivable": "$2,652,956",
+    "sheet_payable": "$15,826,021",
+    "reason": null
+  },
+  {
+    "cutoff": "2026-03-31",
+    "status": "available",
+    "receivable": "1725726",
+    "payable": "7662339",
+    "sheet_receivable": "$1,725,726",
+    "sheet_payable": "$7,662,339",
+    "reason": null
+  },
+  {
+    "cutoff": "2026-04-30",
+    "status": "available",
+    "receivable": "1512762",
+    "payable": "9179021",
+    "sheet_receivable": "$1,512,762",
+    "sheet_payable": "$9,179,021",
+    "reason": null
+  },
+  {
+    "cutoff": "2026-05-31",
+    "status": "available",
+    "receivable": "4204857",
+    "payable": "13427874",
+    "sheet_receivable": "$4,204,857",
+    "sheet_payable": "$13,427,874",
+    "reason": null
+  },
+  {
+    "cutoff": "2026-06-30",
+    "status": "available",
+    "receivable": "9746443",
+    "payable": "16923682",
+    "sheet_receivable": "$4,100,523",
+    "sheet_payable": "$11,294,326",
+    "reason": null,
+    "reconciliation": {
+      "source_url": "https://forum.skyeco.com/t/msc-5-msc-9-reconciliation/28037",
+      "publication_date": "2026-07-09",
+      "covered_months": "2026-01/05",
+      "demand_usds": "-242916",
+      "prime_supply_usds": "5888835",
+      "sky_supply_usds": "-259479",
+      "receivable_correction_usds": "5645919",
+      "payable_correction_usds": "5629356",
+      "sheet_receivable_usds": "4100523",
+      "sheet_payable_usds": "11294326",
+      "receivable_rounding_residual_usds": "1",
+      "recognition_basis": "Included in approved settlement cycle; retrospective closing-obligation view, not known-at-date recognition or restatement of original earning months"
+    },
+    "comparison": "Explained by reconciliation excluded from sheet; June receivable has $1 rounded residual"
+  },
+  {
+    "cutoff": "2026-07-31",
+    "status": "available",
+    "receivable": "4442924",
+    "payable": "9465419",
+    "sheet_receivable": "$3,921,305",
+    "sheet_payable": "$8,597,416",
+    "reason": null,
+    "reconciliation": {
+      "source_url": "https://forum.skyeco.com/t/settlement-reconciliation-msc-5-10-january-june-2026/28150",
+      "publication_date": "2026-08-06",
+      "covered_months": "2026-01/06",
+      "demand_usds": "-41908",
+      "prime_supply_usds": "563527",
+      "sky_supply_usds": "304476",
+      "receivable_correction_usds": "521619",
+      "payable_correction_usds": "868003",
+      "sheet_receivable_usds": "3921305",
+      "sheet_payable_usds": "8597416",
+      "receivable_rounding_residual_usds": "0",
+      "recognition_basis": "Included in approved settlement cycle; retrospective closing-obligation view, not known-at-date recognition or restatement of original earning months"
+    },
+    "comparison": "Explained by reconciliation excluded from sheet; June receivable has $1 rounded residual"
+  },
+  {
+    "cutoff": "2026-08-31",
+    "status": "available",
+    "receivable": "937436",
+    "payable": "6357912",
+    "sheet_receivable": "$937,436",
+    "sheet_payable": "$6,357,912",
+    "reason": null
+  },
+  {
+    "cutoff": "2026-09-30",
+    "status": "available",
+    "receivable": "4218121",
+    "payable": "11627438",
+    "sheet_receivable": "$4,218,121",
+    "sheet_payable": "$11,627,438",
+    "reason": null
+  }
+]
