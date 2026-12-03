@@ -187,7 +187,8 @@ def test_retained_selection_does_not_pick_up_new_layout_or_offsets():
     assert all(c["id"] != "sky_debt_memo" for c in rows["total_liabilities"]["components"])
 
 
-def test_safe_requires_payment_and_stays_estimated():
+@pytest.mark.parametrize("confirmed", [False, True])
+def test_safe_requires_payment_and_preserves_old_estimate(confirmed):
     from settle.revenue.balance_sheet_accounting import SAFE_FROM, SAFE_TO, SAFE_TX, USDS
     from settle.revenue.cash_flow.collector import TRANSFER
 
@@ -212,7 +213,14 @@ def test_safe_requires_payment_and_stays_estimated():
         receipt=receipt,
         block=dict(hash=receipt["blockHash"], number=receipt["blockNumber"]),
     )
-    assert project(doc)["investment.arkis_safe"]["quality"] == "estimate"
+    if confirmed:
+        from settle.revenue.balance_sheet_accounting import CONFIRMATIONS
+
+        doc["accounting"]["confirmations"] = dict(CONFIRMATIONS)
+        doc["accounting"]["investments"]["arkis_safe"]["quality"] = "supported"
+    assert project(doc)["investment.arkis_safe"]["quality"] == (
+        "supported" if confirmed else "estimate"
+    )
     receipt["logs"][0]["data"] = hex(3_000_000 * 10**18)
     with pytest.raises(ValueError, match="Arkis"):
         validate(doc)
@@ -222,4 +230,11 @@ def test_offset_cannot_be_changed_without_corresponding_getter_evidence():
     doc = document()
     doc["accounting"]["sde"]["psm.base"]["value"] = "1.1"
     with pytest.raises(ValueError, match="raw closing getters"):
+        validate(doc)
+
+
+def test_unknown_confirmation_cannot_certify_ownership():
+    doc = document()
+    doc["accounting"]["confirmations"] = {"arkis_safe": "invented"}
+    with pytest.raises(ValueError, match="confirmations"):
         validate(doc)

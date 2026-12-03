@@ -137,6 +137,7 @@ def annual(year, as_of, inputs, *, selection=None):
     rows, layout, manifest, periods, chosen = {}, [], {}, [], []
     has_savings_control = False
     has_anchorage_principal = False
+    has_confirmations = False
 
     def select_month(m):
         month = f"{year}-{m:02}"
@@ -389,6 +390,7 @@ def annual(year, as_of, inputs, *, selection=None):
             closing = selected_rows["stocks"]
             document = (closing or {}).get("document", {})
             has_anchorage_principal |= "anchorage_principal" in document
+            has_confirmations |= "confirmations" in document.get("accounting", {})
             closing_ref = "stocks:" + closing["revision_id"] if closing else None
 
             def closing_cell(key, family, document=document, closing_ref=closing_ref):
@@ -664,6 +666,16 @@ def annual(year, as_of, inputs, *, selection=None):
             "July OTC return assumes 10M principal and 36,438 interest. "
             "Excludes escrow cash, unrelated payments and unmeasured accrued interest. "
             "New unreviewed loan-route transfers keep the position unavailable; MSC is unchanged."
+        )
+    if has_confirmations:
+        from .balance_sheet_accounting import CONFIRMATIONS
+
+        result["methodology"].update(
+            investments=CONFIRMATIONS["arkis_safe"],
+            anchorage=CONFIRMATIONS["anchorage"],
+            other_holdings_rewards=CONFIRMATIONS["other_holdings_rewards"],
+            issuer_reward_confirmation=CONFIRMATIONS["issuer_rewards"],
+            confirmation_scope="Applies only to selected stock snapshots carrying the 2026-12-03 confirmations; older snapshots retain their recorded basis",
         )
     result["report_hash"] = digest(result)
     return result

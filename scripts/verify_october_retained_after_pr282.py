@@ -109,7 +109,7 @@ def replay(wallet_inputs=None):
     reporting_sources.update({
         'src/settle/revenue/spark_anchorage_principal.v1.json': 'e582bba1d7e43848b417c40d0b85737b77b67ae9b08d760c89e64965d21ff6ef',
         'src/settle/revenue/anchorage_principal.py': 'b460138b9bc24f33bf54dea6c9418e0b1f530811d2afd21c22fa36d18a62fb37',
-        'src/settle/revenue/balance_sheet.py': '9c1b6bcee085456b8479a01fcf8d258369c41144464cd9d340900dcd9d6f75d7',
+        'src/settle/revenue/balance_sheet.py': '94e07972ae57913d081092ece378d0beb4495fea75fbef964e004f0d9ed6ac99',
         'src/settle/revenue/balance_sheet_sources.py': '80d4c5e8bd772a411f95b96d45be79ed90611ba405a4e9845fc73f64fcf5fb86',
         'src/settle/revenue/balance_sheet_controls.py': 'c65b11e7563d0eb769e345d8a144004d813d2552c7b57340d696074429591c7f',
         'src/settle/revenue/balance_sheet_job.py': 'e25396e9ca2da46811aa04920da1b99fea91d9a6addd2ea44457d5d4f114fda6',
@@ -142,7 +142,7 @@ def replay(wallet_inputs=None):
         'src/settle/monitoring/worker.py': 'b6774bed115c5d1a628b89800b25bcd3fbfbeca4df36a2f8800a44692d7756af',
     })
     # Closing accounting only; no MSC formula dependency.
-    reporting_sources['src/settle/revenue/balance_sheet_accounting.py'] = '9a5096215e5ffedcbb34f6c3a30be37d2e050b4236a5093865f21b25d4c35fe4'
+    reporting_sources['src/settle/revenue/balance_sheet_accounting.py'] = '79a54e6a04b1f731ae97955d01d10c6d8e19a0ba16bbac8e56a5227b0bd59dc9'
     # Receipt-backed genesis equity only; not imported by MSC calculations.
     reporting_sources['src/settle/revenue/spark_genesis_capital.py'] = '5582058b1ead2c09c5231f1b9f84e2ee319eedd9dc200ce21822c0898bf3d245'
     # Gross closing obligations and read-only cash registries; no MSC formula changes.

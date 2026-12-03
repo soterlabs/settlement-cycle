@@ -20,6 +20,17 @@ SAFE_TO = "0xd5ff8bdef23fc3c8ff6815c6b4051f9809c877a5"
 USDS = "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
 
 
+# User confirmations on 2026-12-03, retained in new snapshots only.
+CONFIRMATIONS = {
+    "version": "spark-reporting-confirmations-2026-12-03",
+    "source": "User confirmation and supplied Spark counterparty message, 2026-12-03",
+    "arkis_safe": "Spark ownership confirmed; carry at receipt-backed $4m historical cost, not market value",
+    "anchorage": "Monthly invoiced interest recognized on receipt, excluding registered principal repayments; unmeasured accrued interest is unavailable, not zero",
+    "other_holdings_rewards": "Spark-owned, not Sky-owned; no Sky deduction. Existing explicitly designated SDE legs and S62 fee policy remain separate",
+    "issuer_rewards": "Retain contractual daily accrual less receipts; supplied terms do not resolve missing historical opening claims or payment coverage",
+}
+
+
 def number(value):
     v = D(str(value))
     if not v.is_finite() or v < 0:
@@ -53,11 +64,12 @@ def fee_share(gross, sky_principal, fees):
 
 
 def collect(reader, prime, doc, cutoff):
-    """Capture disjoint SDE legs and the provisional investment at closing."""
+    """Capture disjoint SDE legs and the confirmed cost investment at closing."""
     from .balance_sheet_sources import rpc
     from .cash_flow.collector import TRANSFER
 
     result = dict(schema_version="spark-bs-accounting.v2", atlas=ATLAS, sde={}, investments={})
+    result["confirmations"] = dict(CONFIRMATIONS)
     from .spark_genesis_capital import collect as collect_genesis
 
     result["genesis_capital"] = collect_genesis(reader.pins["ethereum"]["block"], rpc)
@@ -121,10 +133,10 @@ def collect(reader, prime, doc, cutoff):
         result["investments"]["arkis_safe"] = dict(
             status="available",
             value="4000000",
-            quality="estimate",
+            quality="supported",
             receipt=receipt,
             block=header,
-            basis="Operator-approved provisional cost; SAFE entitlement and impairment unconfirmed",
+            basis=CONFIRMATIONS["arkis_safe"],
         )
     except Exception as e:
         result["investments"]["arkis_safe"] = dict(
@@ -144,6 +156,8 @@ def validate(doc):
         or a["atlas"] != ATLAS
     ):
         raise ValueError("Unknown closing accounting policy")
+    if "confirmations" in a and a["confirmations"] != CONFIRMATIONS:
+        raise ValueError("Unknown Spark accounting confirmations")
     if a["schema_version"] == "spark-bs-accounting.v2":
         from .spark_genesis_capital import validate as validate_genesis
 
@@ -247,7 +261,7 @@ def validate(doc):
             and int(log["data"], 16) == 4_000_000 * 10**18
         ]
         if (
-            safe.get("quality") != "estimate"
+            safe.get("quality") != ("supported" if "confirmations" in a else "estimate")
             or number(safe["value"]) != 4_000_000
             or r["transactionHash"].lower() != SAFE_TX
             or r["status"] != "0x1"
@@ -256,7 +270,7 @@ def validate(doc):
             or int(r["blockNumber"], 16) > doc["pins"]["ethereum"]["block"]
             or len(matches) != 1
         ):
-            raise ValueError("Invalid provisional Arkis payment evidence")
+            raise ValueError("Invalid Arkis payment evidence")
     return a
 
 
