@@ -206,6 +206,19 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/store.py': '6509071658b715f27756b423c5cb7dc44b01a0e4a04c8bd66da02306aef66860',
         'src/settle/revenue/reporting_expenses.py': '6153a0cadcb3b565d866a89c4fb952ff9d072a494fcfa629e12da7339cf968dd',
     })
+    # Grove receipt classification, scoped reporting fee proofs and selection validation.
+    reporting_sources.update({
+        'src/settle/api/financial.py': 'a21d1f9755a4c9bc4c67d84921fc168f350d6edb917ac9f00e53a2c9640cd1f4',
+        'src/settle/revenue/cash_flow/accuracy.py': '0bc544bae61a7ccc773d0292707f4f2ed5854138245016936991a9ab839a7e6d',
+        'src/settle/revenue/cash_flow/fee_evidence.py': 'aa04a543a2e75776a8ee2311db3793922cf46a93951000cb6d54aa1dc32bf28c',
+        'src/settle/revenue/entity/README.md': '5455585c77cc50b5c77055576bfb30b091a9a0a4ff4f2f552debd319326c110a',
+        'src/settle/revenue/entity/build.py': 'fb4a48891c3effa083fd050158aff5946db5c52ad0219d41f767b06bca0a72d8',
+        'src/settle/revenue/entity/capital.py': '04073755e12576ee12190bc5648d9405324f041c743a935e401af4193d0d4829',
+        'src/settle/revenue/entity/grove-genesis-receipt.v1.json': 'dfdc45638b72681c125598c7406b3adecbaa46bb06974c1e8044bef9a237f17f',
+        'src/settle/revenue/entity/grove-payments.json': 'e0f220f639d09403346dc7c5df1f67c04304fa9e454f53b4398c7909c2a1a92a',
+        'src/settle/revenue/entity/grove.json': '9dbd5d8c2f6a5a05648bf19cb6492afad8234d53e56dfe894b8a2f4fa2b8364b',
+        'src/settle/revenue/entity/job.py': 'a5a3b641b262fe44a21a58df8d769066b79547ba48fb97cc39e25fd3b57e73b5',
+    })
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)

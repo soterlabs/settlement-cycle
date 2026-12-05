@@ -1,0 +1,35 @@
+{
+  "schema_version": "entity-capital-receipts.v1",
+  "prime": "grove",
+  "opening_capital_complete": false,
+  "source": "https://forum.skyeco.com/t/grove-genesis-capital-transfer/27828",
+  "receipts": [
+    {
+      "transactionHash": "0x765fe431f6be000ea8a46fd5d3ef1d6022b7a0e7a4d95b531213fb0bd348179c",
+      "status": "0x1",
+      "block": {
+        "number": "0x17b81c3",
+        "hash": "0x2828cb24ae040cad46a72b7f07379457ab8072aeb8215ebb81700b28d0b7d12f",
+        "timestamp": "0x69dcf967"
+      },
+      "log": {
+        "address": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000001369f7b2b38c76b6478c0f0e66d94923421891ba"
+        ],
+        "data": "0x0000000000000000000000000000000000000000001134097cbe705591740000",
+        "blockHash": "0x2828cb24ae040cad46a72b7f07379457ab8072aeb8215ebb81700b28d0b7d12f",
+        "blockNumber": "0x17b81c3",
+        "blockTimestamp": "0x69dcf967",
+        "transactionHash": "0x765fe431f6be000ea8a46fd5d3ef1d6022b7a0e7a4d95b531213fb0bd348179c",
+        "transactionIndex": "0x61",
+        "logIndex": "0x54",
+        "removed": false
+      }
+    }
+  ],
+  "chain": "ethereum",
+  "chain_id": 1
+}

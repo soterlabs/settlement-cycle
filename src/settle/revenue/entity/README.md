@@ -124,3 +124,19 @@ isolation, source/amount/subtotal tampering, conversion conservation, financing
 versus income, missing versus zero/N/A, source period selection and unchanged
 Spark policies. The dashboard must validate this policy separately rather than
 relax its historical Spark validators.
+
+## Reviewed genesis receipt
+
+The April 13, 2026 receipt of 20,797,477 USDS is explicitly classified as a
+capital contribution after matching its successful transfer log, block hash,
+recipient, amount and execution date against the retained chain receipt. It is
+financing cash flow. Contributed capital includes this supported cash component
+from April onward, marked partial: the opening balance and treatment of earlier
+advances, expense deductions and the launch penalty still require a complete
+opening-equity schedule. The published forum arithmetic initially had a 200 USDS
+typo; the retained transfer controls the amount. This receipt is not revenue.
+
+Grove fee-proof queries are restricted to its verified cash vaults within the
+existing authenticated MetaMorpho registry. Unrelated vault histories are not
+loaded. An unrecognized fee-share mint still blocks its capital-basis proof;
+the narrower query does not turn an unknown mint into a cash subscription.

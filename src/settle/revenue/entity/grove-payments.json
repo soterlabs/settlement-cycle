@@ -58,8 +58,9 @@
       "Tx hash": "0x765fe431f6be000ea8a46fd5d3ef1d6022b7a0e7a4d95b531213fb0bd348179c",
       "Log index": "84",
       "Spell": "2026-04-09",
-      "Reference": "",
-      "Source": "spell"
+      "Reference": "https://forum.skyeco.com/t/grove-genesis-capital-transfer/27828",
+      "Source": "spell",
+      "reporting_classification": "contributed_capital"
     },
     {
       "Cast date": "2026-03-30",

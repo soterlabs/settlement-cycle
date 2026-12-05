@@ -18,8 +18,18 @@ from .collector import durable_capture, event, read_capture, write_capture
 from .liability import address
 
 
-def collect(chain, block, cutoff, config, cache_dir):
-    revision = digest({"schema": "cash-flow-fee-proof.v1", "configuration": config["revision"]})
+def collect(chain, block, cutoff, config, cache_dir, *, vaults=None):
+    approved = VAULTS.get(Chain(chain), set()) | V2_VAULTS.get(Chain(chain), set())
+    contracts = sorted(
+        approved if vaults is None else approved.intersection(v.lower() for v in vaults)
+    )
+    # Scope before reading caches: unrelated inception histories can be huge.
+    if vaults is not None and not contracts:
+        return []
+    identity = {"schema": "cash-flow-fee-proof.v1", "configuration": config["revision"]}
+    if vaults is not None:
+        identity["vaults"] = contracts
+    revision = digest(identity)
     path = Path(cache_dir) / f"{revision}-{chain}-{cutoff}.json.gz"
     saved = read_capture(path) if path.exists() else None
     saved = saved or durable_capture(revision, chain, cutoff)
@@ -33,7 +43,6 @@ def collect(chain, block, cutoff, config, cache_dir):
     prior = prior or durable_capture(revision, chain)
     rows = [r for r in (prior or {}).get("events", []) if r["block"] <= block]
     start = (prior or {}).get("block", -1) + 1
-    contracts = sorted(VAULTS.get(Chain(chain), set()) | V2_VAULTS.get(Chain(chain), set()))
     queries = [{"address": contracts, "topics": [[ACCRUE_INTEREST, ACCRUE_INTEREST_V2]]}]
     if start <= block and contracts:
         cached, missing = read_source_cache(chain, queries, start, block)
