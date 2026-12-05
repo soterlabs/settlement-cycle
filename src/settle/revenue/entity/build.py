@@ -9,6 +9,7 @@ from importlib.resources import files
 from ..cash_flow.collector import TRANSFER
 from ..cash_flow.evidence import validate_evidence
 from ..verification import digest
+from .config import capture_config
 from .project import amount, combine, inactive, known, signed, validate_month
 
 
@@ -151,11 +152,12 @@ def income_rows(base, cutoff, config, expense):
 
 
 def cash_rows(evidence, income, config, payments):
-    validate_evidence(evidence, config)
+    capture = capture_config(config)
+    validate_evidence(evidence, capture)
     events = []
     from ..cash_flow.accuracy import principal_splits
 
-    splits, basis_failures = principal_splits(evidence.get("accuracy"), config, evidence)
+    splits, basis_failures = principal_splits(evidence.get("accuracy"), capture, evidence)
     missing = [ch for ch, s in evidence["chains"].items() if s["status"] == "unavailable"]
     partial = [ch for ch, s in evidence["chains"].items() if s["status"] == "partial"]
     opening = []

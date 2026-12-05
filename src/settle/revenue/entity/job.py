@@ -24,7 +24,7 @@ from ..financial import statements
 from ..verification import canonical
 from . import store
 from .build import build
-from .config import SUPPORTED, expenses, load
+from .config import SUPPORTED, capture_config, expenses, load
 from .project import known
 
 
@@ -95,11 +95,12 @@ def debt(config, evidence):
 
 def refresh(conn, prime, cutoff, code, cache_dir, progress=None, evidence=None, dry_run=False):
     config = load(prime)
+    capture = capture_config(config)
     if evidence is None:
-        evidence = collector.collect(cutoff, config=config, cache_dir=cache_dir, progress=progress)
+        evidence = collector.collect(cutoff, config=capture, cache_dir=cache_dir, progress=progress)
     from ..cash_flow.accuracy import collect as allocation_history
 
-    evidence["accuracy"] = allocation_history(evidence, config, cache_dir, progress)
+    evidence["accuracy"] = allocation_history(evidence, capture, cache_dir, progress)
     with conn.cursor(row_factory=dict_row) as cur:
         cur.execute(
             "SELECT revision_id,result,result_hash FROM revenue_results WHERE prime=%s AND cutoff=%s ORDER BY publication_order DESC LIMIT 1",

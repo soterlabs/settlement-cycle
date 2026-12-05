@@ -25,9 +25,24 @@ def load(prime):
         for v in raw["venues"]
         for p in v.get("cash_distributions", [])
     ]
+    raw["capture_revision"] = digest(
+        dict(
+            schema="entity-capture.v1",
+            prime=prime,
+            venue_configuration_hash=raw["venue_configuration_hash"],
+            wallets=raw["wallets"],
+            tokens=raw["tokens"],
+            savings=raw["savings"],
+        )
+    )
     # Wallets and token roles are explicitly reviewed, not guessed from labels.
     raw["revision"] = digest(raw)
     return raw
+
+
+def capture_config(config):
+    """Classification/expense changes must not invalidate raw chain captures."""
+    return {**config, "revision": config.get("capture_revision", config["revision"])}
 
 
 def expenses(prime):
