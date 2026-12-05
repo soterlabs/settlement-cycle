@@ -220,3 +220,46 @@ def test_validation_rejects_mutated_subtotal_and_evidence():
     doc["cash"][-1]["metric"]["value"] = "999"
     with pytest.raises(ValueError):
         validate_month(doc)
+
+
+def test_cash_classification_is_deterministic_for_reordered_event_inputs():
+    c = config()
+    moves = [event(2, CONVERTER, OWNER, 10), event(1, OWNER, CONVERTER, 10)]
+    first = cash_rows(evidence(c, moves), income(), c, {"records": []})
+    second = cash_rows(evidence(c, list(reversed(moves))), income(), c, {"records": []})
+    assert first == second
+
+
+def test_income_source_cutoff_does_not_inherit_the_cash_publication_date():
+    c = config()
+    doc = dict(
+        schema_version="entity-month.v1",
+        prime="grove",
+        cutoff="2026-10-31",
+        policy_version=c["policy"],
+        configuration_revision=c["revision"],
+        income=income(),
+        cash=income(),
+        balance=income(),
+        events=[],
+        event_digest=digest([]),
+        cash_evidence=evidence(c),
+        coverage={},
+        source_cutoffs={"income": "2026-10-30", "cash": "2026-10-31", "balance": "2026-10-31"},
+    )
+    record = dict(
+        prime="grove",
+        cutoff="2026-10-31",
+        policy_version=c["policy"],
+        document=doc,
+        document_hash=digest(doc),
+        revision_id="a" * 64,
+        publication_order=1,
+        computed_at="2026-11-01T00:00:00Z",
+        code_version="test",
+    )
+    report = annual("grove", 2026, date(2026, 10, 31), [record], "income")
+    period = report["periods"][9]
+    assert period["actual_cutoff"] == "2026-10-30" and period["stale"]
+    assert report["lines"][0]["values"]["2026-10"]["status"] == "partial"
+    assert report["source_manifest"]["a" * 64]["cutoff"] == "2026-10-30"

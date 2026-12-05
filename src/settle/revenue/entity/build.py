@@ -158,8 +158,8 @@ def cash_rows(evidence, income, config, payments):
     from ..cash_flow.accuracy import principal_splits
 
     splits, basis_failures = principal_splits(evidence.get("accuracy"), capture, evidence)
-    missing = [ch for ch, s in evidence["chains"].items() if s["status"] == "unavailable"]
-    partial = [ch for ch, s in evidence["chains"].items() if s["status"] == "partial"]
+    missing = sorted(ch for ch, s in evidence["chains"].items() if s["status"] == "unavailable")
+    partial = sorted(ch for ch, s in evidence["chains"].items() if s["status"] == "partial")
     opening = []
     closing = []
     for ch, source in evidence["chains"].items():
@@ -191,6 +191,8 @@ def cash_rows(evidence, income, config, payments):
         for r in payments["records"]
         if r["Log index"]
     }
+    if len(payment_map) != sum(bool(r["Log index"]) for r in payments["records"]):
+        raise ValueError("Duplicate settlement payment evidence")
     seen = set()
     for ch, source in evidence["chains"].items():
         wallets = config["wallets"][ch]
@@ -342,6 +344,7 @@ def cash_rows(evidence, income, config, payments):
                     line_id="internal-routing",
                     reason="Complete atomic stablecoin conversion; exact cash conservation",
                 )
+    events.sort(key=lambda e: (e["chain"], e["block"], e["log_index"], e["id"]))
     unknown = [
         e for e in events if e["line_id"] == "unclassified" and Decimal(e["amount_usd"]) != 0
     ]
@@ -697,6 +700,16 @@ def build(cutoff, config, base, raw, evidence, expense, debt, *, stocks=None):
         if cell.get("applicability") != "not_applicable":
             cumulative.append(cell)
     balance = balance_rows(raw, base, cutoff, cash, config, debt, combine(cumulative), stocks or {})
+    income_period = next((p for p in base.get("periods", []) if p["key"] == str(cutoff)[:7]), {})
+    income_cutoff = income_period.get("actual_cutoff")
+    if income_cutoff is None:
+        dated = [
+            c.get("period_end")
+            for r in base["lines"]
+            for key, c in r.get("values", {}).items()
+            if key == str(cutoff)[:7] and amount(c) is not None and c.get("period_end")
+        ]
+        income_cutoff = max(dated, default=str(cutoff))
     result = dict(
         schema_version="entity-month.v1",
         prime=config["prime"],
@@ -710,6 +723,7 @@ def build(cutoff, config, base, raw, evidence, expense, debt, *, stocks=None):
         events=events,
         event_digest=digest(events),
         cash_evidence=evidence,
+        source_cutoffs=dict(income=income_cutoff, cash=str(cutoff), balance=str(cutoff)),
         closing_positions=stocks or {},
         sources=dict(
             income_selection=base["selection"],

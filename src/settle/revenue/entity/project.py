@@ -165,21 +165,30 @@ def annual(prime, year, as_of, rows, kind, selection=None):
             raise LookupError("Retained entity month unavailable")
         if item and digest(item["document"]) != item.get("projection_hash", item["document_hash"]):
             raise ValueError("Stored entity document changed")
+        observed = (
+            item["document"].get("source_cutoffs", {}).get(kind, item["cutoff"]) if item else None
+        )
+        if observed and (
+            date.fromisoformat(observed) > date.fromisoformat(item["cutoff"])
+            or observed[:7] != item["cutoff"][:7]
+        ):
+            raise ValueError("Entity source cutoff differs")
         chosen.append(item)
         periods.append(
             dict(
                 key=str(first)[:7],
                 state="future" if not expected else "partial" if as_of < last else "complete",
                 expected_cutoff=str(expected) if expected else None,
-                actual_cutoff=item["cutoff"] if item else None,
+                actual_cutoff=observed,
                 revision=item["revision_id"] if item else None,
-                stale=bool(item and item["cutoff"] < str(expected)),
+                stale=bool(item and observed < str(expected)),
             )
         )
         if item:
             manifest[item["revision_id"]] = {
                 k: item[k] for k in ["cutoff", "computed_at", "document_hash", "code_version"]
             }
+            manifest[item["revision_id"]]["cutoff"] = observed
             manifest[item["revision_id"]].update(
                 configuration_revision=item["document"]["configuration_revision"],
                 evidence_hash=item["document"].get("capture_hash")
