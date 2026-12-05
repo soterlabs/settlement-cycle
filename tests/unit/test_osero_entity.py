@@ -1,0 +1,122 @@
+from copy import deepcopy
+from datetime import date
+from decimal import Decimal
+
+import pytest
+
+from settle.revenue.entity.build import cash_rows, income_rows
+from settle.revenue.entity.capital import collect as capital
+from settle.revenue.entity.config import expenses, load
+from settle.revenue.entity.osero import services_source
+from tests.unit.test_entity_reporting import OTHER, OWNER, config, event, evidence, find, income
+from tests.unit.test_skybase_entity import base
+
+
+def raw(month="2026-10", end="2026-10-31"):
+    return dict(
+        prime_id="osero",
+        period=dict(start=month + "-01", end=end),
+        _revision_id="retained",
+        venue_breakdown=[
+            dict(
+                venue_id=k,
+                pricing_category=cat,
+                revenue=y,
+                external_revenue="0",
+                sd_share="0",
+                value_eom="5000000",
+            )
+            for k, cat, y in [("O1", "C", "10"), ("O3", "B", "25")]
+        ],
+    )
+
+
+def test_osero_native_income_is_yield_not_principal_and_includes_gauntlet():
+    r = raw()
+    rows, _ = income_rows(
+        base(), date(2026, 10, 31), load("osero"), expenses("osero"), {"2026-10": r}
+    )
+    assert find(rows, "investment.gauntlet.usdc")["value"] == "25"
+    assert find(rows, "statement.investment_income")["value"] == "35"
+    assert Decimal(find(rows, "expenses.total")["value"]) == Decimal("163769")
+    assert find(rows, "revenue.services")["value"] == "0"
+    assert not any(x["metric"].get("value") == "5000000" for x in rows)
+    r["venue_breakdown"][1]["sd_share"] = "0.5"
+    rows, _ = income_rows(
+        base(), date(2026, 10, 31), load("osero"), expenses("osero"), {"2026-10": r}
+    )
+    assert find(rows, "investment.gauntlet.usdc")["status"] == "unavailable"
+
+
+def test_early_operating_expenses_survive_inactive_agent_and_allocations():
+    rows, _ = income_rows(base(), date(2026, 1, 31), load("osero"), expenses("osero"))
+    assert find(rows, "demand.agent_rate")["applicability"] == "not_applicable"
+    assert find(rows, "investment.sparklend.usds")["applicability"] == "not_applicable"
+    assert abs(Decimal(find(rows, "expenses.total")["value"]) - Decimal("183481")) < Decimal(".01")
+    assert abs(Decimal(find(rows, "statement.net_income")["value"]) + Decimal("183481")) < Decimal(
+        ".01"
+    )
+    march, _ = income_rows(base(), date(2026, 3, 31), load("osero"), expenses("osero"))
+    assert find(march, "revenue.services")["value"] == "185000"
+    assert find(march, "revenue.services")["recognition"] == "receipt"
+    assert abs(Decimal(find(march, "statement.net_income")["value"])) < Decimal(".01")
+
+
+def test_services_source_rejects_duplicate_wrong_recipient_and_double_counted_conversion():
+    c = load("osero")
+    source = c["services_income"]
+    assert sum(Decimal(v) for v in source["values"].values() if v is not None) == Decimal("1095000")
+    for key in ["duplicate", "recipient", "control"]:
+        bad = deepcopy(source)
+        if key == "duplicate":
+            bad["events"].append(deepcopy(bad["events"][0]))
+        if key == "recipient":
+            bad["events"][0]["topic2"] = "0x" + "0" * 64
+        if key == "control":
+            bad["values"]["2026-03"] = "370000"
+        with pytest.raises(ValueError):
+            services_source(bad, c)
+
+
+def test_prior_year_genesis_and_external_fundraise_are_capital_not_income():
+    c = load("osero")
+    january = capital(c, date(2026, 1, 31))
+    march = capital(c, date(2026, 3, 31))
+    assert Decimal(january["known_value"]) >= Decimal("500000")
+    assert Decimal(march["known_value"]) > Decimal("12999990")
+    assert march["quality"] == "estimate"
+
+
+def test_non_usds_financing_matches_token_as_well_as_amount_and_stays_out_of_operations():
+    c = config()
+    c["external_capital"] = True
+    e = event(1, OTHER, OWNER, 15)
+    r = {
+        "Tx hash": e["tx_hash"],
+        "Log index": "1",
+        "Receiving wallet": OWNER,
+        "USDS": "15",
+        "Amount": "15",
+        "Token": e["address"],
+        "Kind": "other",
+        "reporting_classification": "external_capital",
+        "quality": "estimate",
+    }
+    rows, events, _ = cash_rows(evidence(c, [e]), income(), c, {"records": [r]})
+    assert events[0]["line_id"] == "external-capital"
+    assert find(rows, "external-capital")["value"] == "15"
+    assert find(rows, "net-income")["value"] == "75"
+    r["Token"] = "0x" + "f" * 40
+    _, events, _ = cash_rows(evidence(c, [e]), income(), c, {"records": [r]})
+    assert events[0]["line_id"] == "unclassified"
+
+
+def test_retained_native_result_cannot_cross_periods():
+    with pytest.raises(ValueError):
+        income_rows(
+            base(),
+            date(2026, 10, 31),
+            load("osero"),
+            expenses("osero"),
+            {"2026-10": raw(end="2026-10-30")},
+        )

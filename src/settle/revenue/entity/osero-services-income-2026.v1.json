@@ -1,0 +1,101 @@
+{
+  "schema_version": "entity-services-receipts.v1",
+  "prime": "osero",
+  "year": 2026,
+  "through": "2026-11-02",
+  "values": {
+    "2026-01": "0",
+    "2026-02": "0",
+    "2026-03": "185000",
+    "2026-04": "185000",
+    "2026-05": "275000",
+    "2026-06": "150000",
+    "2026-07": "150000",
+    "2026-08": "150000",
+    "2026-09": "0",
+    "2026-10": "0",
+    "2026-11": null,
+    "2026-12": null
+  },
+  "events": [
+    {
+      "chain": "ethereum",
+      "block": 24682640,
+      "log_index": 373,
+      "timestamp": 1773816083,
+      "tx_hash": "0xa5ba2491d98b91de46a3fc41ef521a76d369718710878a6fc12d820f60175045",
+      "address": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      "topic1": "0x000000000000000000000000f0e22ba1368f90e54dfd68b1442aa5aecdf6ce6a",
+      "topic2": "0x000000000000000000000000d2a6e8831180e05fbf19d4c9282f3ddfa79f285c",
+      "topic3": null,
+      "data": "0x00000000000000000000000000000000000000000000272cdebe93fde1a00000"
+    },
+    {
+      "chain": "ethereum",
+      "block": 24850599,
+      "log_index": 224,
+      "timestamp": 1775839439,
+      "tx_hash": "0x0626f84479931df2cb608787fb59b733726656ba490dd0eb6a9db6eed514b5fb",
+      "address": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      "topic1": "0x000000000000000000000000f0e22ba1368f90e54dfd68b1442aa5aecdf6ce6a",
+      "topic2": "0x000000000000000000000000d2a6e8831180e05fbf19d4c9282f3ddfa79f285c",
+      "topic3": null,
+      "data": "0x00000000000000000000000000000000000000000000272cdebe93fde1a00000"
+    },
+    {
+      "chain": "ethereum",
+      "block": 25088662,
+      "log_index": 225,
+      "timestamp": 1778704871,
+      "tx_hash": "0x77bb614ad57f40aeee3ad7afb43928e59cf0f01483d1d65b1c08ef1db48ff72a",
+      "address": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      "topic1": "0x000000000000000000000000f0e22ba1368f90e54dfd68b1442aa5aecdf6ce6a",
+      "topic2": "0x000000000000000000000000d2a6e8831180e05fbf19d4c9282f3ddfa79f285c",
+      "topic3": null,
+      "data": "0x000000000000000000000000000000000000000000003a3bc7a5ab8e25e00000"
+    },
+    {
+      "chain": "ethereum",
+      "block": 25287972,
+      "log_index": 289,
+      "timestamp": 1781105639,
+      "tx_hash": "0xf07f0cc8bbbd86bf2d039efad25936b51201a15ee0e377d35ff6534967c37c83",
+      "address": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      "topic1": "0x000000000000000000000000f0e22ba1368f90e54dfd68b1442aa5aecdf6ce6a",
+      "topic2": "0x000000000000000000000000d2a6e8831180e05fbf19d4c9282f3ddfa79f285c",
+      "topic3": null,
+      "data": "0x000000000000000000000000000000000000000000001fc3842bd1f071c00000"
+    },
+    {
+      "chain": "ethereum",
+      "block": 25486577,
+      "log_index": 251,
+      "timestamp": 1783498367,
+      "tx_hash": "0xed7455b1bace27b325bcb849662013e7a51a4a6ca67b63b2444cc1c93bfb8d8a",
+      "address": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      "topic1": "0x000000000000000000000000f0e22ba1368f90e54dfd68b1442aa5aecdf6ce6a",
+      "topic2": "0x000000000000000000000000d2a6e8831180e05fbf19d4c9282f3ddfa79f285c",
+      "topic3": null,
+      "data": "0x000000000000000000000000000000000000000000001fc3842bd1f071c00000"
+    },
+    {
+      "chain": "ethereum",
+      "block": 25739810,
+      "log_index": 559,
+      "timestamp": 1786548455,
+      "tx_hash": "0xabc24894b0ba93fa9e10e1f725ccb0cc28282dbc242ef7e3912897077a08d170",
+      "address": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      "topic1": "0x000000000000000000000000f0e22ba1368f90e54dfd68b1442aa5aecdf6ce6a",
+      "topic2": "0x000000000000000000000000d2a6e8831180e05fbf19d4c9282f3ddfa79f285c",
+      "topic3": null,
+      "data": "0x000000000000000000000000000000000000000000001fc3842bd1f071c00000"
+    }
+  ],
+  "source": "prime_expenses.xlsx:Osero row 30 and Sources row 27; actual receipts, no inferred accrual periods"
+}

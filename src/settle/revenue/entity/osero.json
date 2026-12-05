@@ -1,0 +1,138 @@
+{
+  "schema_version": "entity-perimeter.v1",
+  "year": 2026,
+  "active_until": null,
+  "savings": [],
+  "routing_contracts": {
+    "ethereum": [
+      "0x3225737a9bbb6473cb4a45b7244aca2befdb276a",
+      "0xf6e72db5454dd049d0788e411b06cfaf16853042",
+      "0x37305b1cd40574e4c5ce33f8e8306be057fd7341",
+      "0xa188eec8f81263234da3622a406892f3d630f98c",
+      "0x0000000000000000000000000000000000000000"
+    ]
+  },
+  "prime": "osero",
+  "policy": "osero-entity.events.v1",
+  "active_from": "2026-01-01",
+  "expense_snapshot": "osero-expenses-2026.v1.json",
+  "monthly_income_snapshot": "osero-monthly-income-2026.v1.json",
+  "wallets": {
+    "ethereum": {
+      "0xfdd055d3ccee0d955031cf1fd76c8db9317ccc58": {
+        "role": "wallet",
+        "label": "Osero Foundation; configured contracts / supplied workbook Sources row 27"
+      },
+      "0x24fdcd3bfa5c2553e05b2f9ad0365ebc296278d3": {
+        "role": "wallet",
+        "label": "Osero SubProxy; configured contracts / supplied workbook Sources row 27"
+      },
+      "0x6d370e359e9cbd0fd35bb38faf705d84238cb884": {
+        "role": "wallet",
+        "label": "Osero Diamond PAU ALM; configured contracts / supplied workbook Sources row 27"
+      },
+      "0xd2a6e8831180e05fbf19d4c9282f3ddfa79f285c": {
+        "role": "wallet",
+        "label": "Osero Stablewatch DevCo; configured contracts / supplied workbook Sources row 27"
+      }
+    }
+  },
+  "tokens": {
+    "ethereum": {
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": {
+        "symbol": "USDC",
+        "decimals": 6,
+        "cash": true
+      },
+      "0xdc035d45d973e3ec169d2276ddab16f1e407384f": {
+        "symbol": "USDS",
+        "decimals": 18,
+        "cash": true
+      },
+      "0x6b175474e89094c44da98b954eedeac495271d0f": {
+        "symbol": "DAI",
+        "decimals": 18,
+        "cash": true
+      },
+      "0xdac17f958d2ee523a2206206994597c13d831ec7": {
+        "symbol": "USDT",
+        "decimals": 6,
+        "cash": true
+      }
+    }
+  },
+  "cash_venue_ids": [
+    "O2"
+  ],
+  "noncash_venues": [],
+  "ownership_pending": [],
+  "investment_contracts": {
+    "ethereum": [
+      "0xc02ab1a5eaa8d1b114ef786d9bde108cd4364359",
+      "0x802148d518a6de2af866f9a61ffb5e5c39156db2"
+    ]
+  },
+  "borrowing_buffers": {
+    "ethereum": [
+      "0xd0bb61b34771146e31055f20f329cdf97429f889"
+    ]
+  },
+  "scope_allocation_fee_proofs": true,
+  "limitations": [
+    "Operational Ethereum treasury scope; native/fiat/exchange balances, full opening equity and accrued payables remain unknown",
+    "The 8m returnable XPL belongs to Plasma; it is not Osero income/equity or proprietary token exposure",
+    "Services revenue uses reviewed actual receipt months; service-period accrual detail is not supplied",
+    "Smaller external fundraise purpose and operating exchange remittances remain provisional; unknown flows stay unclassified",
+    "SparkLend redemption principal/interest reconstruction remains incomplete where ERC4626 evidence cannot apply"
+  ],
+  "sources": [
+    "config/osero.yaml",
+    "prime_expenses.xlsx:Osero!J4:U30; Sources row 27",
+    "soterlabs/settlement-reports monthly summary.md"
+  ],
+  "capital_receipts": "osero-capital-receipts.v1.json",
+  "expense_counterparties": {
+    "ethereum": {
+      "0xd92d288ef2ee42e67051c50c55c06d9842c24044": {
+        "through": "2026-11-02",
+        "source": "Supplied Sources row 27: Stablewatch operating remittances to Kraken",
+        "quality": "estimate"
+      }
+    }
+  },
+  "services_income_snapshot": "osero-services-income-2026.v1.json",
+  "external_capital": true,
+  "lifecycle": {
+    "agent_rate_from": "2026-07-20",
+    "first_allocator_draw": "2026-07-24",
+    "operating_expenses_from": "2025-12-23"
+  },
+  "income_venues": [
+    {
+      "venue": "O1",
+      "key": "sparklend.usds",
+      "label": "SparkLend USDS supply revenue",
+      "category": "C",
+      "family": "SparkLend",
+      "first_activity": {
+        "date": "2026-07-24",
+        "tx_hash": "0xff40710593559c22a5a795dd4725a1a12447d350f28564d16fe732ba3d1c19f3",
+        "log_index": 307
+      }
+    },
+    {
+      "venue": "O3",
+      "key": "gauntlet.usdc",
+      "label": "Osero x Gauntlet USDC Prime revenue",
+      "category": "B",
+      "family": "Gauntlet vaults",
+      "first_activity": {
+        "date": "2026-10-12",
+        "tx_hash": "0x0c7bc66495352a4f9789c3e8a2dc12a0ab67e6f87e43587b0c674ba4d178e04f",
+        "log_index": 265
+      }
+    }
+  ],
+  "services_payer": "0xf0e22ba1368f90e54dfd68b1442aa5aecdf6ce6a",
+  "services_receiver": "0xd2a6e8831180e05fbf19d4c9282f3ddfa79f285c"
+}

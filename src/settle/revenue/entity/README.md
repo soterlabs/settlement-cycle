@@ -211,3 +211,41 @@ unsupplied. Parent and child amounts never both feed totals. Supplied August–
 October runoff zeros stay provisional; November/December blanks stay unknown.
 `settle-reporting-keel` runs hourly at :40, refreshing all 2026 closed months and
 current MTD without running MSC calculations.
+
+## Osero: allocations, operating treasury and pre-eligibility costs
+
+Osero's four tabs use `osero-entity.events.v1`. The configured SubProxy and
+Diamond PAU are joined by the Foundation and Stablewatch DevCo, identified from
+supplied Sources row 27 and exact positive transfers. USDS/USDC/DAI/USDT in this
+perimeter are cash; spUSDS and Gauntlet shares are allocation assets. Raw ALM
+USDS O2 is cash, not a second allocation asset. Gross debt is pinned Vat Art×rate.
+
+Do not use one launch date for everything: operating expenses began December
+2025, the SubProxy received 10m USDS March 30, AR eligibility starts July 20,
+SparkLend was first funded July 24 and Gauntlet October 12. Earlier allocation/
+entitlement rows are N/A, while actual early cash/capital and expenses remain.
+Exact retained MTD results provide O1/O3 capital-adjusted native revenue minus
+separately recognized external rewards. Closing NAV and redemptions are never
+revenue. Earlier historical policies that omitted Gauntlet are not rewritten.
+Closed published AR/DR/funding summaries provide their own service-month amounts.
+
+Stablewatch's 1.095m services receipts (March–August) are provisional receipt-basis
+revenue in a separate line; service accrual terms were not supplied. The six exact
+receipts reconcile to the provided workbook, exclude the 1 USDS test and do not
+include internal Foundation grants or converter output. Blank later months remain
+missing. Both services and expense snapshots are versioned, independently checked
+and feed net income exactly once. Staff-function detail is retained.
+
+The Foundation's December 2025 500k USDS and March 2026 10m SubProxy funding are
+Sky capital. The identified external fundraising is separately shown in financing
+and partial contributed capital at the configured cash-token USD par valuation.
+Receipts retain exact successful Ethereum logs/blocks; smaller fundraising purpose
+remains provisional. Fundraising never becomes income. The returnable 8m XPL is
+Plasma's exposure: do not recognize it as Osero revenue or proprietary equity;
+unsupported custody asset/liability valuation remains a gap.
+
+Conserved PSM routing and intercompany grants are internal. Exact ERC4626 history
+separates Gauntlet principal/interest where proven. SparkLend redemption splits,
+unknown purposes, native/fiat/exchange balances, complete opening equity and accrued
+payables remain gaps, not balancing plugs. Operating exchange remittances remain
+provisional. The independent hourly :50 publisher refreshes all 2026 periods.

@@ -246,6 +246,21 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/keel.json': '65dce2916415c962ad5c4881ad661122711055e1c628709b26a3151e61edafe5',
         'src/settle/revenue/entity/project.py': '84a27c8cc2f9bab3571ccf4c050dcbbd07ca00756c64e0cb6c536117ee670772',
     })
+    # Osero reporting-only onboarding; MSC inputs and outputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/entity/README.md': '1d01e91336a82ba012ca172e068c7498f518520d52275c1e54e13bacb30ac2d1',
+        'src/settle/revenue/entity/build.py': '70a4a6e1d67ee9dca9e547f6d6df5ff70cd166c6a279c91d967cbd7d517573a8',
+        'src/settle/revenue/entity/capital.py': '5d7bcd2f4e495fdcbb22498064e53c029dbaa7a43fd9fe457d1ccf83148bec01',
+        'src/settle/revenue/entity/config.py': '0a45b8682bf2e4b599d1322d71c2a1515fa3cbb3f3aa46febb9df5399c978eb4',
+        'src/settle/revenue/entity/job.py': 'ca7b08abdb7568e9faffd8b619d73e539a77147ceb1af4a1d3061b20bf744e85',
+        'src/settle/revenue/entity/osero-capital-receipts.v1.json': '6ea28547f9004cb491bea691239ff21665eb48860acda9cb071de1bfd6e84d84',
+        'src/settle/revenue/entity/osero-expenses-2026.v1.json': 'fd78b06245fc1b17461894d8b62872fb6f2e048cf4fb8d26b0a53e5c3fc12884',
+        'src/settle/revenue/entity/osero-monthly-income-2026.v1.json': 'b10a75b60a9d3a239e3ef6154426ba62af2749eae0a7519b93a75841cdad9388',
+        'src/settle/revenue/entity/osero-payments.json': '2b4b61b8042be28284e3eecaa39277343e9d10076ba64b897c452b5a407325fe',
+        'src/settle/revenue/entity/osero-services-income-2026.v1.json': 'e48cd01cdb13328698398834a36de58b1eca55ce85b41273cf6074845f51c7da',
+        'src/settle/revenue/entity/osero.json': 'acd065dae3d6485624512d836988462314228664cb78a690f4d27c56e7201550',
+        'src/settle/revenue/entity/osero.py': '15554968266e100b22d25242ab2029ba1b43a209230c8a6306ef2416ea33aef2',
+    })
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)
