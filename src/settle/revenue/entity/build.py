@@ -34,7 +34,7 @@ def subtotal(rows, key, label, terms, **meta):
     return result
 
 
-def income_rows(base, cutoff, config, expense):
+def income_rows(base, cutoff, config, expense, income_sources=None):
     month = str(cutoff)[:7]
     rows = []
     for r in base["lines"]:
@@ -60,6 +60,10 @@ def income_rows(base, cutoff, config, expense):
         from .demand import rows as demand_rows
 
         rows = demand_rows(base, cutoff, config)
+    if config["prime"] == "osero":
+        from .osero import rows as osero_rows
+
+        rows = osero_rows(base, cutoff, config, income_sources or {})
     import hashlib
 
     source_ref = (
@@ -235,14 +239,29 @@ def cash_rows(evidence, income, config, payments):
                     if ch == "ethereum"
                     else None
                 )
-                if (
+                if value == 0:
+                    # Retain raw spam evidence, without inventing a missing cash flow.
+                    line = "internal-routing"
+                elif (
                     payment
                     and recipient == payment["Receiving wallet"].lower()
-                    and token["symbol"] == "USDS"
-                    and value == Decimal(payment["USDS"])
+                    and (
+                        event["address"] == payment["Token"].lower()
+                        if payment.get("Token")
+                        else token["symbol"] == "USDS"
+                    )
+                    and value == Decimal(payment.get("Amount") or payment["USDS"])
                 ):
+                    if payment.get(
+                        "reporting_classification"
+                    ) == "external_capital" and not config.get("external_capital"):
+                        raise ValueError("External capital lacks a configured financing row")
                     line = (
-                        "sky-contributions"
+                        "external-capital"
+                        if payment.get("reporting_classification") == "external_capital"
+                        else "external-receipts"
+                        if payment.get("reporting_classification") == "external_operating_receipt"
+                        else "sky-contributions"
                         if payment.get("reporting_classification") == "contributed_capital"
                         else "sky-demand-receipts"
                         if payment["Kind"] == "settlement cycle"
@@ -458,11 +477,16 @@ def cash_rows(evidence, income, config, payments):
     rows.append(
         row("sky-contributions", "Contributed capital received", cash("sky-contributions"), depth=1)
     )
+    if config.get("external_capital"):
+        rows.append(
+            row("external-capital", "External capital raised", cash("external-capital"), depth=1)
+        )
     subtotal(
         rows,
         "net-financing",
         "Net cash from financing activities",
-        [("usds-drawn", 1), ("sky-contributions", 1)],
+        [("usds-drawn", 1), ("sky-contributions", 1)]
+        + ([("external-capital", 1)] if config.get("external_capital") else []),
         kind="subtotal",
     )
     subtotal(
@@ -727,7 +751,19 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
     return rows
 
 
-def build(cutoff, config, base, raw, evidence, expense, debt, *, stocks=None, capital=None):
+def build(
+    cutoff,
+    config,
+    base,
+    raw,
+    evidence,
+    expense,
+    debt,
+    *,
+    stocks=None,
+    capital=None,
+    income_sources=None,
+):
     if (
         base.get("prime") != config["prime"]
         or base.get("as_of") != str(cutoff)
@@ -738,7 +774,7 @@ def build(cutoff, config, base, raw, evidence, expense, debt, *, stocks=None, ca
         raw.get("prime_id") != config["prime"] or raw.get("period", {}).get("end") != str(cutoff)
     ):
         raise ValueError("Raw closing source prime/cutoff differs")
-    income, expense_ref = income_rows(base, cutoff, config, expense)
+    income, expense_ref = income_rows(base, cutoff, config, expense, income_sources)
     payments = json.loads(
         files(__package__).joinpath(config["prime"] + "-payments.json").read_text()
     )
@@ -748,7 +784,7 @@ def build(cutoff, config, base, raw, evidence, expense, debt, *, stocks=None, ca
 
     for m in range(1, cutoff.month + 1):
         end = min(date(cutoff.year, m, calendar.monthrange(cutoff.year, m)[1]), cutoff)
-        older, _ = income_rows(base, end, config, expense)
+        older, _ = income_rows(base, end, config, expense, income_sources)
         cell = next(r["metric"] for r in older if r["id"] == "statement.net_income")
         if cell.get("applicability") != "not_applicable":
             cumulative.append(cell)
@@ -787,6 +823,7 @@ def build(cutoff, config, base, raw, evidence, expense, debt, *, stocks=None, ca
             income_selection=base["selection"],
             income_hash=base["report_hash"],
             raw_revision=(raw or {}).get("_revision_id"),
+            raw_income_revisions={k: v["_revision_id"] for k, v in (income_sources or {}).items()},
             expense_revision=expense_ref,
             payment_registry=digest(payments),
         ),

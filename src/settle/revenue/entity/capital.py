@@ -24,9 +24,10 @@ def calculate(config, cutoff, source, payments):
     classified = {
         (r["Tx hash"].lower(), int(r["Log index"]))
         for r in records
-        if r.get("reporting_classification") == "contributed_capital"
+        if r.get("reporting_classification") in ("contributed_capital", "external_capital")
     }
     selected, amounts, seen = [], [], set()
+    estimated = False
     for proof in source["receipts"]:
         log, block = proof["log"], proof["block"]
         identity = (proof["transactionHash"].lower(), int(log["logIndex"], 16))
@@ -44,7 +45,7 @@ def calculate(config, cutoff, source, payments):
             or int(log["blockNumber"], 16) != int(block["number"], 16)
             or len(topics) != 3
             or topics[0].lower() != TRANSFER
-            or token.get("symbol") != "USDS"
+            or token.get("symbol") not in ("USDS", "USDC", "USDT", "DAI")
             or not token.get("cash")
         ):
             raise ValueError("Capital transfer receipt differs")
@@ -68,9 +69,15 @@ def calculate(config, cutoff, source, payments):
             raise ValueError("Capital receipt lacks unique reviewed classification")
         record = matches[0]
         if (
-            record.get("reporting_classification") != "contributed_capital"
+            record.get("reporting_classification")
+            not in ("contributed_capital", "external_capital")
             or record["Receiving wallet"].lower() != receiver
-            or Decimal(record["USDS"]) != value
+            or (
+                log["address"].lower() != record["Token"].lower()
+                if record.get("Token")
+                else token["symbol"] != "USDS"
+            )
+            or Decimal(record.get("Amount") or record["USDS"]) != value
             or value <= 0
             or record["Cast date"] != str(day)
         ):
@@ -78,6 +85,7 @@ def calculate(config, cutoff, source, payments):
         if day <= cutoff:
             selected.append(proof)
             amounts.append(value)
+            estimated = estimated or record.get("quality") == "estimate"
     if seen != classified:
         raise ValueError("Every capital classification requires retained receipt proof")
     with localcontext() as ctx:
@@ -89,6 +97,7 @@ def calculate(config, cutoff, source, payments):
         recognition="closing_balance",
         reason="Verified cash contributions only; opening capital and non-cash genesis deductions remain unresolved",
         refs=[digest(source)],
+        quality="estimate" if estimated else "supported",
     )
     result["capital_receipt_proofs"] = selected
     return result

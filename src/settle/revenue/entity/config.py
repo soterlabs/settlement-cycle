@@ -10,7 +10,7 @@ import yaml
 
 from ..verification import digest
 
-SUPPORTED = ("grove", "skybase", "keel")
+SUPPORTED = ("grove", "skybase", "keel", "osero")
 
 
 def load(prime):
@@ -31,6 +31,13 @@ def load(prime):
         parsed = monthly_source(source, prime)
         raw["monthly_income"] = {r["month"]: r for r in parsed}
         raw["monthly_income_revision"] = digest(source)
+    if raw.get("services_income_snapshot"):
+        from .osero import services_source
+
+        raw["services_income"] = services_source(
+            json.loads(files(__package__).joinpath(raw["services_income_snapshot"]).read_text()),
+            raw,
+        )
     raw["income_payers"] = [
         dict(payer=p["payer"].lower(), token=p["token"].lower(), chain=p["chain"], venue=v["id"])
         for v in raw["venues"]

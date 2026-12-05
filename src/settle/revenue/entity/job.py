@@ -128,9 +128,33 @@ def refresh(conn, prime, cutoff, code, cache_dir, progress=None, evidence=None, 
         debt(config, evidence),
         stocks=stocks,
         capital=capital_receipts(config, cutoff),
+        income_sources=monthly_income_sources(conn, prime, cutoff),
     )
     revision = None if dry_run else store.publish(conn, document, code)
     return revision, document
+
+
+def monthly_income_sources(conn, prime, cutoff):
+    """At most 12 immutable MTD results; never substitute a stale month-end."""
+    if prime != "osero":
+        return {}
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute(
+            """SELECT DISTINCT ON(date_trunc('month',cutoff)) cutoff,revision_id,result,result_hash
+          FROM revenue_results WHERE prime=%s AND cutoff BETWEEN %s AND %s
+          AND (cutoff=(date_trunc('month',cutoff)+interval '1 month - 1 day')::date OR cutoff=%s)
+          ORDER BY date_trunc('month',cutoff),cutoff DESC,publication_order DESC""",
+            (prime, date(2026, 1, 1), cutoff, cutoff),
+        )
+        rows = cur.fetchall()
+    from ..verification import digest
+
+    result = {}
+    for r in rows:
+        if digest(r["result"]) != r["result_hash"]:
+            raise ValueError("Osero retained income source changed")
+        result[str(r["cutoff"])[:7]] = canonical(r["result"]) | {"_revision_id": r["revision_id"]}
+    return result
 
 
 def latest_eligible_cutoff(today=None):
