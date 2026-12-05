@@ -31,6 +31,8 @@ def test_api_reads_only_reviewed_rows_from_the_pinned_raw_revision(database, mon
     pnl = RwaPnl('grove', base.period, base.pin_blocks_som, venue_breakdown=rows)
     with psycopg.connect(database, autocommit=True) as conn:
         store.apply_schema(conn)
+        from settle.revenue.entity.store import DDL as entity_ddl
+        conn.execute(entity_ddl)
         versions = store.Versions('rwa-test', 'rwa-config', '0')
         original = store.publish(conn, pnl, versions)
         assert financial_store.publish_revision(conn, 'grove', original) == 'succeeded'

@@ -203,7 +203,27 @@ export default defineRailway(() => {
            YIELDS_TIMEOUT_SECONDS: "82800" },
   });
 
+  // Frozen Grove income/expenses, event cash flow and closing balance sheet.
+  // Independent of MSC; MTD and cached month ends refresh hourly; missing history recovers automatically.
+  const groveReporting = service("settle-reporting-grove", {
+    source: settlementCycle,
+    replicas: { "us-west2": 1 },
+    build,
+    deploy: {
+      startCommand: "python -m settle.revenue.entity.job --prime grove",
+      cronSchedule: "25 * * * *",
+      restartPolicyType: "NEVER",
+    },
+    env: {
+      DATABASE_URL: "${{Postgres.DATABASE_URL}}",
+      ...Object.fromEntries([
+        "ENVIO_API_TOKEN", "ETH_RPC", "BASE_RPC", "AVALANCHE_C_RPC", "PLUME_RPC", "MONAD_RPC",
+      ].map((name) => [name, `\${{settle-revenue-daily.${name}}}`])),
+      SETTLE_REQUIRE_POSTGRES: "1",
+    },
+  });
+
   return project("settlement-cycle-data", {
-    resources: [settleApi, Postgres, settleCron, revenueDaily, ...revenuePrimes, financialReporting, sparkReporting, cashFlowReporting, revenueCatchup, allocationYields, postgresVolume, yieldsWork],
+    resources: [settleApi, Postgres, settleCron, revenueDaily, ...revenuePrimes, financialReporting, sparkReporting, cashFlowReporting, revenueCatchup, allocationYields, groveReporting, postgresVolume, yieldsWork],
   });
 });

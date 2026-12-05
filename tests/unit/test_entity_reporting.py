@@ -1,0 +1,265 @@
+"""Entity accounting tests exercise sources, perimeter, arithmetic and selections."""
+
+from copy import deepcopy
+from datetime import date
+
+import pytest
+
+from settle.revenue.cash_flow.collector import TRANSFER
+from settle.revenue.entity.build import cash_rows, income_rows, row, subtotal
+from settle.revenue.entity.config import load
+from settle.revenue.entity.project import annual, decode, known, validate_month
+from settle.revenue.verification import digest
+
+OWNER = "0x" + "1" * 40
+OTHER = "0x" + "2" * 40
+TOKEN = "0x" + "3" * 40
+CONVERTER = "0x" + "4" * 40
+BUFFER = "0x" + "5" * 40
+
+
+def config():
+    c = load("grove")
+    c.pop("capture_revision", None)
+    c.update(
+        wallets={"ethereum": {OWNER: {"role": "wallet", "label": "Test"}}},
+        tokens={"ethereum": {TOKEN: {"symbol": "USDS", "decimals": 0, "cash": True}}},
+        routing_contracts={"ethereum": [CONVERTER]},
+        borrowing_buffers={"ethereum": [BUFFER]},
+        investment_contracts={},
+    )
+    c["revision"] = digest(c)
+    return c
+
+
+def event(n, sender, recipient, value):
+    return dict(
+        chain="ethereum",
+        block=10,
+        log_index=n,
+        timestamp=1790812801,
+        tx_hash="0x" + "a" * 64,
+        address=TOKEN,
+        topic0=TRANSFER,
+        topic1="0x" + sender[2:].zfill(64),
+        topic2="0x" + recipient[2:].zfill(64),
+        topic3=None,
+        data="0x" + hex(value)[2:].zfill(64),
+    )
+
+
+def evidence(c, events=()):
+    return dict(
+        cutoff="2026-10-31",
+        configuration_revision=c["revision"],
+        chains={
+            "ethereum": dict(
+                chain="ethereum",
+                status="available",
+                pins={
+                    "opening": {"block": 1, "before_genesis": False},
+                    "closing": {"block": 20, "before_genesis": False},
+                },
+                events=list(events),
+                savings_events=[],
+                balances=[dict(token=TOKEN, owner=OWNER, opening="100", closing="115")],
+            )
+        },
+    )
+
+
+def income():
+    return [
+        row("statement.net_income", "Income", known("75")),
+        row("statement.net_revenue", "Revenue", known("100")),
+        row("statement.noninterest_expense", "Expense", known("25")),
+    ]
+
+
+def find(rows, key):
+    return next(r["metric"] for r in rows if r["id"] == key)
+
+
+def test_unknown_receipts_do_not_create_income_or_reconciled_zero():
+    c = config()
+    rows, events, coverage = cash_rows(
+        evidence(c, [event(1, OTHER, OWNER, 15)]), income(), c, {"records": []}
+    )
+    assert find(rows, "net-income")["value"] == "75"
+    assert find(rows, "net-cash-change")["known_value"] == "0"
+    assert find(rows, "reconciliation-gap")["known_value"] == "15"
+    assert events[0]["line_id"] == "unclassified"
+    assert coverage["unclassified_events"] == 1
+
+
+def test_atomic_conversion_requires_both_legs_and_exact_conservation():
+    c = config()
+    _rows, events, _ = cash_rows(
+        evidence(c, [event(1, OWNER, CONVERTER, 10), event(2, CONVERTER, OWNER, 10)]),
+        income(),
+        c,
+        {"records": []},
+    )
+    assert {e["line_id"] for e in events} == {"internal-routing"}
+    _, events, _ = cash_rows(
+        evidence(c, [event(1, OWNER, CONVERTER, 10), event(2, CONVERTER, OWNER, 9)]),
+        income(),
+        c,
+        {"records": []},
+    )
+    assert {e["line_id"] for e in events} == {"unclassified"}
+
+
+def test_borrowing_is_financing_never_revenue():
+    c = config()
+    rows, events, _ = cash_rows(
+        evidence(c, [event(1, BUFFER, OWNER, 15)]), income(), c, {"records": []}
+    )
+    assert find(rows, "usds-drawn")["value"] == "15"
+    assert find(rows, "net-income")["value"] == "75"
+    assert events[0]["line_id"] == "usds-drawn"
+
+
+def test_settlement_match_requires_transaction_log_recipient_amount_and_token():
+    c = config()
+    e = event(1, OTHER, OWNER, 15)
+    p = {
+        "records": [
+            {
+                "Tx hash": e["tx_hash"],
+                "Log index": "1",
+                "Receiving wallet": OWNER,
+                "USDS": "15",
+                "Kind": "settlement cycle",
+            }
+        ]
+    }
+    rows, _, _ = cash_rows(evidence(c, [e]), income(), c, p)
+    assert find(rows, "sky-demand-receipts")["value"] == "15"
+    p["records"][0]["USDS"] = "16"
+    _, events, _ = cash_rows(evidence(c, [e]), income(), c, p)
+    assert events[0]["line_id"] == "unclassified"
+
+
+def test_duplicate_evidence_and_wrong_config_rejected():
+    c = config()
+    e = event(1, OTHER, OWNER, 15)
+    with pytest.raises(ValueError):
+        cash_rows(evidence(c, [e, e]), income(), c, {"records": []})
+    source = evidence(c)
+    source["configuration_revision"] = "a" * 64
+    with pytest.raises(ValueError):
+        cash_rows(source, income(), c, {"records": []})
+
+
+def test_income_excludes_principal_and_does_not_prorate_monthly_expense_budget():
+    base = {
+        "lines": [
+            {"id": "statement.net_revenue", "label": "Revenue", "values": {"2026-10": known("100")}}
+        ]
+    }
+    rows, ref = income_rows(base, date(2026, 10, 31), config(), None)
+    assert find(rows, "statement.net_income")["known_value"] == "100"
+    assert find(rows, "expenses.total")["value"] is None
+    assert ref is None
+
+
+def test_annual_requires_exact_month_end_and_preserves_absent_historical_selection():
+    c = config()
+    document = dict(
+        schema_version="entity-month.v1",
+        prime="grove",
+        cutoff="2026-10-31",
+        policy_version=c["policy"],
+        configuration_revision=c["revision"],
+        income=income(),
+        cash=income(),
+        balance=income(),
+        events=[],
+        event_digest=digest([]),
+        cash_evidence=evidence(c),
+        coverage={},
+    )
+    record = dict(
+        prime="grove",
+        cutoff="2026-10-31",
+        policy_version=c["policy"],
+        document=document,
+        document_hash=digest(document),
+        revision_id="a" * 64,
+        publication_order=1,
+        computed_at="2026-11-01T00:00:00Z",
+        code_version="test",
+    )
+    result = annual("grove", 2026, date(2026, 10, 31), [record], "cash")
+    selected = decode(result["selection"], "grove", 2026, "cash")
+    assert selected["revisions"][9] == "a" * 64 and selected["revisions"][0] is None
+    with pytest.raises(ValueError):
+        decode(result["selection"], "grove", 2026, "balance")
+    record["cutoff"] = "2026-10-30"
+    with pytest.raises(LookupError):
+        annual("grove", 2026, date(2026, 10, 31), [record], "cash")
+
+
+def test_validation_rejects_mutated_subtotal_and_evidence():
+    rows = [row("a", "A", known("3")), row("b", "B", known("4"))]
+    subtotal(rows, "c", "C", [("a", 1), ("b", -1)])
+    doc = dict(
+        schema_version="entity-month.v1",
+        prime="grove",
+        cutoff="2026-10-31",
+        policy_version="grove-entity.events.v1",
+        income=rows,
+        cash=rows,
+        balance=rows,
+        events=[],
+        event_digest=digest([]),
+    )
+    validate_month(doc)
+    doc = deepcopy(doc)
+    doc["cash"][-1]["metric"]["value"] = "999"
+    with pytest.raises(ValueError):
+        validate_month(doc)
+
+
+def test_cash_classification_is_deterministic_for_reordered_event_inputs():
+    c = config()
+    moves = [event(2, CONVERTER, OWNER, 10), event(1, OWNER, CONVERTER, 10)]
+    first = cash_rows(evidence(c, moves), income(), c, {"records": []})
+    second = cash_rows(evidence(c, list(reversed(moves))), income(), c, {"records": []})
+    assert first == second
+
+
+def test_income_source_cutoff_does_not_inherit_the_cash_publication_date():
+    c = config()
+    doc = dict(
+        schema_version="entity-month.v1",
+        prime="grove",
+        cutoff="2026-10-31",
+        policy_version=c["policy"],
+        configuration_revision=c["revision"],
+        income=income(),
+        cash=income(),
+        balance=income(),
+        events=[],
+        event_digest=digest([]),
+        cash_evidence=evidence(c),
+        coverage={},
+        source_cutoffs={"income": "2026-10-30", "cash": "2026-10-31", "balance": "2026-10-31"},
+    )
+    record = dict(
+        prime="grove",
+        cutoff="2026-10-31",
+        policy_version=c["policy"],
+        document=doc,
+        document_hash=digest(doc),
+        revision_id="a" * 64,
+        publication_order=1,
+        computed_at="2026-11-01T00:00:00Z",
+        code_version="test",
+    )
+    report = annual("grove", 2026, date(2026, 10, 31), [record], "income")
+    period = report["periods"][9]
+    assert period["actual_cutoff"] == "2026-10-30" and period["stale"]
+    assert report["lines"][0]["values"]["2026-10"]["status"] == "partial"
+    assert report["source_manifest"]["a" * 64]["cutoff"] == "2026-10-30"

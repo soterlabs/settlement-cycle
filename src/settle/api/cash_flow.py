@@ -8,6 +8,8 @@ from ..revenue.cash_flow import store
 from ..revenue.cash_flow.config import layout
 from ..revenue.cash_flow.project import annual, decode
 from . import revenue
+from .entity import report as entity_report
+from ..revenue.entity.config import SUPPORTED as ENTITY_PRIMES
 
 
 class CashFlowReaderMixin:
@@ -32,7 +34,7 @@ class CashFlowReaderMixin:
 
 def register(app, get_reader, document_response):
     def scope(prime, year):
-        if prime != "spark" or year != 2026:
+        if prime not in ("spark", *ENTITY_PRIMES) or year != 2026:
             raise HTTPException(404, "Cash-flow policy is currently available for Spark 2026")
 
     def respond(request, result):
@@ -64,6 +66,8 @@ def register(app, get_reader, document_response):
         r=Depends(get_reader),  # noqa: B008
     ):
         scope(prime, year)
+        if prime in ENTITY_PRIMES:
+            return respond(request, entity_report(r,prime,year,cutoff,revision,"cash"))
         if cutoff and revision:
             raise HTTPException(422, "Select a cutoff or an immutable selection, not both")
         selection = None
@@ -104,7 +108,7 @@ def register(app, get_reader, document_response):
     ):
         scope(prime, int(month[:4]))
         try:
-            result = r.cash_flow_balances(prime, month, revision)
+            result = r.entity_evidence(prime,month,revision,balances=True) if prime in ENTITY_PRIMES else r.cash_flow_balances(prime, month, revision)
         except LookupError as exc:
             raise HTTPException(404, str(exc)) from None
         except Exception:
@@ -132,7 +136,7 @@ def register(app, get_reader, document_response):
         }:
             raise HTTPException(404, "Unknown cash-flow line")
         try:
-            result = r.cash_flow_events(prime, month, revision, line, offset, limit)
+            result = r.entity_evidence(prime,month,revision,line,offset,limit) if prime in ENTITY_PRIMES else r.cash_flow_events(prime, month, revision, line, offset, limit)
         except LookupError as exc:
             raise HTTPException(404, str(exc)) from None
         except Exception:

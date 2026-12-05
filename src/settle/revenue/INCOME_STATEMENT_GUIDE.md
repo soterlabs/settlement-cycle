@@ -130,3 +130,10 @@ lifetime yield in the redemption month. The Jan–Apr 2026 revenue sums to
 6,946.081435 USDC; the principal is 1,107,900 USDC and is excluded from revenue.
 Receipt of previously accrued income clears that accrual; it is not a second
 income source. Adding a cash receipt cannot replace checking its earning period.
+
+## Grove entity publications
+
+See [the Grove entity reporting contract](entity/README.md) for frozen cross-statement sources,
+shared provisional expenses, month-end stock collection, lifetime vault redemption
+cost-basis proof, explicit missing ownership/treasury inputs and recurring replay.
+Use the per-prime perimeter and policy; never reuse Spark opening balances or token terms.

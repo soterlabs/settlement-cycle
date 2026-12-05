@@ -1,0 +1,104 @@
+"""Frozen entity publications use the real database and read-only HTTP projections."""
+
+from copy import deepcopy
+from datetime import date
+
+import psycopg
+from fastapi.testclient import TestClient
+from psycopg_pool import ConnectionPool
+
+from settle.api.app import PostgresReader, create_app
+from settle.revenue.entity import store
+from settle.revenue.entity.build import build
+from settle.revenue.entity.project import known
+from tests.integration.test_input_cache_postgres import database  # noqa:F401
+from tests.unit.test_entity_reporting import OTHER, OWNER, config, event, evidence
+
+
+def document():
+    c = config()
+    c["venues"] = []
+    c["noncash_venues"] = []
+    c["cash_venue_ids"] = []
+    c["ownership_pending"] = []
+    values = {f"2026-{m:02}": known("100") for m in range(1, 13)}
+    base = dict(
+        prime="grove",
+        as_of="2026-10-31",
+        selection="retained-income",
+        report_hash="b" * 64,
+        lines=[dict(id="statement.net_revenue", label="Net revenue", values=values)],
+    )
+    return build(
+        date(2026, 10, 31),
+        c,
+        base,
+        None,
+        evidence(c, [event(1, OTHER, OWNER, 15)]),
+        None,
+        known("10"),
+    )
+
+
+def test_frozen_entity_reports_idempotent_prime_scoped_and_immutable(database, monkeypatch):  # noqa:F811
+    monkeypatch.setattr("settle.api.revenue.today", lambda: date(2026, 11, 5))
+    with psycopg.connect(database, autocommit=True) as conn:
+        conn.execute(store.DDL)
+        from settle.revenue.cash_flow.store import DDL as cash_ddl
+
+        conn.execute(cash_ddl)
+        doc = document()
+        ref = store.publish(conn, doc, "test-code")
+        assert store.publish(conn, doc, "test-code") == ref
+        assert conn.execute("SELECT count(*) FROM reporting_entity_months").fetchone()[0] == 1
+        from settle.revenue.entity.project import annual
+
+        selected = annual(
+            "grove",
+            2026,
+            date(2026, 11, 4),
+            store.year_rows(conn, "grove", 2026, date(2026, 11, 4)),
+            "income",
+        )["selection"]
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("HTTP request attempted provider collection")
+
+    monkeypatch.setattr("requests.Session.send", forbidden)
+    with ConnectionPool(database, min_size=1, max_size=2) as pool:
+        with TestClient(create_app(reader=PostgresReader(pool, {}, [], 0))) as client:
+            for path in ["cash-flow", "balance-sheet", "statements"]:
+                url = f"/v3/reporting/{path}?prime=grove&year=2026"
+                if path == "statements":
+                    url += "&revision=" + selected
+                r = client.get(url)
+                assert r.status_code == 200, r.text
+                report = r.json()
+                assert report["entity_reporting"] and report["prime"] == "grove"
+                assert report["periods"][9]["revision"] == ref or path != "cash-flow"
+                with psycopg.connect(database, autocommit=True) as conn:
+                    changed = deepcopy(doc)
+                    changed["limitations"].append("New reviewed source note")
+                    store.publish(conn, changed, "test-code")
+                retained = client.get(
+                    url if path == "statements" else url + "&revision=" + report["selection"]
+                )
+                assert retained.status_code == 200, retained.text
+                assert retained.json() == report
+                assert client.get(url + "&cutoff=2026-11-05").status_code == 422
+            r = client.get(
+                f"/v3/reporting/cash-flow/events?prime=grove&month=2026-10&revision={ref}"
+            )
+            assert r.status_code == 200 and len(r.json()["events"]) == 1
+            assert (
+                client.get(
+                    f"/v3/reporting/cash-flow/events?prime=spark&month=2026-10&revision={ref}"
+                ).status_code
+                == 404
+            )
+            assert (
+                client.get(
+                    f"/v3/reporting/cash-flow/balances?prime=grove&month=2026-09&revision={ref}"
+                ).status_code
+                == 404
+            )

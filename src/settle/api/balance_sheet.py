@@ -10,6 +10,8 @@ from ..revenue import balance_sheet_store, spark_reporting_store
 from ..revenue.cash_flow import store as cash_store
 from ..revenue.verification import canonical
 from . import revenue
+from .entity import report as entity_report
+from ..revenue.entity.config import SUPPORTED as ENTITY_PRIMES
 
 
 def inputs(conn, year, as_of, selection=None):
@@ -83,6 +85,8 @@ def register(app, get_reader, document_response):
         revision: str | None = Query(None, max_length=8192),
         r=Depends(get_reader),  # noqa: B008
     ):
+        if prime in ENTITY_PRIMES:
+            return document_response(request,entity_report(r,prime,year,cutoff,revision,"balance"),max_age=30)
         if prime != "spark" or year != 2026:
             raise HTTPException(404, "Balance sheet policy currently supports Spark 2026")
         if cutoff and revision:

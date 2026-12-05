@@ -1,0 +1,737 @@
+"""Compose source-backed entity months, retaining unresolved classifications."""
+
+import json
+from copy import deepcopy
+from datetime import UTC, date, datetime
+from decimal import Decimal
+from importlib.resources import files
+
+from ..cash_flow.collector import TRANSFER
+from ..cash_flow.evidence import validate_evidence
+from ..verification import digest
+from .config import capture_config
+from .project import amount, combine, inactive, known, signed, validate_month
+
+
+def row(key, label, cell=None, **meta):
+    return (
+        dict(id=key, label=label, metric=cell or known())
+        | dict(parent=None, depth=0, kind=None, check=False, aggregation="sum")
+        | meta
+    )
+
+
+def subtotal(rows, key, label, terms, **meta):
+    indexed = {r["id"]: r for r in rows}
+    cell = combine([signed(indexed[k]["metric"], sign) for k, sign in terms])
+    result = row(key, label, cell, **meta)
+    result["components"] = [dict(id=k, sign=s) for k, s in terms]
+    existing = next((i for i, r in enumerate(rows) if r["id"] == key), None)
+    if existing is None:
+        rows.append(result)
+    else:
+        rows[existing] = result
+    return result
+
+
+def income_rows(base, cutoff, config, expense):
+    month = str(cutoff)[:7]
+    rows = []
+    for r in base["lines"]:
+        if r["id"].startswith("expenses.") or r["id"] in {
+            "statement.noninterest_expense",
+            "statement.net_income",
+        }:
+            continue
+        cell = deepcopy(r["values"][month])
+        cell.setdefault("quality", "supported")
+        # Preserve source calculations, not a second independently rounded sum.
+        rows.append(
+            row(
+                r["id"],
+                r["label"],
+                cell,
+                family=r.get("family"),
+                source_aggregation=r.get("aggregation")
+                or ("subtotal" if r["id"].startswith("statement.") else "leaf"),
+            )
+        )
+    import hashlib
+
+    source_ref = (
+        hashlib.sha256(
+            json.dumps(expense, separators=(",", ":"), ensure_ascii=False).encode()
+        ).hexdigest()
+        if expense
+        else None
+    )
+    last = cutoff.replace(day=__import__("calendar").monthrange(cutoff.year, cutoff.month)[1])
+    if expense:
+        definitions = expense["lines"]
+        roots = [
+            "expenses.operating",
+            "expenses.incentives",
+            "expenses.distribution",
+            "expenses.other",
+        ]
+        memo = {}
+
+        def value(key):
+            if key in memo:
+                return memo[key]
+            r = next(r for r in definitions if r["id"] == key)
+            children = (
+                roots
+                if key == "expenses.total"
+                else [x["id"] for x in definitions if x["parent"] == key]
+            )
+            if cutoff != last:
+                cell = known(reason="Only full-month expense schedule supplied", quality="estimate")
+            elif children:
+                cell = combine([value(k) for k in children])
+            else:
+                cell = known(
+                    r["values"].get(month),
+                    quality="estimate",
+                    reason="Expense schedule amount not supplied",
+                    refs=[source_ref],
+                )
+            memo[key] = cell
+            return cell
+
+        for r in definitions:
+            cell = value(r["id"])
+            cell["quality"] = "estimate"
+            parent = r["parent"]
+            depth = 1
+            while parent:
+                depth += 1
+                parent = next(x for x in definitions if x["id"] == parent)["parent"]
+            children = [x for x in definitions if x["parent"] == r["id"]]
+            rows.append(
+                row(
+                    r["id"],
+                    r["label"],
+                    cell,
+                    parent=r["parent"],
+                    depth=depth,
+                    source_aggregation="subtotal"
+                    if children or r["id"] == "expenses.total"
+                    else "leaf",
+                )
+            )
+    else:
+        rows.append(
+            row(
+                "expenses.total",
+                "Total noninterest expense",
+                known(reason="Approved expense schedule not supplied"),
+            )
+        )
+    expense_total = next(r for r in rows if r["id"] == "expenses.total")
+    rows.append(
+        row(
+            "statement.noninterest_expense",
+            "Total noninterest expense",
+            deepcopy(expense_total["metric"]),
+        )
+    )
+    subtotal(
+        rows,
+        "statement.net_income",
+        "Net income",
+        [("statement.net_revenue", 1), ("statement.noninterest_expense", -1)],
+    )
+    if str(cutoff) < config["active_from"]:
+        for r in rows:
+            r["metric"] = inactive("Before operating activity/entitlement start")
+        # Before launch, no summed components imply a financial zero.
+        for r in rows:
+            r.pop("components", None)
+    return rows, source_ref
+
+
+def cash_rows(evidence, income, config, payments):
+    capture = capture_config(config)
+    validate_evidence(evidence, capture)
+    events = []
+    from ..cash_flow.accuracy import principal_splits
+
+    splits, basis_failures = principal_splits(evidence.get("accuracy"), capture, evidence)
+    missing = sorted(ch for ch, s in evidence["chains"].items() if s["status"] == "unavailable")
+    partial = sorted(ch for ch, s in evidence["chains"].items() if s["status"] == "partial")
+    opening = []
+    closing = []
+    for ch, source in evidence["chains"].items():
+        for b in source.get("balances", []):
+            token = config["tokens"][ch][b["token"]]
+            for name, values in [("opening", opening), ("closing", closing)]:
+                values.append(
+                    known(
+                        Decimal(b[name]) / 10 ** token["decimals"]
+                        if b.get(name) is not None
+                        else None,
+                        recognition="closing_balance",
+                        refs=[ch + ":" + b["owner"] + ":" + b["token"]],
+                    )
+                )
+    balances_complete = not missing and not partial
+    opening_cash = combine(opening) if opening else known(reason="No cash balance evidence")
+    closing_cash = combine(closing) if closing else known(reason="No cash balance evidence")
+    for c in [opening_cash, closing_cash]:
+        if not balances_complete and amount(c) is not None:
+            c.update(
+                value=None,
+                known_value=str(amount(c)),
+                status="partial",
+                reason="Missing chain/cash balance coverage",
+            )
+    payment_map = {
+        (r["Tx hash"].lower(), int(r["Log index"])): r
+        for r in payments["records"]
+        if r["Log index"]
+    }
+    if len(payment_map) != sum(bool(r["Log index"]) for r in payments["records"]):
+        raise ValueError("Duplicate settlement payment evidence")
+    seen = set()
+    for ch, source in evidence["chains"].items():
+        wallets = config["wallets"][ch]
+        for event in source.get("events", []):
+            if event["topic0"] != TRANSFER:
+                continue
+            sender = "0x" + event["topic1"][-40:]
+            recipient = "0x" + event["topic2"][-40:]
+            token = config["tokens"][ch][event["address"]]
+            inside_from = sender in wallets
+            inside_to = recipient in wallets
+            if inside_from == inside_to:
+                line = "internal-routing"
+                value = Decimal(0)
+            else:
+                value = (
+                    Decimal(int(event["data"], 16))
+                    / 10 ** token["decimals"]
+                    * (1 if inside_to else -1)
+                )
+                payment = (
+                    payment_map.get((event["tx_hash"].lower(), event["log_index"]))
+                    if ch == "ethereum"
+                    else None
+                )
+                if (
+                    payment
+                    and recipient == payment["Receiving wallet"].lower()
+                    and token["symbol"] == "USDS"
+                    and value == Decimal(payment["USDS"])
+                ):
+                    line = (
+                        "sky-demand-receipts"
+                        if payment["Kind"] == "settlement cycle"
+                        else "unclassified"
+                    )
+                elif (sender if inside_to else recipient) in config.get(
+                    "borrowing_buffers", {}
+                ).get(ch, []) and token["symbol"] == "USDS":
+                    line = "usds-drawn"
+                elif inside_to and any(
+                    p["chain"] == ch and p["payer"] == sender and p["token"] == event["address"]
+                    for p in config.get("income_payers", [])
+                ):
+                    line = "external-receipts"
+                elif not inside_to and recipient in config.get("investment_contracts", {}).get(
+                    ch, []
+                ):
+                    # Supplied underlying is invested capital. An incoming
+                    # redemption still needs its principal/interest split.
+                    line = "allocation-changes"
+                else:
+                    line = "unclassified"
+            identity = f"{ch}:{event['tx_hash']}:{event['log_index']}"
+            if identity in seen:
+                raise ValueError("Duplicate entity cash log")
+            seen.add(identity)
+            events.append(
+                dict(
+                    id=identity,
+                    source_event_id=identity,
+                    chain=ch,
+                    block=event["block"],
+                    log_index=event["log_index"],
+                    tx_hash=event["tx_hash"],
+                    timestamp=event["timestamp"],
+                    date=datetime.fromtimestamp(event["timestamp"], UTC).date().isoformat(),
+                    token=event["address"],
+                    **{"from": sender, "to": recipient},
+                    line_id=line,
+                    amount_usd=str(value),
+                    quality="supported",
+                    reason="Historical settlement payment matched exactly"
+                    if line == "sky-demand-receipts"
+                    else "Unresolved external cash purpose/principal split"
+                    if line == "unclassified"
+                    else None,
+                )
+            )
+    # Cost-basis reconstruction follows share transfers since inception and
+    # independently reconciles closing share balances. No spot-price guess.
+    used_splits = set()
+    partitioned = []
+    for event in events:
+        value = Decimal(event["amount_usd"])
+        equivalent_cash = [
+            e
+            for e in events
+            if e["chain"] == event["chain"]
+            and e["tx_hash"] == event["tx_hash"]
+            and e["to"] == event["to"]
+            and e["token"] == event["token"]
+            and Decimal(e["amount_usd"]) == value
+        ]
+        candidates = [
+            (key, s)
+            for key, s in splits.items()
+            if key not in used_splits
+            and value > 0
+            and s["chain"] == event["chain"]
+            and s["tx_hash"] == event["tx_hash"]
+            and s["asset"] == event["token"]
+            and s["receiver"] == event["to"]
+            and Decimal(s["assets_units"]) / 10 ** s["decimals"] == value
+        ]
+        if (
+            event["line_id"] == "unclassified"
+            and len(candidates) == 1
+            and len(equivalent_cash) == 1
+        ):
+            key, split = candidates[0]
+            used_splits.add(key)
+            for name, line in [
+                ("principal", "allocation-changes"),
+                ("interest", "external-receipts"),
+            ]:
+                partitioned.append(
+                    {
+                        **event,
+                        "id": event["id"] + ":" + name,
+                        "line_id": line,
+                        "amount_usd": str(
+                            Decimal(split[name + "_units"]) / 10 ** split["decimals"]
+                        ),
+                        "reason": "Verified ERC4626 lifetime weighted-average cost basis",
+                        "classification_evidence": {
+                            "semantic_event": key,
+                            "history_digest": split["history_digest"],
+                        },
+                    }
+                )
+        else:
+            partitioned.append(event)
+    events = partitioned
+    # Authenticate atomic converter/PSM cash legs and require exact conservation.
+    # A missing leg or even a small fee remains unresolved, never rounded away.
+    routing = {}
+    for event in events:
+        peer = event["from"] if Decimal(event["amount_usd"]) > 0 else event["to"]
+        if event["line_id"] == "unclassified" and peer in config.get("routing_contracts", {}).get(
+            event["chain"], []
+        ):
+            routing.setdefault((event["chain"], event["tx_hash"]), []).append(event)
+    for group in routing.values():
+        values = [Decimal(e["amount_usd"]) for e in group]
+        if len(values) >= 2 and min(values) < 0 < max(values) and sum(values) == 0:
+            for event in group:
+                event.update(
+                    line_id="internal-routing",
+                    reason="Complete atomic stablecoin conversion; exact cash conservation",
+                )
+    events.sort(key=lambda e: (e["chain"], e["block"], e["log_index"], e["id"]))
+    unknown = [
+        e for e in events if e["line_id"] == "unclassified" and Decimal(e["amount_usd"]) != 0
+    ]
+    transfer_complete = not missing and all(
+        s.get("events_complete", s["status"] == "available") for s in evidence["chains"].values()
+    )
+
+    def cash(key):
+        value = sum((Decimal(e["amount_usd"]) for e in events if e["line_id"] == key), Decimal(0))
+        return known(
+            value,
+            complete=transfer_complete and not unknown,
+            recognition="receipt",
+            reason="Unclassified external flows or missing chains remain",
+            refs=[e["id"] for e in events if e["line_id"] == key],
+        )
+
+    indexed = {r["id"]: r["metric"] for r in income}
+    rows = []
+    rows.append(row("operating", "Operating activities", kind="section"))
+    rows.append(row("net-income", "Net income", deepcopy(indexed["statement.net_income"]), depth=1))
+    # Reverse the frozen period's entire income/expense recognition before
+    # adding observed cash. This is a bridge, not a second expense/revenue.
+    rows.append(
+        row(
+            "non-cash",
+            "Income and funding accrued, reversed",
+            signed(indexed["statement.net_revenue"], -1),
+            depth=1,
+        )
+    )
+    rows.append(
+        row(
+            "expenses-booked",
+            "Expenses booked, reversed",
+            deepcopy(indexed["statement.noninterest_expense"]),
+            depth=1,
+        )
+    )
+    for key, label in [
+        ("sky-demand-receipts", "Sky settlement receipts"),
+        ("external-receipts", "External operating receipts"),
+        ("expenses-paid", "Operating expenses paid"),
+    ]:
+        rows.append(row(key, label, cash(key), depth=1))
+    subtotal(
+        rows,
+        "net-operating",
+        "Net cash from operating activities",
+        [
+            (k, 1)
+            for k in [
+                "net-income",
+                "non-cash",
+                "expenses-booked",
+                "sky-demand-receipts",
+                "external-receipts",
+                "expenses-paid",
+            ]
+        ],
+        kind="subtotal",
+    )
+    rows.append(row("investing", "Investing activities", kind="section"))
+    rows.append(
+        row("allocation-changes", "Net change in allocations", cash("allocation-changes"), depth=1)
+    )
+    rows.append(row("investments", "Equity investments", cash("investments"), depth=1))
+    subtotal(
+        rows,
+        "net-investing",
+        "Net cash from investing activities",
+        [("allocation-changes", 1), ("investments", 1)],
+        kind="subtotal",
+    )
+    rows.append(row("financing", "Financing activities", kind="section"))
+    rows.append(row("usds-drawn", "Net debt drawn / repaid", cash("usds-drawn"), depth=1))
+    rows.append(
+        row("sky-contributions", "Contributed capital received", cash("sky-contributions"), depth=1)
+    )
+    subtotal(
+        rows,
+        "net-financing",
+        "Net cash from financing activities",
+        [("usds-drawn", 1), ("sky-contributions", 1)],
+        kind="subtotal",
+    )
+    subtotal(
+        rows,
+        "net-cash-change",
+        "Net increase in cash and stablecoin balances",
+        [(k, 1) for k in ["net-operating", "net-investing", "net-financing"]],
+        kind="total",
+    )
+    rows.append(
+        row("opening-cash", "Opening cash balance", opening_cash, check=True, aggregation="first")
+    )
+    rows.append(
+        row(
+            "closing-cash",
+            "Closing cash per statement",
+            combine(
+                [opening_cash, next(r["metric"] for r in rows if r["id"] == "net-cash-change")]
+            ),
+            check=True,
+            aggregation="last",
+        )
+    )
+    rows.append(
+        row(
+            "measured-cash",
+            "Cash measured at month end",
+            closing_cash,
+            check=True,
+            aggregation="last",
+        )
+    )
+    subtotal(
+        rows,
+        "measured-change",
+        "Change in measured cash",
+        [("measured-cash", 1), ("opening-cash", -1)],
+        check=True,
+    )
+    subtotal(
+        rows,
+        "reconciliation-gap",
+        "Reconciliation gap",
+        [("measured-change", 1), ("net-cash-change", -1)],
+        check=True,
+    )
+    rows.append(
+        row(
+            "unclassified-net",
+            "Unclassified cash movements, net",
+            known(
+                sum((Decimal(e["amount_usd"]) for e in unknown), Decimal(0)),
+                complete=transfer_complete,
+                recognition="receipt",
+            ),
+            check=True,
+        )
+    )
+    coverage = dict(
+        missing_chains=missing,
+        partial_chains=partial,
+        unclassified_events=len(unknown),
+        classification_complete=False,
+        savings_failures={},
+        allocation_basis_failures=basis_failures,
+        scope_limitations=config["limitations"],
+        event_count=len(events),
+        cash_registry_hash=digest(config["tokens"]),
+    )
+    return rows, events, coverage
+
+
+def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stocks):
+    rows = [row("assets", "Assets", kind="section", aggregation="last")]
+    cash_value = next(r["metric"] for r in cash if r["id"] == "measured-cash")
+    rows.append(
+        row(
+            "assets.cash",
+            "Cash and cash equivalents",
+            deepcopy(cash_value),
+            aggregation="last",
+            depth=1,
+        )
+    )
+    rows.append(row("assets.allocations", "Allocation assets", aggregation="last", depth=1))
+    views = {
+        v["venue_id"]: v
+        for v in (raw or {}).get("venue_views", {}).get("reporting", [])
+        if v.get("enabled")
+    }
+    investments = []
+    for spec in config["venues"]:
+        vid = spec["id"]
+        if (
+            not spec.get("reporting", {}).get("enabled", True)
+            or vid in config["cash_venue_ids"]
+            or vid in config["noncash_venues"]
+        ):
+            continue
+        item = views.get(vid, {})
+        value = item.get("position_value_usd") if item.get("status") == "available" else None
+        fallback = stocks.get(vid)
+        if value is None and fallback and fallback["status"] == "available":
+            value = fallback["value"]
+        if vid in config["ownership_pending"] and value is not None and Decimal(value) != 0:
+            value = None
+        cell = known(
+            value,
+            recognition="closing_balance",
+            reason="Closing position/ownership evidence unavailable",
+            refs=[vid],
+        )
+        if value is not None and fallback and fallback.get("closing_evidence"):
+            cell["closing_evidence"] = fallback["closing_evidence"]
+        investments.append("assets.venue." + vid)
+        rows.append(
+            row(
+                "assets.venue." + vid,
+                spec["label"],
+                cell,
+                aggregation="last",
+                parent="assets.allocations",
+                depth=2,
+            )
+        )
+    # Offchain schedules give actual closing principal/receivables, not a
+    # guessed balance derived from cash distributions or the income residual.
+    for position in base.get("offchain_positions", []):
+        if position["source_venue_id"] not in config["noncash_venues"]:
+            continue
+        observed = position.get("values", {}).get(str(cutoff)[:7])
+        metrics = (
+            observed.get("metrics", {})
+            if observed and observed["period_end"] == str(cutoff)
+            else {}
+        )
+        cells = [
+            metrics.get(k, known(reason="Offchain closing schedule missing"))
+            for k in ["closing_principal", "closing_receivable"]
+        ]
+        for c in cells:
+            c.setdefault("quality", "estimate")
+        vid = "assets.venue." + position["source_venue_id"]
+        investments.append(vid)
+        rows.append(
+            row(
+                vid,
+                position["label"],
+                combine(cells),
+                aggregation="last",
+                parent="assets.allocations",
+                depth=2,
+            )
+        )
+    subtotal(
+        rows,
+        "assets.allocations",
+        "Allocation assets",
+        [(k, 1) for k in investments],
+        aggregation="last",
+        depth=1,
+    )
+    rows.append(
+        row(
+            "assets.other",
+            "Other assets and receivables",
+            known(
+                reason="Complete treasury/receivable inventory not supplied",
+                recognition="closing_balance",
+            ),
+            aggregation="last",
+            depth=1,
+        )
+    )
+    subtotal(
+        rows,
+        "assets.total",
+        "Total assets",
+        [(k, 1) for k in ["assets.cash", "assets.allocations", "assets.other"]],
+        aggregation="last",
+        kind="total",
+    )
+    rows.append(row("liabilities", "Liabilities", kind="section", aggregation="last"))
+    rows.append(row("liabilities.sky", "Gross Sky debt", debt, aggregation="last", depth=1))
+    rows.append(
+        row(
+            "liabilities.other",
+            "Other liabilities and payables",
+            known(
+                reason="Opening payables and complete liability inventory not supplied",
+                recognition="closing_balance",
+            ),
+            aggregation="last",
+            depth=1,
+        )
+    )
+    subtotal(
+        rows,
+        "liabilities.total",
+        "Total liabilities",
+        [("liabilities.sky", 1), ("liabilities.other", 1)],
+        aggregation="last",
+        kind="subtotal",
+    )
+    rows.append(row("equity", "Equity", kind="section", aggregation="last"))
+    for key, label in [
+        ("capital", "Contributed capital"),
+        ("retained", "Opening retained earnings"),
+        ("current", "Current-year net income"),
+    ]:
+        cell = (
+            deepcopy(cumulative_income)
+            if key == "current"
+            else known(
+                reason="Independent opening equity not supplied", recognition="closing_balance"
+            )
+        )
+        cell["recognition"] = "closing_balance"
+        rows.append(row("equity." + key, label, cell, aggregation="last", depth=1))
+    subtotal(
+        rows,
+        "equity.total",
+        "Total equity",
+        [(k, 1) for k in ["equity.capital", "equity.retained", "equity.current"]],
+        aggregation="last",
+        kind="subtotal",
+    )
+    subtotal(
+        rows,
+        "liabilities_equity.total",
+        "Total liabilities and equity",
+        [("liabilities.total", 1), ("equity.total", 1)],
+        aggregation="last",
+        kind="total",
+    )
+    subtotal(
+        rows,
+        "balance-gap",
+        "Assets less liabilities and equity",
+        [("assets.total", 1), ("liabilities_equity.total", -1)],
+        aggregation="last",
+    )
+    return rows
+
+
+def build(cutoff, config, base, raw, evidence, expense, debt, *, stocks=None):
+    if (
+        base.get("prime") != config["prime"]
+        or base.get("as_of") != str(cutoff)
+        or evidence.get("cutoff") != str(cutoff)
+    ):
+        raise ValueError("Entity source prime/cutoff differs")
+    if raw is not None and (
+        raw.get("prime_id") != config["prime"] or raw.get("period", {}).get("end") != str(cutoff)
+    ):
+        raise ValueError("Raw closing source prime/cutoff differs")
+    income, expense_ref = income_rows(base, cutoff, config, expense)
+    payments = json.loads(
+        files(__package__).joinpath(config["prime"] + "-payments.json").read_text()
+    )
+    cash, events, coverage = cash_rows(evidence, income, config, payments)
+    cumulative = []
+    import calendar
+
+    for m in range(1, cutoff.month + 1):
+        end = min(date(cutoff.year, m, calendar.monthrange(cutoff.year, m)[1]), cutoff)
+        older, _ = income_rows(base, end, config, expense)
+        cell = next(r["metric"] for r in older if r["id"] == "statement.net_income")
+        if cell.get("applicability") != "not_applicable":
+            cumulative.append(cell)
+    balance = balance_rows(raw, base, cutoff, cash, config, debt, combine(cumulative), stocks or {})
+    income_period = next((p for p in base.get("periods", []) if p["key"] == str(cutoff)[:7]), {})
+    income_cutoff = income_period.get("actual_cutoff")
+    if income_cutoff is None:
+        dated = [
+            c.get("period_end")
+            for r in base["lines"]
+            for key, c in r.get("values", {}).items()
+            if key == str(cutoff)[:7] and amount(c) is not None and c.get("period_end")
+        ]
+        income_cutoff = max(dated, default=str(cutoff))
+    result = dict(
+        schema_version="entity-month.v1",
+        prime=config["prime"],
+        cutoff=str(cutoff),
+        policy_version=config["policy"],
+        configuration_revision=config["revision"],
+        income=income,
+        cash=cash,
+        balance=balance,
+        coverage=coverage,
+        events=events,
+        event_digest=digest(events),
+        cash_evidence=evidence,
+        source_cutoffs=dict(income=income_cutoff, cash=str(cutoff), balance=str(cutoff)),
+        closing_positions=stocks or {},
+        sources=dict(
+            income_selection=base["selection"],
+            income_hash=base["report_hash"],
+            raw_revision=(raw or {}).get("_revision_id"),
+            expense_revision=expense_ref,
+            payment_registry=digest(payments),
+        ),
+        limitations=config["limitations"],
+    )
+    return validate_month(result)

@@ -17,6 +17,8 @@ from ..revenue.financial import (
 )
 from ..revenue.verification import PRIMES
 from . import revenue
+from .entity import report as entity_report
+from ..revenue.entity.config import SUPPORTED as ENTITY_PRIMES
 
 
 def register_financial(app, get_reader, document_response):
@@ -77,6 +79,26 @@ def register_financial(app, get_reader, document_response):
                   cutoff: date | None = None, revision: str | None = Query(None, max_length=4096),
                   accounting: bool = False, review: bool = False,
                   r=Depends(get_reader)):  # noqa: B008
+        if prime in ENTITY_PRIMES and scope == 'individual' and hasattr(r, 'entity_year'):
+            import base64, json
+            selected_kind = None
+            if revision:
+                try:
+                    selected_kind = json.loads(base64.urlsafe_b64decode(revision + '=' * (-len(revision)%4))).get('kind')
+                except (ValueError,TypeError):
+                    pass
+            if not revision or selected_kind:
+                try:
+                    entity = entity_report(r,prime,year,cutoff,revision,'income')
+                    # Publishing the first month of a backfill must not hide
+                    # the already available historical income statement.
+                    ready = all(p['revision'] for p in entity['periods'] if p['state'] != 'future')
+                    if revision or ready:
+                        return document_response(request,entity,max_age=30)
+                except HTTPException as exc:
+                    if exc.status_code != 404 or revision:
+                        raise
+                    # Preserve existing income before the first entity bundle is published.
         return document_response(request, annual(prime, year, scope, cutoff, revision, r, accounting=accounting, review=review))
 
     @app.get('/v3/reporting/expenses')

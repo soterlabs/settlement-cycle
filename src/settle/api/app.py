@@ -43,6 +43,7 @@ from .. import __version__ as SETTLE_VERSION
 from ..compute.tmf import parse_ts
 from ..compute.tmf_history import burn_kind, dec_str, iso_ts
 from ..domain.tmf import SbeKick, SbeParamChange, SkyBurn
+from .entity import EntityReaderMixin
 from .balance_sheet import BalanceSheetReaderMixin
 from .balance_sheet import register as register_balance_sheet
 from .cash_flow import CashFlowReaderMixin
@@ -88,7 +89,7 @@ class Reader(Protocol):
     def close(self) -> None: ...
 
 
-class PostgresReader(MonitoringReaderMixin, RevenueReaderMixin, AllocationReaderMixin, CashFlowReaderMixin, BalanceSheetReaderMixin):
+class PostgresReader(EntityReaderMixin, MonitoringReaderMixin, RevenueReaderMixin, AllocationReaderMixin, CashFlowReaderMixin, BalanceSheetReaderMixin):
     def __init__(self, pool: Any, contracts: dict[str, str], notes: list[str],
                  tmf_effective_from: int) -> None:
         self._pool = pool
@@ -141,6 +142,8 @@ class PostgresReader(MonitoringReaderMixin, RevenueReaderMixin, AllocationReader
             apply_schema(conn)
             from ..revenue.store import apply_schema as apply_revenue_schema
             apply_revenue_schema(conn)
+            from ..revenue.entity.store import DDL as entity_ddl
+            conn.execute(entity_ddl)
             from ..revenue.allocations import apply_schema as apply_allocation_schema
             apply_allocation_schema(conn)
             from ..monitoring.store import apply_schema as apply_monitoring_schema

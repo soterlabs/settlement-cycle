@@ -236,3 +236,10 @@ This logic runs in the closing reporting publisher only. It does not modify
 MSC cash-receipt classifications, settlement reports, current-year earnings,
 or already selected historical reporting revisions. A source refresh and new
 reporting publication are required to expose the new calculation in the API.
+
+## Grove entity publications
+
+See [the Grove entity reporting contract](entity/README.md) for frozen cross-statement sources,
+shared provisional expenses, month-end stock collection, lifetime vault redemption
+cost-basis proof, explicit missing ownership/treasury inputs and recurring replay.
+Use the per-prime perimeter and policy; never reuse Spark opening balances or token terms.

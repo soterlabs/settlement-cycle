@@ -36,6 +36,8 @@ RPC_KEYS = {
     "xlayer": "XLAYER_RPC",
     "bsc": "BSC_RPC",
     "gnosis": "GNOSIS_RPC",
+    "plume": "PLUME_RPC",
+    "monad": "MONAD_RPC",
 }
 
 
