@@ -21,8 +21,10 @@ URN = "0x691a6c29e9e96dd897718305427ad5d534db16ba"
 ILK = b"ALLOCATOR-SPARK-A".ljust(32, b"\0").hex()
 
 
-def manifest():
-    return json.loads(files(__package__).joinpath("spark_msc_gross.v1.json").read_text())
+def manifest(version="v2"):
+    if version not in {"v1", "v2"}:
+        raise ValueError("Unsupported gross MSC policy")
+    return json.loads(files(__package__).joinpath(f"spark_msc_gross.{version}.json").read_text())
 
 
 def execution(record, proof):
@@ -112,11 +114,25 @@ def project(cutoff, proofs, policy=None):
                 return dict(status="unavailable", reason="Missing MSC execution proof")
             e = execution(r, proofs[r["execution_tx"]])
             outstanding = r["recognition_date"] <= str(cutoff) < e["executed"]
+            leg_balances = {}
+            for leg in totals:
+                components = r.get('components', {}).get(leg)
+                if components is not None:
+                    if (not components or any(not D(c['amount']).is_finite() for c in components)
+                            or sum((D(c['amount']) for c in components), D(0)) != D(e[leg])):
+                        raise ValueError('Earned-month components differ from executed total')
+                    for component in components:
+                        date.fromisoformat(component['recognition_date'])
+                        if component['recognition_date'] >= e['executed']:
+                            raise ValueError('Obligation cannot start after execution')
+                    leg_balances[leg] = sum((D(c['amount']) for c in components
+                        if c['recognition_date'] <= str(cutoff) < e['executed']), D(0))
+                else:
+                    leg_balances[leg] = D(e[leg]) if outstanding else D(0)
+                totals[leg] += leg_balances[leg]
+            outstanding = any(leg_balances.values())
             if outstanding and r.get("recognition_review") != "approved_cycle":
                 unresolved.append(r["cycle"])
-            for leg in totals:
-                if outstanding:
-                    totals[leg] += D(e[leg])
             rows.append(
                 dict(
                     cycle=r["cycle"],
@@ -125,6 +141,7 @@ def project(cutoff, proofs, policy=None):
                     execution_tx=r["execution_tx"],
                     **({"reconciliation": r["reconciliation"]} if "reconciliation" in r else {}),
                     outstanding=outstanding,
+                    **({'components': r['components'], 'outstanding_legs': {k: str(v) for k,v in leg_balances.items()}} if 'components' in r else {}),
                     **e,
                 )
             )
@@ -168,7 +185,7 @@ def collect(cutoff, rpc):
 
 
 def validate(document):
-    if document["policy"] != manifest():
+    if document["policy"] not in (manifest("v1"), manifest("v2")):
         raise ValueError("Unknown gross MSC policy")
     actual = project(date.fromisoformat(document["cutoff"]), document["proofs"], document["policy"])
     if document["result"]["status"] not in {"available", "partial", "unavailable"}:

@@ -1,0 +1,126 @@
+import gzip
+import json
+from copy import deepcopy
+from datetime import date
+from decimal import Decimal as D
+from pathlib import Path
+
+import pytest
+
+from settle.revenue.cash_flow.config import load
+from settle.revenue.cash_flow.model import metric
+from settle.revenue.cash_flow.receivable import earned_entitlement
+from settle.revenue.msc_gross_ledger import manifest, project, validate
+from settle.revenue.spark_launch_liquidity import monthly
+from settle.revenue.spark_opening_equity import POLICY
+from settle.revenue.spark_opening_equity import project as equity
+
+FIXTURES = Path(__file__).parents[1] / "fixtures"
+
+
+def proofs():
+    p = json.load(gzip.open(FIXTURES / "spark_msc_gross_receipts.json.gz", "rt"))
+    p.update(json.load(gzip.open(FIXTURES / "spark_msc14_receipt.json.gz", "rt")))
+    return p
+
+
+def test_earned_month_gross_conserves_executed_amounts_and_retains_old_pins():
+    p = proofs()
+    for r in manifest()["records"]:
+        for leg, expected in [
+            ("receivable", "expected_send_usds"),
+            ("payable", "expected_mint_usds"),
+        ]:
+            assert sum(D(c["amount"]) for c in r["components"][leg]) == D(r[expected])
+    old = manifest("v1")
+    old_result = project(date(2026, 9, 30), p, old)
+    assert old_result["receivable"] == "4218121"
+    validate(dict(policy=old, proofs=p, cutoff="2026-09-30", result=old_result))
+    new = project(date(2026, 9, 30), p)
+    assert D(new["receivable"]) == D("4467262.52")
+    assert D(new["payable"]) == D("12412673.57")
+    # Corrections belong to earlier months, not the November execution month.
+    assert earned_entitlement(date(2026, 9, 30))["basis"] == "approved_msc_earned_month_v2"
+    oct_result = project(date(2026, 10, 31), p)
+    assert D(oct_result["receivable"]) == D("4188099")
+
+
+def test_component_tampering_cannot_change_obligation():
+    policy = deepcopy(manifest())
+    policy["records"][-1]["components"]["receivable"][1]["amount"] = "0"
+    with pytest.raises(ValueError, match="components differ"):
+        project(date(2026, 9, 30), proofs(), policy)
+
+
+def test_opening_equity_is_not_a_balance_sheet_plug():
+    periods = [dict(key=f"2026-{m:02}") for m in range(1, 8)]
+    lines = {
+        k: dict(values={p["key"]: metric(v) for p in periods})
+        for k, v in [("token-incentives", "100"), ("contributor-spk", "200"), ("buybacks", "-10")]
+    }
+    result = equity("2026-07", periods, lines)
+    assert D(result["token_awards"]["value"]) == D(POLICY["token_awards"]) + 2100 - D("1260870.02")
+    assert D(result["buybacks_equity"]["value"]) == -70
+    assert result["opening_earnings"]["quality"] == "estimate"
+    del lines["contributor-spk"]["values"]["2026-03"]
+    assert equity("2026-07", periods, lines)["token_awards"]["status"] == "partial"
+
+
+def test_launch_return_reduces_expense_on_receipt_without_creating_asset():
+    assert monthly("2026-06-24")["value"] == "0"
+    assert monthly("2026-06-25")["value"] == "-10"
+    assert monthly("2026-06-30")["value"] == "-860000"
+    assert len(monthly("2026-06-30")["event_ids"]) == 2
+
+
+def test_savings_perimeter_includes_non_cash_eth_and_missing_chains():
+    config = load()
+    assert len(config["savings"]) == 9
+    for v in config["savings"]:
+        assert config["wallets"][v["chain"]][v["address"]]["role"] == "savings_idle"
+        assert v["asset"] in config["tokens"][v["chain"]]
+    eth = next(v for v in config["savings"] if v["venue"] == "S58")
+    assert eth["noncash"] and not config["tokens"]["ethereum"][eth["asset"]]["cash"]
+
+
+def test_cash_award_month_does_not_invent_an_intramonth_payment_date():
+    p = [dict(key="2026-07", actual_cutoff="2026-07-10")]
+    lines = {
+        k: dict(values={"2026-07": metric("0")})
+        for k in ("token-incentives", "contributor-spk", "buybacks")
+    }
+    assert equity("2026-07", p, lines)["token_awards"]["status"] == "partial"
+
+
+def test_bridge_subtotal_cannot_be_a_negative_balancing_plug():
+    from settle.revenue.spark_bridge_stocks import validate as validate_bridge
+    from settle.revenue.verification import digest
+
+    row = dict(
+        cutoff="2026-09-30",
+        status="partial",
+        routes={"cctp_v1": dict(value="-1", claims={"nonce": "-1"})},
+        known_value="-1",
+    )
+    row["evidence_hash"] = digest(row)
+    with pytest.raises(ValueError, match="total differs"):
+        validate_bridge(row, "2026-09-30")
+
+
+def test_bridge_ignores_external_recipient_or_fake_messenger():
+    from types import SimpleNamespace
+    from settle.domain.primes import Chain
+    from settle.domain.config import load_prime_by_id
+    from settle.revenue.spark_bridge_stocks import CCTP_V1, owned_burn
+
+    prime = load_prime_by_id("spark")
+    words = [1000000, int(prime.alm[Chain.BASE].hex, 16), 6, int(CCTP_V1["base"][1], 16), 0]
+    row = SimpleNamespace(
+        address=CCTP_V1["ethereum"][1], data="0x" + "".join(f"{w:064x}" for w in words)
+    )
+    assert owned_burn(Chain.ETHEREUM, row, prime)
+    words[1] = 123
+    row.data = "0x" + "".join(f"{w:064x}" for w in words)
+    assert not owned_burn(Chain.ETHEREUM, row, prime)
+    row.address = "0x" + "1" * 40
+    assert not owned_burn(Chain.ETHEREUM, row, prime)

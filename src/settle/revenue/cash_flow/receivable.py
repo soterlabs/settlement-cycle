@@ -64,3 +64,19 @@ def entitlement(cutoff, records=None):
         result["basis"] = "approved_net_msc_entitlement_and_executed_corrections"
         result["source_revision"] = digest(records)
         return result
+
+
+def earned_entitlement(cutoff):
+    """Retrospective earnings by original month; execution affects cash only."""
+    from ..msc_gross_ledger import manifest
+    policy = manifest('v2')
+    if not policy['coverage_start'] <= str(cutoff) <= policy['coverage_end']:
+        return metric(reason='Earned-month MSC scope not reviewed')
+    rows = [c for r in policy['records'] for c in r['components']['receivable']
+            if c['recognition_date'][:7] == str(cutoff)[:7] and c['recognition_date'] <= str(cutoff)]
+    result = metric(sum((Decimal(r['amount']) for r in rows), Decimal(0)) if rows else None,
+                    recognition='accrual', refs=sorted({r['source'] for r in rows}),
+                    reason='Retrospective original earning month; exact settlement rounding retained')
+    result['basis'] = 'approved_msc_earned_month_v2'
+    result['source_revision'] = digest(policy)
+    return result

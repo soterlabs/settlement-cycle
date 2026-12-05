@@ -5,6 +5,7 @@ identify a transfer; the receiver body must also agree on token, owner, amount,
 and recipient. In-flight funds remain a separate beneficial-custody account.
 """
 from dataclasses import replace
+from functools import lru_cache
 from datetime import UTC, datetime
 from decimal import Decimal
 
@@ -19,6 +20,7 @@ MESSAGE_RECEIVED = "0x" + keccak256(b"MessageReceived(address,uint32,uint64,byte
 MINT_AND_WITHDRAW = '0x' + keccak256(b'MintAndWithdraw(address,uint256,address)').hex()
 
 
+@lru_cache(maxsize=8192)
 def _view(chain, address, signature, block):
     raw = rpc.eth_call(chain, Address.from_str(address),
                        "0x" + keccak256(signature.encode())[:4].hex(), block)

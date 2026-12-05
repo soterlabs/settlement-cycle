@@ -2,7 +2,7 @@
 
 import calendar
 from copy import deepcopy
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal, localcontext
 
 from .. import financial_store, spark_reporting_store
@@ -148,6 +148,10 @@ def build(evidence, income, *, config=None):
             ("net_income_before_contributor_SPK", 1, base),
             ("contributor-spk", -1, metrics["contributor-spk"]),
         ], reason="Contributor SPK compensation awaits updated expense sheet")
+    if 'expenses.launch_liquidity' in income_lines:
+        launch = source('expenses.launch_liquidity')
+        metrics['net-income'] = total([('before-launch',1,metrics['net-income']), ('launch',-1,launch)])
+        metrics['expenses-booked'] = total([('before-launch',1,metrics['expenses-booked']), ('launch',1,launch)])
     issuer_earned = total([(key, 1, source(key)) for key in (
         "rewards.issuer.rlusd", "rewards.issuer.pyusd", "rewards.issuer.usdg")])
     metrics["issuer-rewards-noncash"] = metric(
@@ -184,10 +188,14 @@ def build(evidence, income, *, config=None):
         refs=savings.get("source_paths", []),
     )
     # Gross allocation revenue is not a Sky receivable. Use approved net
-    # entitlements and book separately approved true-ups on their execution date.
+    # entitlements on the selected recognition policy; cash stays at execution.
     from .receivable import entitlement
 
-    approved = entitlement(cutoff)
+    if config.get('msc_recognition') == 'earned_month_v2':
+        from .receivable import earned_entitlement
+        approved = earned_entitlement(cutoff)
+    else:
+        approved = entitlement(cutoff)
     metrics["earned-not-received"] = metric(
         -amount(approved) if amount(approved) is not None else None,
         complete=False,
@@ -264,6 +272,19 @@ def build(evidence, income, *, config=None):
         for ch, s in sorted(evidence["chains"].items())
     ]
     entries = ledger["entries"]
+    noncash_savings = []
+    for vault in config['savings']:
+        if not vault.get('noncash'):
+            continue
+        events = [r for r in ledger['savings']['events'] if r['chain']==vault['chain'] and r['vault']==vault['address']
+                  and month == datetime.fromtimestamp(r['timestamp'], UTC).strftime('%Y-%m')
+                  and r['owner'] not in config['wallets'][vault['chain']]]
+        noncash_savings.append(dict(venue=vault['venue'], asset=vault['asset'], chain=vault['chain'], decimals=18,
+            principal_in_units=str(sum((Decimal(r['principal_units']) for r in events if r['direction']==1), Decimal(0))),
+            principal_out_units=str(sum((Decimal(r['principal_units']) for r in events if r['direction']==-1), Decimal(0))),
+            interest_paid_units=str(sum((Decimal(r['interest_units']) for r in events if r['direction']==-1), Decimal(0))),
+            status='unavailable' if vault['chain']+':'+vault['address'] in ledger['savings']['failures'] or not evidence['chains'][vault['chain']].get('events_complete',False) else 'available',
+            basis='Token-unit Savings deposit/withdraw principal; excluded from stablecoin cash totals', events=events))
     document = {
         "schema_version": "cash-flow-month.v1",
         "policy_version": config["policy"],
@@ -272,6 +293,7 @@ def build(evidence, income, *, config=None):
         "cutoff": str(cutoff),
         "configuration_revision": config["revision"],
         "metrics": metrics,
+        **({"noncash_savings": noncash_savings} if noncash_savings else {}),
         "event_summaries": summaries,
         "event_digest": digest(summaries),
         "cash_event_digest": digest(entries),

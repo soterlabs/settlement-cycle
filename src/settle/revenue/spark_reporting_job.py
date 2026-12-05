@@ -95,6 +95,8 @@ def add_review_inputs(document, source):
     except Exception as exc:
         document["steakhouse"] = {"status": "unavailable", "error": type(exc).__name__}
 
+    from .spark_launch_liquidity import monthly as launch_month
+    document["launch_liquidity"] = launch_month(document["cutoff"])
     wallets = cash_config(review=True)["wallets"]
     document["curator_attribution"] = {}
     document["curator_attribution_errors"] = {}

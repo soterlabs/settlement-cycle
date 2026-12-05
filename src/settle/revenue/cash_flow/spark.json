@@ -92,6 +92,10 @@
       "0xdfbc82d27aa60e9f55bdfe043a881c18520b71f1": {
         "label": "Spark Foundation contractor Safe",
         "role": "operating"
+      },
+      "0xfe6eb3b609a7c8352a241f7f3a21cea4e9209b8f": {
+        "label": "Savings ETH",
+        "role": "savings_idle"
       }
     },
     "base": {
@@ -124,6 +128,10 @@
       "0xf649956f43825d4d7295a50eddbe1edc814a3a83": {
         "label": "Spark Rewards Multisig",
         "role": "wallet"
+      },
+      "0x45d91340b3b7b96985a72b5c678f7d9e8d664b62": {
+        "label": "Savings USDT",
+        "role": "savings_idle"
       }
     },
     "optimism": {
@@ -176,6 +184,14 @@
       "0x9449ed367c60ea757544fd990b57e1c2d0ec3a94": {
         "label": "Spark ALM Proxy (freezable)",
         "role": "wallet"
+      },
+      "0xf90e63079d97a0a1f479b2b168457f420caff6ba": {
+        "label": "Savings USDC",
+        "role": "savings_idle"
+      },
+      "0xc358c90d32375721cb3924320fdc2f8b694347ca": {
+        "label": "Savings USDT",
+        "role": "savings_idle"
       }
     },
     "robinhood": {
@@ -495,6 +511,11 @@
         "symbol": "USDC.e",
         "decimals": 6,
         "cash": true
+      },
+      "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9": {
+        "symbol": "USDT",
+        "decimals": 6,
+        "cash": true
       }
     },
     "optimism": {
@@ -548,7 +569,18 @@
         "cash": false
       }
     },
-    "xlayer": {},
+    "xlayer": {
+      "0xb6ceceab302e2e4948951ee7843fc24e92933061": {
+        "symbol": "USDC",
+        "decimals": 6,
+        "cash": true
+      },
+      "0x779ded0c9e1022225f8e0630b35a9b54be713736": {
+        "symbol": "USDT",
+        "decimals": 6,
+        "cash": true
+      }
+    },
     "robinhood": {
       "0xde770c84fe66e063336b31737cfe9790f18c4087": {
         "symbol": "spUSDG",
@@ -1044,7 +1076,8 @@
   "reward_payers": {
     "ethereum": {
       "0xb70e0fad7d0cf4c187365a84e728802ab24ca78b": "RLUSD",
-      "0xfc0539d019482d311c161ae3b756cdccdec45e87": "PYUSD"
+      "0xfc0539d019482d311c161ae3b756cdccdec45e87": "PYUSD",
+      "0x1e30f9c2c688f85c82111d1d262bfd127e687282": "PYUSD"
     },
     "robinhood": {
       "0x5b01773138f17b38d1987558e576fa193db71a00": "USDG"
@@ -1080,6 +1113,31 @@
       "chain": "robinhood",
       "address": "0xde770c84fe66e063336b31737cfe9790f18c4087",
       "asset": "0x5fc5360d0400a0fd4f2af552add042d716f1d168"
+    },
+    {
+      "venue": "arb_usdt",
+      "chain": "arbitrum",
+      "address": "0x45d91340b3b7b96985a72b5c678f7d9e8d664b62",
+      "asset": "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9"
+    },
+    {
+      "venue": "xlayer_usdc",
+      "chain": "xlayer",
+      "address": "0xf90e63079d97a0a1f479b2b168457f420caff6ba",
+      "asset": "0xb6ceceab302e2e4948951ee7843fc24e92933061"
+    },
+    {
+      "venue": "xlayer_usdt",
+      "chain": "xlayer",
+      "address": "0xc358c90d32375721cb3924320fdc2f8b694347ca",
+      "asset": "0x779ded0c9e1022225f8e0630b35a9b54be713736"
+    },
+    {
+      "venue": "S58",
+      "chain": "ethereum",
+      "address": "0xfe6eb3b609a7c8352a241f7f3a21cea4e9209b8f",
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "noncash": true
     }
   ],
   "opening_msc_receivable": "7071339",
@@ -1094,5 +1152,6 @@
       "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
       "decimals": 6
     }
-  ]
+  ],
+  "msc_recognition": "earned_month_v2"
 }
