@@ -225,7 +225,9 @@ def cash_rows(evidence, income, config, payments):
                     and value == Decimal(payment["USDS"])
                 ):
                     line = (
-                        "sky-demand-receipts"
+                        "sky-contributions"
+                        if payment.get("reporting_classification") == "contributed_capital"
+                        else "sky-demand-receipts"
                         if payment["Kind"] == "settlement cycle"
                         else "unclassified"
                     )
@@ -501,7 +503,7 @@ def cash_rows(evidence, income, config, payments):
     return rows, events, coverage
 
 
-def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stocks):
+def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stocks, capital=None):
     rows = [row("assets", "Assets", kind="section", aggregation="last")]
     cash_value = next(r["metric"] for r in cash if r["id"] == "measured-cash")
     rows.append(
@@ -642,6 +644,8 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
         cell = (
             deepcopy(cumulative_income)
             if key == "current"
+            else deepcopy(capital)
+            if key == "capital" and capital is not None
             else known(
                 reason="Independent opening equity not supplied", recognition="closing_balance"
             )
@@ -674,7 +678,7 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
     return rows
 
 
-def build(cutoff, config, base, raw, evidence, expense, debt, *, stocks=None):
+def build(cutoff, config, base, raw, evidence, expense, debt, *, stocks=None, capital=None):
     if (
         base.get("prime") != config["prime"]
         or base.get("as_of") != str(cutoff)
@@ -699,7 +703,9 @@ def build(cutoff, config, base, raw, evidence, expense, debt, *, stocks=None):
         cell = next(r["metric"] for r in older if r["id"] == "statement.net_income")
         if cell.get("applicability") != "not_applicable":
             cumulative.append(cell)
-    balance = balance_rows(raw, base, cutoff, cash, config, debt, combine(cumulative), stocks or {})
+    balance = balance_rows(
+        raw, base, cutoff, cash, config, debt, combine(cumulative), stocks or {}, capital
+    )
     income_period = next((p for p in base.get("periods", []) if p["key"] == str(cutoff)[:7]), {})
     income_cutoff = income_period.get("actual_cutoff")
     if income_cutoff is None:

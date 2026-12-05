@@ -116,6 +116,8 @@ def refresh(conn, prime, cutoff, code, cache_dir, progress=None, evidence=None, 
 
     stocks = closing_positions(config, cutoff, result, evidence, progress)
     income = income_source(conn, prime, cutoff)
+    from .capital import collect as capital_receipts
+
     document = build(
         cutoff,
         config,
@@ -125,6 +127,7 @@ def refresh(conn, prime, cutoff, code, cache_dir, progress=None, evidence=None, 
         expenses(prime),
         debt(config, evidence),
         stocks=stocks,
+        capital=capital_receipts(config, cutoff),
     )
     revision = None if dry_run else store.publish(conn, document, code)
     return revision, document

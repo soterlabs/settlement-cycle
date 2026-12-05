@@ -84,7 +84,8 @@ def register_financial(app, get_reader, document_response):
             selected_kind = None
             if revision:
                 try:
-                    selected_kind = json.loads(base64.urlsafe_b64decode(revision + '=' * (-len(revision)%4))).get('kind')
+                    decoded = json.loads(base64.urlsafe_b64decode(revision + '=' * (-len(revision)%4)))
+                    selected_kind = decoded.get('kind') if isinstance(decoded, dict) else None
                 except (ValueError,TypeError):
                     pass
             if not revision or selected_kind:
