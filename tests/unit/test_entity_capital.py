@@ -114,3 +114,20 @@ def test_non_object_report_selections_are_client_errors(bad):
             "/v3/reporting/statements", params={"prime": "grove", "year": 2026, "revision": token}
         )
         assert r.status_code == 422
+
+
+def test_unrelated_fee_histories_are_not_loaded_for_scoped_entity(tmp_path, monkeypatch):
+    from settle.revenue.cash_flow import fee_evidence
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("An unrelated vault must not load cache or provider history")
+
+    monkeypatch.setattr(fee_evidence, "read_capture", forbidden)
+    monkeypatch.setattr(fee_evidence, "durable_capture", forbidden)
+    monkeypatch.setattr(fee_evidence.hypersync, "query_logs", forbidden)
+    assert (
+        fee_evidence.collect(
+            "base", 100, "2026-04-30", load("grove"), tmp_path, vaults=["0x" + "0" * 40]
+        )
+        == []
+    )

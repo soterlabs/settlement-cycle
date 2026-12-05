@@ -141,7 +141,18 @@ def collect(evidence, config, cache_dir, progress=None):
                     ).rows
                 )
             history = list({(e["block"], e["log_index"]): e for e in history}.values())
-            fee_rows = fee_evidence.collect(chain, block, evidence["cutoff"], config, root)
+            fee_rows = fee_evidence.collect(
+                chain,
+                block,
+                evidence["cutoff"],
+                config,
+                root,
+                **(
+                    {"vaults": [v["address"] for v in verified]}
+                    if config.get("scope_allocation_fee_proofs")
+                    else {}
+                ),
+            )
             related = {
                 (e["block"], e["tx_hash"], e["address"])
                 for e in history

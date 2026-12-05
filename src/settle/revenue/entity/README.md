@@ -135,3 +135,8 @@ from April onward, marked partial: the opening balance and treatment of earlier
 advances, expense deductions and the launch penalty still require a complete
 opening-equity schedule. The published forum arithmetic initially had a 200 USDS
 typo; the retained transfer controls the amount. This receipt is not revenue.
+
+Grove fee-proof queries are restricted to its verified cash vaults within the
+existing authenticated MetaMorpho registry. Unrelated vault histories are not
+loaded. An unrecognized fee-share mint still blocks its capital-basis proof;
+the narrower query does not turn an unknown mint into a cash subscription.
