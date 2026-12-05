@@ -199,6 +199,9 @@ def annual(year, as_of, inputs, *, selection=None):
         for r in inputs.get("stocks", [])
     )
 
+    has_opening_equity = any(r.get("document", {}).get("opening_equity") and r["revision_id"] in selected_stocks for r in inputs.get("stocks", []))
+    has_bridge_stocks = any("bridge_stocks" in r.get("document", {}) and r["revision_id"] in selected_stocks for r in inputs.get("stocks", []))
+
     def add(key, label, parent=None, kind=None, components=None):
         depth = next((r["depth"] + 1 for r in layout if r["id"] == parent), 0)
         layout.append(
@@ -215,6 +218,8 @@ def annual(year, as_of, inputs, *, selection=None):
 
     add("assets", "Assets", kind="section")
     add("cash", "Cash and cash equivalents", "assets")
+    if has_bridge_stocks:
+        add("bridge_transit", "Assets in bridge transit (verified routes)", "assets")
     add("allocations", "Allocation assets", "assets", "subtotal")
     for group, label, members in groups:
         key = "allocations." + group
@@ -257,6 +262,10 @@ def annual(year, as_of, inputs, *, selection=None):
     add("contributed_capital", "Contributed capital and reserves", "equity")
     add("opening_earnings", "Opening retained earnings", "equity")
     add("current_earnings", "Current-year net income", "equity")
+    if has_opening_equity:
+        add("opening_capital", "Opening operating capital (provisional)", "equity")
+        add("token_awards", "Prime tokens awarded (provisional)", "equity")
+        add("buybacks_equity", "Token buybacks, at cost", "equity")
     add("total_equity", "Total equity", kind="total")
     add("liabilities_equity", "Total liabilities and equity", kind="total")
     if has_accounting:
@@ -570,6 +579,19 @@ def annual(year, as_of, inputs, *, selection=None):
             ),
             None,
         )
+        selected_document = (chosen_stock or {}).get("document", {})
+        if selected_document.get("opening_equity"):
+            from .spark_opening_equity import project as equity_project
+            for key, cell in equity_project(month, periods, cash_lines).items():
+                rows[key][month] = cell
+        if "bridge_stocks" in selected_document:
+            from .spark_bridge_stocks import validate as bridge_validate
+            bridge = bridge_validate(selected_document["bridge_stocks"], selected_document["cutoff"])
+            rows["bridge_transit"][month] = {
+                **stock(reason=bridge["scope"]), "status": "partial" if bridge["known_value"] is not None else "unavailable",
+                "known_value": bridge["known_value"], "value": None,
+                "source_refs": ["stocks:" + selected["stocks"]],
+            }
         ledger = (chosen_stock or {}).get("document", {}).get("msc_ledger")
         if ledger is not None:
             has_gross_msc = True
@@ -677,5 +699,9 @@ def annual(year, as_of, inputs, *, selection=None):
             issuer_reward_confirmation=CONFIRMATIONS["issuer_rewards"],
             confirmation_scope="Applies only to selected stock snapshots carrying the 2026-12-03 confirmations; older snapshots retain their recorded basis",
         )
+    if has_opening_equity:
+        result['methodology']['equity'] = 'Approved provisional December 2025 opening, then selected monthly income, token compensation and buybacks. Missing monthly evidence stays partial; no balancing plug.'
+    if has_bridge_stocks:
+        result['methodology']['bridge_transit'] = 'Authenticated canonical USDS and CCTP v1 ALM claims shown separately from cash and deployed positions; other routes remain unverified.'
     result["report_hash"] = digest(result)
     return result

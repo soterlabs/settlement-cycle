@@ -45,11 +45,23 @@ def extend(document, source, *, legacy_paths=False):
                 if ledger.get('program') != program or ledger.get('cutoff') != source['cutoff'] or ledger.get('period_start') != raw['period']['start']:
                     raise ValueError('Issuer ledger does not cover this reporting period')
                 sources = ledger.get('receipt_sources', [])
-                if not isinstance(sources, list) or len(sources) != 1 or not isinstance(sources[0], dict) or any(str(sources[0].get(k, '')).lower() != v for k, v in
-                                           (('payer', payer), ('recipient', recipient), ('token', token))):
-                    raise ValueError('Unreviewed issuer receipt attribution')
-                if sources[0].get('chain', 'ethereum') != ('robinhood' if program == 'usdg' else 'ethereum'):
-                    raise ValueError('Unreviewed receipt chain')
+                allowed_payers = {payer}
+                if program == 'pyusd':
+                    # Confirmed Jan 14 payment through Paxos' intermediate wallet.
+                    allowed_payers.add('0x1e30f9c2c688f85c82111d1d262bfd127e687282')
+                seen_payers = set()
+                if not isinstance(sources, list) or not sources:
+                    raise ValueError('Missing issuer receipt attribution')
+                for receipt_source in sources:
+                    if not isinstance(receipt_source, dict):
+                        raise ValueError('Invalid receipt source')
+                    source_payer = str(receipt_source.get('payer', '')).lower()
+                    if (source_payer not in allowed_payers or source_payer in seen_payers
+                            or str(receipt_source.get('recipient', '')).lower() != recipient
+                            or str(receipt_source.get('token', '')).lower() != token
+                            or receipt_source.get('chain', 'ethereum') != ('robinhood' if program == 'usdg' else 'ethereum')):
+                        raise ValueError('Unreviewed issuer receipt attribution')
+                    seen_payers.add(source_payer)
                 opening, accrued, paid, closing = (number(ledger[k]) for k in
                     ('period_opening_balance', 'period_accrual', 'period_receipts', 'accrued_balance'))
                 with localcontext() as ctx:

@@ -65,7 +65,7 @@ def definitions(prime, source_definitions, *, allocation_rewards=False, archive=
     add('net_revenue', 'Total net revenue', ['statement.noninterest_income', 'statement.net_interest'])
     add('noninterest_expense', 'Total noninterest expense', ['unclassified.operating_expenses',
         'unclassified.other_expenses', 'unclassified.incentives_expense',
-        'unclassified.distribution_costs', 'unclassified.credit_impairment'] + (['expenses.compensation.spk'] if reviewed_spark else []))
+        'unclassified.distribution_costs', 'unclassified.credit_impairment'] + (['expenses.compensation.spk'] if reviewed_spark else []) + [r['id'] for r in source_definitions if r['id'] == 'expenses.launch_liquidity'])
     add('net_income', 'Net income', ['statement.net_revenue', ('statement.noninterest_expense', -1),
         ('unclassified.income_tax', -1)])
     return rows
