@@ -149,6 +149,33 @@ def replay(wallet_inputs=None):
     reporting_sources['src/settle/revenue/msc_gross_ledger.py'] = 'bf2f780bce9a7eb9483c0a989e8b33c055fd224cff67a14192880b382499c1ea'
     reporting_sources['src/settle/revenue/spark_msc_gross.v1.json'] = '7d07cd0a00bd2796657f4d0504ad9ff25ba430a2c8ba6a1c8b7f882340255bb3'
     reporting_sources['src/settle/revenue/spark_cash_gap_tokens.v1.json'] = 'fc03fb218d7d0ae16f692ba184f1a21d78939acc15daad3c3584852469d35d60'
+    # PR299 adds Grove reporting-only APIs, frozen entity publications and guides.
+    # These are not imported by MSC formulas. Keep exact reviewed source pins;
+    # the original source seal, retained October preview and all charges stay fixed.
+    reporting_sources.update({
+        'src/settle/api/app.py': 'fe171838d520c08f987885a0c3b110f5627bcead71e4877927dc2d622eaf6902',
+        'src/settle/api/balance_sheet.py': '031c7270829c84444224ab5127e412b51202c1b0e36bb21ea88ecce2d3279d88',
+        'src/settle/api/cash_flow.py': 'c634c65d514a2bb8f60313f3d5d269b6126114a3e902ef830c3c08c5b0eb247a',
+        'src/settle/api/entity.py': 'c779129cd4e271b10ed8d53b39ae653b2c0638003c13316dedef339285ab946d',
+        'src/settle/api/financial.py': '6f2b8ace15dd167fe3be1e9b658419aad6744c12ceb14168104a361dff85b4a6',
+        'src/settle/revenue/ACCOUNTING_RULES.md': '2f709ba0f9fbcadc8b26fd9731d0fcd1dddb6cf00fbbbb6f0d637214378464b5',
+        'src/settle/revenue/BALANCE_SHEET_GUIDE.md': '2caad57bef147a35ef23064cc25fa34607d496b5d026e571313f629056c74e39',
+        'src/settle/revenue/CASH_FLOW_STATEMENT_GUIDE.md': '6dfd0e54c80e8e253b86663bc69570b579d7f3d34c2c7a814f775d282fcca0c3',
+        'src/settle/revenue/INCOME_STATEMENT_GUIDE.md': 'f70a3c410a8a27ffd804cde98d94623497c33e9615b51e72f891d2d81fda1795',
+        'src/settle/revenue/cash_flow/collector.py': '0a898fa9555f96a6a972881f07bbf408106299c6cbba82d878c2c13ea87d1275',
+        'src/settle/revenue/entity/README.md': '5896d404d51fef91a1514631c357a34a903e650ea667fc1a7a6b9cfaeacd7975',
+        'src/settle/revenue/entity/__init__.py': '1f33f6e7a46afdab97e00491f395ce2506ed3c2156ddf2405d34be9d0a6eaf05',
+        'src/settle/revenue/entity/build.py': 'ca778374273a33af3df90e1702eccf90e5e9c890c14dcf6f1f6e7ef5d551c60c',
+        'src/settle/revenue/entity/config.py': '93ccf00358fb88d539252e241787087fc24ea09d2da0d9008da8735dd74f2b17',
+        'src/settle/revenue/entity/grove-expenses-2026.v1.json': 'af1f089cde9e3fa1e1bc031e9d50ca3df5b8a7b866a81c183d6ecb11247bd5ae',
+        'src/settle/revenue/entity/grove-payments.json': '02e50dd428c0418aa599ea0f5048cb1d991a012a5c443384b40ddf7c88efe4db',
+        'src/settle/revenue/entity/grove.json': 'b49d90f2bef6913aacc28f0fdf072262fc1ebcf7f48f16b6423dfe826961c4b6',
+        'src/settle/revenue/entity/job.py': 'cb027fddbf91509a6c2a56650a81fe9226bcd25173a966ce617fd2194a7b9a38',
+        'src/settle/revenue/entity/project.py': 'f2c9abcc29330f8ad8ba8dd9f4c03204a5503baf1a3a1b3ce18bee6625603688',
+        'src/settle/revenue/entity/stocks.py': '0504d6a867cf7edd21d44a18da72885f95e14166d35972b22994c46d7ae70135',
+        'src/settle/revenue/entity/store.py': '6509071658b715f27756b423c5cb7dc44b01a0e4a04c8bd66da02306aef66860',
+        'src/settle/revenue/reporting_expenses.py': '1ee2fd6b9bb80062f505737e177f7764397a98c16279b36cb82c160355027601',
+    })
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)
