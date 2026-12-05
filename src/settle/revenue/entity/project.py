@@ -67,6 +67,12 @@ def validate_metric(cell):
 def validate_month(doc):
     if doc.get("schema_version") != "entity-month.v1" or doc.get("prime") not in SUPPORTED:
         raise ValueError("Entity month scope differs")
+    if doc["prime"] == "skybase" and doc.get("business_model") != "demand_only":
+        raise ValueError("Skybase business model differs")
+    if doc.get("business_model") == "demand_only" and any(
+        r["id"].startswith(("investment.", "funding.", "gains.")) for r in doc["income"]
+    ):
+        raise ValueError("Demand-only reporting contains allocation placeholders")
     cutoff = date.fromisoformat(doc["cutoff"])
     if cutoff.year != 2026 or doc["policy_version"] != doc["prime"] + "-entity.events.v1":
         raise ValueError("Entity policy/year differs")
@@ -312,5 +318,8 @@ def annual(prime, year, as_of, rows, kind, selection=None):
             result["totals_through"] = totals_through
         for p in periods:
             p["financial_revision"] = p["revision"]
+    models = {item["document"].get("business_model") for item in chosen if item}
+    if models == {"demand_only"}:
+        result["business_model"] = "demand_only"
     result["report_hash"] = digest(result)
     return result

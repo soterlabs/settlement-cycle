@@ -1,4 +1,4 @@
-# Entity reporting: Grove
+# Entity reporting: Grove and Skybase
 
 This publisher adds frozen Grove income, approved provisional expenses, cash
 flow, closing assets/debt and cash reconciliation. It never writes MSC results
@@ -140,3 +140,47 @@ Grove fee-proof queries are restricted to its verified cash vaults within the
 existing authenticated MetaMorpho registry. Unrelated vault histories are not
 loaded. An unrecognized fee-share mint still blocks its capital-basis proof;
 the narrower query does not turn an unknown mint into a cash subscription.
+
+## Skybase
+
+Skybase uses `skybase-entity.events.v1` and `business_model: demand_only` through
+the same three annual endpoints, expenses endpoint and retained evidence reads.
+Its root configuration has no allocator ilk or allocation venues; incompatible
+future configuration fails rather than suppressing real allocation revenue.
+The income statement contains AR, DR and historically eligible GAR, expenses
+and net income. GAR is applicable January–July 2026; later months are N/A.
+
+`skybase-monthly-income-2026.v1.json` retains exact January–October published
+settlement summary bytes, Git commit/blob and SHA256 hashes. Only Skybase is
+overlaid; other primes and historical source selections are unchanged. Preserve
+monthly demand totals and their cent-rounding bridge. Later AR uses retained
+financial observations; missing later DR/expenses remain missing. Import a new
+versioned monthly snapshot when additional approved summaries arrive.
+
+The provisional workbook import includes only rows 6–27, Jan–Dec 2026. Staff
+functions are retained; memo cash flows, legacy teams paid by Sky and the
+historical DR true-up are not added as expense. SFF-paid marketing stays in the
+provided expense schedule and does not create another onchain payment.
+
+The cash perimeter includes SubProxy `0x08978e3700859e476201c1d7438b3427e3c81140`,
+Foundation `0x58b945c8ce34bd8cea3fc0437626f9f87d58a621` and DevCo
+`0x32675687746bcea0f0e37106f1bd8048bdc2f916`, supported by the supplied workbook
+Sources and matched transfers. USDS/USDC/DAI/USDT are cash. Independently checked
+SubProxy/Foundation sUSDS opening/closing shares and all 2026 transfers through
+December 4 were zero. There is no invented allocation revenue or balance.
+The February 2 10m USDS initial treasury contribution has an exact retained
+receipt; it is financing and supported partial capital, never revenue.
+
+The March 1,680,846.40 USDS DR true-up is an operating receipt covering September
+2024–January 2026. It is not extra March income on top of service-period summary
+revenue. Opening receivables/equity still need a full schedule. Internal grants
+and authenticated PSM conversions are internal. Positive operating-wallet
+remittances identified by the supplied audit are provisional operating cash,
+only through its November 2 coverage. Zero-value transfer spam does not create
+a counterparty classification. Later/unidentified flows remain unclassified.
+Fiat/exchange balances, native gas and complete payables remain missing.
+
+`settle-reporting-skybase` runs hourly at :30. All entity jobs retain their 2026
+end-date after year rollover, and an occupied per-prime publication lock is an
+explicit successful skip rather than a failed publication. Backend and frontend
+must be deployed before publishing a full new prime's annual source selection.

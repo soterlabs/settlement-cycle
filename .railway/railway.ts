@@ -223,7 +223,24 @@ export default defineRailway(() => {
     },
   });
 
+  const skybaseReporting = service("settle-reporting-skybase", {
+    source: settlementCycle,
+    replicas: { "us-west2": 1 },
+    build,
+    deploy: {
+      startCommand: "python -m settle.revenue.entity.job --prime skybase",
+      cronSchedule: "30 * * * *",
+      restartPolicyType: "NEVER",
+    },
+    env: {
+      DATABASE_URL: "${{Postgres.DATABASE_URL}}",
+      ENVIO_API_TOKEN: "${{settle-revenue-daily.ENVIO_API_TOKEN}}",
+      ETH_RPC: "${{settle-revenue-daily.ETH_RPC}}",
+      SETTLE_REQUIRE_POSTGRES: "1",
+    },
+  });
+
   return project("settlement-cycle-data", {
-    resources: [settleApi, Postgres, settleCron, revenueDaily, ...revenuePrimes, financialReporting, sparkReporting, cashFlowReporting, revenueCatchup, allocationYields, groveReporting, postgresVolume, yieldsWork],
+    resources: [settleApi, Postgres, settleCron, revenueDaily, ...revenuePrimes, financialReporting, sparkReporting, cashFlowReporting, revenueCatchup, allocationYields, groveReporting, skybaseReporting, postgresVolume, yieldsWork],
   });
 });
