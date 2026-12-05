@@ -224,9 +224,20 @@ amounts alone are insufficient. Finite reviewed cross-transaction pairs must be
 explicit. Unexplained shortfalls remain unresolved rather than assumed fees.
 A transfer to an OTC counterparty alone does not prove a yield-bearing loan.
 
-## Grove entity publications
+## Prime entity publications
 
-See [the Grove entity reporting contract](entity/README.md) for frozen cross-statement sources,
+See [the shared entity reporting contract](entity/README.md) for frozen cross-statement sources,
 shared provisional expenses, month-end stock collection, lifetime vault redemption
 cost-basis proof, explicit missing ownership/treasury inputs and recurring replay.
 Use the per-prime perimeter and policy; never reuse Spark opening balances or token terms.
+
+Lifecycle dates are stream-specific: operating costs can precede allocation/AR
+eligibility, and retained treasury balances/AR can outlive an operating wind-down.
+Preserve genuine N/A separately from missing inputs and known zero. A supported
+expense aggregate remains usable when its staff-function split is unsupplied;
+never add the parent and its children twice. External services revenue is separate
+from expenses, intragroup funding and capital raised; where only receipt months
+are supported, disclose that provisional receipt basis rather than invent accrual
+terms. Exact capital proofs must match token, amount, receiver, date and log, and
+fundraising stays in financing/equity. Zero-value token spam remains evidence but
+does not create an unclassified financial flow or missing-coverage penalty.
