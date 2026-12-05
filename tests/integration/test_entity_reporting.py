@@ -51,6 +51,15 @@ def test_frozen_entity_reports_idempotent_prime_scoped_and_immutable(database, m
         ref = store.publish(conn, doc, "test-code")
         assert store.publish(conn, doc, "test-code") == ref
         assert conn.execute("SELECT count(*) FROM reporting_entity_months").fetchone()[0] == 1
+        from settle.revenue.entity.project import annual
+
+        selected = annual(
+            "grove",
+            2026,
+            date(2026, 11, 4),
+            store.year_rows(conn, "grove", 2026, date(2026, 11, 4)),
+            "income",
+        )["selection"]
 
     def forbidden(*args, **kwargs):
         raise AssertionError("HTTP request attempted provider collection")
@@ -60,6 +69,8 @@ def test_frozen_entity_reports_idempotent_prime_scoped_and_immutable(database, m
         with TestClient(create_app(reader=PostgresReader(pool, {}, [], 0))) as client:
             for path in ["cash-flow", "balance-sheet", "statements"]:
                 url = f"/v3/reporting/{path}?prime=grove&year=2026"
+                if path == "statements":
+                    url += "&revision=" + selected
                 r = client.get(url)
                 assert r.status_code == 200, r.text
                 report = r.json()
@@ -69,7 +80,9 @@ def test_frozen_entity_reports_idempotent_prime_scoped_and_immutable(database, m
                     changed = deepcopy(doc)
                     changed["limitations"].append("New reviewed source note")
                     store.publish(conn, changed, "test-code")
-                retained = client.get(url + "&revision=" + report["selection"])
+                retained = client.get(
+                    url if path == "statements" else url + "&revision=" + report["selection"]
+                )
                 assert retained.status_code == 200, retained.text
                 assert retained.json() == report
                 assert client.get(url + "&cutoff=2026-11-05").status_code == 422

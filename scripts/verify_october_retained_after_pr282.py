@@ -150,14 +150,13 @@ def replay(wallet_inputs=None):
     reporting_sources['src/settle/revenue/spark_msc_gross.v1.json'] = '7d07cd0a00bd2796657f4d0504ad9ff25ba430a2c8ba6a1c8b7f882340255bb3'
     reporting_sources['src/settle/revenue/spark_cash_gap_tokens.v1.json'] = 'fc03fb218d7d0ae16f692ba184f1a21d78939acc15daad3c3584852469d35d60'
     # PR299 adds Grove reporting-only APIs, frozen entity publications and guides.
-    # These are not imported by MSC formulas. Keep exact reviewed source pins;
-    # the original source seal, retained October preview and all charges stay fixed.
+    # Exact file hashes preserve the retained MSC source seal.
     reporting_sources.update({
         'src/settle/api/app.py': 'fe171838d520c08f987885a0c3b110f5627bcead71e4877927dc2d622eaf6902',
         'src/settle/api/balance_sheet.py': '031c7270829c84444224ab5127e412b51202c1b0e36bb21ea88ecce2d3279d88',
         'src/settle/api/cash_flow.py': 'c634c65d514a2bb8f60313f3d5d269b6126114a3e902ef830c3c08c5b0eb247a',
         'src/settle/api/entity.py': 'c779129cd4e271b10ed8d53b39ae653b2c0638003c13316dedef339285ab946d',
-        'src/settle/api/financial.py': '6f2b8ace15dd167fe3be1e9b658419aad6744c12ceb14168104a361dff85b4a6',
+        'src/settle/api/financial.py': 'a76204bf303eee3cbae0b46416bca2bb1b412328a8dd32bd91ceffdc0b104da9',
         'src/settle/revenue/ACCOUNTING_RULES.md': '2f709ba0f9fbcadc8b26fd9731d0fcd1dddb6cf00fbbbb6f0d637214378464b5',
         'src/settle/revenue/BALANCE_SHEET_GUIDE.md': '2caad57bef147a35ef23064cc25fa34607d496b5d026e571313f629056c74e39',
         'src/settle/revenue/CASH_FLOW_STATEMENT_GUIDE.md': '6dfd0e54c80e8e253b86663bc69570b579d7f3d34c2c7a814f775d282fcca0c3',

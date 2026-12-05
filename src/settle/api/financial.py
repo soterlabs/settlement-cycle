@@ -89,7 +89,12 @@ def register_financial(app, get_reader, document_response):
                     pass
             if not revision or selected_kind:
                 try:
-                    return document_response(request,entity_report(r,prime,year,cutoff,revision,'income'),max_age=30)
+                    entity = entity_report(r,prime,year,cutoff,revision,'income')
+                    # Publishing the first month of a backfill must not hide
+                    # the already available historical income statement.
+                    ready = all(p['revision'] for p in entity['periods'] if p['state'] != 'future')
+                    if revision or ready:
+                        return document_response(request,entity,max_age=30)
                 except HTTPException as exc:
                     if exc.status_code != 404 or revision:
                         raise
