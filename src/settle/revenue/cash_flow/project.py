@@ -264,5 +264,8 @@ def annual(prime, year, as_of, rows, *, selection=None, review=True):
         for name in ("sky_staking_income_component", "steakhouse_income_component")
     ):
         result["methodology"]["msc_receivable_basis"] = "approved_msc_component"
+    if any(item and 'noncash_savings' in item['document'] for item in chosen):
+        result['noncash_savings'] = {p['key']: item['document'].get('noncash_savings') if item else None
+                                    for p,item in zip(periods,chosen,strict=True)}
     result["report_hash"] = digest(result)
     return result

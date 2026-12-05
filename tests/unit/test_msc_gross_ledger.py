@@ -16,7 +16,7 @@ def proofs():
 
 
 def test_september_has_both_gross_balances_not_their_net(proofs):
-    r = project(date(2026, 9, 30), proofs)
+    r = project(date(2026, 9, 30), proofs, manifest("v1"))
     assert r["status"] == "available"
     assert r["receivable"] == "4218121"
     assert r["payable"] == "11627438"
@@ -24,9 +24,9 @@ def test_september_has_both_gross_balances_not_their_net(proofs):
 
 
 def test_opening_carryover_remains_until_actual_execution(proofs):
-    assert project(date(2026, 1, 31), proofs)["receivable"] == "8459163"
-    assert project(date(2026, 1, 31), proofs)["payable"] == "33626465"
-    r = project(date(2026, 2, 2), proofs)
+    assert project(date(2026, 1, 31), proofs, manifest("v1"))["receivable"] == "8459163"
+    assert project(date(2026, 1, 31), proofs, manifest("v1"))["payable"] == "33626465"
+    r = project(date(2026, 2, 2), proofs, manifest("v1"))
     assert r["receivable"] == "1387824"
     assert not r["rows"][0]["outstanding"]
 
@@ -35,7 +35,7 @@ def test_reconciliation_posts_explain_sheet_differences(proofs):
     from decimal import Decimal as D
 
     for month, expected in [(6, ("9746443", "16923682")), (7, ("4442924", "9465419"))]:
-        r = project(date(2026, month, 30 if month == 6 else 31), proofs)
+        r = project(date(2026, month, 30 if month == 6 else 31), proofs, manifest("v1"))
         assert r["status"] == "available"
         assert (r["receivable"], r["payable"]) == expected
         note = next(x for x in r["rows"] if x["outstanding"])["reconciliation"]
@@ -52,15 +52,15 @@ def test_reconciliation_posts_explain_sheet_differences(proofs):
 
 
 def test_unreviewed_recognition_still_stays_partial(proofs):
-    policy = deepcopy(manifest())
+    policy = deepcopy(manifest("v1"))
     next(r for r in policy["records"] if r["cycle"] == 10)["recognition_review"] = "pending"
     assert project(date(2026, 6, 30), proofs, policy)["status"] == "partial"
 
 
 def test_missing_execution_or_uncovered_period_is_not_zero(proofs):
-    assert project(date(2026, 10, 31), proofs)["status"] == "unavailable"
+    assert project(date(2026, 10, 31), proofs, manifest("v1"))["status"] == "unavailable"
     proofs.pop(next(iter(proofs)))
-    r = project(date(2026, 9, 30), proofs)
+    r = project(date(2026, 9, 30), proofs, manifest("v1"))
     assert r["status"] == "unavailable" and "receivable" not in r
 
 
@@ -68,7 +68,7 @@ def test_missing_execution_or_uncovered_period_is_not_zero(proofs):
     "mutation", ["duplicate", "failed", "date", "recipient", "rate", "wrong_urn"]
 )
 def test_bad_proofs_or_duplicates_rejected(proofs, mutation):
-    policy = deepcopy(manifest())
+    policy = deepcopy(manifest("v1"))
     tx = policy["records"][-1]["execution_tx"]
     proof = proofs[tx]
     if mutation == "duplicate":
@@ -93,7 +93,7 @@ def test_bad_proofs_or_duplicates_rejected(proofs, mutation):
 
 def test_stored_totals_are_recomputed(proofs):
     day = date(2026, 9, 30)
-    doc = dict(cutoff=str(day), policy=manifest(), proofs=proofs, result=project(day, proofs))
+    doc = dict(cutoff=str(day), policy=manifest("v1"), proofs=proofs, result=project(day, proofs, manifest("v1")))
     validate(doc)
     doc["result"]["payable"] = "0"
     with pytest.raises(ValueError):

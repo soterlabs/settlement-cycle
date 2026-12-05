@@ -64,6 +64,9 @@ def monthly(statement, period, source):
         rows[contributor["id"]] = dict(
             id=contributor["id"], parent="expenses.compensation", values={}
         )
+    launch = next((r for r in statement['lines'] if r['id'] == 'expenses.launch_liquidity'), None)
+    if launch:
+        rows[launch['id']] = dict(id=launch['id'], parent='expenses.other', values={})
     memo = {}
 
     def build(key):
@@ -79,6 +82,8 @@ def monthly(statement, period, source):
             cell = metric(reason="monthly_expense_after_selected_cutoff")
         elif children:
             cell = combine([(k, 1, build(k)) for k in children])
+        elif launch and key == launch['id']:
+            cell = deepcopy(launch['values'][month])
         elif contributor and key == contributor["id"]:
             cell = deepcopy(contributor["values"][month])
         else:

@@ -742,6 +742,11 @@ def collect(cutoff, *, candidates=None, progress=None, include_entity_controls=F
         from .balance_sheet_accounting import collect as collect_accounting
 
         doc["accounting"] = collect_accounting(reader, prime, doc, cutoff)
+        from .spark_opening_equity import POLICY as opening_equity
+        from .spark_bridge_stocks import collect as collect_bridges
+        doc["opening_equity"] = opening_equity
+        doc["bridge_stocks"] = collect_bridges(cutoff, doc["pins"])
+        errors["bridge_transit_coverage"] = doc["bridge_stocks"]["scope"]
         from .msc_gross_ledger import collect as collect_msc
 
         doc["msc_ledger"] = collect_msc(cutoff, rpc)
