@@ -21,7 +21,8 @@ def rows(base, cutoff, config, sources):
     raw = sources.get(month)
     if raw and (
         raw["prime_id"] != "osero"
-        or raw["period"] != {**raw["period"], "start": month + "-01", "end": str(cutoff)}
+        or raw["period"].get("start") != month + "-01"
+        or raw["period"].get("end") != str(cutoff)
     ):
         raise ValueError("Osero income source period differs")
 
@@ -163,6 +164,8 @@ def services_source(source, config):
     ):
         raise ValueError("Services income source scope differs")
     through = date.fromisoformat(source["through"])
+    if through.year != 2026 or through >= datetime.now(UTC).date():
+        raise ValueError("Services source must cover completed 2026 dates")
     totals = {f"2026-{m:02}": Decimal(0) for m in range(1, 13)}
     if set(source["values"]) != set(totals):
         raise ValueError("Services source calendar differs")

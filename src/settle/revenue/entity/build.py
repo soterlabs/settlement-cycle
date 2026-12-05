@@ -249,6 +249,10 @@ def cash_rows(evidence, income, config, payments):
                     )
                     and value == Decimal(payment.get("Amount") or payment["USDS"])
                 ):
+                    if payment.get(
+                        "reporting_classification"
+                    ) == "external_capital" and not config.get("external_capital"):
+                        raise ValueError("External capital lacks a configured financing row")
                     line = (
                         "external-capital"
                         if payment.get("reporting_classification") == "external_capital"

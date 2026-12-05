@@ -60,6 +60,11 @@ def validate_metric(cell):
         or (status in {"future", "unavailable"} and vals != [None, None])
     ):
         raise ValueError("Entity amount/coverage mismatch")
+    if cell.get("applicability") not in (None, "not_applicable") or (
+        cell.get("applicability") == "not_applicable"
+        and (status != "unavailable" or vals != [None, None])
+    ):
+        raise ValueError("Invalid inactive entity metric")
     if cell.get("quality") not in {"supported", "estimate"}:
         raise ValueError("Entity quality missing")
 

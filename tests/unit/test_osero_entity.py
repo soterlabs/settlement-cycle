@@ -120,3 +120,26 @@ def test_retained_native_result_cannot_cross_periods():
             expenses("osero"),
             {"2026-10": raw(end="2026-10-30")},
         )
+
+
+def test_fundraise_is_never_silently_lost_when_financing_capability_is_missing():
+    c = config()
+    e = event(1, OTHER, OWNER, 15)
+    r = {
+        "Tx hash": e["tx_hash"],
+        "Log index": "1",
+        "Receiving wallet": OWNER,
+        "USDS": "15",
+        "Kind": "other",
+        "reporting_classification": "external_capital",
+    }
+    with pytest.raises(ValueError, match="financing row"):
+        cash_rows(evidence(c, [e]), income(), c, {"records": [r]})
+
+
+def test_services_future_coverage_does_not_certify_future_zeros():
+    c = load("osero")
+    source = deepcopy(c["services_income"])
+    source["through"] = "2099-12-31"
+    with pytest.raises(ValueError, match="completed"):
+        services_source(source, c)
