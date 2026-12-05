@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 
-from .project import combine, inactive, known
+from .project import amount, combine, inactive, known
 
 
 def rows(base, cutoff, config):
@@ -24,7 +24,7 @@ def rows(base, cutoff, config):
         definitions.append(("demand.gar", "Governance accessibility rewards (GAR)"))
     if monthly and not gar_active:
         gar = monthly["metrics"].get("demand.gar", {})
-        if gar.get("value") not in (None, "0", "0.00"):
+        if amount(gar) not in (None, 0):
             raise ValueError("Published GAR conflicts with its retired eligibility")
     for key, label in definitions:
         cell = deepcopy(
@@ -38,6 +38,13 @@ def rows(base, cutoff, config):
                 source_refs=[monthly["revision_id"]],
                 period_start=month + "-01",
                 period_end=monthly["cutoff"],
+            )
+        inactive_from = config.get("lifecycle", {}).get("distribution_rewards_inactive_from")
+        if key == "demand.distribution_rewards" and inactive_from and month >= inactive_from:
+            if amount(cell) not in (None, 0):
+                raise ValueError("Published DR conflicts with its retired eligibility")
+            cell = inactive(
+                "Distribution rewards ended; treasury agent-rate runoff remains separate"
             )
         if key == "demand.gar" and not gar_active:
             cell = inactive("GAR ended before this service month under config/skybase.yaml")

@@ -92,7 +92,16 @@ def income_rows(base, cutoff, config, expense):
             if cutoff != last:
                 cell = known(reason="Only full-month expense schedule supplied", quality="estimate")
             elif children:
-                cell = combine([value(k) for k in children])
+                children_cells = [value(k) for k in children]
+                supplied = r["values"].get(month)
+                # A supported parent with unsupplied splits is one expense,
+                # not zero and not an additional amount beside its children.
+                cell = (
+                    known(supplied, quality="estimate", refs=[source_ref])
+                    if supplied is not None
+                    and any(c["status"] != "available" for c in children_cells)
+                    else combine(children_cells)
+                )
             else:
                 cell = known(
                     r["values"].get(month),
@@ -162,7 +171,10 @@ def cash_rows(evidence, income, config, payments):
     from ..cash_flow.accuracy import principal_splits
 
     splits, basis_failures = principal_splits(evidence.get("accuracy"), capture, evidence)
-    missing = sorted(ch for ch, s in evidence["chains"].items() if s["status"] == "unavailable")
+    missing = sorted(
+        set(config.get("unconfigured_cash_scopes", []))
+        | {ch for ch, s in evidence["chains"].items() if s["status"] == "unavailable"}
+    )
     partial = sorted(ch for ch, s in evidence["chains"].items() if s["status"] == "partial")
     opening = []
     closing = []
@@ -206,6 +218,7 @@ def cash_rows(evidence, income, config, payments):
             sender = "0x" + event["topic1"][-40:]
             recipient = "0x" + event["topic2"][-40:]
             token = config["tokens"][ch][event["address"]]
+            payment = None
             inside_from = sender in wallets
             inside_to = recipient in wallets
             if inside_from == inside_to:
@@ -278,8 +291,12 @@ def cash_rows(evidence, income, config, payments):
                     **{"from": sender, "to": recipient},
                     line_id=line,
                     amount_usd=str(value),
-                    quality="estimate" if line == "expenses-paid" else "supported",
-                    reason="Historical settlement payment matched exactly"
+                    quality="estimate"
+                    if line == "expenses-paid"
+                    else (payment or {}).get("quality", "supported"),
+                    reason=(payment or {}).get(
+                        "Source", "Historical settlement payment matched exactly"
+                    )
                     if line == "sky-demand-receipts"
                     else "Unresolved external cash purpose/principal split"
                     if line == "unclassified"

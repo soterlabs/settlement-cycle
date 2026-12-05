@@ -233,6 +233,19 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/skybase-payments.json': '560ae9dee4d7a6465af94c4b9eb4196f8493801ab08216ffd071458411e7fb53',
         'src/settle/revenue/entity/skybase.json': '764ba8f417c0ee7c671ff06f655afa9749c36b5d82756c1ee8ab1d1c7f5f7c88',
     })
+    # Keel reporting-only onboarding; MSC inputs and outputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/entity/README.md': '1d4915ae3022abafece358eb2a0c37696d8a69908270af471fe7d4c9364f1dfd',
+        'src/settle/revenue/entity/build.py': 'b2bb41b8e1eab4c26064b0756fe9778cc367b3af2f9181a404fb698beea5d276',
+        'src/settle/revenue/entity/config.py': '4308fdfb1082ce09260518f359efe67dc69987b2007e2a78e8c47ee68f441e9e',
+        'src/settle/revenue/entity/demand.py': 'ee14609bdb62e02ed44f21cf77e6570b2120b8ac3d414b62b3a1f1be90ee5581',
+        'src/settle/revenue/entity/keel-expenses-2026.v1.json': '0f3bc32ea461749a2895be3879a6e4d15f14b6d541342790eb5ad1c518068e4a',
+        'src/settle/revenue/entity/keel-genesis-receipt.v1.json': 'f09c8162fa134286eea80125eac3a5b2382644a15b7bfe1d30117250bdbd8bc9',
+        'src/settle/revenue/entity/keel-monthly-income-2026.v1.json': '7106551447c27a3b36f5a764f3a7a73ce14fe23baae2344250c4bb22204bf08c',
+        'src/settle/revenue/entity/keel-payments.json': '2348959da16edf324ed532e12823fd6c184b6f8b2a6ada32f4ed2965b37c590d',
+        'src/settle/revenue/entity/keel.json': '65dce2916415c962ad5c4881ad661122711055e1c628709b26a3151e61edafe5',
+        'src/settle/revenue/entity/project.py': '84a27c8cc2f9bab3571ccf4c050dcbbd07ca00756c64e0cb6c536117ee670772',
+    })
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)

@@ -1,0 +1,34 @@
+{
+  "schema_version": "entity-capital-receipts.v1",
+  "prime": "keel",
+  "chain": "ethereum",
+  "chain_id": 1,
+  "opening_capital_complete": false,
+  "receipts": [
+    {
+      "transactionHash": "0xbebdd875ef02efe938554d4ea04b5822db0d69bef95c789c27b84b5206b404eb",
+      "status": "0x1",
+      "block": {
+        "hash": "0x244b4e44d99fc18885bc3b3c8fe1baca8ae2dc3509ffa30e457dbcd67b953ffe",
+        "number": "0x17a00bc",
+        "timestamp": "0x69cadc7b"
+      },
+      "log": {
+        "address": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x000000000000000000000000355cd90ecb1b409fdf8b64c4473c3b858da2c310"
+        ],
+        "data": "0x000000000000000000000000000000000000000000084595161401484a000000",
+        "blockHash": "0x244b4e44d99fc18885bc3b3c8fe1baca8ae2dc3509ffa30e457dbcd67b953ffe",
+        "blockNumber": "0x17a00bc",
+        "blockTimestamp": "0x69cadc7b",
+        "transactionHash": "0xbebdd875ef02efe938554d4ea04b5822db0d69bef95c789c27b84b5206b404eb",
+        "transactionIndex": "0x0",
+        "logIndex": "0x30",
+        "removed": false
+      }
+    }
+  ]
+}

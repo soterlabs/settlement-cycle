@@ -239,8 +239,24 @@ export default defineRailway(() => {
       SETTLE_REQUIRE_POSTGRES: "1",
     },
   });
+  const keelReporting = service("settle-reporting-keel", {
+    source: settlementCycle,
+    replicas: { "us-west2": 1 },
+    build,
+    deploy: {
+      startCommand: "python -m settle.revenue.entity.job --prime keel",
+      cronSchedule: "40 * * * *",
+      restartPolicyType: "NEVER",
+    },
+    env: {
+      DATABASE_URL: "${{Postgres.DATABASE_URL}}",
+      ENVIO_API_TOKEN: "${{settle-revenue-daily.ENVIO_API_TOKEN}}",
+      ETH_RPC: "${{settle-revenue-daily.ETH_RPC}}",
+      SETTLE_REQUIRE_POSTGRES: "1",
+    },
+  });
 
   return project("settlement-cycle-data", {
-    resources: [settleApi, Postgres, settleCron, revenueDaily, ...revenuePrimes, financialReporting, sparkReporting, cashFlowReporting, revenueCatchup, allocationYields, groveReporting, skybaseReporting, postgresVolume, yieldsWork],
+    resources: [settleApi, Postgres, settleCron, revenueDaily, ...revenuePrimes, financialReporting, sparkReporting, cashFlowReporting, revenueCatchup, allocationYields, groveReporting, skybaseReporting, keelReporting, postgresVolume, yieldsWork],
   });
 });
