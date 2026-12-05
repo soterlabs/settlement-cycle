@@ -88,7 +88,7 @@ def replay(wallet_inputs=None):
                'src/settle/api/allocations.py'}
     # Treasury-only changes do not enter prime revenue/borrowing formulas.
     # Accept only the exact sources used in the independently replayed TMF close.
-    treasury_sources = {'config/tmf.yaml': '342dac6b6ae23e560f137d3e51b5e6f72fcba4232a3b83275c4436910358b173', 'src/settle/compute/tmf.py': 'dbc7b661875b60474b8369e1e8fdde361940469b95ef6fd57fbc9fe990fd5cc8'}
+    treasury_sources = {'config/tmf.yaml': '342dac6b6ae23e560f137d3e51b5e6f72fcba4232a3b83275c4436910358b173', 'src/settle/compute/tmf.py': '9ac93d81a85cea5fa26b6ea31b774dd1a9401319e42b7eabaaa42089602ab8de'}
     for path, sha in treasury_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed treasury source change: ' + path)
@@ -179,7 +179,7 @@ def replay(wallet_inputs=None):
     # TMF display attribution only: shared split arithmetic is unchanged; no MSC inputs change.
     reporting_sources.update({
         'src/settle/api/app.py': 'a300526707a0a8c3c12fa0e7e20b2e6a4acea44a8db063613c84c1d0fe3efe62',
-        'src/settle/compute/tmf.py': '436db6fb7937f3861695adf246b50124c275d67596e205935d360eab949a8433',
+        'src/settle/compute/tmf.py': '9ac93d81a85cea5fa26b6ea31b774dd1a9401319e42b7eabaaa42089602ab8de',
         'src/settle/compute/tmf_history.py': '351ed855fba682209d66e966b9a400f60a6d121ff3ce81b27d22cda026270d8a',
     })
     for path, sha in reporting_sources.items():

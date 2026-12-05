@@ -323,7 +323,7 @@ def split_buyback(amount: Decimal, buy_share: Decimal, burn_share: Decimal) -> t
             "(see docs/tmf/README.md, open question 1) instead of re-attributing with "
             "today's shares"
         )
-    to_burn = amount * (burn_share / buy_share)
+    to_burn = amount * burn_share / buy_share
     return amount - to_burn, to_burn
 
 
