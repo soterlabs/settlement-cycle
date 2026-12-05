@@ -312,5 +312,8 @@ def annual(prime, year, as_of, rows, kind, selection=None):
             result["totals_through"] = totals_through
         for p in periods:
             p["financial_revision"] = p["revision"]
+    models = {item["document"].get("business_model") for item in chosen if item}
+    if models == {"demand_only"}:
+        result["business_model"] = "demand_only"
     result["report_hash"] = digest(result)
     return result

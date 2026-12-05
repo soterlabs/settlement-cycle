@@ -1,0 +1,108 @@
+{
+  "source": "soterlabs/msc-dashboard/data/prime/payments.csv; supplied workbook Skybase/Sources",
+  "records": [
+    {
+      "Cast date": "2026-06-22",
+      "USDS": "1806616",
+      "Kind": "settlement cycle",
+      "Settles accrual": "2026-05",
+      "Receiving wallet": "0x08978E3700859E476201c1D7438B3427e3C81140",
+      "Tx hash": "0xa2bffc99b76e5a2e2733ac1f5c350c1d7590e5ae74862fad58b2816b7ab8fba6",
+      "Log index": "212",
+      "Reference": "",
+      "Source": "spell"
+    },
+    {
+      "Cast date": "2026-05-11",
+      "USDS": "201469",
+      "Kind": "settlement cycle",
+      "Settles accrual": "2026-04",
+      "Receiving wallet": "0x08978E3700859E476201c1D7438B3427e3C81140",
+      "Tx hash": "0xb03f728b109246f53d8fbc88c6a35584b8df9e2f0281dfca6e6d401adb7230d6",
+      "Log index": "636",
+      "Reference": "",
+      "Source": "spell"
+    },
+    {
+      "Cast date": "2026-04-27",
+      "USDS": "225299",
+      "Kind": "settlement cycle",
+      "Settles accrual": "2026-03",
+      "Receiving wallet": "0x08978E3700859E476201c1D7438B3427e3C81140",
+      "Tx hash": "0xa02c0c6809d65b0f6b1f32c4dd6aa974052b798f02e0fbbb1d3e4d39e98cd5db",
+      "Log index": "472",
+      "Reference": "",
+      "Source": "spell"
+    },
+    {
+      "Cast date": "2026-03-30",
+      "USDS": "203134",
+      "Kind": "settlement cycle",
+      "Settles accrual": "2026-02",
+      "Receiving wallet": "0x08978E3700859E476201c1D7438B3427e3C81140",
+      "Tx hash": "0xbebdd875ef02efe938554d4ea04b5822db0d69bef95c789c27b84b5206b404eb",
+      "Log index": "125",
+      "Reference": "",
+      "Source": "spell"
+    },
+    {
+      "Cast date": "2026-03-04",
+      "USDS": "1680846.40",
+      "Kind": "other",
+      "Settles accrual": "",
+      "Receiving wallet": "0x58b945c8ce34bd8cea3fc0437626f9f87d58a621",
+      "Tx hash": "0xfdcf740aa83b602b6c67184e9a220787d3104784faa5134ab42f45428353a1ba",
+      "Log index": "657",
+      "Reference": "",
+      "Source": "transfer",
+      "reporting_classification": "operating_receipt"
+    },
+    {
+      "Cast date": "2026-02-24",
+      "USDS": "1",
+      "Kind": "other",
+      "Settles accrual": "",
+      "Receiving wallet": "0x58b945c8ce34bd8cea3fc0437626f9f87d58a621",
+      "Tx hash": "0x0021a20506d5b6a91af9ff47662c2d4c767ff3aa63a35e6f45859dfc362ee9da",
+      "Log index": "529",
+      "Reference": "",
+      "Source": "transfer"
+    },
+    {
+      "Cast date": "2026-02-02",
+      "USDS": "10000000",
+      "Kind": "other",
+      "Settles accrual": "",
+      "Receiving wallet": "0x08978e3700859e476201c1d7438b3427e3c81140",
+      "Tx hash": "0xe5a95157c05e43539f52a9631c07256354c7a8c01471ad055efdf2efdbda75c6",
+      "Log index": "172",
+      "Reference": "docs/skybase/README.md",
+      "Source": "retained Ethereum receipt",
+      "reporting_classification": "contributed_capital"
+    },
+    {
+      "Cast date": "2026-09-18",
+      "USDS": "157453",
+      "Kind": "other",
+      "Settles accrual": "",
+      "Receiving wallet": "0x08978e3700859e476201c1d7438b3427e3c81140",
+      "Tx hash": "0xcdc62b9e4ed87abaeed0df40aa25fce80172d316d270813bef8eecdadf1e5c60",
+      "Log index": "305",
+      "Reference": "prime_expenses.xlsx Sources tab: Skybase treasury revenue receipts",
+      "Source": "retained Ethereum transfer and supplied workbook",
+      "reporting_classification": "operating_receipt"
+    },
+    {
+      "Cast date": "2026-10-14",
+      "USDS": "146359",
+      "Kind": "other",
+      "Settles accrual": "",
+      "Receiving wallet": "0x08978e3700859e476201c1d7438b3427e3c81140",
+      "Tx hash": "0xe78bc3a32d94d316d3c208f598f7d86a25565cbf72fae3bd88505e126dfe354b",
+      "Log index": "203",
+      "Reference": "prime_expenses.xlsx Sources tab: Skybase treasury revenue receipts",
+      "Source": "retained Ethereum transfer and supplied workbook",
+      "reporting_classification": "operating_receipt"
+    }
+  ]
+}

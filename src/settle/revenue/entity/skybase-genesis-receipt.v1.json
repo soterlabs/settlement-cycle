@@ -1,0 +1,35 @@
+{
+  "schema_version": "entity-capital-receipts.v1",
+  "prime": "skybase",
+  "chain": "ethereum",
+  "chain_id": 1,
+  "opening_capital_complete": false,
+  "source": "config/skybase.yaml; docs/skybase/README.md initial treasury funding",
+  "receipts": [
+    {
+      "transactionHash": "0xe5a95157c05e43539f52a9631c07256354c7a8c01471ad055efdf2efdbda75c6",
+      "status": "0x1",
+      "block": {
+        "number": "0x173d9e0",
+        "hash": "0x5258bcb87207a4e4d8a2dd6d6ceeba2ba22d77b099fe4b87cebad0ff246d3362",
+        "timestamp": "0x6980ae03"
+      },
+      "log": {
+        "address": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x00000000000000000000000008978e3700859e476201c1d7438b3427e3c81140"
+        ],
+        "data": "0x000000000000000000000000000000000000000000084595161401484a000000",
+        "blockHash": "0x5258bcb87207a4e4d8a2dd6d6ceeba2ba22d77b099fe4b87cebad0ff246d3362",
+        "blockNumber": "0x173d9e0",
+        "blockTimestamp": "0x6980ae03",
+        "transactionHash": "0xe5a95157c05e43539f52a9631c07256354c7a8c01471ad055efdf2efdbda75c6",
+        "transactionIndex": "0xe",
+        "logIndex": "0xac",
+        "removed": false
+      }
+    }
+  ]
+}

@@ -133,6 +133,10 @@ def refresh(conn, prime, cutoff, code, cache_dir, progress=None, evidence=None, 
     return revision, document
 
 
+def latest_eligible_cutoff(today=None):
+    return min((today or datetime.now(UTC).date()) - timedelta(days=1), date(2026, 12, 31))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--prime", required=True, choices=SUPPORTED)
@@ -141,7 +145,7 @@ def main():
         "--to",
         dest="end",
         type=date.fromisoformat,
-        default=datetime.now(UTC).date() - timedelta(days=1),
+        default=latest_eligible_cutoff(),
     )
     p.add_argument("--env-file")
     p.add_argument("--output-dir")
@@ -169,7 +173,8 @@ def main():
         if not conn.execute(
             "SELECT pg_try_advisory_lock(hashtext(%s))", ("entity-reporting:" + a.prime,)
         ).fetchone()[0]:
-            raise SystemExit("Entity reporting publisher already running")
+            print(json.dumps(dict(prime=a.prime, status="already_running")), flush=True)
+            return
         for cutoff in month_dates(start, a.end):
             try:
                 if not a.dry_run:

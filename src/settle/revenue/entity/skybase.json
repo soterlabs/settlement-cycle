@@ -1,0 +1,139 @@
+{
+  "schema_version": "entity-perimeter.v1",
+  "year": 2026,
+  "active_until": null,
+  "savings": [],
+  "routing_contracts": {
+    "ethereum": [
+      "0x3225737a9bbb6473cb4a45b7244aca2befdb276a",
+      "0xf6e72db5454dd049d0788e411b06cfaf16853042",
+      "0x37305b1cd40574e4c5ce33f8e8306be057fd7341",
+      "0xa188eec8f81263234da3622a406892f3d630f98c",
+      "0x0000000000000000000000000000000000000000"
+    ]
+  },
+  "prime": "skybase",
+  "policy": "skybase-entity.events.v1",
+  "active_from": "2026-01-01",
+  "business_model": "demand_only",
+  "expense_snapshot": "skybase-expenses-2026.v1.json",
+  "monthly_income_snapshot": "skybase-monthly-income-2026.v1.json",
+  "wallets": {
+    "ethereum": {
+      "0x08978e3700859e476201c1d7438b3427e3c81140": {
+        "role": "wallet",
+        "label": "Skybase SubProxy; config/skybase.yaml"
+      },
+      "0x58b945c8ce34bd8cea3fc0437626f9f87d58a621": {
+        "role": "wallet",
+        "label": "Skybase Foundation; supplied workbook Sources and exact DR true-up receipt"
+      },
+      "0x32675687746bcea0f0e37106f1bd8048bdc2f916": {
+        "role": "wallet",
+        "label": "Skybase DevCo; supplied workbook Sources and exact Foundation remittances"
+      }
+    }
+  },
+  "tokens": {
+    "ethereum": {
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": {
+        "symbol": "USDC",
+        "decimals": 6,
+        "cash": true
+      },
+      "0xdc035d45d973e3ec169d2276ddab16f1e407384f": {
+        "symbol": "USDS",
+        "decimals": 18,
+        "cash": true
+      },
+      "0x6b175474e89094c44da98b954eedeac495271d0f": {
+        "symbol": "DAI",
+        "decimals": 18,
+        "cash": true
+      },
+      "0xdac17f958d2ee523a2206206994597c13d831ec7": {
+        "symbol": "USDT",
+        "decimals": 6,
+        "cash": true
+      }
+    }
+  },
+  "cash_venue_ids": [],
+  "noncash_venues": [],
+  "ownership_pending": [],
+  "investment_contracts": {},
+  "borrowing_buffers": {},
+  "scope_allocation_fee_proofs": true,
+  "limitations": [
+    "Controlled onchain operating wallets only; fiat/exchange balances, native gas and complete opening equity/payables remain unsourced",
+    "The March DR true-up includes 2024-2025 and January 2026; its service-month split is not supplied and it is not added as March income",
+    "2026 SubProxy/Foundation sUSDS history through December 4 has no transfers or opening/closing shares; there is no allocation business",
+    "Operating remittance purpose is provisional and bounded by the supplied November 2 audit; later/unidentified transfers remain unclassified"
+  ],
+  "sources": [
+    "config/skybase.yaml",
+    "docs/skybase/README.md",
+    "prime_expenses.xlsx:Skybase!J4:U27; Sources tab",
+    "soterlabs/settlement-reports monthly summary.md"
+  ],
+  "capital_receipts": "skybase-genesis-receipt.v1.json",
+  "expense_counterparties": {
+    "ethereum": {
+      "0x0510b1a8b756836e0563358737d445aa8589cfe7": {
+        "through": "2026-11-02",
+        "source": "Supplied workbook Sources: positive operating-wallet disbursements, excluding internal transfers and protocol converters",
+        "quality": "estimate"
+      },
+      "0x0d24b285605ec20326ff016c57c6a7f3f439582f": {
+        "through": "2026-11-02",
+        "source": "Supplied workbook Sources: positive operating-wallet disbursements, excluding internal transfers and protocol converters",
+        "quality": "estimate"
+      },
+      "0x1cf91fa46fab6b71ff98e7857d35bc8ad553b540": {
+        "through": "2026-11-02",
+        "source": "Supplied workbook Sources: positive operating-wallet disbursements, excluding internal transfers and protocol converters",
+        "quality": "estimate"
+      },
+      "0x22c1dda5e5be4c213fe8f7b9905409a05a1bfc52": {
+        "through": "2026-11-02",
+        "source": "Supplied workbook Sources: positive operating-wallet disbursements, excluding internal transfers and protocol converters",
+        "quality": "estimate"
+      },
+      "0x2fa0b0c734f9e79d31294ed4f8e77f6dc1b840d3": {
+        "through": "2026-11-02",
+        "source": "Supplied workbook Sources: positive operating-wallet disbursements, excluding internal transfers and protocol converters",
+        "quality": "estimate"
+      },
+      "0x4820dde76e8e62bb7adbcbb0b407cd495c81ae8c": {
+        "through": "2026-11-02",
+        "source": "Supplied workbook Sources: positive operating-wallet disbursements, excluding internal transfers and protocol converters",
+        "quality": "estimate"
+      },
+      "0x5079ab67891a5910f7c1b2f9f470932b02696e6e": {
+        "through": "2026-11-02",
+        "source": "Supplied workbook Sources: positive operating-wallet disbursements, excluding internal transfers and protocol converters",
+        "quality": "estimate"
+      },
+      "0x585d81088d702cfceafe776c6f6a856333b02dcc": {
+        "through": "2026-11-02",
+        "source": "Supplied workbook Sources: positive operating-wallet disbursements, excluding internal transfers and protocol converters",
+        "quality": "estimate"
+      },
+      "0xad71ed342cc30910e2dc7044c3905f537ae757ad": {
+        "through": "2026-11-02",
+        "source": "Supplied workbook Sources: positive operating-wallet disbursements, excluding internal transfers and protocol converters",
+        "quality": "estimate"
+      },
+      "0xb141a798b10061c17ac5946f59d51f2f7c33f18c": {
+        "through": "2026-11-02",
+        "source": "Supplied workbook Sources: positive operating-wallet disbursements, excluding internal transfers and protocol converters",
+        "quality": "estimate"
+      },
+      "0xc71cc8731286abd97e5c90bb69c9c02c5bdc8ea0": {
+        "through": "2026-11-02",
+        "source": "Supplied workbook Sources: positive operating-wallet disbursements, excluding internal transfers and protocol converters",
+        "quality": "estimate"
+      }
+    }
+  }
+}

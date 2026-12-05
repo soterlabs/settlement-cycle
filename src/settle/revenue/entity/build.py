@@ -56,6 +56,10 @@ def income_rows(base, cutoff, config, expense):
                 or ("subtotal" if r["id"].startswith("statement.") else "leaf"),
             )
         )
+    if config.get("business_model") == "demand_only":
+        from .demand import rows as demand_rows
+
+        rows = demand_rows(base, cutoff, config)
     import hashlib
 
     source_ref = (
@@ -229,6 +233,7 @@ def cash_rows(evidence, income, config, payments):
                         if payment.get("reporting_classification") == "contributed_capital"
                         else "sky-demand-receipts"
                         if payment["Kind"] == "settlement cycle"
+                        or payment.get("reporting_classification") == "operating_receipt"
                         else "unclassified"
                     )
                 elif (sender if inside_to else recipient) in config.get(
@@ -246,6 +251,13 @@ def cash_rows(evidence, income, config, payments):
                     # Supplied underlying is invested capital. An incoming
                     # redemption still needs its principal/interest split.
                     line = "allocation-changes"
+                elif (
+                    not inside_to
+                    and recipient in config.get("expense_counterparties", {}).get(ch, {})
+                    and datetime.fromtimestamp(event["timestamp"], UTC).date().isoformat()
+                    <= config["expense_counterparties"][ch][recipient]["through"]
+                ):
+                    line = "expenses-paid"
                 else:
                     line = "unclassified"
             identity = f"{ch}:{event['tx_hash']}:{event['log_index']}"
@@ -266,7 +278,7 @@ def cash_rows(evidence, income, config, payments):
                     **{"from": sender, "to": recipient},
                     line_id=line,
                     amount_usd=str(value),
-                    quality="supported",
+                    quality="estimate" if line == "expenses-paid" else "supported",
                     reason="Historical settlement payment matched exactly"
                     if line == "sky-demand-receipts"
                     else "Unresolved external cash purpose/principal split"
@@ -360,6 +372,9 @@ def cash_rows(evidence, income, config, payments):
             value,
             complete=transfer_complete and not unknown,
             recognition="receipt",
+            quality="estimate"
+            if any(e["quality"] == "estimate" for e in events if e["line_id"] == key)
+            else "supported",
             reason="Unclassified external flows or missing chains remain",
             refs=[e["id"] for e in events if e["line_id"] == key],
         )
@@ -500,6 +515,12 @@ def cash_rows(evidence, income, config, payments):
         event_count=len(events),
         cash_registry_hash=digest(config["tokens"]),
     )
+    if config.get("business_model") == "demand_only":
+        rows = [r for r in rows if r["id"] not in {"allocation-changes", "investments"}]
+        next(r for r in rows if r["id"] == "net-investing").pop("components", None)
+        next(r for r in rows if r["id"] == "sky-demand-receipts")["label"] = (
+            "Sky demand-side receipts"
+        )
     return rows, events, coverage
 
 
@@ -605,11 +626,22 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
             depth=1,
         )
     )
+    if config.get("business_model") == "demand_only":
+        if investments:
+            raise ValueError("Demand-only entity unexpectedly has investment assets")
+        rows = [r for r in rows if r["id"] != "assets.allocations"]
     subtotal(
         rows,
         "assets.total",
         "Total assets",
-        [(k, 1) for k in ["assets.cash", "assets.allocations", "assets.other"]],
+        [
+            (k, 1)
+            for k in (
+                ["assets.cash", "assets.other"]
+                if config.get("business_model") == "demand_only"
+                else ["assets.cash", "assets.allocations", "assets.other"]
+            )
+        ],
         aggregation="last",
         kind="total",
     )
@@ -708,6 +740,9 @@ def build(cutoff, config, base, raw, evidence, expense, debt, *, stocks=None, ca
     )
     income_period = next((p for p in base.get("periods", []) if p["key"] == str(cutoff)[:7]), {})
     income_cutoff = income_period.get("actual_cutoff")
+    monthly = config.get("monthly_income", {}).get(str(cutoff)[:7])
+    if monthly and monthly["cutoff"] <= str(cutoff):
+        income_cutoff = monthly["cutoff"]
     if income_cutoff is None:
         dated = [
             c.get("period_end")
@@ -740,4 +775,8 @@ def build(cutoff, config, base, raw, evidence, expense, debt, *, stocks=None, ca
         ),
         limitations=config["limitations"],
     )
+    if config.get("business_model"):
+        result["business_model"] = config["business_model"]
+    if config.get("monthly_income_revision"):
+        result["sources"]["monthly_income_revision"] = config["monthly_income_revision"]
     return validate_month(result)

@@ -219,6 +219,20 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/grove.json': '9dbd5d8c2f6a5a05648bf19cb6492afad8234d53e56dfe894b8a2f4fa2b8364b',
         'src/settle/revenue/entity/job.py': 'a5a3b641b262fe44a21a58df8d769066b79547ba48fb97cc39e25fd3b57e73b5',
     })
+    # Skybase reporting-only onboarding; existing MSC inputs and outputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/entity/README.md': '56f9d4c662da42bea6ae8fa0e82cafe02fb60899c7507fdd9f88f1264ede7800',
+        'src/settle/revenue/entity/build.py': '00364b6b8d9066704602f9ee61ff345dca5c7430af3e95dd1832897dc965d7f6',
+        'src/settle/revenue/entity/config.py': '85939f9398d51276f1c84a9dcb15bbf71936366d8de7ee094dd7f90cfe9634ef',
+        'src/settle/revenue/entity/demand.py': 'fbb216e0818771df0e63fb67083be0d20341d5c89e60135f319f9f734385a745',
+        'src/settle/revenue/entity/job.py': 'eeb6fdaf08ea66b59b36308b4d31011e1e13995dc957045a751fcd31224f40b2',
+        'src/settle/revenue/entity/project.py': '6c8e408dd36bbacef5429864a0cb9b78438ec8b0ebf1d1553ba6cdcd55212ae8',
+        'src/settle/revenue/entity/skybase-expenses-2026.v1.json': '6776d6cdbeabf5b969e6ab4c1fd924764d9ccd8b9f3212a35c351e34885cf413',
+        'src/settle/revenue/entity/skybase-genesis-receipt.v1.json': 'f954070db18328f99dc6eeb5ddf1afbcaaf2f725c1919bcf230292277c477ab2',
+        'src/settle/revenue/entity/skybase-monthly-income-2026.v1.json': '45b18e33a41984e7113cffc1712924869533e841ae0a61f280395004e5226144',
+        'src/settle/revenue/entity/skybase-payments.json': '560ae9dee4d7a6465af94c4b9eb4196f8493801ab08216ffd071458411e7fb53',
+        'src/settle/revenue/entity/skybase.json': '764ba8f417c0ee7c671ff06f655afa9749c36b5d82756c1ee8ab1d1c7f5f7c88',
+    })
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)
