@@ -99,7 +99,7 @@ def test_history_document_is_the_dataset_contract_with_etag(client):
     assert doc["totals"]["sky_burn_engine"] == 2860943.76           # after the cast
     assert doc["totals"]["sky_burn_supply_correction"] == 426292860.23   # before it
     assert doc["totals"]["sky_burn_protocol"] == 429153803.99
-    assert doc["schema_version"] == "1.2.0"
+    assert doc["schema_version"] == "1.3.0"
     assert doc["run"]["run_id"] == 7
     assert r.headers["Cache-Control"] == "public, max-age=300"
     etag = r.headers["ETag"]
@@ -380,3 +380,16 @@ def test_history_document_stamps_the_run_and_bounds_by_its_pin(monkeypatch):
     assert doc["generated_at"] == "2026-09-11T00:03:28Z"   # stable per run
     assert doc["run"]["settle_version"] == "0.1.0+abc"
     assert all("block_number <= %s" in sql for sql, _ in conn.log)
+
+
+def test_kicks_and_history_expose_the_same_purchase_attribution():
+    reader = _MemReader([_kick(0, '55000')], [], [], [{'run_id': 1}])
+    with TestClient(create_app(reader=reader)) as client:
+        k = client.get('/v1/tmf/kicks').json()['kicks'][0]
+        total = client.get('/v1/tmf/history').json()['totals']
+    assert D(k['usds_for_sky_rewards']) == D(2700)
+    assert D(k['usds_for_burn']) == D(600)
+    assert D(k['sky_for_rewards']) == D(45000)
+    assert D(k['sky_for_burn']) == D(10000)
+    assert total['sky_for_burn'] == float(k['sky_for_burn'])
+    assert total['sky_burn_engine'] == 0

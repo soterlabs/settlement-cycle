@@ -350,7 +350,7 @@ def test_document_publishes_the_split_the_boundary_and_the_kinds(tmp_path: Path)
     ds = HistoryDataset(tmf_effective_from=CAST, from_block=1, to_block=2, to_ts=T_2026_08,
                         kicks=[], burns=burns)
     doc = build_history_dataset(ds)
-    assert doc["schema_version"] == "1.2.0"
+    assert doc["schema_version"] == "1.3.0"
     assert doc["source"]["tmf_effective_from"] == "2026-08-17T14:02:23Z"
     assert doc["totals"]["sky_burn_engine"] == 2860943.76
     assert doc["totals"]["sky_burn_supply_correction"] == 426292860.23
@@ -382,3 +382,38 @@ def test_a_missing_boundary_is_refused_not_defaulted():
     # and the dataset cannot be built without one at all
     with pytest.raises(TypeError):
         HistoryDataset(from_block=1, to_block=2, to_ts=0, kicks=[], burns=[])  # type: ignore[call-arg]
+
+
+def test_purchase_attribution_conserves_both_units_and_separates_actual_burn():
+    from settle.compute.tmf_history import kick_attribution
+    kick = _kick(0, CAST + 1, '0.55', '55000')
+    split = kick_attribution(kick, CAST)
+    assert split['usds_for_sky_rewards'] == D(2700)
+    assert split['usds_for_burn'] == D(600)
+    assert split['sky_for_rewards'] == D(45000)
+    assert split['sky_for_burn'] == D(10000)
+    ds = HistoryDataset(from_block=1, to_block=200, to_ts=CAST + 2,
+                        tmf_effective_from=CAST, kicks=[kick], burns=[])
+    doc = build_history_dataset(ds)
+    for row in [doc['totals'], doc['latest_kick'], doc['periods']['monthly'][0]]:
+        assert row['usds_for_sky_rewards'] + row['usds_for_burn'] == row['usds_buyback']
+        assert row['sky_for_rewards'] + row['sky_for_burn'] == row['sky_bought']
+    assert doc['totals']['sky_burn_engine'] == 0
+
+
+def test_purchase_attribution_uses_historical_kick_share_and_preserves_legacy():
+    from settle.compute.tmf_history import kick_attribution
+    for ts, share in [(CAST - 1, '0.55'), (CAST, '1'), (CAST + 1, '0.05')]:
+        k = _kick(0, ts, share, '55000')
+        a = kick_attribution(k, CAST)
+        assert a['usds_buyback_unattributed'] == k.lot
+        assert a['sky_unattributed'] == k.bought
+        assert a['sky_for_burn'] == 0
+    # A changed reward split is derived per kick, not forced to 45/55.
+    a = kick_attribution(_kick(1, CAST + 1, '0.7', '70000'), CAST)
+    assert a['usds_for_burn'] == D(600)
+    assert a['usds_for_sky_rewards'] == D(3600)
+    assert a['sky_for_burn'] == D(10000)
+    assert a['sky_for_rewards'] == D(60000)
+    with pytest.raises(ValueError):
+        kick_attribution(_kick(0, CAST, '0.55', '1'), 0)

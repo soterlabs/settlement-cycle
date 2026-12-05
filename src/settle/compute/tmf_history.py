@@ -23,11 +23,12 @@ import json
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Decimal, localcontext
 from pathlib import Path
 from typing import Any
 
 from ..domain.tmf import SbeKick, SbeParamChange, SkyBurn
+from .tmf import split_buyback
 
 __all__ = [
     "BURN_KINDS",
@@ -43,7 +44,8 @@ __all__ = [
     "write_history_dataset",
 ]
 
-SCHEMA_VERSION = "1.2.0"   # 1.2: burns carry `kind`; period rows split engine vs supply correction
+SCHEMA_VERSION = "1.3.0"   # 1.3: intended rewards/burn use of purchases; existing totals unchanged
+                           # 1.2: burns carry `kind`; engine vs supply correction
                            # 1.1: parameter_changes rows carry `address`; values are `_dec`-formatted
 ZERO = Decimal(0)
 _Q2 = Decimal("0.01")
@@ -112,6 +114,33 @@ def period_key(ts: int, granularity: str) -> str:
     raise ValueError(f"unknown granularity {granularity!r}")
 
 
+# Historical TMF rule from its first cast: 10% of engine USDS is for burning.
+# Splitter.burn records each kick's combined buying share, not the burn-only share.
+# If governance changes the 10% policy, add a dated rule here; do not rewrite history.
+TMF_BURN_SHARE = Decimal("0.10")
+ATTRIBUTION_FIELDS = (
+    "usds_for_sky_rewards", "usds_for_burn", "usds_buyback_unattributed",
+    "sky_for_rewards", "sky_for_burn", "sky_unattributed",
+)
+
+
+def kick_attribution(kick: SbeKick, tmf_effective_from: int) -> dict[str, Decimal]:
+    """Intended use of purchases, never evidence of a reward payout or burn."""
+    if tmf_effective_from <= 0:
+        raise ValueError("TMF attribution requires a positive effective timestamp")
+    result = dict.fromkeys(ATTRIBUTION_FIELDS, ZERO)
+    legacy = kick.ts < tmf_effective_from or (kick.ts == tmf_effective_from and kick.burn >= 1)
+    if legacy or not TMF_BURN_SHARE <= kick.burn <= 1:
+        # Preserve totals without inventing a modern TMF split for old/unknown rules.
+        result.update(usds_buyback_unattributed=kick.lot, sky_unattributed=kick.bought)
+        return result
+    with localcontext() as ctx:
+        ctx.prec = 60
+        result["usds_for_sky_rewards"], result["usds_for_burn"] = split_buyback(kick.lot, kick.burn, TMF_BURN_SHARE)
+        result["sky_for_rewards"], result["sky_for_burn"] = split_buyback(kick.bought, kick.burn, TMF_BURN_SHARE)
+    return result
+
+
 @dataclass
 class PeriodRow:
     period: str
@@ -120,6 +149,12 @@ class PeriodRow:
     usds_to_stakers: Decimal = ZERO
     usds_total: Decimal = ZERO
     sky_bought: Decimal = ZERO
+    usds_for_sky_rewards: Decimal = ZERO
+    usds_for_burn: Decimal = ZERO
+    usds_buyback_unattributed: Decimal = ZERO
+    sky_for_rewards: Decimal = ZERO
+    sky_for_burn: Decimal = ZERO
+    sky_unattributed: Decimal = ZERO
     sky_burn_engine: Decimal = ZERO
     sky_burn_supply_correction: Decimal = ZERO
     sky_burn_other: Decimal = ZERO
@@ -140,6 +175,7 @@ class PeriodRow:
 
     def as_json(self) -> dict[str, Any]:
         return {
+            **{name: _num(getattr(self, name)) for name in ATTRIBUTION_FIELDS},
             "period": self.period,
             "kicks": self.kicks,
             "usds_buyback": _num(self.usds_buyback),
@@ -189,6 +225,8 @@ def aggregate(
         r.usds_to_stakers += k.pay
         r.usds_total += k.tot
         r.sky_bought += k.bought
+        for name, value in kick_attribution(k, tmf_effective_from).items():
+            setattr(r, name, getattr(r, name) + value)
         r.first_ts = k.ts if r.first_ts is None else min(r.first_ts, k.ts)
         r.last_ts = k.ts if r.last_ts is None else max(r.last_ts, k.ts)
     for b in sorted(burns, key=lambda b: (b.block, b.log_index)):
@@ -223,6 +261,8 @@ class HistoryDataset:
         agg = PeriodRow(period="all")
         for r in aggregate(self.kicks, self.burns, "annual",
                            tmf_effective_from=self.tmf_effective_from):
+            for name in ATTRIBUTION_FIELDS:
+                setattr(agg, name, getattr(agg, name) + getattr(r, name))
             agg.kicks += r.kicks
             agg.usds_buyback += r.usds_buyback
             agg.usds_to_stakers += r.usds_to_stakers
@@ -284,6 +324,12 @@ def build_history_dataset(
             },
         },
         "definitions": {
+            "usds_for_sky_rewards": "USDS spent buying SKY allocated to staking rewards; not an additional spend or proof of distribution",
+            "usds_for_burn": "USDS spent buying SKY allocated for burning; distinct from executed burns",
+            "usds_buyback_unattributed": "Buyback USDS before TMF or under an unsupported split; not assigned to modern TMF legs",
+            "sky_for_rewards": "Purchased SKY attributed to staking rewards using the kick's Splitter share and the historical 10% burn-budget rule; not actual rewards paid",
+            "sky_for_burn": "Purchased SKY attributed for burning; not SKY already burned",
+            "sky_unattributed": "Purchased SKY without a supported TMF attribution",
             "usds_buyback": "USDS the Splitter sent to the Flapper to buy SKY (Kick.lot)",
             "usds_to_stakers": "USDS the Splitter sent to the USDS staker farm (Kick.pay)",
             "usds_total": "usds_buyback + usds_to_stakers (= USDS pulled from the surplus, Kick.tot)",
@@ -305,6 +351,7 @@ def build_history_dataset(
         "notes": ds.notes,
         "totals": ds.totals.as_json(),
         "latest_kick": None if last is None else {
+            **{name: _num(value) for name, value in kick_attribution(last, ds.tmf_effective_from).items()},
             "ts": _ts(last.ts), "block": last.block, "tx": last.tx,
             "usds_buyback": _num(last.lot), "usds_to_stakers": _num(last.pay),
             "usds_total": _num(last.tot), "sky_bought": _num(last.bought),
