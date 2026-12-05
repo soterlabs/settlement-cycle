@@ -1,0 +1,245 @@
+"""Publish one prime's event-backed month ends and current MTD, independently of MSC.
+
+python -m settle.revenue.entity.job --prime grove --from 2026-01-01 --to 2026-12-04
+"""
+
+import argparse
+import gzip
+import json
+import os
+import subprocess
+from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal, localcontext
+from pathlib import Path
+
+from dotenv import load_dotenv
+from psycopg.rows import dict_row
+
+from ...store.db import connect
+from .. import financial_store
+from ..cash_flow import collector
+from ..cash_flow.job import month_dates
+from ..cash_flow.store import DDL as CAPTURE_DDL
+from ..financial import statements
+from ..verification import canonical
+from . import store
+from .build import build
+from .config import SUPPORTED, expenses, load
+from .project import known
+
+
+def income_source(conn, prime, cutoff):
+    rows = financial_store.year_rows(conn, prime, cutoff.year, include_rwa=prime == "grove")
+    return statements(
+        prime,
+        cutoff.year,
+        cutoff,
+        rows,
+        monthly=True,
+        rollups=True,
+        rwa=True,
+        allocation_rewards=True,
+        offchain=True,
+        archive=True,
+    )
+
+
+def debt(config, evidence):
+    import yaml
+
+    path = Path(__file__).resolve().parents[4] / "config" / (config["prime"] + ".yaml")
+    cfg = yaml.safe_load(path.read_text())
+    ilks = [cfg.get("ilk_bytes32"), *cfg.get("extra_ilks", [])]
+    ilks = [i for i in ilks if i]
+    if not ilks:
+        return known("0", recognition="closing_balance", refs=["configuration:no_allocator_ilk"])
+    pin = evidence["chains"].get("ethereum", {}).get("pins", {}).get("closing", {})
+    if not pin:
+        return known(reason="Ethereum closing pin missing", recognition="closing_balance")
+    try:
+        from ...extract._keccak import keccak256
+
+        selector = keccak256(b"ilks(bytes32)")[:4].hex()
+        values = []
+        reads = []
+        for ilk in ilks:
+            raw = collector.rpc(
+                "ethereum",
+                "eth_call",
+                [
+                    {
+                        "to": "0x35d1b3f3d7966a1dfe207aa4514c12a259a0492b",
+                        "data": "0x" + selector + ilk[2:],
+                    },
+                    hex(pin["block"]),
+                ],
+            )
+            if len(raw) != 2 + 64 * 5:
+                raise ValueError("Malformed Vat.ilks")
+            words = [int(raw[2 + i : 2 + i + 64], 16) for i in range(0, 320, 64)]
+            with localcontext() as ctx:
+                ctx.prec = 100
+                values.append(Decimal(words[0]) * Decimal(words[1]) / Decimal(10**45))
+            reads.append(dict(ilk=ilk, block=pin["block"], result=raw))
+        result = known(
+            sum(values, Decimal(0)), recognition="closing_balance", refs=["Vat.ilks(Art*rate)"]
+        )
+        result["evidence"] = reads
+        return result
+    except Exception as exc:
+        return known(
+            reason="Pinned gross Sky debt unavailable: " + type(exc).__name__,
+            recognition="closing_balance",
+        )
+
+
+def refresh(conn, prime, cutoff, code, cache_dir, progress=None, evidence=None, dry_run=False):
+    config = load(prime)
+    if evidence is None:
+        evidence = collector.collect(cutoff, config=config, cache_dir=cache_dir, progress=progress)
+    from ..cash_flow.accuracy import collect as allocation_history
+
+    evidence["accuracy"] = allocation_history(evidence, config, cache_dir, progress)
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute(
+            "SELECT revision_id,result,result_hash FROM revenue_results WHERE prime=%s AND cutoff=%s ORDER BY publication_order DESC LIMIT 1",
+            (prime, cutoff),
+        )
+        raw = cur.fetchone()
+    from ..verification import digest
+
+    if raw and digest(raw["result"]) != raw["result_hash"]:
+        raise ValueError("Retained closing source hash differs")
+    result = canonical(raw["result"]) | {"_revision_id": raw["revision_id"]} if raw else None
+    from .stocks import collect as closing_positions
+
+    stocks = closing_positions(config, cutoff, result, evidence, progress)
+    income = income_source(conn, prime, cutoff)
+    document = build(
+        cutoff,
+        config,
+        income,
+        result,
+        evidence,
+        expenses(prime),
+        debt(config, evidence),
+        stocks=stocks,
+    )
+    revision = None if dry_run else store.publish(conn, document, code)
+    return revision, document
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--prime", required=True, choices=SUPPORTED)
+    p.add_argument("--from", dest="start", type=date.fromisoformat)
+    p.add_argument(
+        "--to",
+        dest="end",
+        type=date.fromisoformat,
+        default=datetime.now(UTC).date() - timedelta(days=1),
+    )
+    p.add_argument("--env-file")
+    p.add_argument("--output-dir")
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--cache-dir", default="/tmp/settle-entity-reporting")
+    a = p.parse_args()
+    load_dotenv(a.env_file)
+    import signal
+
+    signal.alarm(int(os.environ.get("ENTITY_JOB_TIMEOUT_SECONDS", "21600")))
+    start = a.start or date(2026, 1, 1)
+    if not date(2026, 1, 1) <= start <= a.end < datetime.now(UTC).date() or a.end.year != 2026:
+        p.error("Completed 2026 UTC dates are required")
+    code = (
+        os.environ.get("RAILWAY_GIT_COMMIT_SHA")
+        or subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    )
+    failed = False
+    with connect(autocommit=True) as conn:
+        if not a.dry_run:
+            conn.execute(store.DDL)
+            conn.execute(CAPTURE_DDL)
+        else:
+            os.environ["CASH_FLOW_CAPTURE_PERSIST"] = "0"
+        if not conn.execute(
+            "SELECT pg_try_advisory_lock(hashtext(%s))", ("entity-reporting:" + a.prime,)
+        ).fetchone()[0]:
+            raise SystemExit("Entity reporting publisher already running")
+        for cutoff in month_dates(start, a.end):
+            try:
+                if not a.dry_run:
+                    conn.execute(
+                        """INSERT INTO reporting_entity_attempts(prime,cutoff,status) VALUES(%s,%s,'running')
+                        ON CONFLICT(prime,cutoff) DO UPDATE SET status='running',attempted_at=now(),error_type=NULL""",
+                        (a.prime, cutoff),
+                    )
+                revision, doc = refresh(
+                    conn,
+                    a.prime,
+                    cutoff,
+                    code,
+                    a.cache_dir,
+                    dry_run=a.dry_run,
+                    progress=lambda chain, stage, cutoff=cutoff: print(
+                        json.dumps(
+                            dict(prime=a.prime, cutoff=str(cutoff), chain=chain, stage=stage)
+                        ),
+                        flush=True,
+                    ),
+                )
+                if a.output_dir:
+                    root = Path(a.output_dir)
+                    root.mkdir(parents=True, exist_ok=True)
+                    with gzip.open(root / (str(cutoff) + ".json.gz"), "wt") as f:
+                        json.dump(doc, f)
+                print(
+                    json.dumps(
+                        dict(
+                            prime=a.prime,
+                            cutoff=str(cutoff),
+                            revision=revision,
+                            event_count=len(doc["events"]),
+                            missing_chains=doc["coverage"]["missing_chains"],
+                            unclassified_events=doc["coverage"]["unclassified_events"],
+                        )
+                    ),
+                    flush=True,
+                )
+                if not a.dry_run:
+                    conn.execute(
+                        "UPDATE reporting_entity_attempts SET status=%s,revision_id=%s WHERE prime=%s AND cutoff=%s",
+                        (
+                            "partial"
+                            if doc["coverage"]["missing_chains"]
+                            or doc["coverage"]["unclassified_events"]
+                            else "succeeded",
+                            revision,
+                            a.prime,
+                            cutoff,
+                        ),
+                    )
+            except Exception as exc:
+                failed = True
+                if not a.dry_run:
+                    conn.execute(
+                        "UPDATE reporting_entity_attempts SET status='failed',error_type=%s WHERE prime=%s AND cutoff=%s",
+                        (type(exc).__name__, a.prime, cutoff),
+                    )
+                print(
+                    json.dumps(
+                        dict(
+                            prime=a.prime,
+                            cutoff=str(cutoff),
+                            status="failed",
+                            error_type=type(exc).__name__,
+                        )
+                    ),
+                    flush=True,
+                )
+        if failed:
+            raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

@@ -223,3 +223,10 @@ the same principle as PSM conversions: require exact paired cash legs; matching
 amounts alone are insufficient. Finite reviewed cross-transaction pairs must be
 explicit. Unexplained shortfalls remain unresolved rather than assumed fees.
 A transfer to an OTC counterparty alone does not prove a yield-bearing loan.
+
+## Grove entity publications
+
+See [the Grove entity reporting contract](entity/README.md) for frozen cross-statement sources,
+shared provisional expenses, month-end stock collection, lifetime vault redemption
+cost-basis proof, explicit missing ownership/treasury inputs and recurring replay.
+Use the per-prime perimeter and policy; never reuse Spark opening balances or token terms.

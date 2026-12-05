@@ -170,7 +170,7 @@ def test_api_reads_stored_inputs_only_and_rejects_other_primes(monkeypatch):
         assert r.status_code == 200, r.text
         doc = r.json()
         assert doc["prime"] == "spark"
-        assert client.get("/v3/reporting/balance-sheet?prime=grove&year=2026").status_code == 404
+        assert client.get("/v3/reporting/balance-sheet?prime=unsupported&year=2026").status_code == 404
         assert (
             client.get(
                 "/v3/reporting/balance-sheet?prime=spark&year=2026&cutoff=2026-11-10"

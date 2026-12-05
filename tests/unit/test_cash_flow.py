@@ -205,7 +205,7 @@ def test_api_reads_only_stored_publications_and_weak_etags(monkeypatch):
             == 304
         )
         for params in [
-            {"prime": "grove", "year": 2026},
+            {"prime": "unsupported", "year": 2026},
             {"prime": "spark", "year": 2025},
             {"prime": "spark", "year": 2026, "cutoff": "2026-11-05"},
             {"prime": "spark", "year": 2026, "revision": "invalid"},

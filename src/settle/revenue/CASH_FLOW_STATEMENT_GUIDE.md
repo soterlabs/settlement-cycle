@@ -159,3 +159,10 @@ from net income in the income-to-cash bridge before adding realized operating
 receipts, so income and cash are each counted once. A cash-to-cash stablecoin
 conversion, including an explicitly verified B2C2 transaction pair, is internal
 routing; leave any unexplained shortfall outside classified statement totals.
+
+## Grove entity publications
+
+See [the Grove entity reporting contract](entity/README.md) for frozen cross-statement sources,
+shared provisional expenses, month-end stock collection, lifetime vault redemption
+cost-basis proof, explicit missing ownership/treasury inputs and recurring replay.
+Use the per-prime perimeter and policy; never reuse Spark opening balances or token terms.

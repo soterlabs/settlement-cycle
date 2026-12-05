@@ -17,6 +17,15 @@ ROOTS = ("expenses.operating", "expenses.incentives", "expenses.distribution", "
 
 
 def snapshot(prime, year, revision=None):
+    from .entity.config import SUPPORTED, expenses
+    if prime in SUPPORTED and year == 2026:
+        data = expenses(prime)
+        if data is None:
+            raise ValueError("Expense source not supplied for this prime")
+        ref = hashlib.sha256(json.dumps(data,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
+        if revision is not None and revision != ref:
+            raise ValueError("Unknown expense revision")
+        return dict(schema_version="reporting-expenses.v1",revision_id=ref,snapshot=data)
     if (prime, year) != ("spark", 2026):
         raise ValueError("Expense input currently supports Spark 2026")
     data = json.loads(files("settle.revenue").joinpath("spark_expenses_2026.v1.json").read_text())

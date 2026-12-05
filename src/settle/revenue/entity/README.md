@@ -1,0 +1,126 @@
+# Entity reporting: Grove
+
+This publisher adds frozen Grove income, approved provisional expenses, cash
+flow, closing assets/debt and cash reconciliation. It never writes MSC results
+or invokes monthly settlement calculation. Spark keeps its existing policies.
+
+## Reading
+
+The existing `/v3/reporting/statements`, `/cash-flow` and `/balance-sheet`
+endpoints accept `prime=grove&year=2026`. Each latest response selects published
+month ends and the latest MTD observation, with the same bounded refresh as the
+other reporting views. `cutoff` selects completed UTC days; `revision` pins a
+report selection including absent months. A selection cannot be reused for a
+different prime, year or statement kind. A read does not run provider calls.
+
+`entity_reporting: true` and `grove-entity.events.v1` identify this separate
+contract. The signed row components, report hash, immutable month revisions and
+source manifest can be independently validated. Income totals use the latest
+closed month covered by the approved expense snapshot; later MTD/month cells
+remain visible. Cash flows use actual event dates. Stocks use Latest, never a
+sum of closing balances. Existing pre-onboarding income selections remain
+available through their original policy.
+
+Cash evidence endpoints accept the selected month revision:
+
+- `/v3/reporting/cash-flow/events?prime=grove&month=2026-10&revision=...`
+- `/v3/reporting/cash-flow/balances?prime=grove&month=2026-10&revision=...`
+
+## Inputs and agreed boundaries
+
+`grove.json` names the legacy ALM, SubProxy, Diamond PAU and configured alternate
+holder, plus Base, Avalanche, Plume and Monad ALMs. Token roles are explicit:
+configured USDS, USDC, DAI and USDT are cash; earning AUSD/PYUSD/RLUSD/USDG and
+receipt tokens are allocations. A token's symbol alone does not establish cash.
+Cash-position aliases are excluded from allocation assets. Relay E36 and the
+synthetic issuer-reward E38 do not create an additional closing asset.
+
+The income source preserves the already reviewed RWA, offchain and archive
+policies, including their missing months and reference-only scenarios. The
+Grove expense snapshot is the existing approved dashboard import, moved into a
+shared API source; calculations use disjoint leaves, not cached parent totals.
+All workbook expenses remain estimates. An incomplete current month is not
+filled with its full-month expense budget. The dashboard must not apply its
+older expense overlay to these API-owned amounts again.
+
+Cash classification uses:
+
+- Direct transfers within the controlled-wallet set: internal.
+- Authenticated converter/PSM cash legs: internal only when both signs and
+  exact same-transaction cash conservation are observed. Fees/unmatched legs
+  remain unresolved.
+- USDS to/from documented Grove allocator buffers: financing, not revenue.
+- Underlying supplied to configured vaults: invested capital.
+- Vault withdrawals: principal and interest only when lifetime owned-share
+  cost basis reconciles to independent closing share balances and an exact
+  semantic withdrawal matches a unique actual cash transfer. The cash payer
+  can be an adapter; identity/asset/receiver/amount must still agree. No spot
+  price is substituted for missing acquisition history.
+- Configured yield-only cash-distribution payers: operating receipts. Loan
+  principal counterparties are separate from these payers.
+- Retained settlement payments: exact transaction, log, token, receiver and
+  amount matches. Unseen payments remain unresolved rather than inheriting a
+  classification from an unrelated payment by the same sender.
+
+Accrued income/funding and booked expenses are reversed in the indirect cash
+bridge before the corresponding observed cash receipts/payments are added.
+Principal never becomes income. Unmatched flows remain outside classified
+statement totals and contribute to the independently measured gap; the gap is
+not used as an operating expense or balancing plug.
+
+## Known source limitations
+
+This is operational management reporting, not a certified consolidated entity
+balance sheet. Unknown Foundation/DevCo wallets, native/noncash treasury token
+inventory, transit balances, initial equity and expense opening payables remain
+explicit. The Plume cash-token registry is not established by the current
+configuration. SDE assets with unresolved closing ownership remain unavailable;
+the actual gross Vat debt is independently read without guessing an offset.
+Historical NFT inventories require separate evidence where no retained position
+publication exists. Offchain schedules must actually cover the closing date;
+an October 25 schedule does not certify October 31.
+
+Grove's supplied archive is historical evidence, not a live feed. Update the
+curated monthly schedule imports when new statements arrive. Do not extrapolate
+coupons, fees, reward periods or GRV compensation without supported terms.
+Separate fees and GRV grant/service valuation remain unknown unless supplied.
+
+Missing is TBD, supported zero is zero, inactive is N/A and future is not an
+actual. A zero cash gap establishes net agreement within the selected evidence,
+not complete ownership/classification or the absence of offsetting errors.
+
+## Publication and operations
+
+Prepare an inspectable preview without publishing entity results:
+
+```sh
+python -m settle.revenue.entity.job --prime grove \
+  --from 2026-10-01 --to 2026-10-31 --dry-run --output-dir /private/preview
+```
+
+After the backend PR is merged and deployed, use the same command without
+`--dry-run` against production DATABASE_URL for all eligible 2026 months and
+the latest completed day. `--env-file` can load existing private provider
+configuration; never print its contents or put credentials into artifacts.
+
+`reporting_entity_months` stores the full source-backed bundle, its hashes and
+code/configuration revisions. Publishing identical inputs/code is idempotent;
+corrections append revisions. `reporting_entity_attempts` records progress and
+failures. Transfer and allocation-history captures reuse the durable PostgreSQL
+cache; source failures do not invent zero balances. Jobs have separate per-prime
+advisory locks and a six-hour hard deadline. They process latest MTD first,
+then cached month ends, so newly supplied historical inputs can fill old TBDs.
+
+The Railway service `settle-reporting-grove` is declared hourly at :25 UTC.
+Deploying code alone does not create/configure that service: apply a reviewed
+infrastructure plan or configure the exact service and provider references.
+Never delete unrelated resources when applying a plan. Check actual retained
+cutoffs, attempt outcomes and source gaps; a scheduled or partial job is not
+proof of complete financial coverage. Current and historical imports publish to
+the API's durable database, not an ephemeral local database.
+
+Validation covers immutable PostgreSQL publication/HTTP replay, per-prime
+isolation, source/amount/subtotal tampering, conversion conservation, financing
+versus income, missing versus zero/N/A, source period selection and unchanged
+Spark policies. The dashboard must validate this policy separately rather than
+relax its historical Spark validators.
