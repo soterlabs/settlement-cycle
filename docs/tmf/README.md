@@ -152,3 +152,19 @@ numbers but would in other regimes.
 Sources: TMF Configurations (forum.skyeco.com/t/28153) · 2026-08-13 executive
 (spells-mainnet `archive/2026-08-13-DssSpell`) · dss-flappers · the operator's
 TMF Calculator sheet and "TMF Contracts & Params" excalidraw (2026-08-26).
+
+### Buyback attribution in the dashboard API (schema 1.3)
+
+`/v1/tmf/kicks` and `/v1/tmf/history` keep their existing amounts and add:
+
+| Fields | Meaning |
+|---|---|
+| `usds_for_sky_rewards`, `sky_for_rewards` | Purchase cost and SKY bought for staking rewards |
+| `usds_for_burn`, `sky_for_burn` | Purchase cost and SKY bought for later burning |
+| `usds_buyback_unattributed`, `sky_unattributed` | Purchases before TMF or under an unsupported split |
+
+For supported kicks, the burn fraction of purchases is the historical 10% burn-budget rule divided by that kick's `splitter.burn`; the remainder is for SKY rewards. At 55% this is 10/55 and 45/55. USDS sent to the rewards farm remains `usds_to_stakers`. If governance changes the 10% policy, add a dated rule; changing today's configuration must not rewrite earlier attribution.
+
+Step 4 distributes the rewards funded by Step 3, not another budget. Purchase attribution is not proof of reward distribution or burning. `sky_burn_engine` continues to show executed burns on their execution dates. Pre-TMF purchases, including the old 100% regime in the activation block, are not assigned a modern split.
+
+History is rebuilt from stored kicks at read time: no new RPC collection, database migration or financial backfill is required. Existing static snapshots remain usable, with their split shown as unavailable until refreshed.

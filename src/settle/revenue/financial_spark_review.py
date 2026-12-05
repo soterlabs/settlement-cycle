@@ -100,6 +100,13 @@ def prepare(statement, supplements=()):
                     dict(cash, month=period["key"], source_ref=saved["revision_id"])
                     for cash in raw.get("cash_events", []))
         statement["lines"].append(row)
+    if any(saved and "launch_liquidity" in saved["document"] for saved in supplements):
+        from .financial import metric
+        from .financial_spark import saved_component
+        statement['lines'].append(dict(id='expenses.launch_liquidity', label='Launch liquidity (net of returns)', aggregation='leaf', values={
+            p['key']: ({**metric(reason='future_period'), 'status':'future'} if p['state']=='future' else
+                saved_component(saved['document'].get('launch_liquidity', {}), 'value', saved, expected=p['expected_cutoff']) if saved else metric(reason='Launch liquidity not published'))
+            for p,saved in zip(statement['periods'], supplements, strict=True)}))
     statement['review_policy'] = {
         'eth': 'Exclude matched Savings-funded principal FX; retain daily translated interest and residual Spark-owned reserve FX',
         'hidden_dust': 'Retained in API allocation revenue and totals; excluded only from statement rows',
@@ -129,4 +136,6 @@ def presentation(statement):
         host = next(row for row in rows if row.get("metric_id") == "statement.family.morpho_vaults")
         rows.insert(rows.index(host) + 1, dict(id="investment.steakhouse_usdc", label="3F x Steakhouse USDC",
             parent=host["id"], depth=host["depth"] + 1, kind=None, metric_id="investment.steakhouse_usdc"))
+    if any(r['id'] == 'expenses.launch_liquidity' for r in statement['lines']):
+        rows.append(dict(id='launch-liquidity', label='Launch liquidity (net of returns)', parent='other-expenses', depth=2, kind=None, metric_id='expenses.launch_liquidity'))
     statement['statement_rows'] = rows

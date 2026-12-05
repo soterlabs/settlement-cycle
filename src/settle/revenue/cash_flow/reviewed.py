@@ -8,6 +8,7 @@ from ..verification import digest
 from .liability import address
 
 LINES = {
+    "expenses-paid",
     "allocation-changes",
     "external-receipts",
     "treasury-disposals",
@@ -20,6 +21,8 @@ def reviewed_events():
     result = json.loads(
         files(__package__).joinpath("reviewed-receipts.spark-2026.v1.json").read_text()
     )
+    from ..spark_launch_liquidity import policy as launch_policy
+    result["records"].extend(launch_policy()["records"])
     seen = set()
     with localcontext() as ctx:
         ctx.prec = 100

@@ -320,11 +320,14 @@ def create_app(reader: Reader | None = None) -> FastAPI:
         r: Reader = Depends(get_reader),  # noqa: B008
     ) -> Response:
         lo, hi = _parse_window(from_, to)
+        from ..compute.tmf_history import kick_attribution
         rows = r.kicks(from_ts=lo, to_ts=hi, limit=limit)
+        boundary = r.burn_boundary()
         payload = {
             "count": len(rows), "limit": limit,
             "order": "newest first", "truncation": _TRUNCATION,
             "kicks": [{
+                **{name: dec_str(value) for name, value in kick_attribution(k, boundary).items()},
                 "ts": iso_ts(k.ts), "block": k.block, "log_index": k.log_index, "tx": k.tx,
                 "usds_total": dec_str(k.tot), "usds_buyback": dec_str(k.lot),
                 "usds_to_stakers": dec_str(k.pay), "sky_bought": dec_str(k.bought),

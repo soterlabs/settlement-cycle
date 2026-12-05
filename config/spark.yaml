@@ -1803,6 +1803,9 @@ venues:
         - payer: '0xfc0539d019482d311c161ae3b756cdccdec45e87'
           recipient: '0x1601843c5e9bc251a3272907010afa41fa18347e'
           token: '0x6c3ea9036406852006290770bedfcaba0e23a0e8'
+        - payer: '0x1e30f9c2c688f85c82111d1d262bfd127e687282'
+          recipient: '0x1601843c5e9bc251a3272907010afa41fa18347e'
+          token: '0x6c3ea9036406852006290770bedfcaba0e23a0e8'
       components:
         - {kind: raw, venue: S28}
         - {kind: lending_idle, pool: '0xc13e21b648a5ee794902342038ff3adab66be987'}

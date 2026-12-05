@@ -12,6 +12,10 @@ from .verification import canonical, digest
 
 
 def validate_document(document):
+    if "launch_liquidity" in document:
+        from .spark_launch_liquidity import monthly as launch_month
+        if document["launch_liquidity"] != launch_month(document["cutoff"]):
+            raise ValueError("Launch-liquidity evidence differs")
     from .spark_steakhouse import validate_document as validate_steakhouse
     validate_steakhouse(document)
     from .spark_sky_staking import validate_document as validate_staking

@@ -149,10 +149,41 @@ def replay(wallet_inputs=None):
     reporting_sources['src/settle/revenue/msc_gross_ledger.py'] = 'bf2f780bce9a7eb9483c0a989e8b33c055fd224cff67a14192880b382499c1ea'
     reporting_sources['src/settle/revenue/spark_msc_gross.v1.json'] = '7d07cd0a00bd2796657f4d0504ad9ff25ba430a2c8ba6a1c8b7f882340255bb3'
     reporting_sources['src/settle/revenue/spark_cash_gap_tokens.v1.json'] = 'fc03fb218d7d0ae16f692ba184f1a21d78939acc15daad3c3584852469d35d60'
-    # PR299 adds Grove reporting-only APIs, frozen entity publications and guides.
-    # Exact file hashes preserve the retained MSC source seal.
+    # PR298: reviewed reporting-only changes and metadata-read memoization.
+    # S68 remains settlement-disabled; published MSC inputs and outputs are unchanged.
     reporting_sources.update({
-        'src/settle/api/app.py': 'fe171838d520c08f987885a0c3b110f5627bcead71e4877927dc2d622eaf6902',
+        'config/spark.yaml': 'a8532cac8db419336461d577d16e172805eadc4dbbec70670d6916434e9668c1',
+        'src/settle/normalize/allocation_bridges.py': 'ce458c98f3931a75e9daef70f148df85852d61a040626df8839af591f207ca8c',
+        'src/settle/revenue/balance_sheet.py': '04681aa61c45d18681eea209c4f86a9f5d4e1ce530feacbfa182346e9886840b',
+        'src/settle/revenue/balance_sheet_sources.py': 'c0f42d59e0c8283d71a54f85a8e9256d2bc62dc7ad9bbef220f14ac880fee807',
+        'src/settle/revenue/balance_sheet_store.py': 'adb3dd0a78f6fe551157ff374b96a4e08497714be88a95774e23f909fe735b74',
+        'src/settle/revenue/cash_flow/build.py': 'f6b6c3ef9feeed13aea5c94ccae0f60e4b15a9765748fe2938b91515f87dcb9c',
+        'src/settle/revenue/cash_flow/project.py': '75f275d485ebaf477d950c056cd1fe144ba9033250937ed535bbd426501c52e5',
+        'src/settle/revenue/cash_flow/receivable.py': 'cace1005e92bbdd2742c0eed1bdbd6065033b69a29d31062b8b7af0417efd237',
+        'src/settle/revenue/cash_flow/reviewed.py': 'd4f882e45773824457083cf4d32ac8fd4d84828f81fa16fb0d787bbd555ccd7f',
+        'src/settle/revenue/cash_flow/spark.json': '2798600b3430a680d95abdffd08fb9b613ef8a6f2e8afae698000845e6f92467',
+        'src/settle/revenue/financial_issuers.py': 'e8a644ed2e2ff325bbc3a11f79f4a6a32bca09ebaa1b2cdac0d9127f4732dd7f',
+        'src/settle/revenue/financial_spark.py': '9b4b02fa0df5e37cbd5d71c367381c93a559838b89ce5bcb10f31f5855118489',
+        'src/settle/revenue/financial_spark_review.py': '406978bfea0b5f59fa30a1011aa54d6344d23bfea026f0887a879a253225b1fe',
+        'src/settle/revenue/msc_gross_ledger.py': '88132f2003fd1cf40128320e3fffeae706b9e1fb117aaf7f290298fa37681349',
+        'src/settle/revenue/reporting_expenses.py': 'afe3738ca3a8ad2bf6772d85d1c1b890441c26be09db25e4d4d7e91758bd04c3',
+        'src/settle/revenue/spark_bridge_stocks.py': '844fc4da8fbe636c52e52291e159fa81aa4cbe9cbd96fdf41eeb6ecc0e438d3f',
+        'src/settle/revenue/spark_launch_liquidity.py': 'e853cb768e983e389e5d313a5253678ff6b89342672d9035b169b29b378a0ef4',
+        'src/settle/revenue/spark_launch_liquidity.v1.json': '0ea1c12136aba628d09790fa402be67ed3b984b2cfad11e157acdb63cdc21319',
+        'src/settle/revenue/spark_msc_gross.v2.json': '066aac19f8eb92144118d55fbd5aec6e32c9b8ab1f59a38c5db22b8592227c01',
+        'src/settle/revenue/spark_opening_equity.py': '1aec4ff9ed4c1956f73b4ffd671722d8e081e0628df2693233f7bec7388275d0',
+        'src/settle/revenue/spark_reporting_job.py': '114d34fc423e52eb5c1fc88256e91ca0d6c9863b45c2a0060d6d9321409a8060',
+        'src/settle/revenue/spark_reporting_store.py': '61864cb637e20ec9b21a71c8906382821c9f35ee4b925b32c38efc5e37719eb4',
+        'src/settle/revenue/statement_rollups.py': '3548192b8019f51c0db4abc238d88190382a539f1b510c8c0423eef111a9e307',
+    })
+    # TMF display attribution only: monthly calculation code and MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/api/app.py': 'a300526707a0a8c3c12fa0e7e20b2e6a4acea44a8db063613c84c1d0fe3efe62',
+        'src/settle/compute/tmf_history.py': 'b1ab5a0890d44f4a124a6f3580fc82a32d571e533669b5862086fc8e3b00c016',
+    })
+    # PR299: Grove-only reporting changes. Retained MSC inputs/outputs stay unchanged.
+    reporting_sources.update({
+        'src/settle/api/app.py': 'c529b9961b858ff70225ba7faf09622631d9e3a7324506465a2626f71a4da2b0',
         'src/settle/api/balance_sheet.py': '031c7270829c84444224ab5127e412b51202c1b0e36bb21ea88ecce2d3279d88',
         'src/settle/api/cash_flow.py': 'c634c65d514a2bb8f60313f3d5d269b6126114a3e902ef830c3c08c5b0eb247a',
         'src/settle/api/entity.py': 'c779129cd4e271b10ed8d53b39ae653b2c0638003c13316dedef339285ab946d',
@@ -173,7 +204,7 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/project.py': '9fc3856c739e8670d7798c3895cd41bde00029244cc86e62969c8f3071911bcc',
         'src/settle/revenue/entity/stocks.py': '0504d6a867cf7edd21d44a18da72885f95e14166d35972b22994c46d7ae70135',
         'src/settle/revenue/entity/store.py': '6509071658b715f27756b423c5cb7dc44b01a0e4a04c8bd66da02306aef66860',
-        'src/settle/revenue/reporting_expenses.py': '1ee2fd6b9bb80062f505737e177f7764397a98c16279b36cb82c160355027601',
+        'src/settle/revenue/reporting_expenses.py': '6153a0cadcb3b565d866a89c4fb952ff9d072a494fcfa629e12da7339cf968dd',
     })
     for path, sha in reporting_sources.items():
         if path in changed:

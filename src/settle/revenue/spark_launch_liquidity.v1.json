@@ -1,0 +1,328 @@
+{
+  "basis": "User-confirmed 2026-12-05 expense-on-send and credit-on-return; no capital claim",
+  "records": [
+    {
+      "chain": "ethereum",
+      "tx_hash": "0x62203faf41e3e05bbac7a553d5d213f96dfa0cb576f6796043c08c249b76f590",
+      "log_index": 555,
+      "block": 22716784,
+      "timestamp": 1750073327,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+      "to": "0xa6c3a05eaf52676d024a522f1e061bcfa7b433d8",
+      "amount_usd": "-450000",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "-450000",
+          "quality": "supported",
+          "reason": "Approved launch liquidity: expense on send, credit on return; no asset"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0x62203faf41e3e05bbac7a553d5d213f96dfa0cb576f6796043c08c249b76f590",
+      "log_index": 557,
+      "block": 22716784,
+      "timestamp": 1750073327,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+      "to": "0x3a5682bbce8a61744a727e8f09421f98232e9662",
+      "amount_usd": "-300000",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "-300000",
+          "quality": "supported",
+          "reason": "Approved launch liquidity: expense on send, credit on return; no asset"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0xc6b64e8cdaea76b539de306b6575a92be93f8a6d722381b0f77a1341748b3d06",
+      "log_index": 604,
+      "block": 22716838,
+      "timestamp": 1750073975,
+      "token": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "from": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+      "to": "0xc2355f86da9733a7d688bb506862ff8468b06465",
+      "amount_usd": "-50000",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "-50000",
+          "quality": "supported",
+          "reason": "Approved launch liquidity: expense on send, credit on return; no asset"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0x988cf970dfbfd98508da524e82626ba67cf1aa59adbe801afc3aa704cc27945b",
+      "log_index": 140,
+      "block": 22716910,
+      "timestamp": 1750074851,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+      "to": "0x4e90a78f4e8fa9d729dfb8d8db767411b989faa1",
+      "amount_usd": "-1250000",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "-1250000",
+          "quality": "supported",
+          "reason": "Approved launch liquidity: expense on send, credit on return; no asset"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0x43275067675188b1e4d897b4d0547866312058796bee7bf67cc5917911a80a95",
+      "log_index": 1191,
+      "block": 22719778,
+      "timestamp": 1750109507,
+      "token": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "from": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+      "to": "0x8df9efbf73043d8d95af095fea98f2c45e91521a",
+      "amount_usd": "-100",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "-100",
+          "quality": "supported",
+          "reason": "Approved launch liquidity: expense on send, credit on return; no asset"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0x750cf11b7751e8f5a0f6fb84ffdb33096e70bfd23e8a90857758b3a47a445ae6",
+      "log_index": 258,
+      "block": 22721921,
+      "timestamp": 1750135415,
+      "token": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "from": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+      "to": "0x8df9efbf73043d8d95af095fea98f2c45e91521a",
+      "amount_usd": "-49900",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "-49900",
+          "quality": "supported",
+          "reason": "Approved launch liquidity: expense on send, credit on return; no asset"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0xeb900a16b2149d62a39422bc776582b0ae07e2d5c6a14ec419084a675213d2d7",
+      "log_index": 274,
+      "block": 22722176,
+      "timestamp": 1750138487,
+      "token": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "from": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+      "to": "0x9db812a1b55ac6fdbd1d52e628324e2fd2dbb560",
+      "amount_usd": "-15000",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "-15000",
+          "quality": "supported",
+          "reason": "Approved launch liquidity: expense on send, credit on return; no asset"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0xae026f1f67e6c96295563a2a3a91ea989194a0834564a25da4b4640c6674c48b",
+      "log_index": 305,
+      "block": 22739818,
+      "timestamp": 1750351691,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+      "to": "0xd6c869121021de9a8dea0771e1f79ae8099e4cd9",
+      "amount_usd": "-100",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "-100",
+          "quality": "supported",
+          "reason": "Approved launch liquidity: expense on send, credit on return; no asset"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0xf52e3de5663fcb0b55dd3521a17e4f406611bc94a71f94c7a8c3d3c5a4c62d83",
+      "log_index": 196,
+      "block": 22745981,
+      "timestamp": 1750426031,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+      "to": "0xd6c869121021de9a8dea0771e1f79ae8099e4cd9",
+      "amount_usd": "-1999900",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "-1999900",
+          "quality": "supported",
+          "reason": "Approved launch liquidity: expense on send, credit on return; no asset"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0x9971f941598e7041e414a14122e4e485d8584c45d1ab895b59769e9050d66e18",
+      "log_index": 121,
+      "block": 22839887,
+      "timestamp": 1751560091,
+      "token": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "from": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+      "to": "0x46e21fa3a6b5d2ec25dd756d445891e3ef9fbb51",
+      "amount_usd": "-10",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "-10",
+          "quality": "supported",
+          "reason": "Approved launch liquidity: expense on send, credit on return; no asset"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0x98096868d3e9558fe5f6e70e4fb9c07b212dab6bbc1e61156414823f1766ee13",
+      "log_index": 177,
+      "block": 22865589,
+      "timestamp": 1751870411,
+      "token": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "from": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+      "to": "0x46e21fa3a6b5d2ec25dd756d445891e3ef9fbb51",
+      "amount_usd": "-199990",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "-199990",
+          "quality": "supported",
+          "reason": "Approved launch liquidity: expense on send, credit on return; no asset"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0x1adcb233f60182b65b84d7ccd441c347b0e48f773484d552cec39ac2ecedeb43",
+      "log_index": 649,
+      "block": 23334657,
+      "timestamp": 1757531351,
+      "token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "from": "0x72ee0c0e754c0ce897db14ca9e0c66ed654b79d8",
+      "to": "0x6fe588fdcc6a34207485cc6e47673f59ccedf92b",
+      "amount_usd": "123",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "123",
+          "quality": "supported",
+          "reason": "Approved launch liquidity: expense on send, credit on return; no asset"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0x18f388cf63b81dd6b0cf867cad584bee427cbdd689d076a1028a42990bbd738d",
+      "log_index": 1106,
+      "block": 23334981,
+      "timestamp": 1757535251,
+      "token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "from": "0x72ee0c0e754c0ce897db14ca9e0c66ed654b79d8",
+      "to": "0x6fe588fdcc6a34207485cc6e47673f59ccedf92b",
+      "amount_usd": "7134352.00316",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "7134352.00316",
+          "quality": "supported",
+          "reason": "Approved launch liquidity: expense on send, credit on return; no asset"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0xc856d55f95160a3d0bf198242f7be5792a89f261c1748b46ae3b080e488056f6",
+      "log_index": 672,
+      "block": 24121154,
+      "timestamp": 1767045755,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+      "to": "0x1491546bac8be23060a395e0c246d013521997e6",
+      "amount_usd": "-10",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "-10",
+          "quality": "supported",
+          "reason": "Approved launch liquidity: expense on send, credit on return; no asset"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0xabbd0d208a6fdc7327717e2d6f7355f399098c70217b9bb0b432d19306c5548a",
+      "log_index": 364,
+      "block": 24127247,
+      "timestamp": 1767119411,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+      "to": "0x1491546bac8be23060a395e0c246d013521997e6",
+      "amount_usd": "-999990",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "-999990",
+          "quality": "supported",
+          "reason": "Approved launch liquidity: expense on send, credit on return; no asset"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0x98bb7e8d13186f8b07826c84c4655622919ced9bcc14c79a658d1f9c2a59e0d7",
+      "log_index": 1137,
+      "block": 25394709,
+      "timestamp": 1782391331,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0xe92e65049b3c2ca12806e9567b08895118c5a03f",
+      "to": "0x089693ed9d9a5ac907bd1a1565867646ffaabcd6",
+      "amount_usd": "10",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "10",
+          "quality": "supported",
+          "reason": "Approved launch liquidity: expense on send, credit on return; no asset"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0xb208037dcab0e157760fde2be4a8c41ddb806437d395f66ae3c50572a5fcb698",
+      "log_index": 426,
+      "block": 25422173,
+      "timestamp": 1782722255,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0xe92e65049b3c2ca12806e9567b08895118c5a03f",
+      "to": "0x089693ed9d9a5ac907bd1a1565867646ffaabcd6",
+      "amount_usd": "859990",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "859990",
+          "quality": "supported",
+          "reason": "Approved launch liquidity: expense on send, credit on return; no asset"
+        }
+      ]
+    }
+  ]
+}

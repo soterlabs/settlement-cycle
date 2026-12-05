@@ -109,6 +109,13 @@ def validate(document):
         from .balance_sheet_accounting import validate as validate_accounting
 
         validate_accounting(document)
+    if "opening_equity" in document:
+        from .spark_opening_equity import POLICY
+        if document["opening_equity"] != POLICY:
+            raise ValueError("Unreviewed opening equity")
+    if "bridge_stocks" in document:
+        from .spark_bridge_stocks import validate as validate_bridges
+        validate_bridges(document["bridge_stocks"], document["cutoff"])
     if "msc_ledger" in document:
         from .msc_gross_ledger import validate as validate_msc
 
