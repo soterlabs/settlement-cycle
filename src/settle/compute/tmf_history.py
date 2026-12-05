@@ -28,7 +28,6 @@ from pathlib import Path
 from typing import Any
 
 from ..domain.tmf import SbeKick, SbeParamChange, SkyBurn
-from .tmf import split_buyback
 
 __all__ = [
     "BURN_KINDS",
@@ -124,6 +123,13 @@ ATTRIBUTION_FIELDS = (
 )
 
 
+def _split_purchase(amount: Decimal, buy_share: Decimal) -> tuple[Decimal, Decimal]:
+    # Same attribution as monthly TMF: burn share / that kick's buying share.
+    # Multiply first to avoid intermediate rounding; preserve sealed monthly code.
+    to_burn = amount * TMF_BURN_SHARE / buy_share
+    return amount - to_burn, to_burn
+
+
 def kick_attribution(kick: SbeKick, tmf_effective_from: int) -> dict[str, Decimal]:
     """Intended use of purchases, never evidence of a reward payout or burn."""
     if tmf_effective_from <= 0:
@@ -136,8 +142,8 @@ def kick_attribution(kick: SbeKick, tmf_effective_from: int) -> dict[str, Decima
         return result
     with localcontext() as ctx:
         ctx.prec = 60
-        result["usds_for_sky_rewards"], result["usds_for_burn"] = split_buyback(kick.lot, kick.burn, TMF_BURN_SHARE)
-        result["sky_for_rewards"], result["sky_for_burn"] = split_buyback(kick.bought, kick.burn, TMF_BURN_SHARE)
+        result["usds_for_sky_rewards"], result["usds_for_burn"] = _split_purchase(kick.lot, kick.burn)
+        result["sky_for_rewards"], result["sky_for_burn"] = _split_purchase(kick.bought, kick.burn)
     return result
 
 

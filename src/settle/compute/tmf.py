@@ -309,22 +309,17 @@ def burn_attribution(
     policy's 55%); the burn leg is ``step3_burn_share / burn`` of every buy
     (10/55 today), the rest is the stakers' leg."""
     b = policy.splitter_burn if burn is None else burn
-    return split_buyback(sky_bought, b, policy.step3_burn_share)
-
-
-def split_buyback(amount: Decimal, buy_share: Decimal, burn_share: Decimal) -> tuple[Decimal, Decimal]:
-    """Split a purchased amount into rewards/burn using its execution regime."""
-    if buy_share <= 0:
-        return amount, ZERO
-    if burn_share > buy_share:
+    if b <= 0:
+        return sky_bought, ZERO
+    if policy.step3_burn_share > b:
         raise ValueError(
-            f"burn_attribution: regime splitter.burn {buy_share} is below the policy burn leg "
-            f"{burn_share} — the Step 3 split changed; add a dated policy "
+            f"burn_attribution: regime splitter.burn {b} is below the policy burn leg "
+            f"{policy.step3_burn_share} — the Step 3 split changed; add a dated policy "
             "(see docs/tmf/README.md, open question 1) instead of re-attributing with "
             "today's shares"
         )
-    to_burn = amount * burn_share / buy_share
-    return amount - to_burn, to_burn
+    to_burn = sky_bought * (policy.step3_burn_share / b)
+    return sky_bought - to_burn, to_burn
 
 
 def attribute_burn(kicks: list[SbeKick], policy: TmfPolicy) -> tuple[list[SbeKick], Decimal, Decimal]:
