@@ -218,6 +218,7 @@ def cash_rows(evidence, income, config, payments):
             sender = "0x" + event["topic1"][-40:]
             recipient = "0x" + event["topic2"][-40:]
             token = config["tokens"][ch][event["address"]]
+            payment = None
             inside_from = sender in wallets
             inside_to = recipient in wallets
             if inside_from == inside_to:
@@ -290,8 +291,12 @@ def cash_rows(evidence, income, config, payments):
                     **{"from": sender, "to": recipient},
                     line_id=line,
                     amount_usd=str(value),
-                    quality="estimate" if line == "expenses-paid" else "supported",
-                    reason="Historical settlement payment matched exactly"
+                    quality="estimate"
+                    if line == "expenses-paid"
+                    else (payment or {}).get("quality", "supported"),
+                    reason=(payment or {}).get(
+                        "Source", "Historical settlement payment matched exactly"
+                    )
                     if line == "sky-demand-receipts"
                     else "Unresolved external cash purpose/principal split"
                     if line == "unclassified"

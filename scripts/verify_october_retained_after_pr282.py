@@ -236,13 +236,13 @@ def replay(wallet_inputs=None):
     # Keel reporting-only onboarding; MSC inputs and outputs are unchanged.
     reporting_sources.update({
         'src/settle/revenue/entity/README.md': '1d4915ae3022abafece358eb2a0c37696d8a69908270af471fe7d4c9364f1dfd',
-        'src/settle/revenue/entity/build.py': 'e587a0c630f3bf814b1dc18bdd18fbfc4587282b315c031b0b9fe1d498c88047',
+        'src/settle/revenue/entity/build.py': 'b2bb41b8e1eab4c26064b0756fe9778cc367b3af2f9181a404fb698beea5d276',
         'src/settle/revenue/entity/config.py': '4308fdfb1082ce09260518f359efe67dc69987b2007e2a78e8c47ee68f441e9e',
-        'src/settle/revenue/entity/demand.py': '93a463f3e2f484cf5d86ea1a7da0bf6a58d5385f11de11820caf5f4084d7872a',
+        'src/settle/revenue/entity/demand.py': 'ee14609bdb62e02ed44f21cf77e6570b2120b8ac3d414b62b3a1f1be90ee5581',
         'src/settle/revenue/entity/keel-expenses-2026.v1.json': '0f3bc32ea461749a2895be3879a6e4d15f14b6d541342790eb5ad1c518068e4a',
         'src/settle/revenue/entity/keel-genesis-receipt.v1.json': 'f09c8162fa134286eea80125eac3a5b2382644a15b7bfe1d30117250bdbd8bc9',
         'src/settle/revenue/entity/keel-monthly-income-2026.v1.json': '7106551447c27a3b36f5a764f3a7a73ce14fe23baae2344250c4bb22204bf08c',
-        'src/settle/revenue/entity/keel-payments.json': 'c86ccba065894b95e29d450766bd0b0760d4f3d5aaa09a8587378dce1b598f34',
+        'src/settle/revenue/entity/keel-payments.json': '2348959da16edf324ed532e12823fd6c184b6f8b2a6ada32f4ed2965b37c590d',
         'src/settle/revenue/entity/keel.json': '65dce2916415c962ad5c4881ad661122711055e1c628709b26a3151e61edafe5',
         'src/settle/revenue/entity/project.py': '84a27c8cc2f9bab3571ccf4c050dcbbd07ca00756c64e0cb6c536117ee670772',
     })

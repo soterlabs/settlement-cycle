@@ -27,13 +27,13 @@ def test_supported_expense_aggregate_survives_unknown_staff_function_split_once(
     rows, _ = income_rows(base(), date(2026, 1, 31), load("keel"), expenses("keel"))
     assert find(rows, "expenses.compensation")["value"] == "198603"
     assert find(rows, "expenses.compensation.engineering")["value"] is None
-    assert find(rows, "expenses.total")["value"] == "248603"
+    assert Decimal(find(rows, "expenses.total")["value"]) == Decimal("248603")
     assert Decimal(find(rows, "statement.net_income")["value"]) == Decimal("28500.23") - Decimal(
         "248603"
     )
     for r in rows:
         if r["id"].startswith("expenses."):
-            assert r["quality"] == "estimate"
+            assert r["metric"]["quality"] == "estimate"
 
 
 def test_unsourced_solana_is_partial_coverage_even_with_available_ethereum():
@@ -49,8 +49,10 @@ def test_keel_initial_funding_is_capital_not_income():
     assert capital(load("keel"), date(2026, 3, 31))["known_value"] == "10000000"
 
 
-def test_conflicting_post_retirement_dr_is_not_silently_discarded():
+@pytest.mark.parametrize("field", ["value", "known_value"])
+def test_conflicting_post_retirement_dr_is_not_silently_discarded(field):
     c = deepcopy(load("keel"))
-    c["monthly_income"]["2026-10"]["metrics"]["demand.distribution_rewards"]["value"] = "1"
+    c["monthly_income"]["2026-10"]["metrics"]["demand.distribution_rewards"]["value"] = None
+    c["monthly_income"]["2026-10"]["metrics"]["demand.distribution_rewards"][field] = "1"
     with pytest.raises(ValueError, match="retired"):
         income_rows(base(), date(2026, 10, 31), c, expenses("keel"))
