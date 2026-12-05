@@ -56,3 +56,28 @@ def test_conflicting_post_retirement_dr_is_not_silently_discarded(field):
     c["monthly_income"]["2026-10"]["metrics"]["demand.distribution_rewards"][field] = "1"
     with pytest.raises(ValueError, match="retired"):
         income_rows(base(), date(2026, 10, 31), c, expenses("keel"))
+
+
+def test_exact_receipt_amount_does_not_upgrade_provisional_economic_purpose():
+    from tests.unit.test_entity_reporting import OTHER, OWNER, event
+
+    c = config()
+    e = event(1, OTHER, OWNER, 15)
+    registry = {
+        "records": [
+            {
+                "Tx hash": e["tx_hash"],
+                "Log index": "1",
+                "Receiving wallet": OWNER,
+                "USDS": "15",
+                "Kind": "other",
+                "reporting_classification": "operating_receipt",
+                "quality": "estimate",
+                "Source": "Operating advance; economic purpose provisional",
+            }
+        ]
+    }
+    rows, events, _ = cash_rows(evidence(c, [e]), income(), c, registry)
+    assert events[0]["quality"] == "estimate"
+    assert events[0]["reason"] == "Operating advance; economic purpose provisional"
+    assert find(rows, "sky-demand-receipts")["quality"] == "estimate"
