@@ -22,6 +22,10 @@ def rows(base, cutoff, config):
     ]
     if config["prime"] == "skybase":
         definitions.append(("demand.gar", "Governance accessibility rewards (GAR)"))
+    if monthly and not gar_active:
+        gar = monthly["metrics"].get("demand.gar", {})
+        if gar.get("value") not in (None, "0", "0.00"):
+            raise ValueError("Published GAR conflicts with its retired eligibility")
     for key, label in definitions:
         cell = deepcopy(
             (monthly or {}).get("metrics", {}).get(key)

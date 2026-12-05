@@ -1,6 +1,8 @@
 """Explicit supported scopes; configuration is part of every publication hash."""
 
 import json
+import re
+from decimal import Decimal, InvalidOperation
 from importlib.resources import files
 from pathlib import Path
 
@@ -25,20 +27,8 @@ def load(prime):
             raise ValueError("Demand-only reporting cannot suppress allocator venues/debt")
         raw["gar_rules"] = venue_config.get("gar", {})
     if raw.get("monthly_income_snapshot"):
-        from ..monthly_reports import parse
-
         source = json.loads(files(__package__).joinpath(raw["monthly_income_snapshot"]).read_text())
-        if (
-            source.get("prime") != prime
-            or source.get("year") != 2026
-            or source.get("schema_version") != "published-settlement-summaries.v1"
-        ):
-            raise ValueError("Monthly income source scope differs")
-        parsed = [parse(source, r) for r in source["reports"]]
-        if any(r["prime"] != prime or not r["month"].startswith("2026-") for r in parsed) or len(
-            {r["month"] for r in parsed}
-        ) != len(parsed):
-            raise ValueError("Duplicate/foreign monthly income source")
+        parsed = monthly_source(source, prime)
         raw["monthly_income"] = {r["month"]: r for r in parsed}
         raw["monthly_income_revision"] = digest(source)
     raw["income_payers"] = [
@@ -72,6 +62,81 @@ def expenses(prime):
     if not name:
         return None
     result = json.loads(files(__package__).joinpath(name).read_text())
-    if result["prime"] != prime or result["year"] != 2026:
-        raise ValueError("Expense source belongs to a different prime/year")
-    return result
+    return validate_expenses(result, prime)
+
+
+def monthly_source(source, prime):
+    from ..monthly_reports import parse
+
+    if (
+        source.get("prime") != prime
+        or source.get("year") != 2026
+        or source.get("schema_version") != "published-settlement-summaries.v1"
+        or source.get("repository") != "soterlabs/settlement-reports"
+        or not re.fullmatch(r"[0-9a-f]{40}", source.get("commit", ""))
+    ):
+        raise ValueError("Monthly income source scope/repository differs")
+    parsed = [parse(source, r) for r in source["reports"]]
+    if any(r["prime"] != prime or not r["month"].startswith("2026-") for r in parsed) or len(
+        {r["month"] for r in parsed}
+    ) != len(parsed):
+        raise ValueError("Duplicate/foreign monthly income source")
+    return parsed
+
+
+def validate_expenses(data, prime):
+    if (
+        data.get("schema_version") != 1
+        or data.get("prime") != prime
+        or data.get("year") != 2026
+        or data.get("currency") != "USD"
+        or data.get("quality") != "estimate"
+        or data.get("status") != "provisional_unverified"
+        or data.get("source", {}).get("sheet") != prime.capitalize()
+        or not re.fullmatch(r"[0-9a-f]{64}", data.get("source", {}).get("sha256", ""))
+    ):
+        raise ValueError("Expense source identity/quality differs")
+    lines = data["lines"]
+    lookup = {r["id"]: r for r in lines}
+    roots = ["expenses.operating", "expenses.incentives", "expenses.distribution", "expenses.other"]
+    months = {f"2026-{m:02}" for m in range(1, 13)}
+    if (
+        len(lookup) != len(lines)
+        or len(lines) != 22
+        or set(r["source_row"] for r in lines) != set(range(6, 28))
+        or not set([*roots, "expenses.total"]) <= lookup.keys()
+    ):
+        raise ValueError("Expense hierarchy/worksheet rows differ")
+    for r in lines:
+        if set(r["values"]) != months:
+            raise ValueError("Expense months differ")
+        parent = r["parent"]
+        seen = {r["id"]}
+        while parent:
+            if parent not in lookup or parent in seen:
+                raise ValueError("Expense hierarchy is cyclic or has a missing parent")
+            seen.add(parent)
+            parent = lookup[parent]["parent"]
+        for value in r["values"].values():
+            try:
+                valid = value is None or (isinstance(value, str) and Decimal(value).is_finite())
+            except InvalidOperation:
+                valid = False
+            if not valid:
+                raise ValueError("Expense amount is not a finite decimal")
+    # Validate all leaf amounts before arithmetic on any parent.
+    for r in lines:
+        children = (
+            roots
+            if r["id"] == "expenses.total"
+            else [x["id"] for x in lines if x["parent"] == r["id"]]
+        )
+        if children:
+            for m in months:
+                values = [lookup[k]["values"][m] for k in children]
+                if all(v is not None for v in values):
+                    if r["values"][m] is None or abs(
+                        sum(Decimal(v) for v in values) - Decimal(r["values"][m])
+                    ) > Decimal(".01"):
+                        raise ValueError("Expense subtotal control differs")
+    return data

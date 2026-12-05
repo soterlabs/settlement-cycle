@@ -100,3 +100,65 @@ def test_demand_only_cash_has_no_allocation_rows_and_receipts_do_not_create_more
 def test_2026_worker_refreshes_final_year_after_calendar_rollover():
     assert latest_eligible_cutoff(date(2026, 12, 5)) == date(2026, 12, 4)
     assert latest_eligible_cutoff(date(2027, 1, 2)) == date(2026, 12, 31)
+
+
+def test_source_and_workbook_scope_errors_fail_before_publication():
+    import json
+    from copy import deepcopy
+    from importlib.resources import files
+
+    import pytest
+
+    from settle.revenue.entity.config import monthly_source, validate_expenses
+
+    snapshot = json.loads(
+        files("settle.revenue.entity").joinpath("skybase-monthly-income-2026.v1.json").read_text()
+    )
+    snapshot["repository"] = "somewhere/else"
+    with pytest.raises(ValueError):
+        monthly_source(snapshot, "skybase")
+    for bad in ["prime", "cycle", "amount", "memo", "control"]:
+        data = deepcopy(expenses("skybase"))
+        if bad == "prime":
+            data["prime"] = "grove"
+        if bad == "cycle":
+            data["lines"][0]["parent"] = data["lines"][1]["id"]
+        if bad == "amount":
+            data["lines"][2]["values"]["2026-01"] = "NaN"
+        if bad == "memo":
+            data["lines"][0]["source_row"] = 31
+        if bad == "control":
+            data["lines"][0]["values"]["2026-01"] = "99999999"
+        with pytest.raises(ValueError):
+            validate_expenses(data, "skybase")
+
+
+def test_overlapping_worker_skips_without_starting_a_second_publication(monkeypatch, capsys):
+    import sys
+    from contextlib import contextmanager
+
+    from settle.revenue.entity import job
+
+    class Busy:
+        def execute(self, query, *args):
+            return self
+
+        def fetchone(self):
+            return (False,)
+
+    @contextmanager
+    def connection(**kwargs):
+        yield Busy()
+
+    monkeypatch.setattr(job, "connect", connection)
+    monkeypatch.setattr(job, "load_dotenv", lambda *a: None)
+    monkeypatch.setattr(
+        job.signal if hasattr(job, "signal") else __import__("signal"), "alarm", lambda *a: None
+    )
+    monkeypatch.setenv("RAILWAY_GIT_COMMIT_SHA", "fixture")
+    monkeypatch.setattr(sys, "argv", ["job", "--prime", "skybase", "--to", "2026-10-31"])
+    monkeypatch.setattr(
+        job, "refresh", lambda *a, **k: (_ for _ in ()).throw(AssertionError("must not publish"))
+    )
+    job.main()
+    assert '"status": "already_running"' in capsys.readouterr().out
