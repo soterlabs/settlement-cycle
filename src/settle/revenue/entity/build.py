@@ -239,7 +239,10 @@ def cash_rows(evidence, income, config, payments):
                     if ch == "ethereum"
                     else None
                 )
-                if (
+                if value == 0:
+                    # Retain raw spam evidence, without inventing a missing cash flow.
+                    line = "internal-routing"
+                elif (
                     payment
                     and recipient == payment["Receiving wallet"].lower()
                     and (

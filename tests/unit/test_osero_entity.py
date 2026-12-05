@@ -143,3 +143,12 @@ def test_services_future_coverage_does_not_certify_future_zeros():
     source["through"] = "2099-12-31"
     with pytest.raises(ValueError, match="completed"):
         services_source(source, c)
+
+
+def test_zero_value_transfer_spam_is_not_an_unclassified_financial_gap():
+    c = config()
+    e = event(1, OTHER, OWNER, 0)
+    rows, events, coverage = cash_rows(evidence(c, [e]), income(), c, {"records": []})
+    assert events[0]["line_id"] == "internal-routing"
+    assert coverage["unclassified_events"] == 0
+    assert find(rows, "reconciliation-gap")["value"] is not None

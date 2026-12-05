@@ -249,7 +249,7 @@ def replay(wallet_inputs=None):
     # Osero reporting-only onboarding; MSC inputs and outputs are unchanged.
     reporting_sources.update({
         'src/settle/revenue/entity/README.md': '1d01e91336a82ba012ca172e068c7498f518520d52275c1e54e13bacb30ac2d1',
-        'src/settle/revenue/entity/build.py': '6f705f4c015362d0bbb657f5403bef0fb220e6015439d402f872ff9b9e51aa0c',
+        'src/settle/revenue/entity/build.py': '3b6c276c0920614be6e67ebcb113b179b1d4164adac30deb3a45704dc1137587',
         'src/settle/revenue/entity/capital.py': '5d7bcd2f4e495fdcbb22498064e53c029dbaa7a43fd9fe457d1ccf83148bec01',
         'src/settle/revenue/entity/config.py': '0a45b8682bf2e4b599d1322d71c2a1515fa3cbb3f3aa46febb9df5399c978eb4',
         'src/settle/revenue/entity/job.py': 'ca7b08abdb7568e9faffd8b619d73e539a77147ceb1af4a1d3061b20bf744e85',
