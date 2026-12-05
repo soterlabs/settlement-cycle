@@ -163,7 +163,7 @@ def annual(prime, year, as_of, rows, kind, selection=None):
         )
         if ref and not item:
             raise LookupError("Retained entity month unavailable")
-        if item and digest(item["document"]) != item["document_hash"]:
+        if item and digest(item["document"]) != item.get("projection_hash", item["document_hash"]):
             raise ValueError("Stored entity document changed")
         chosen.append(item)
         periods.append(
@@ -182,7 +182,8 @@ def annual(prime, year, as_of, rows, kind, selection=None):
             }
             manifest[item["revision_id"]].update(
                 configuration_revision=item["document"]["configuration_revision"],
-                evidence_hash=digest(item["document"]["cash_evidence"]),
+                evidence_hash=item["document"].get("capture_hash")
+                or digest(item["document"]["cash_evidence"]),
             )
     definitions = {}
     for item in chosen:

@@ -30,6 +30,7 @@ class EntityReaderMixin:
                     day=__import__("calendar").monthrange(int(month[:4]), int(month[5:]))[1]
                 ),
                 [revision],
+                evidence=True,
             )
         if len(rows) != 1 or rows[0]["cutoff"][:7] != month:
             raise LookupError("Entity evidence revision not found")
