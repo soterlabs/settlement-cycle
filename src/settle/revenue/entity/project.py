@@ -67,8 +67,8 @@ def validate_metric(cell):
 def validate_month(doc):
     if doc.get("schema_version") != "entity-month.v1" or doc.get("prime") not in SUPPORTED:
         raise ValueError("Entity month scope differs")
-    if doc["prime"] == "skybase" and doc.get("business_model") != "demand_only":
-        raise ValueError("Skybase business model differs")
+    if doc["prime"] in ("skybase", "keel") and doc.get("business_model") != "demand_only":
+        raise ValueError("Demand-only business model differs")
     if doc.get("business_model") == "demand_only" and any(
         r["id"].startswith(("investment.", "funding.", "gains.")) for r in doc["income"]
     ):

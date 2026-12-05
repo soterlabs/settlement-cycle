@@ -1,0 +1,107 @@
+{
+  "schema_version": "entity-perimeter.v1",
+  "year": 2026,
+  "active_until": null,
+  "savings": [],
+  "routing_contracts": {
+    "ethereum": [
+      "0x3225737a9bbb6473cb4a45b7244aca2befdb276a",
+      "0xf6e72db5454dd049d0788e411b06cfaf16853042",
+      "0x37305b1cd40574e4c5ce33f8e8306be057fd7341",
+      "0xa188eec8f81263234da3622a406892f3d630f98c",
+      "0x0000000000000000000000000000000000000000"
+    ]
+  },
+  "prime": "keel",
+  "policy": "keel-entity.events.v1",
+  "active_from": "2026-01-01",
+  "business_model": "demand_only",
+  "expense_snapshot": "keel-expenses-2026.v1.json",
+  "monthly_income_snapshot": "keel-monthly-income-2026.v1.json",
+  "wallets": {
+    "ethereum": {
+      "0x355cd90ecb1b409fdf8b64c4473c3b858da2c310": {
+        "role": "wallet",
+        "label": "Keel SubProxy; supplied workbook Sources and exact funding transfers"
+      },
+      "0x7e355aa168217d2a098b88e2507ce9f94a69f7c6": {
+        "role": "wallet",
+        "label": "Keel Matariki transition compensation wallet; supplied workbook Sources and exact funding transfers"
+      },
+      "0xb38e6512209867a836fb53e225b86552dd1ea10b": {
+        "role": "wallet",
+        "label": "Keel Matariki operating multisig; supplied workbook Sources and exact funding transfers"
+      },
+      "0xf5f83dec72ddee91d08f802421e06dde3e907a91": {
+        "role": "wallet",
+        "label": "Keel Elodin DevCo; supplied workbook Sources and exact funding transfers"
+      }
+    }
+  },
+  "tokens": {
+    "ethereum": {
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": {
+        "symbol": "USDC",
+        "decimals": 6,
+        "cash": true
+      },
+      "0xdc035d45d973e3ec169d2276ddab16f1e407384f": {
+        "symbol": "USDS",
+        "decimals": 18,
+        "cash": true
+      },
+      "0x6b175474e89094c44da98b954eedeac495271d0f": {
+        "symbol": "DAI",
+        "decimals": 18,
+        "cash": true
+      },
+      "0xdac17f958d2ee523a2206206994597c13d831ec7": {
+        "symbol": "USDT",
+        "decimals": 6,
+        "cash": true
+      }
+    }
+  },
+  "cash_venue_ids": [],
+  "noncash_venues": [],
+  "ownership_pending": [],
+  "investment_contracts": {},
+  "borrowing_buffers": {},
+  "scope_allocation_fee_proofs": true,
+  "limitations": [
+    "Ethereum-controlled operational wallets only; Solana wallets/history remain unsourced because the supplied Sources tab has abbreviated addresses, not a verifiable complete registry",
+    "Operating wind-down is not an entitlement/cash cessation: preserve published July DR and ongoing treasury agent rate",
+    "Opening equity/receivables, native/fiat/exchange balances and residual payable schedules are incomplete",
+    "Expense staff-function breakdown is not provided; aggregate compensation is retained without inventing leaf zeros",
+    "The Sky-owned Pioneer pool is not a controlled prime wallet; no gross Pioneer transfers are added as Keel cash"
+  ],
+  "sources": [
+    "config/keel.yaml",
+    "prime_expenses.xlsx:Keel!J4:U44; Sources row 29",
+    "soterlabs/settlement-reports monthly summary.md"
+  ],
+  "capital_receipts": "keel-genesis-receipt.v1.json",
+  "expense_counterparties": {
+    "ethereum": {
+      "0x68cf8c9a01411a0fca3a6676c3c9ae8f6f333ab7": {
+        "through": "2026-11-02",
+        "source": "Supplied workbook Sources row 29: Elodin payroll processors; observed positive transfers",
+        "quality": "estimate"
+      },
+      "0x1bddb3b906c5678d0648feb1416d90d97194183a": {
+        "through": "2026-11-02",
+        "source": "Supplied workbook Sources row 29: Elodin payroll processors; observed positive transfers",
+        "quality": "estimate"
+      }
+    }
+  },
+  "lifecycle": {
+    "operating_wind_down": "2026-06-19",
+    "last_operating_payment": "2026-07-02",
+    "distribution_rewards_inactive_from": "2026-08",
+    "treasury_runoff_continues": true
+  },
+  "unconfigured_cash_scopes": [
+    "solana"
+  ]
+}

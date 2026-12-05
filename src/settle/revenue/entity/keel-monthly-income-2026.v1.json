@@ -1,0 +1,69 @@
+{
+  "schema_version": "published-settlement-summaries.v1",
+  "repository": "soterlabs/settlement-reports",
+  "commit": "ebe6775a092f940d62052a127327b6c322ed6863",
+  "prime": "keel",
+  "year": 2026,
+  "reports": [
+    {
+      "path": "reports/keel/2026-01/summary.md",
+      "text": "# KEEL \u2014 2026-01\n\nPeriod: 2026-01-01 \u2192 2026-01-31 (31 days)\n\n## Headline\n\n### Prime side\n\n#### Demand-Side revenue\n\n| Field | USDS |\n|---|---:|\n| agent rate | 0.00 |\n| distribution rewards | 28,500.23 |\n| **demand-side revenue** | **28,500.23** |\n\n#### Supply-Side revenue\n\n| Field | USDS |\n|---|---:|\n| **supply-side revenue** | **0.00** |\n\n### Sky side\n\n| Field | USDS |\n|---|---:|\n| prime cost of funds | 0.00 |\n| sky direct exposure | 0.00 |\n| **supply-side revenue** | **0.00** |\n\n## DR per ref code\n\n| ref_code | DR (USD) | notes |\n|---|---:|---|\n| 4001 | $28,500.23 | Synthetic code: USDS in Solana OFT Bridge; entire contract balance. Intraday TWA (clean methodology; Dune query used EOD snapshots). |\n| 4011 | $0.00 | 1inch \u2014 re-routed executor-owned Referral(4011) in the unified stream. |\n| **Total** | **$28,500.23** | |\n\n",
+      "sha256": "f40722bd0ee922af4c1a7b45d28e0211ea12aa9bb23d83dceb78d2031e6cf707",
+      "git_blob_sha": "8e6acb1dfc18c4eea4affa886cb9efbf60a4094c"
+    },
+    {
+      "path": "reports/keel/2026-02/summary.md",
+      "text": "# KEEL \u2014 2026-02\n\nPeriod: 2026-02-01 \u2192 2026-02-28 (28 days)\n\n## Headline\n\n### Prime side\n\n#### Demand-Side revenue\n\n| Field | USDS |\n|---|---:|\n| agent rate | 0.00 |\n| distribution rewards | 25,181.36 |\n| **demand-side revenue** | **25,181.36** |\n\n#### Supply-Side revenue\n\n| Field | USDS |\n|---|---:|\n| **supply-side revenue** | **0.00** |\n\n### Sky side\n\n| Field | USDS |\n|---|---:|\n| prime cost of funds | 0.00 |\n| sky direct exposure | 0.00 |\n| **supply-side revenue** | **0.00** |\n\n## DR per ref code\n\n| ref_code | DR (USD) | notes |\n|---|---:|---|\n| 4001 | $25,181.36 | Synthetic code: USDS in Solana OFT Bridge; entire contract balance. Intraday TWA (clean methodology; Dune query used EOD snapshots). |\n| 4011 | $0.00 | 1inch \u2014 re-routed executor-owned Referral(4011) in the unified stream. |\n| **Total** | **$25,181.36** | |\n\n",
+      "sha256": "9f1996373b511082f4217ad3e60d95bb67cc6ca932351fbf98c98055629d49ab",
+      "git_blob_sha": "1e39952e85fd7864b04f3cc0b5f75f6ac1dde87c"
+    },
+    {
+      "path": "reports/keel/2026-03/summary.md",
+      "text": "# KEEL \u2014 2026-03\n\nPeriod: 2026-03-01 \u2192 2026-03-31 (31 days)\n\n## Headline\n\n### Prime side\n\n#### Demand-Side revenue\n\n| Field | USDS |\n|---|---:|\n| agent rate | 2,126.80 |\n| distribution rewards | 29,061.49 |\n| **demand-side revenue** | **31,188.29** |\n\n#### Supply-Side revenue\n\n| Field | USDS |\n|---|---:|\n| **supply-side revenue** | **0.00** |\n\n### Sky side\n\n| Field | USDS |\n|---|---:|\n| prime cost of funds | 0.00 |\n| sky direct exposure | 0.00 |\n| **supply-side revenue** | **0.00** |\n\n## DR per ref code\n\n| ref_code | DR (USD) | notes |\n|---|---:|---|\n| 4001 | $29,061.49 | Synthetic code: USDS in Solana OFT Bridge; entire contract balance. Intraday TWA (clean methodology; Dune query used EOD snapshots). |\n| 4011 | $0.00 | 1inch \u2014 re-routed executor-owned Referral(4011) in the unified stream. |\n| **Total** | **$29,061.49** | |\n\n",
+      "sha256": "2ea6a227d2b62931f67c18f34d9f02f078809b0176e094675c980051c68cd4d6",
+      "git_blob_sha": "53d8dba6d5eba3615deef29773cb45895dc35290"
+    },
+    {
+      "path": "reports/keel/2026-04/summary.md",
+      "text": "# KEEL \u2014 2026-04\n\nPeriod: 2026-04-01 \u2192 2026-04-30 (30 days)\n\n## Headline\n\n### Prime side\n\n#### Demand-Side revenue\n\n| Field | USDS |\n|---|---:|\n| agent rate | 31,676.69 |\n| distribution rewards | 23,261.27 |\n| **demand-side revenue** | **54,937.96** |\n\n#### Supply-Side revenue\n\n| Field | USDS |\n|---|---:|\n| **supply-side revenue** | **0.00** |\n\n### Sky side\n\n| Field | USDS |\n|---|---:|\n| prime cost of funds | 0.00 |\n| sky direct exposure | 0.00 |\n| **supply-side revenue** | **0.00** |\n\n## DR per ref code\n\n| ref_code | DR (USD) | notes |\n|---|---:|---|\n| 4001 | $23,261.27 | Synthetic code: USDS in Solana OFT Bridge; entire contract balance. Intraday TWA (clean methodology; Dune query used EOD snapshots). |\n| 4011 | $0.00 | 1inch \u2014 re-routed executor-owned Referral(4011) in the unified stream. |\n| **Total** | **$23,261.27** | |\n\n",
+      "sha256": "ea2b354cae9542a82bf7d200ac7656744660710f69e3c06dc7693df32ce2d180",
+      "git_blob_sha": "ae3cb592c943f029e5ed36e772f58758c70d155d"
+    },
+    {
+      "path": "reports/keel/2026-05/summary.md",
+      "text": "# KEEL \u2014 2026-05\n\nPeriod: 2026-05-01 \u2192 2026-05-31 (31 days)\n\n## Headline\n\n### Prime side\n\n#### Demand-Side revenue\n\n| Field | USDS |\n|---|---:|\n| agent rate | 32,278.71 |\n| distribution rewards | 22,724.74 |\n| **demand-side revenue** | **55,003.45** |\n\n#### Supply-Side revenue\n\n| Field | USDS |\n|---|---:|\n| **supply-side revenue** | **0.00** |\n\n### Sky side\n\n| Field | USDS |\n|---|---:|\n| prime cost of funds | 0.00 |\n| sky direct exposure | 0.00 |\n| **supply-side revenue** | **0.00** |\n\n## DR per ref code\n\n| ref_code | DR (USD) | notes |\n|---|---:|---|\n| 4001 | $22,648.40 | Synthetic code: USDS in Solana OFT Bridge; entire contract balance. Intraday TWA (clean methodology; Dune query used EOD snapshots). |\n| 4011 | $76.34 | 1inch \u2014 re-routed executor-owned Referral(4011) in the unified stream. |\n| **Total** | **$22,724.74** | |\n\n",
+      "sha256": "648939a13a9c1045e4b883bff62c27fee308d2d23b40963a66c9609e1534fed2",
+      "git_blob_sha": "ca944b0be0d94348eaa38f37b384416f8c920dac"
+    },
+    {
+      "path": "reports/keel/2026-06/summary.md",
+      "text": "# KEEL \u2014 2026-06\n\nPeriod: 2026-06-01 \u2192 2026-06-30 (30 days)\n\n## Headline\n\n### Prime side\n\n#### Demand-Side revenue\n\n| Field | USDS |\n|---|---:|\n| agent rate | 30,997.79 |\n| distribution rewards | 19,688.27 |\n| **demand-side revenue** | **50,686.06** |\n\n#### Supply-Side revenue\n\n| Field | USDS |\n|---|---:|\n| **supply-side revenue** | **0.00** |\n\n### Sky side\n\n| Field | USDS |\n|---|---:|\n| prime cost of funds | 0.00 |\n| sky direct exposure | 0.00 |\n| **supply-side revenue** | **0.00** |\n\n## DR per ref code\n\n| ref_code | DR (USD) | notes |\n|---|---:|---|\n| 4001 | $19,688.27 | Synthetic code: USDS in Solana OFT Bridge; entire contract balance. Intraday TWA (clean methodology; Dune query used EOD snapshots). |\n| 4011 | $0.00 | 1inch \u2014 re-routed executor-owned Referral(4011) in the unified stream. |\n| **Total** | **$19,688.27** | |\n\n",
+      "sha256": "9f201019a53cdde6ddddf38f7506aa5cea857ab844265c82720af0b4aa7997e5",
+      "git_blob_sha": "6374b7769580e2e0dbd63fb5ad1affbe97b292ab"
+    },
+    {
+      "path": "reports/keel/2026-07/summary.md",
+      "text": "# KEEL \u2014 2026-07\n\nPeriod: 2026-07-01 \u2192 2026-07-31 (31 days)\n\n## Headline\n\n### Prime side\n\n#### Demand-Side revenue\n\n| Field | USDS |\n|---|---:|\n| agent rate | 32,003.53 |\n| distribution rewards | 4,227.11 |\n| **demand-side revenue** | **36,230.64** |\n\n#### Supply-Side revenue\n\n| Field | USDS |\n|---|---:|\n| **supply-side revenue** | **0.00** |\n\n### Sky side\n\n| Field | USDS |\n|---|---:|\n| prime cost of funds | 0.00 |\n| sky direct exposure | 0.00 |\n| **supply-side revenue** | **0.00** |\n\n## DR per ref code\n\n| ref_code | DR (USD) | notes |\n|---|---:|---|\n| 4001 | $4,107.61 | Synthetic code: USDS in Solana OFT Bridge; entire contract balance. Intraday TWA (clean methodology; Dune query used EOD snapshots). |\n| 4011 | $119.50 | 1inch \u2014 re-routed executor-owned Referral(4011) in the unified stream. |\n| **Total** | **$4,227.11** | |\n\n",
+      "sha256": "3f5a94a088de6c6135dc5906db95abc8dd186a05ef2df784461e9ee2ae55607c",
+      "git_blob_sha": "b1436a0ac02e881eea6d4bc4e08cb2a8dad8ab6d"
+    },
+    {
+      "path": "reports/keel/2026-08/summary.md",
+      "text": "# KEEL \u2014 2026-08\n\nPeriod: 2026-08-01 \u2192 2026-08-31 (31 days)\n\n## Headline\n\n### Prime side\n\n#### Demand-Side revenue\n\n| Field | USDS |\n|---|---:|\n| agent rate | 31,775.77 |\n| distribution rewards | 0.00 |\n| **demand-side revenue** | **31,775.77** |\n\n#### Supply-Side revenue\n\n| Field | USDS |\n|---|---:|\n| **supply-side revenue** | **0.00** |\n\n### Sky side\n\n| Field | USDS |\n|---|---:|\n| prime cost of funds | 0.00 |\n| sky direct exposure | 0.00 |\n| **supply-side revenue** | **0.00** |\n\n",
+      "sha256": "d71fac52ed37b7a3469a3ef31e8e77f27d39487c5bd6c210c4fbf0e6aa3a7706",
+      "git_blob_sha": "e0e84ce316bc0eb4ca8cb8567093c8c31ae6ea84"
+    },
+    {
+      "path": "reports/keel/2026-09/summary.md",
+      "text": "# KEEL \u2014 2026-09\n\nPeriod: 2026-09-01 \u2192 2026-09-30 (30 days)\n\n## Headline\n\n### Prime side\n\n#### Demand-Side revenue\n\n| Field | USDS |\n|---|---:|\n| agent rate | 31,472.19 |\n| distribution rewards | 0.00 |\n| **demand-side revenue** | **31,472.19** |\n\n#### Supply-Side revenue\n\n| Field | USDS |\n|---|---:|\n| **supply-side revenue** | **0.00** |\n\n### Sky side\n\n| Field | USDS |\n|---|---:|\n| prime cost of funds | 0.00 |\n| sky direct exposure | 0.00 |\n| **supply-side revenue** | **0.00** |\n",
+      "sha256": "71671268f77b78f1b342effc8ebf6cc212ded8660888a1f2807e5224656a37b7",
+      "git_blob_sha": "eb011e55f8be5e8d7f83c27f31be2bce1a3dbcbc"
+    },
+    {
+      "path": "reports/keel/2026-10/summary.md",
+      "text": "# KEEL \u2014 2026-10\n\nPeriod: 2026-10-01 \u2192 2026-10-31 (31 days)\n\n## Headline\n\n### Prime side\n\n#### Demand-Side revenue\n\n| Field | USDS |\n|---|---:|\n| agent rate | 34,033.81 |\n| distribution rewards | 0.00 |\n| **demand-side revenue** | **34,033.81** |\n\n#### Supply-Side revenue\n\n| Field | USDS |\n|---|---:|\n| **supply-side revenue** | **0.00** |\n\n### Sky side\n\n| Field | USDS |\n|---|---:|\n| prime cost of funds | 0.00 |\n| sky direct exposure | 0.00 |\n| **supply-side revenue** | **0.00** |\n\n## MSC settlement instructions \u2014 October 2026\n\nThese payment instructions include the approved adjustments once; the operating revenue above remains October-earned revenue.\n\n| Component | USDS |\n|---|---:|\n| Ordinary Sky revenue | 0.00 |\n| Ordinary demand-side revenue | 34,033.81 |\n| Ordinary supply-side share | 0.00 |\n| Sky adjustment (historical plus approved ordinary) | 0.00 |\n| Supply adjustment (historical plus approved ordinary) | 0.00 |\n| Demand adjustment | 0.00 |\n| Send-only credit | 0.00 |\n| Mint USDS (whole tokens) | 0.00 |\n| Send USDS (whole tokens) | 34,034.00 |\n\nIndependent daily asset checks: **skipped**. ALM transfer review retained. No payment executed.\n",
+      "sha256": "0698a907e5fc121d459d2da0d866280705e7d20d9af65d56a75e7b21ba440a47",
+      "git_blob_sha": "95a190935f1a7a62ebb5d9168064da527fa69ccc"
+    }
+  ]
+}

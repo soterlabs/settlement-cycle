@@ -39,6 +39,13 @@ def rows(base, cutoff, config):
                 period_start=month + "-01",
                 period_end=monthly["cutoff"],
             )
+        inactive_from = config.get("lifecycle", {}).get("distribution_rewards_inactive_from")
+        if key == "demand.distribution_rewards" and inactive_from and month >= inactive_from:
+            if cell.get("value") not in (None, "0", "0.00"):
+                raise ValueError("Published DR conflicts with its retired eligibility")
+            cell = inactive(
+                "Distribution rewards ended; treasury agent-rate runoff remains separate"
+            )
         if key == "demand.gar" and not gar_active:
             cell = inactive("GAR ended before this service month under config/skybase.yaml")
         result.append(

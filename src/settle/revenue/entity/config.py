@@ -10,7 +10,7 @@ import yaml
 
 from ..verification import digest
 
-SUPPORTED = ("grove", "skybase")
+SUPPORTED = ("grove", "skybase", "keel")
 
 
 def load(prime):

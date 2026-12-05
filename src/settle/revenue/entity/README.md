@@ -184,3 +184,30 @@ Fiat/exchange balances, native gas and complete payables remain missing.
 end-date after year rollover, and an occupied per-prime publication lock is an
 explicit successful skip rather than a failed publication. Backend and frontend
 must be deployed before publishing a full new prime's annual source selection.
+
+## Keel wind-down and treasury runoff
+
+`keel-entity.events.v1` uses the same API-owned statements and expenses. Exact
+January–October published summaries provide AR/DR. Keel has no allocator ilk or
+venue business. The supplied handover record ends operating programmes on June
+19, with the last Elodin payment July 2; published July DR is preserved as runoff.
+DR is N/A from August, while supported ongoing SubProxy AR and residual balances
+remain visible. Cessation is not evidence that treasury assets disappeared.
+
+The Ethereum scope names the configured SubProxy plus the Matariki transition,
+Matariki operating and Elodin wallets, resolving supplied Source labels against
+positive Core Council Buffer transfers. The Sky-owned Pioneer pool is excluded.
+Its abbreviated Solana references cannot establish a full wallet/token registry:
+cash totals remain partial with `solana` in missing coverage. Native, fiat and
+exchange assets, opening receivables/equity and residual payables remain missing.
+
+The exact March 30 10m USDS receipt is financing/partial capital. Exact later Sky
+payments and operating funding are cash receipts, never extra income on top of
+service-period revenue. Payroll processors are provisional cash expenses within
+the supplied audit coverage; unexplained transfers remain unclassified.
+
+Workbook rows 6–27 retain aggregate compensation even where the staff split is
+unsupplied. Parent and child amounts never both feed totals. Supplied August–
+October runoff zeros stay provisional; November/December blanks stay unknown.
+`settle-reporting-keel` runs hourly at :40, refreshing all 2026 closed months and
+current MTD without running MSC calculations.

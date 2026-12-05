@@ -92,7 +92,16 @@ def income_rows(base, cutoff, config, expense):
             if cutoff != last:
                 cell = known(reason="Only full-month expense schedule supplied", quality="estimate")
             elif children:
-                cell = combine([value(k) for k in children])
+                children_cells = [value(k) for k in children]
+                supplied = r["values"].get(month)
+                # A supported parent with unsupplied splits is one expense,
+                # not zero and not an additional amount beside its children.
+                cell = (
+                    known(supplied, quality="estimate", refs=[source_ref])
+                    if supplied is not None
+                    and any(c["status"] != "available" for c in children_cells)
+                    else combine(children_cells)
+                )
             else:
                 cell = known(
                     r["values"].get(month),
@@ -162,7 +171,10 @@ def cash_rows(evidence, income, config, payments):
     from ..cash_flow.accuracy import principal_splits
 
     splits, basis_failures = principal_splits(evidence.get("accuracy"), capture, evidence)
-    missing = sorted(ch for ch, s in evidence["chains"].items() if s["status"] == "unavailable")
+    missing = sorted(
+        set(config.get("unconfigured_cash_scopes", []))
+        | {ch for ch, s in evidence["chains"].items() if s["status"] == "unavailable"}
+    )
     partial = sorted(ch for ch, s in evidence["chains"].items() if s["status"] == "partial")
     opening = []
     closing = []
