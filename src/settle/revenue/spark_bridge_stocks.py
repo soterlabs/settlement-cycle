@@ -20,6 +20,34 @@ from .cash_flow.config import load
 from .verification import digest
 
 
+# Circle's published CCTP v1 deployments; no arbitrary event emitter is trusted.
+# https://developers.circle.com/cctp/v1/evm-smart-contracts (checked 2026-12-05)
+CCTP_V1 = {
+    "ethereum": (0, "0xbd3fa81b58ba92a82136038b25adec7066af3155"),
+    "avalanche_c": (1, "0x6b25532e1060ce10cc3b0a99e5683b91bfde6982"),
+    "optimism": (2, "0x2b4069517957735be00cee0fadae88a26365528f"),
+    "arbitrum": (3, "0x19330d10d9cc8751218eaf51e8885d058642e08a"),
+    "base": (6, "0x1682ae6375c4e4a97e4b583bc394c861a46d8962"),
+    "unichain": (10, "0x4e744b28e787c3ad0e810ed65a24461d4ac5a762"),
+}
+
+
+def owned_burn(chain, row, prime):
+    if chain.value not in CCTP_V1 or row.address != CCTP_V1[chain.value][1]:
+        return False
+    words = [int(row.data[i : i + 64], 16) for i in range(2, len(row.data), 64)]
+    if len(words) != 5:
+        raise ValueError("Malformed canonical CCTP burn")
+    destination = next((ch for ch, (domain, _) in CCTP_V1.items() if domain == words[2]), None)
+    if destination is None or Chain(destination) not in prime.alm:
+        return False
+    if "0x" + f"{words[1]:064x}"[-40:] != prime.alm[Chain(destination)].hex:
+        return False
+    if "0x" + f"{words[3]:064x}"[-40:] != CCTP_V1[destination][1]:
+        raise ValueError("Unreviewed destination messenger")
+    return True
+
+
 def collect(cutoff, pins):
     prime = load_prime_by_id("spark")
     chain_pins = {Chain(ch): p["block"] for ch, p in pins.items() if ch != "xlayer"}
@@ -52,7 +80,7 @@ def collect(cutoff, pins):
         cfg = load()
         burns, batches, verified = [], {}, set()
         for chain, holder in prime.alm.items():
-            if chain not in chain_pins:
+            if chain not in chain_pins or chain.value not in CCTP_V1:
                 continue
             logs = hypersync_store.fetch_logs(
                 chain.value,
@@ -91,7 +119,13 @@ def collect(cutoff, pins):
                     row.block_number,
                     (),
                 )
-                burns.extend(cctp.funded_cctp_burns(chain, rows, tracked, verified))
+                # Ignore payments to external recipients; they are not Spark assets in transit.
+                selected_rows = [
+                    r
+                    for r in rows
+                    if r.topic0 != cctp.DEPOSIT_FOR_BURN or owned_burn(chain, r, prime)
+                ]
+                burns.extend(cctp.funded_cctp_burns(chain, selected_rows, tracked, verified))
         balances = defaultdict(D)
         with localcontext() as ctx:
             ctx.prec = 100

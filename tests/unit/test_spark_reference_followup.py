@@ -84,15 +84,43 @@ def test_savings_perimeter_includes_non_cash_eth_and_missing_chains():
 
 
 def test_cash_award_month_does_not_invent_an_intramonth_payment_date():
-    p = [dict(key='2026-07', actual_cutoff='2026-07-10')]
-    lines = {k:dict(values={'2026-07':metric('0')}) for k in ('token-incentives','contributor-spk','buybacks')}
-    assert equity('2026-07',p,lines)['token_awards']['status'] == 'partial'
+    p = [dict(key="2026-07", actual_cutoff="2026-07-10")]
+    lines = {
+        k: dict(values={"2026-07": metric("0")})
+        for k in ("token-incentives", "contributor-spk", "buybacks")
+    }
+    assert equity("2026-07", p, lines)["token_awards"]["status"] == "partial"
 
 
 def test_bridge_subtotal_cannot_be_a_negative_balancing_plug():
     from settle.revenue.spark_bridge_stocks import validate as validate_bridge
     from settle.revenue.verification import digest
-    row=dict(cutoff='2026-09-30',status='partial', routes={'cctp_v1':dict(value='-1',claims={'nonce':'-1'})},known_value='-1')
-    row['evidence_hash']=digest(row)
-    with pytest.raises(ValueError,match='total differs'):
-        validate_bridge(row,'2026-09-30')
+
+    row = dict(
+        cutoff="2026-09-30",
+        status="partial",
+        routes={"cctp_v1": dict(value="-1", claims={"nonce": "-1"})},
+        known_value="-1",
+    )
+    row["evidence_hash"] = digest(row)
+    with pytest.raises(ValueError, match="total differs"):
+        validate_bridge(row, "2026-09-30")
+
+
+def test_bridge_ignores_external_recipient_or_fake_messenger():
+    from types import SimpleNamespace
+    from settle.domain.primes import Chain
+    from settle.domain.config import load_prime_by_id
+    from settle.revenue.spark_bridge_stocks import CCTP_V1, owned_burn
+
+    prime = load_prime_by_id("spark")
+    words = [1000000, int(prime.alm[Chain.BASE].hex, 16), 6, int(CCTP_V1["base"][1], 16), 0]
+    row = SimpleNamespace(
+        address=CCTP_V1["ethereum"][1], data="0x" + "".join(f"{w:064x}" for w in words)
+    )
+    assert owned_burn(Chain.ETHEREUM, row, prime)
+    words[1] = 123
+    row.data = "0x" + "".join(f"{w:064x}" for w in words)
+    assert not owned_burn(Chain.ETHEREUM, row, prime)
+    row.address = "0x" + "1" * 40
+    assert not owned_burn(Chain.ETHEREUM, row, prime)

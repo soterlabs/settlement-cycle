@@ -22,6 +22,8 @@ UNMAPPED_RECEIPTS = ('fees.sparklend.rlusd', 'fees.sparklend.usdg')
 # from the two reviewed reserve treasuries. Unknown configurations require
 # renewed attribution review; an aggregate external reward is not proof.
 REVIEWED_CONFIGURATIONS = {
+    # PR298: only an additional PYUSD issuer payer; reserve treasuries unchanged.
+    'e1eeb2093e55e7f72fe8346c8e0765d9cf30e9e4a002571eb7fa20bbb791834f',
     '244e91c22e06b4cbf1a573239571363f057c4c8ce9d40dc2e2735fd07f594f43',
     '1396a71440f5476ce8a9b9d87eb3bdfc587861cd139ad0481d76d4ed26314529',
     'da77310707751cae619941f4a35e937d8f880167b5af57a58ae5db20376c7067',
