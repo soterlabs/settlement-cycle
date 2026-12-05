@@ -176,6 +176,11 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/spark_reporting_store.py': '61864cb637e20ec9b21a71c8906382821c9f35ee4b925b32c38efc5e37719eb4',
         'src/settle/revenue/statement_rollups.py': '3548192b8019f51c0db4abc238d88190382a539f1b510c8c0423eef111a9e307',
     })
+    # TMF display attribution only: monthly calculation code and MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/api/app.py': 'a300526707a0a8c3c12fa0e7e20b2e6a4acea44a8db063613c84c1d0fe3efe62',
+        'src/settle/compute/tmf_history.py': 'b1ab5a0890d44f4a124a6f3580fc82a32d571e533669b5862086fc8e3b00c016',
+    })
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)
