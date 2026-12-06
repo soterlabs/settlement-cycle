@@ -43,7 +43,7 @@ __all__ = [
     "write_history_dataset",
 ]
 
-SCHEMA_VERSION = "1.3.0"   # 1.3: intended rewards/burn use of purchases; existing totals unchanged
+SCHEMA_VERSION = "1.4.0"   # 1.4: accumulation subset; schema-1.3 totals unchanged
                            # 1.2: burns carry `kind`; engine vs supply correction
                            # 1.1: parameter_changes rows carry `address`; values are `_dec`-formatted
 ZERO = Decimal(0)
@@ -113,13 +113,14 @@ def period_key(ts: int, granularity: str) -> str:
     raise ValueError(f"unknown granularity {granularity!r}")
 
 
-# Historical TMF rule from its first cast: 10% of engine USDS is for burning.
+# Historical rule from activation of the TMF rewards/burn split: 10% of engine USDS is for burning.
 # Splitter.burn records each kick's combined buying share, not the burn-only share.
 # If governance changes the 10% policy, add a dated rule here; do not rewrite history.
 TMF_BURN_SHARE = Decimal("0.10")
 ATTRIBUTION_FIELDS = (
     "usds_for_sky_rewards", "usds_for_burn", "usds_buyback_unattributed",
     "sky_for_rewards", "sky_for_burn", "sky_unattributed",
+    "usds_for_accumulation", "sky_for_accumulation",
 )
 
 
@@ -137,7 +138,10 @@ def kick_attribution(kick: SbeKick, tmf_effective_from: int) -> dict[str, Decima
     result = dict.fromkeys(ATTRIBUTION_FIELDS, ZERO)
     legacy = kick.ts < tmf_effective_from or (kick.ts == tmf_effective_from and kick.burn >= 1)
     if legacy or not TMF_BURN_SHARE <= kick.burn <= 1:
-        # Preserve totals without inventing a modern TMF split for old/unknown rules.
+        # Preserve the schema-1.3 totals; accumulation is a named subset, not extra spending.
+        if legacy:
+            result.update(usds_for_accumulation=kick.lot, sky_for_accumulation=kick.bought)
+        # Unsupported later regimes remain unknown, not historical accumulation.
         result.update(usds_buyback_unattributed=kick.lot, sky_unattributed=kick.bought)
         return result
     with localcontext() as ctx:
@@ -161,6 +165,8 @@ class PeriodRow:
     sky_for_rewards: Decimal = ZERO
     sky_for_burn: Decimal = ZERO
     sky_unattributed: Decimal = ZERO
+    usds_for_accumulation: Decimal = ZERO
+    sky_for_accumulation: Decimal = ZERO
     sky_burn_engine: Decimal = ZERO
     sky_burn_supply_correction: Decimal = ZERO
     sky_burn_other: Decimal = ZERO
@@ -330,12 +336,14 @@ def build_history_dataset(
             },
         },
         "definitions": {
+            "usds_for_accumulation": "USDS spent accumulating SKY before the rewards/burn split was activated; included in usds_buyback_unattributed, not additional spending",
+            "sky_for_accumulation": "SKY purchased for accumulation before the rewards/burn split was activated; included in sky_unattributed, not proof of a later transfer or burn",
             "usds_for_sky_rewards": "USDS spent buying SKY allocated to staking rewards; not an additional spend or proof of distribution",
             "usds_for_burn": "USDS spent buying SKY allocated for burning; distinct from executed burns",
-            "usds_buyback_unattributed": "Buyback USDS before TMF or under an unsupported split; not assigned to modern TMF legs",
+            "usds_buyback_unattributed": "Compatibility total: historical accumulation plus unsupported buyback attribution; subtract usds_for_accumulation to obtain unknown spending",
             "sky_for_rewards": "Purchased SKY attributed to staking rewards using the kick's Splitter share and the historical 10% burn-budget rule; not actual rewards paid",
             "sky_for_burn": "Purchased SKY attributed for burning; not SKY already burned",
-            "sky_unattributed": "Purchased SKY without a supported TMF attribution",
+            "sky_unattributed": "Compatibility total: historical accumulation plus unsupported attribution; subtract sky_for_accumulation to obtain unknown SKY",
             "usds_buyback": "USDS the Splitter sent to the Flapper to buy SKY (Kick.lot)",
             "usds_to_stakers": "USDS the Splitter sent to the USDS staker farm (Kick.pay)",
             "usds_total": "usds_buyback + usds_to_stakers (= USDS pulled from the surplus, Kick.tot)",

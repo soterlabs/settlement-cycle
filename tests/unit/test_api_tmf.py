@@ -99,7 +99,7 @@ def test_history_document_is_the_dataset_contract_with_etag(client):
     assert doc["totals"]["sky_burn_engine"] == 2860943.76           # after the cast
     assert doc["totals"]["sky_burn_supply_correction"] == 426292860.23   # before it
     assert doc["totals"]["sky_burn_protocol"] == 429153803.99
-    assert doc["schema_version"] == "1.3.0"
+    assert doc["schema_version"] == "1.4.0"
     assert doc["run"]["run_id"] == 7
     assert r.headers["Cache-Control"] == "public, max-age=300"
     etag = r.headers["ETag"]
@@ -393,3 +393,18 @@ def test_kicks_and_history_expose_the_same_purchase_attribution():
     assert D(k['sky_for_burn']) == D(10000)
     assert total['sky_for_burn'] == float(k['sky_for_burn'])
     assert total['sky_burn_engine'] == 0
+
+
+def test_legacy_accumulation_is_exposed_in_kicks_and_history():
+    from dataclasses import replace
+    legacy = replace(_kick(0, '55000'), ts=CAST - 1)
+    reader = _MemReader([legacy], [], [], [{'run_id': 1}])
+    with TestClient(create_app(reader=reader)) as client:
+        k = client.get('/v1/tmf/kicks').json()['kicks'][0]
+        total = client.get('/v1/tmf/history').json()['totals']
+    assert D(k['usds_for_accumulation']) == legacy.lot
+    assert D(k['sky_for_accumulation']) == legacy.bought
+    assert total['usds_for_accumulation'] == float(k['usds_for_accumulation'])
+    assert total['sky_for_accumulation'] == float(k['sky_for_accumulation'])
+    assert total['usds_buyback_unattributed'] == total['usds_for_accumulation']
+    assert total['sky_for_rewards'] == total['sky_for_burn'] == 0

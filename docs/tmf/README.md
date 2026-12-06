@@ -153,7 +153,7 @@ Sources: TMF Configurations (forum.skyeco.com/t/28153) · 2026-08-13 executive
 (spells-mainnet `archive/2026-08-13-DssSpell`) · dss-flappers · the operator's
 TMF Calculator sheet and "TMF Contracts & Params" excalidraw (2026-08-26).
 
-### Buyback attribution in the dashboard API (schema 1.3)
+### Buyback attribution in the dashboard API (schema 1.4)
 
 `/v1/tmf/kicks` and `/v1/tmf/history` keep their existing amounts and add:
 
@@ -161,10 +161,15 @@ TMF Calculator sheet and "TMF Contracts & Params" excalidraw (2026-08-26).
 |---|---|
 | `usds_for_sky_rewards`, `sky_for_rewards` | Purchase cost and SKY bought for staking rewards |
 | `usds_for_burn`, `sky_for_burn` | Purchase cost and SKY bought for later burning |
-| `usds_buyback_unattributed`, `sky_unattributed` | Purchases before TMF or under an unsupported split |
+| `usds_for_accumulation`, `sky_for_accumulation` | Historical purchase cost and SKY accumulated before activation of the rewards/burn split |
+| `usds_buyback_unattributed`, `sky_unattributed` | Compatibility totals containing accumulation plus genuinely unsupported attribution |
 
 For supported kicks, the burn fraction of purchases is the historical 10% burn-budget rule divided by that kick's `splitter.burn`; the remainder is for SKY rewards. At 55% this is 10/55 and 45/55. USDS sent to the rewards farm remains `usds_to_stakers`. If governance changes the 10% policy, add a dated rule; changing today's configuration must not rewrite earlier attribution.
 
-Step 4 distributes the rewards funded by Step 3, not another budget. Purchase attribution is not proof of reward distribution or burning. `sky_burn_engine` continues to show executed burns on their execution dates. Pre-TMF purchases, including the old 100% regime in the activation block, are not assigned a modern split.
+Step 4 distributes the rewards funded by Step 3, not another budget. Purchase attribution is not proof of reward distribution or burning. `sky_burn_engine` continues to show executed burns on their execution dates. TMF existed before 17 August 2026. Earlier purchases, including the old 100% buying regime in the activation block, are classified as SKY accumulation, not burns or a retroactive 45/45/10 split.
 
 History is rebuilt from stored kicks at read time: no new RPC collection, database migration or financial backfill is required. Existing static snapshots remain usable, with their split shown as unavailable until refreshed.
+
+The schema-1.3 fields keep their values for existing clients. **Do not add accumulation to those compatibility totals.** For a mutually exclusive chart, use rewards purchases, USDS rewards funding, burn purchases, accumulation, and only the residual `usds_buyback_unattributed - usds_for_accumulation` as unknown. The same subtraction applies to SKY units. Missing accumulation fields on older snapshots mean unknown attribution, not zero historical accumulation.
+
+Historical evidence: [Atlas 29 January 2026, transitional buybacks](https://github.com/soterlabs/next-gen-atlas-private/blob/00cf8b8f60da08fd98157fbf03b46cfa25638b04/Sky%20Atlas/Sky%20Atlas.md#L10298-L10308), [Atlas 13 August, interim implementation and treasury-funded rewards](https://github.com/soterlabs/next-gen-atlas-private/blob/bd38266dbdbbb994b95b858b3cafcfad46a67be2/content/A.2%20-%20The-Support-Scope.md#L4366-L4372). Accumulation is a historical flow, not a current treasury balance; later distribution must not be added as another purchase.
