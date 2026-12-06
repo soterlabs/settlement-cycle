@@ -109,8 +109,9 @@ def test_bridge_subtotal_cannot_be_a_negative_balancing_plug():
 
 def test_bridge_ignores_external_recipient_or_fake_messenger():
     from types import SimpleNamespace
-    from settle.domain.primes import Chain
+
     from settle.domain.config import load_prime_by_id
+    from settle.domain.primes import Chain
     from settle.revenue.spark_bridge_stocks import CCTP_V1, owned_burn
 
     prime = load_prime_by_id("spark")
@@ -124,3 +125,14 @@ def test_bridge_ignores_external_recipient_or_fake_messenger():
     assert not owned_burn(Chain.ETHEREUM, row, prime)
     row.address = "0x" + "1" * 40
     assert not owned_burn(Chain.ETHEREUM, row, prime)
+
+
+def test_missing_cash_award_month_is_partial_instead_of_crashing_the_balance_sheet():
+    periods = [dict(key="2026-07", actual_cutoff=None)]
+    lines = {
+        k: dict(values={"2026-07": metric("0")})
+        for k in ("token-incentives", "contributor-spk", "buybacks")
+    }
+    result = equity("2026-07", periods, lines)
+    assert result["token_awards"]["status"] == "partial"
+    assert "2026-07:cash-awards" in result["token_awards"]["missing_components"]

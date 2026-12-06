@@ -51,8 +51,12 @@ def project(month, periods, cash_lines):
             # The approved input is monthly; do not pretend its payment day is known.
             from calendar import monthrange
             end = f"{key}-{monthrange(int(key[:4]), int(key[5:]))[1]:02}"
-            deduction = (metric(reason="Cash-settled award payment day not supplied")
-                         if p.get("actual_cutoff", end) < end else estimate(POLICY["cash_awards"][key]))
+            actual_cutoff = p.get("actual_cutoff", end)
+            deduction = (
+                metric(reason="Cash-settled award payment day not supplied")
+                if actual_cutoff is None or actual_cutoff < end
+                else estimate(POLICY["cash_awards"][key])
+            )
             awards.append((key + ":cash-awards", -1, deduction))
         buybacks.append(
             (

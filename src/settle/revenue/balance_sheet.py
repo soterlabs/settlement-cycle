@@ -583,6 +583,17 @@ def annual(year, as_of, inputs, *, selection=None):
         if selected_document.get("opening_equity"):
             from .spark_opening_equity import project as equity_project
             for key, cell in equity_project(month, periods, cash_lines).items():
+                # The opening policy is carried by this selected stock. Its
+                # roll-forwards also depend on each selected historical cash
+                # publication, even when a missing expense leaves them partial.
+                refs = {"stocks:" + selected["stocks"]}
+                if key in {"token_awards", "buybacks_equity"}:
+                    refs.update(
+                        p["sources"]["cash"]
+                        for p in periods
+                        if p["key"] <= month and p["sources"].get("cash")
+                    )
+                cell.update(recognition="closing_balance", source_refs=sorted(refs))
                 rows[key][month] = cell
         if "bridge_stocks" in selected_document:
             from .spark_bridge_stocks import validate as bridge_validate

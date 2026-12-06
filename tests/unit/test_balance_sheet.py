@@ -170,7 +170,9 @@ def test_api_reads_stored_inputs_only_and_rejects_other_primes(monkeypatch):
         assert r.status_code == 200, r.text
         doc = r.json()
         assert doc["prime"] == "spark"
-        assert client.get("/v3/reporting/balance-sheet?prime=unsupported&year=2026").status_code == 404
+        assert (
+            client.get("/v3/reporting/balance-sheet?prime=unsupported&year=2026").status_code == 404
+        )
         assert (
             client.get(
                 "/v3/reporting/balance-sheet?prime=spark&year=2026&cutoff=2026-11-10"
@@ -217,3 +219,40 @@ def test_selection_requires_canonical_dates_and_a_real_source(case):
         selected["as_of"] = "20260131"
     with pytest.raises(ValueError, match="Invalid balance sheet selection"):
         decode(encode(selected), "spark", 2026)
+
+
+def test_opening_equity_is_closing_stock_with_selected_opening_and_cash_provenance():
+    data = example()
+    feb = example("2026-02-28", 2)
+    for kind in data:
+        data[kind] += feb[kind]
+    data["stocks"] = [
+        dict(
+            cutoff="2026-02-28",
+            revision_id="8" * 64,
+            publication_order=1,
+            document_hash="9" * 64,
+            document={"opening_equity": {"version": "approved"}},
+        )
+    ]
+    for source in data["cash"]:
+        for key in ["token-incentives", "contributor-spk", "buybacks"]:
+            source["document"]["metrics"][key] = metric("100" if key != "buybacks" else "-10")
+        source["document_hash"] = digest(source["document"])
+    report = annual(2026, date(2026, 2, 28), data)
+    expected_cash = ["cash:" + str(n) * 64 for n in [1, 2]]
+    for key in ["opening_earnings", "opening_capital", "token_awards", "buybacks_equity"]:
+        cell = line(report, key, "2026-02")
+        assert cell["recognition"] == "closing_balance"
+        assert cell["quality"] == "estimate"
+        assert "stocks:" + "8" * 64 in cell["source_refs"]
+        assert all(ref in report["source_manifest"] for ref in cell["source_refs"])
+        if key in ["token_awards", "buybacks_equity"]:
+            assert all(ref in cell["source_refs"] for ref in expected_cash)
+        assert line(report, key)["value"] is None  # Older stocks have no opening-policy input.
+    assert Decimal(line(report, "buybacks_equity", "2026-02")["value"]) == -20
+    assert line(report, "token_awards", "2026-02")["value"] is not None
+    assert (
+        annual(2026, date(2026, 2, 28), data, selection=decode(report["selection"], "spark", 2026))
+        == report
+    )
