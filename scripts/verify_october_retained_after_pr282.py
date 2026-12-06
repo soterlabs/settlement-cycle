@@ -179,7 +179,8 @@ def replay(wallet_inputs=None):
     # TMF display attribution only: monthly calculation code and MSC inputs are unchanged.
     reporting_sources.update({
         'src/settle/api/app.py': 'a300526707a0a8c3c12fa0e7e20b2e6a4acea44a8db063613c84c1d0fe3efe62',
-        'src/settle/compute/tmf_history.py': 'b1ab5a0890d44f4a124a6f3580fc82a32d571e533669b5862086fc8e3b00c016',
+        # PR306: additive accumulation subset in history API; monthly TMF calculation unchanged.
+        'src/settle/compute/tmf_history.py': '318ae022819076db62781f9b750f4d60b0b49306113ef53b682bf2c6d0339e37',
     })
     # PR299: Grove-only reporting changes. Retained MSC inputs/outputs stay unchanged.
     reporting_sources.update({

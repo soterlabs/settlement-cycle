@@ -350,7 +350,7 @@ def test_document_publishes_the_split_the_boundary_and_the_kinds(tmp_path: Path)
     ds = HistoryDataset(tmf_effective_from=CAST, from_block=1, to_block=2, to_ts=T_2026_08,
                         kicks=[], burns=burns)
     doc = build_history_dataset(ds)
-    assert doc["schema_version"] == "1.3.0"
+    assert doc["schema_version"] == "1.4.0"
     assert doc["source"]["tmf_effective_from"] == "2026-08-17T14:02:23Z"
     assert doc["totals"]["sky_burn_engine"] == 2860943.76
     assert doc["totals"]["sky_burn_supply_correction"] == 426292860.23
@@ -417,3 +417,26 @@ def test_purchase_attribution_uses_historical_kick_share_and_preserves_legacy():
     assert a['sky_for_rewards'] == D(60000)
     with pytest.raises(ValueError):
         kick_attribution(_kick(0, CAST, '0.55', '1'), 0)
+
+
+def test_accumulation_is_a_subset_of_legacy_totals_not_an_extra_spend():
+    from settle.compute.tmf_history import kick_attribution
+    legacy = _kick(0, CAST - 1, '1', '60000')
+    boundary = _kick(1, CAST, '1', '60000')
+    modern = _kick(2, CAST + 1, '0.55', '55000')
+    unsupported = _kick(3, CAST + 2, '0.05', '5000')
+    for kick in [legacy, boundary]:
+        a = kick_attribution(kick, CAST)
+        assert a['usds_for_accumulation'] == a['usds_buyback_unattributed'] == kick.lot
+        assert a['sky_for_accumulation'] == a['sky_unattributed'] == kick.bought
+    a = kick_attribution(unsupported, CAST)
+    assert a['usds_for_accumulation'] == a['sky_for_accumulation'] == 0
+    ds = HistoryDataset(from_block=1, to_block=200, to_ts=CAST + 3,
+                        tmf_effective_from=CAST, kicks=[legacy, boundary, modern, unsupported], burns=[])
+    doc = build_history_dataset(ds)
+    for row in [doc['totals'], *doc['periods']['monthly'], *doc['periods']['quarterly'], *doc['periods']['annual']]:
+        unknown = row['usds_buyback_unattributed'] - row['usds_for_accumulation']
+        assert unknown == float(unsupported.lot)
+        assert sum([row['usds_for_sky_rewards'], row['usds_for_burn'], row['usds_for_accumulation'], unknown, row['usds_to_stakers']]) == row['usds_total']
+        assert row['sky_for_accumulation'] == 120000
+        assert row['sky_burn_engine'] == 0
