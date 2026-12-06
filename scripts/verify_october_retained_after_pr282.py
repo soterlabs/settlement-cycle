@@ -263,6 +263,11 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/osero.py': 'ea93f7f8ce5f50e12de853883a9e46462e22bcae7817df04c4b1f925139944ee',
         'src/settle/revenue/entity/project.py': '26aee9d9e361972445fcff1a18787d71bb0f25db1386ad9d916b6e5ca8f0c115',
     })
+    # Reporting equity metadata only; MSC inputs and outputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/balance_sheet.py': '6a94e96897afc5898b20c71c8a87ef67e502538febf597a84b566dd6bb1d8992',
+        'src/settle/revenue/spark_opening_equity.py': 'f90b71841f81140f4bf6163744e2fa50b03617194c288141f263e615f5ecb910',
+    })
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)
