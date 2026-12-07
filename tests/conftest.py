@@ -42,3 +42,11 @@ def queries_dir(repo_root: Path) -> Path:
 def isolated_local_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """Fixture computations must never share the developer/live pickle cache."""
     monkeypatch.setenv('SETTLE_CACHE_DIR', str(tmp_path / 'extract-cache'))
+
+
+@pytest.fixture(autouse=True)
+def open_settle_api(monkeypatch: pytest.MonkeyPatch):
+    """API tests exercise routes, not access control: serve without a token.
+    tests/unit/test_api_auth.py covers the gate with its own environment."""
+    monkeypatch.setenv("SETTLE_API_OPEN", "1")
+    monkeypatch.delenv("SETTLE_API_TOKEN", raising=False)

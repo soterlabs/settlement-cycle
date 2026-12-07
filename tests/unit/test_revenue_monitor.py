@@ -93,3 +93,24 @@ def test_monday_morning_does_not_require_evening_sofr_catchup():
         data['primes'][prime] = {'actual_cutoff': '2026-09-17',
                                 'latest_attempt': {'cutoff': '2026-09-18', 'status': 'failed'}}
     assert assess(data, datetime(2026, 9, 21, 15, tzinfo=UTC))['ready']
+
+
+def test_main_sends_the_api_token(monkeypatch):
+    seen = {}
+
+    class _Response:
+        status_code = 503
+
+        def json(self):
+            return {}
+
+    def fake_get(url, headers=None, timeout=None):
+        seen['headers'] = headers
+        return _Response()
+
+    from settle.revenue import monitor
+    monkeypatch.setattr(monitor.requests, 'get', fake_get)
+    monkeypatch.setenv('SETTLE_API_TOKEN', 'tok')
+    with pytest.raises(SystemExit):
+        monitor.main()
+    assert seen['headers'] == {'Authorization': 'Bearer tok'}
