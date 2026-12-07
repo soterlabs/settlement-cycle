@@ -36,7 +36,7 @@ export default defineRailway(() => {
       healthcheckTimeout: 120,
       restartPolicyMaxRetries: 5,
     },
-    env: { API_CORS_ORIGINS: preserve(), DATABASE_URL: preserve(), LOG_LEVEL: preserve() },
+    env: { API_CORS_ORIGINS: preserve(), DATABASE_URL: preserve(), LOG_LEVEL: preserve(), SETTLE_API_TOKEN: preserve() },
   });
 
   const settleCron = service("settle-cron", {

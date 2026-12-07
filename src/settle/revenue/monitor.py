@@ -68,7 +68,10 @@ def assess(payload, now):
 def main():
     base = os.environ.get('REVENUE_API_URL', 'https://settle-api-production.up.railway.app')
     try:
-        response = requests.get(base.rstrip('/') + '/v1/revenue/status', timeout=(10, 30))
+        token = os.environ.get('SETTLE_API_TOKEN')
+        headers = {'Authorization': f'Bearer {token}'} if token else {}
+        response = requests.get(base.rstrip('/') + '/v1/revenue/status', headers=headers,
+                                timeout=(10, 30))
         # 503 is the API's current-calendar-day freshness response. At 03:00
         # the evening job for that new day is not due yet; assess its payload
         # against the schedule deadline rather than treating every 503 as late.

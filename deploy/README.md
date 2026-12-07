@@ -11,7 +11,14 @@ that deploy from this repo with the same image (`pip install -e ".[api]"`):
 
 Variables (values live in Railway, `preserve()`d in the authoring file):
 `DATABASE_URL` (reference to the Postgres service), `ENVIO_API_TOKEN`,
-`ETH_RPC`, `API_CORS_ORIGINS`, `LOG_LEVEL`. Optional: `HYPERSYNC_REORG_MARGIN`.
+`ETH_RPC`, `API_CORS_ORIGINS`, `LOG_LEVEL`, `SETTLE_API_TOKEN` (settle-api).
+Optional: `HYPERSYNC_REORG_MARGIN`.
+
+`settle-api` requires `SETTLE_API_TOKEN` on every route except `/healthz`
+(`Authorization: Bearer <token>`, or the token as the Basic-auth password).
+Without it the API answers 503. Callers (reporting-dashboard, msc-dashboard,
+the daily revenue completion workflow) send the same token. `SETTLE_API_OPEN=1`
+serves without a token for local development only.
 
 ```
 railway link --project settlement-cycle-data --environment production

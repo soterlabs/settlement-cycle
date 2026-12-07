@@ -15,9 +15,9 @@ says so in its ``truncation`` field, because ``order`` describes only how the
 returned rows are arranged. Narrow with ``from`` / ``to``; ``limit`` is a cap.
     GET /v1/runs                       run ledger, newest first (kind/limit)
 
-Conventions: JSON only, ``Cache-Control: public, max-age=300``, ETag on
+Conventions: JSON only, ``Cache-Control: private, max-age=300``, ETag on
 documents, CORS from ``API_CORS_ORIGINS`` (comma-separated; default '*').
-No auth for /v1/tmf/* — the same data is public in settlement-reports.
+Every route except /healthz needs ``SETTLE_API_TOKEN`` (see ``auth.py``).
 """
 
 from __future__ import annotations
@@ -50,6 +50,8 @@ from .cash_flow import CashFlowReaderMixin
 from .cash_flow import register as register_cash_flow
 from .allocations import AllocationReaderMixin
 from .allocations import register as register_allocations
+from .auth import caller_authorized
+from .auth import install as install_auth
 from .monitoring import MonitoringReaderMixin, register as register_monitoring
 from .revenue import RevenueReaderMixin
 from .revenue import register as register_revenue
@@ -269,6 +271,8 @@ def create_app(reader: Reader | None = None) -> FastAPI:
 
     app = FastAPI(title="settle-api", version=SETTLE_VERSION, lifespan=lifespan,
                   description="Read-only API over the MSC settlement pipeline's decoded store.")
+    # Before CORS, so CORS stays the outer layer and answers preflights itself.
+    install_auth(app)
     origins = [o.strip() for o in os.environ.get("API_CORS_ORIGINS", "*").split(",") if o.strip()]
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET"],
                        allow_headers=["*"])
@@ -287,7 +291,7 @@ def create_app(reader: Reader | None = None) -> FastAPI:
     register_monitoring(app, get_reader, _document_response)
 
     @app.get("/healthz")
-    def healthz() -> dict[str, Any]:
+    def healthz(request: Request) -> dict[str, Any]:
         # Deliberately NOT Depends(get_reader): FastAPI resolves dependencies
         # before the body runs, so a missing DATABASE_URL or an unreadable
         # config would escape as a 500 and Railway's health check would restart
@@ -296,8 +300,13 @@ def create_app(reader: Reader | None = None) -> FastAPI:
             h = _reader().health()
         except Exception as exc:  # the health endpoint must not 500 on a DB blip
             _log.warning("healthz: %s: %s", type(exc).__name__, exc)
+            if not caller_authorized(request):
+                return {"status": "degraded"}
             return {"status": "degraded", "version": SETTLE_VERSION,
                     "db": f"error: {type(exc).__name__}: {exc}"}
+        # Anonymous callers (Railway's health check) get liveness only.
+        if not caller_authorized(request):
+            return {"status": "ok"}
         return {"status": "ok", "version": SETTLE_VERSION, **h}
 
     @app.get("/v1/tmf/history")

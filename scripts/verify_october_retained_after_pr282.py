@@ -269,6 +269,13 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/balance_sheet.py': '6a94e96897afc5898b20c71c8a87ef67e502538febf597a84b566dd6bb1d8992',
         'src/settle/revenue/spark_opening_equity.py': 'f90b71841f81140f4bf6163744e2fa50b03617194c288141f263e615f5ecb910',
     })
+    # API access control (SETTLE_API_TOKEN) and the token on the revenue status
+    # check. Request handling only; no calculation, MSC input or output changes.
+    reporting_sources.update({
+        'src/settle/api/app.py': '150ad85ecbee22fa4ee7a1fe2bc7adf2bbebf518aab7fec091f02ac784cdf5ee',
+        'src/settle/api/auth.py': '90857fdb50d25d12b9ffd494bb361001799e767d98893fb8b27999d716b8cace',
+        'src/settle/revenue/monitor.py': 'e4544fd5a47d0ada6076f650024c18b61533ab6752afb7c60bc0f0ef650ce18c',
+    })
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)

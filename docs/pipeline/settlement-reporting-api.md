@@ -20,6 +20,13 @@ established behavior unless a method override is configured.
 Both views are calculated together and saved in one immutable daily result.
 Requests read that result; they do not call providers or refresh calculations.
 
+## Authentication
+
+Every endpoint except `/healthz` needs the `SETTLE_API_TOKEN` shared secret,
+sent as `Authorization: Bearer <token>` (or as the Basic-auth password, e.g.
+`curl -u x:<token>`). Without it the API answers 401. Read the token from a
+server-side environment variable; never put it in browser code.
+
 ## Endpoints
 
 All dates are ISO `YYYY-MM-DD`, all cutoffs are completed UTC days, and all amounts
@@ -57,7 +64,9 @@ avoids mixing publications if a new result arrives between requests.
 ```javascript
 const base = API_BASE_URL;
 async function get(path) {
-  const response = await fetch(base + path);
+  const response = await fetch(base + path, {
+    headers: { Authorization: `Bearer ${process.env.SETTLE_API_TOKEN}` },
+  });
   if (!response.ok) throw new Error(`API ${response.status}: ${await response.text()}`);
   return response.json();
 }
