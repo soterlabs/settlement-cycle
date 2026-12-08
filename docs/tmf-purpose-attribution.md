@@ -17,7 +17,7 @@ SKY through treasury inventory. It excludes rewards to USDS holders and the new
 August stream (ID 16). Transfers into the farm are funding, not user claims.
 
 The retained Ethereum Transfer and distributor File logs are in
-`src/settle/data/tmf_legacy_reward_logs.json`, blocks 20,770,191–25,878,704.
+`tests/fixtures/tmf_legacy_reward_logs.json`, blocks 20,770,191–25,878,704.
 Token: `0x56072C95FAA701256059aa122697B133aDEd9279`.
 Distributor: `0x675671A8756dDb69F7254AFB030865388Ef699Ee`.
 Farm: `0xB44C2Fb4181D7Cb06bdFf34A46FdFe4a259B40Fc`.

@@ -17,7 +17,7 @@ from settle.normalize.sources.hypersync_sbe import _TRANSFER, _FILE_U, _addr_top
 from settle.extract.hypersync import query_logs
 
 ROOT = Path(__file__).resolve().parents[1]
-EVIDENCE = ROOT / 'src/settle/data/tmf_legacy_reward_logs.json'
+EVIDENCE = ROOT / 'tests/fixtures/tmf_legacy_reward_logs.json'
 DIST = '0x675671a8756ddb69f7254afb030865388ef699ee'
 FARM = '0xb44c2fb4181d7cb06bdff34a46fdfe4a259b40fc'
 SKY = '0x56072c95faa701256059aa122697b133aded9279'
