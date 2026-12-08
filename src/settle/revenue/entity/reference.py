@@ -219,6 +219,34 @@ def terms(formula):
     raise ValueError("Unsupported accounting reference formula")
 
 
+def direct_dr_schedule(config):
+    policy = config.get("accounting_reference", {}).get("direct_dr_accrual")
+    if not policy:
+        return None
+    if config["prime"] != "skybase":
+        raise ValueError("Direct DR override is reviewed for Skybase only")
+    raw = files(__package__).joinpath(policy["file"]).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != policy["sha256"]:
+        raise ValueError("Direct DR earning schedule hash differs")
+    schedule = json.loads(raw, parse_float=Decimal)
+    earning = schedule["sky_core_places_it"]
+    if (
+        schedule["source_commit"] != config["accounting_reference"]["commit"]
+        or schedule["source_artifact"] != "Build/raw/skybase/settlements.json"
+        or schedule["child"] != "L1a"
+        or schedule["month_received"] != "2026-03"
+        or schedule["quality"] != "estimate"
+        or any(
+            not re.fullmatch(r"20[0-9]{2}-(0[1-9]|1[0-2])", m) or Decimal(str(v)) < 0
+            for m, v in earning.items()
+        )
+        or sum((Decimal(str(v)) for v in earning.values()), Decimal(0))
+        != Decimal(str(schedule["amount"]))
+    ):
+        raise ValueError("Direct DR earning schedule does not conserve the payment")
+    return schedule
+
+
 def recognition(config, family, key, month):
     if family == "balance":
         return "closing_balance"
@@ -228,7 +256,12 @@ def recognition(config, family, key, month):
         return "remeasurement"
     if key == "L13b":
         return "receipt"
-    if config["prime"] == "skybase" and key == "L1a" and month == "2026-03":
+    if (
+        config["prime"] == "skybase"
+        and key == "L1a"
+        and month == "2026-03"
+        and not config["accounting_reference"].get("direct_dr_accrual")
+    ):
         return "mixed_management_components"  # Earned DR plus the D-150 direct-payment true-up.
     if key == "L1c" and config.get("direct_gar") and month >= config["direct_gar"]["from"]:
         return (
@@ -251,6 +284,22 @@ def frame(config, cutoff, kind):
     by_kind = {k: {r["id"]: r for r in model[v]["rows"] if r.get("id")} for k, v in KINDS.items()}
     memo = {}
     visiting = set()
+    dr = direct_dr_schedule(config)
+
+    def dr_delta(period):
+        if not dr:
+            return Decimal(0)
+        return Decimal(str(dr["sky_core_places_it"].get(period, 0))) - (
+            Decimal(str(dr["amount"])) if period == dr["month_received"] else Decimal(0)
+        )
+
+    def dr_carried(period):
+        if not dr:
+            return Decimal(0)
+        return sum(
+            (Decimal(str(v)) for m, v in dr["sky_core_places_it"].items() if m <= period),
+            Decimal(0),
+        ) - (Decimal(str(dr["amount"])) if dr["month_received"] <= period else Decimal(0))
 
     def gar_delta(period):
         if (
@@ -296,13 +345,15 @@ def frame(config, cutoff, kind):
                 value = Decimal(str(value))
                 if family == "income" and key == "L1c":
                     value += gar_delta(month)
+                elif family == "income" and key == "L1a":
+                    value += dr_delta(month)
                 elif family == "cash" and key == "r11":
-                    value -= gar_delta(month)
+                    value -= gar_delta(month) + dr_delta(month)
                 elif family == "balance" and key in {"ar.sky", "re"}:
                     value += sum(
                         (gar_delta(p) for p in model["income_statement"]["periods"] if p <= month),
                         Decimal(0),
-                    )
+                    ) + dr_carried(month)
             result = known(
                 Decimal(str(value)).quantize(Decimal(".01"))
                 if isinstance(value, (int, float, Decimal))
@@ -314,6 +365,14 @@ def frame(config, cutoff, kind):
                 reason=spec.get("note") or "Accounting reference does not supply this cell",
                 refs=refs,
             )
+        dr_override = dr and (
+            (family == "income" and key == "L1a" and dr_delta(month) != 0)
+            or (family == "cash" and key == "r11" and dr_delta(month) != 0)
+            or (family == "balance" and key in {"ar.sky", "re"} and dr_carried(month) != 0)
+        )
+        if dr_override and not inactive_period:
+            result["quality"] = "estimate"
+            refs.extend([source["direct_dr_accrual"]["sha256"], dr["source_sha256"]])
         result["basis"] = "approved_accounting_reference"
         override = source.get("gar_recognition") == "earned" and (
             (family == "income" and key == "L1c")
@@ -334,6 +393,11 @@ def frame(config, cutoff, kind):
                     (result["reason"] or "")
                     + " Current user decision: direct GAR belongs to its earned month, overriding the reference's receipt-month rule for this stream."
                 )
+        if dr_override and not inactive_period:
+            result["reason"] = (
+                (result.get("reason") or "")
+                + " Current user decision: direct DR is recognized in its sourced earning months; prior-year earnings are opening receivables/retained earnings, not March 2026 revenue. Monthly split retains estimate quality."
+            )
         memo[identity] = result
         visiting.remove(identity)
         return deepcopy(result)

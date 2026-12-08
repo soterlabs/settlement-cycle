@@ -80,10 +80,7 @@ def test_reference_recognition_metadata_preserves_receipt_and_remeasurement_exce
         == "mixed_management_components"
     )
     march = document(c, date(2026, 3, 31))
-    assert (
-        metric(march, "income", "demand.distribution_rewards")["recognition"]
-        == "mixed_management_components"
-    )
+    assert metric(march, "income", "demand.distribution_rewards")["recognition"] == "accrual"
 
 
 def test_reference_does_not_replace_mtd_or_extrapolate_october_and_supports_offline_2025():
@@ -149,3 +146,39 @@ def test_reference_job_does_not_claim_to_collect_new_chain_events(monkeypatch):
     revision, doc = job.refresh(None, "skybase", date(2026, 9, 30), "test", "/unused", dry_run=True)
     assert revision is None and doc["events"] == []
     assert doc["accounting_reference"]["commit"] == "6f937d8fb343de3b0f2a91d00c6f7c8af0d4ebb7"
+
+
+def test_direct_dr_accrual_moves_prior_year_revenue_to_opening_without_changing_cash():
+    c = load("skybase")
+    original = deepcopy(c)
+    original["accounting_reference"].pop("direct_dr_accrual")
+    for cutoff, delta in [
+        (date(2026, 1, 31), Decimal("215996.55")),
+        (date(2026, 3, 31), Decimal("-1680846.40")),
+    ]:
+        changed, old = document(c, cutoff), document(original, cutoff)
+        assert (
+            amount(metric(changed, "income", "statement.net_income"))
+            - amount(metric(old, "income", "statement.net_income"))
+            == delta
+        )
+        assert (
+            amount(metric(changed, "cash", "earned-not-received"))
+            - amount(metric(old, "cash", "earned-not-received"))
+            == -delta
+        )
+        for key in ["net-cash-change", "measured-cash", "reconciliation-gap"]:
+            assert amount(metric(changed, "cash", key)) == amount(metric(old, "cash", key))
+        assert amount(metric(changed, "balance", "balance-gap")) == amount(
+            metric(old, "balance", "balance-gap")
+        )
+    from settle.revenue.entity.reference import opening_retained
+
+    assert amount(opening_retained(c)) - amount(opening_retained(original)) == Decimal("1464849.85")
+    assert (
+        metric(document(c, date(2026, 1, 31)), "income", "demand.distribution_rewards")["quality"]
+        == "estimate"
+    )
+    assert amount(metric(document(c, date(2026, 9, 30)), "balance", "equity.retained")) == amount(
+        metric(document(original, date(2026, 9, 30)), "balance", "equity.retained")
+    )

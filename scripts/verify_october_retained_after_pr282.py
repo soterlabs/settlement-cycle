@@ -315,6 +315,13 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/reference.py': 'f3d6d0a5ebef24cb2b8725e1da8dcf29ebf65bdb393d8fcc3631f85a04333d97',
         'src/settle/revenue/entity/stocks.py': 'b6b1e32dabf1d8c80e4dece10a6e3ebfe7676e147dbe1c5e17042344ae618b06',
     })
+    # Skybase earned DR timing override: reporting only; cash and MSC unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/entity/skybase-dr-earned.v1.json': 'fb6634d398afbd57ce8a93ded40d89e230f14980e5239ffd1a86273128485f3b',
+        'src/settle/revenue/entity/README.md': 'd72af25791a5cc8aa601a354f8e9ed5eff59f6fb45d0563348829ac2be84bfc3',
+        'src/settle/revenue/entity/reference.py': '4b06b1766687005d5994114ba883586504508d65f8716207e44ae9008b57d3eb',
+        'src/settle/revenue/entity/skybase.json': '59b72ac2ad14b5c32a22d480a25c9346168a56dd4360babb5dc2f7ef7e88358f',
+    })
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)
