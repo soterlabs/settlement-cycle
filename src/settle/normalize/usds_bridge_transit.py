@@ -118,7 +118,12 @@ def collect_transfers(prime, period, *, fetch=None):
                 source, destination = (chain, remote) if send else (remote, chain)
                 if sender != prime.alm[source].hex or receiver != prime.alm[destination].hex:
                     continue
-                if amount <= 0 or not row.transaction_hash or row.block_time <= 0:
+                if amount == 0:
+                    # A relayer can bridge an empty USDS balance alongside a real
+                    # token (Spark OP/Unichain, 2026-11-26). Nothing is in transit;
+                    # both legs are skipped alike, so no claim can be orphaned.
+                    continue
+                if amount < 0 or not row.transaction_hash or row.block_time <= 0:
                     raise ValueError('Invalid USDS bridge amount/transaction identity')
                 key = (l2.value, source.value, sender, receiver, amount, extra)
                 identity = (chain.value, row.block_number, row.log_index)

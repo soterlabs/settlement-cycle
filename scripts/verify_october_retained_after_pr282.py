@@ -439,6 +439,11 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/dashboard_publications.py': '5b96d50bbda727b6d230b83a50f5596adf7695fdcd60424611f9f995fa99cb0a',
         'src/settle/revenue/dashboard_publication_job.py': '9b9f0d7186f4caf2a9338dc95b31787c3c6b71921b41800703fe9dea62163d90',
     })
+    # MSC #15: zero-amount USDS bridge events are skipped instead of rejected.
+    # October contained none (any would have raised), so its claims are unchanged.
+    reporting_sources['src/settle/normalize/usds_bridge_transit.py'] = '8aca47ba4e7f7eda27843709e6b7e672e701f70d938c8bf0288552ce08c98b5d'
+    # MSC #15 November SOFR snapshot; read only by run_november_close.py.
+    reporting_sources['config/november_2026_official_reference_rates.json'] = 'd1ceb8e54a75ab8bb492343fe114d1e0b606f9ad99341a4a0e7041bb44bbd7f9'
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)
