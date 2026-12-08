@@ -170,6 +170,7 @@ def test_report_reuses_revenue_but_withholds_savings_cost(monkeypatch, savings):
         sky_direct=False,
         curve_idle_usds=None,
         lending_idle_usds=False,
+        start_date=None,
     )
     monkeypatch.setattr(module, "load_prime_by_id", lambda _: SimpleNamespace(venues=[cfg]))
     history = CapitalHistory((batch(1, [("a", 0, 100, 0)], savings=savings),), {"A": "a"}, {})

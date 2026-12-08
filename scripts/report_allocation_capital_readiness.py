@@ -241,7 +241,11 @@ def report(prime_id, history, control, idle_control, start, end):
         r["venue_id"]: {x["block_date"]: x["cum_value"] for x in r["daily"]}
         for r in control.get("sde_daily_breakdown", [])
     }
-    config = {v.id: v for v in load_prime_by_id(prime_id).venues}
+    # A venue enters the report from its configured start_date, matching
+    # Prime.chains_at and monthly_pnl, so a later venue (e.g. Osero O4 from
+    # 2026-11-27) does not reshape earlier frozen periods.
+    config = {v.id: v for v in load_prime_by_id(prime_id).venues
+              if v.start_date is None or v.start_date <= end}
     output = []
     for vid in dict.fromkeys([*config, *history.analytics_only_venues]):
         cfg = config.get(vid)
