@@ -75,3 +75,54 @@ def test_cash_equivalent_shares_are_never_silently_priced_at_par():
     e["chains"]["ethereum"]["balances"][0]["closing"] = "1000000"
     with pytest.raises(ValueError, match="underlying valuation"):
         cash_rows(e, [], c, {"records": []})
+
+
+def test_reference_and_live_retained_earnings_share_one_closing_row():
+    from copy import deepcopy
+    from settle.revenue.entity.project import annual, known
+    from settle.revenue.verification import digest
+
+    historical = document(load("obex"), date(2026, 9, 30))
+    later = deepcopy(historical)
+    later.pop("accounting_reference")
+    later.pop("statement_rows")
+    later["cutoff"] = "2026-10-31"
+    later["source_cutoffs"] = {k: "2026-10-31" for k in ["income", "cash", "balance"]}
+    next(r for r in later["balance"] if r["id"] == "equity.retained")["metric"] = known("100")
+    later["balance"].append(
+        dict(
+            id="equity.current",
+            label="Current-year net income",
+            metric=known("20"),
+            parent=None,
+            depth=1,
+            kind=None,
+            aggregation="last",
+            check=False,
+        )
+    )
+    rows = [
+        dict(
+            prime="obex",
+            cutoff=d["cutoff"],
+            policy_version=d["policy_version"],
+            revision_id=digest(d),
+            document_hash=digest(d),
+            document=d,
+            publication_order=i,
+            computed_at="2026-12-08T00:00:00Z",
+            code_version="test",
+        )
+        for i, d in enumerate([historical, later])
+    ]
+    result = annual("obex", 2026, date(2026, 10, 31), rows, "balance")
+    assert not any(r["id"] == "equity.current" for r in result["lines"])
+    assert (
+        amount(
+            next(r for r in result["lines"] if r["id"] == "equity.retained")["values"]["2026-10"]
+        )
+        == 120
+    )
+    assert (
+        amount(next(r for r in later["balance"] if r["id"] == "equity.retained")["metric"]) == 100
+    )

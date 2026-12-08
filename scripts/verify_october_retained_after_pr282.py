@@ -337,6 +337,8 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/config.py': 'fe738882eee791022846add228e6bcabdc3cfd6b68ccddbc7e5da999e5594486',
         'src/settle/revenue/entity/reference.py': '9d2dfa71e73b5222f252f2ed5e55052ce4d6150579b4508a4873161b99644b3d',
     })
+    # Preserve closing retained earnings across reference and event-backed months.
+    reporting_sources['src/settle/revenue/entity/project.py'] = '491bda74a2184709d4d5438975648ad683795454ddcfcb7b24482ce74bc341fa'
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)
