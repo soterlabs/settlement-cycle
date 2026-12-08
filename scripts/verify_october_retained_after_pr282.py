@@ -275,7 +275,7 @@ def replay(wallet_inputs=None):
     # Skybase reporting GAR continues outside MSC; settlement rules stay unchanged.
     reporting_sources.update({
         'src/settle/revenue/entity/README.md': '57d7a99b127ab60afe65c7a962fab796016770b1873a13c2d03c87a03ac71979',
-        'src/settle/revenue/entity/build.py': '08528a39ae6dd1da1ad459b57de6ba76c1452aebc7d732b0c45d8b71f0bed94d',
+        'src/settle/revenue/entity/build.py': '61f1f6ea1057ff51f8269b8d5e345807312311541d55bf0a46d21cb51e444d7b',
         'src/settle/revenue/entity/config.py': 'dd74bf3939269f225c8c0cd1bbc7d9520f1fff16c2164cf97d8be0c6f5443dca',
         'src/settle/revenue/entity/demand.py': 'dc05e596baebb021ac1c6ae9b0aef5a048fdaf7988d11e64cf978b78a79107d4',
         'src/settle/revenue/entity/gar.py': 'd56b3a489273603c29c83d05df8f594793120e39cb1a5b397504183c4cf44b72',

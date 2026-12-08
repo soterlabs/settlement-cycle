@@ -245,8 +245,6 @@ def cash_rows(evidence, income, config, payments):
                 if value == 0:
                     # Retain raw spam evidence, without inventing a missing cash flow.
                     line = "internal-routing"
-                elif inside_to and gar_month:
-                    line = "sky-demand-receipts"
                 elif (
                     payment
                     and recipient == payment["Receiving wallet"].lower()
@@ -273,6 +271,8 @@ def cash_rows(evidence, income, config, payments):
                         or payment.get("reporting_classification") == "operating_receipt"
                         else "unclassified"
                     )
+                elif inside_to and gar_month:
+                    line = "sky-demand-receipts"
                 elif (sender if inside_to else recipient) in config.get(
                     "borrowing_buffers", {}
                 ).get(ch, []) and token["symbol"] == "USDS":

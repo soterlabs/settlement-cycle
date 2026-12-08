@@ -118,6 +118,22 @@ def test_ambiguous_payments_remain_unclassified_and_cash_never_adds_income():
     assert events[0]["date"] == "2026-12-03"
     assert find(rows, "net-income")["value"] == "75"
     assert find(rows, "sky-demand-receipts")["value"] == "186004"
+    # An explicitly reviewed capital receipt outranks an automatic amount match.
+    capital = {
+        "records": [
+            {
+                "Tx hash": e["tx_hash"],
+                "Log index": "1",
+                "Receiving wallet": OWNER,
+                "USDS": "186004",
+                "Kind": "other",
+                "reporting_classification": "contributed_capital",
+            }
+        ]
+    }
+    _, events, _ = cash_rows(data, income(), c, capital)
+    assert events[0]["line_id"] == "sky-contributions"
+    assert "earned_period" not in events[0]
     c["gar_sources"] = deepcopy(c["gar_sources"])
     c["gar_sources"]["2026-09"]["cash_rounded"] = "186004"
     _, events, _ = cash_rows(data, income(), c, {"records": []})
