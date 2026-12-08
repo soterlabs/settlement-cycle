@@ -4,6 +4,7 @@ from copy import deepcopy
 from datetime import date
 
 import psycopg
+import pytest
 from fastapi.testclient import TestClient
 from psycopg_pool import ConnectionPool
 
@@ -15,7 +16,8 @@ from tests.integration.test_input_cache_postgres import database  # noqa:F401
 from tests.unit.test_entity_reporting import OTHER, OWNER, config, event, evidence
 
 
-def test_skybase_reference_is_durable_and_evidence_is_not_misrepresented(database, monkeypatch):
+@pytest.mark.parametrize("prime", ["skybase", "osero"])
+def test_reference_is_durable_and_evidence_is_not_misrepresented(database, monkeypatch, prime):
     import calendar
 
     from settle.revenue.entity.config import load
@@ -26,19 +28,31 @@ def test_skybase_reference_is_durable_and_evidence_is_not_misrepresented(databas
         conn.execute(store.DDL)
         refs = []
         for month in range(1, 10):
-            doc = reference_document(load("skybase"), date(2026, month, calendar.monthrange(2026, month)[1]))
+            doc = reference_document(
+                load(prime), date(2026, month, calendar.monthrange(2026, month)[1])
+            )
             refs.append(store.publish(conn, doc, "reference-test"))
-    monkeypatch.setattr("requests.Session.send", lambda *a, **k: (_ for _ in ()).throw(AssertionError("Unexpected provider read")))
+    monkeypatch.setattr(
+        "requests.Session.send",
+        lambda *a, **k: (_ for _ in ()).throw(AssertionError("Unexpected provider read")),
+    )
     with ConnectionPool(database, min_size=1, max_size=2) as pool:
         with TestClient(create_app(reader=PostgresReader(pool, {}, [], 0))) as client:
             for path in ("statements", "cash-flow", "balance-sheet"):
-                response = client.get(f"/v3/reporting/{path}?prime=skybase&year=2026&cutoff=2026-09-30")
+                response = client.get(
+                    f"/v3/reporting/{path}?prime={prime}&year=2026&cutoff=2026-09-30"
+                )
                 assert response.status_code == 200, response.text
                 report = response.json()
-                assert report["source_manifest"][refs[-1]]["accounting_reference"]["commit"] == "6f937d8fb343de3b0f2a91d00c6f7c8af0d4ebb7"
+                assert (
+                    report["source_manifest"][refs[-1]]["accounting_reference"]["commit"]
+                    == "6f937d8fb343de3b0f2a91d00c6f7c8af0d4ebb7"
+                )
                 if path == "statements":
                     assert report["statement_rows"]
-            response = client.get(f"/v3/reporting/cash-flow/events?prime=skybase&month=2026-09&revision={refs[-1]}")
+            response = client.get(
+                f"/v3/reporting/cash-flow/events?prime={prime}&month=2026-09&revision={refs[-1]}"
+            )
             assert response.status_code == 409, response.text
             assert "reference" in response.json()["detail"]["message"]
 

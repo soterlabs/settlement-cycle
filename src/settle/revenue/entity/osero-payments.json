@@ -24,8 +24,10 @@
       "Receiving wallet": "0xfdd055d3ccee0d955031cf1fd76c8db9317ccc58",
       "Tx hash": "0x7fe440abccfcd3531c67ca04302c8ddc1065f043bd6983d8309d651f516a26b4",
       "Log index": "463",
-      "Reference": "",
-      "Source": "transfer"
+      "Reference": "accounting-reference includes the 1 USDS genesis test",
+      "Source": "transfer",
+      "reporting_classification": "contributed_capital",
+      "quality": "supported"
     },
     {
       "Cast date": "2026-01-11",
@@ -37,8 +39,9 @@
       "Tx hash": "0x9dab044fb11dbc9cc02dd310b05c923eb1fd5ec5bfc625e77f2205e9bb804d2e",
       "Log index": "341",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
-      "reporting_classification": "external_capital",
-      "quality": "estimate"
+      "reporting_classification": "opening_retained_inflow",
+      "quality": "estimate",
+      "Reference": "accounting-reference D-221: unconfirmed outside receipts enter opening retained earnings, not confirmed capital"
     },
     {
       "Cast date": "2026-02-02",
@@ -51,7 +54,8 @@
       "Log index": "213",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
       "reporting_classification": "external_capital",
-      "quality": "estimate"
+      "quality": "supported",
+      "Reference": "accounting-reference D-217: confirmed Plasma SAFT investment"
     },
     {
       "Cast date": "2026-02-19",
@@ -63,8 +67,9 @@
       "Tx hash": "0xb9a68155e4cdb716d279c81223dc97513f6e65d943605722904573a0e71de890",
       "Log index": "763",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
-      "reporting_classification": "external_capital",
-      "quality": "estimate"
+      "reporting_classification": "opening_retained_inflow",
+      "quality": "estimate",
+      "Reference": "accounting-reference D-221: unconfirmed outside receipts enter opening retained earnings, not confirmed capital"
     },
     {
       "Cast date": "2026-02-26",
@@ -76,8 +81,9 @@
       "Tx hash": "0x9984cca81f52775e9634cb170bb55a4ae4804eea24c55dfc7cc294efc353c544",
       "Log index": "369",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
-      "reporting_classification": "external_capital",
-      "quality": "estimate"
+      "reporting_classification": "opening_retained_inflow",
+      "quality": "estimate",
+      "Reference": "accounting-reference D-221: unconfirmed outside receipts enter opening retained earnings, not confirmed capital"
     },
     {
       "Cast date": "2026-02-27",
@@ -89,8 +95,9 @@
       "Tx hash": "0x04b095f5bce68e59710104202319a42c8acbbadae6b7986bc302fe95ae522506",
       "Log index": "417",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
-      "reporting_classification": "external_capital",
-      "quality": "estimate"
+      "reporting_classification": "opening_retained_inflow",
+      "quality": "estimate",
+      "Reference": "accounting-reference D-221: unconfirmed outside receipts enter opening retained earnings, not confirmed capital"
     },
     {
       "Cast date": "2026-03-03",
@@ -102,8 +109,9 @@
       "Tx hash": "0x0d17da9a920e4c1c2372cc7c0cae4e614b1c9a7a27c7bcfe902d341b240e1b9e",
       "Log index": "259",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
-      "reporting_classification": "external_capital",
-      "quality": "estimate"
+      "reporting_classification": "opening_retained_inflow",
+      "quality": "estimate",
+      "Reference": "accounting-reference D-221: unconfirmed outside receipts enter opening retained earnings, not confirmed capital"
     },
     {
       "Cast date": "2026-03-09",
@@ -115,8 +123,9 @@
       "Tx hash": "0xc9d413ce44c494fbaf082805a665b387873c0eec669c7b43af5cfe563f723931",
       "Log index": "37",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
-      "reporting_classification": "external_capital",
-      "quality": "estimate"
+      "reporting_classification": "opening_retained_inflow",
+      "quality": "estimate",
+      "Reference": "accounting-reference D-221: unconfirmed outside receipts enter opening retained earnings, not confirmed capital"
     },
     {
       "Cast date": "2026-03-10",
@@ -128,8 +137,9 @@
       "Tx hash": "0xee14b22968b05a2beb1998dafbfc1883c3f240d0d4f2c69700fb55b0ceb1a9b2",
       "Log index": "127",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
-      "reporting_classification": "external_capital",
-      "quality": "estimate"
+      "reporting_classification": "opening_retained_inflow",
+      "quality": "estimate",
+      "Reference": "accounting-reference D-221: unconfirmed outside receipts enter opening retained earnings, not confirmed capital"
     },
     {
       "Cast date": "2026-03-13",
@@ -141,8 +151,9 @@
       "Tx hash": "0xc5b33e524d5c0c97b71ef00367e7436380be7fda6f8c7c392416ba5a654580d6",
       "Log index": "170",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
-      "reporting_classification": "external_capital",
-      "quality": "estimate"
+      "reporting_classification": "opening_retained_inflow",
+      "quality": "estimate",
+      "Reference": "accounting-reference D-221: unconfirmed outside receipts enter opening retained earnings, not confirmed capital"
     },
     {
       "Cast date": "2026-03-15",
@@ -154,8 +165,9 @@
       "Tx hash": "0x1859bef34629ccd8f142f92e7e0ffff5178687775a7f12252aaf9003148ea00c",
       "Log index": "260",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
-      "reporting_classification": "external_capital",
-      "quality": "estimate"
+      "reporting_classification": "opening_retained_inflow",
+      "quality": "estimate",
+      "Reference": "accounting-reference D-221: unconfirmed outside receipts enter opening retained earnings, not confirmed capital"
     },
     {
       "Cast date": "2026-03-27",
@@ -167,8 +179,9 @@
       "Tx hash": "0xf601749ce8a579d05f19b5a12b71377a42b0655fc19155078f6b4b8e20486a47",
       "Log index": "235",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
-      "reporting_classification": "external_capital",
-      "quality": "estimate"
+      "reporting_classification": "opening_retained_inflow",
+      "quality": "estimate",
+      "Reference": "accounting-reference D-221: unconfirmed outside receipts enter opening retained earnings, not confirmed capital"
     },
     {
       "Cast date": "2026-03-30",
@@ -193,8 +206,9 @@
       "Tx hash": "0x2f0416fb8cbb24d557b28c149f5d9c55ca193f55319a2d24c9e83f60f25c5b2a",
       "Log index": "104",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
-      "reporting_classification": "external_capital",
-      "quality": "estimate"
+      "reporting_classification": "opening_retained_inflow",
+      "quality": "estimate",
+      "Reference": "accounting-reference D-221: unconfirmed outside receipts enter opening retained earnings, not confirmed capital"
     },
     {
       "Cast date": "2026-05-01",
@@ -206,8 +220,9 @@
       "Tx hash": "0xf1f09cee1ec8fb9099b80e6834dcc2f44ff79e9ca7f9607dee2cd8d222525a13",
       "Log index": "267",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
-      "reporting_classification": "external_capital",
-      "quality": "estimate"
+      "reporting_classification": "opening_retained_inflow",
+      "quality": "estimate",
+      "Reference": "accounting-reference D-221: unconfirmed outside receipts enter opening retained earnings, not confirmed capital"
     },
     {
       "Cast date": "2026-05-20",
@@ -219,8 +234,9 @@
       "Tx hash": "0xc5d596fbf6b40e0b22f0dc7a59626ca9627b71342269d030da3db56ae8629bea",
       "Log index": "893",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
-      "reporting_classification": "external_capital",
-      "quality": "estimate"
+      "reporting_classification": "opening_retained_inflow",
+      "quality": "estimate",
+      "Reference": "accounting-reference D-221: unconfirmed outside receipts enter opening retained earnings, not confirmed capital"
     },
     {
       "Cast date": "2026-05-24",
@@ -232,8 +248,9 @@
       "Tx hash": "0x9154bfa92290e2bfa7edc89f5894f31e8a7c907ef626a505ae315be3236a0e46",
       "Log index": "289",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
-      "reporting_classification": "external_capital",
-      "quality": "estimate"
+      "reporting_classification": "opening_retained_inflow",
+      "quality": "estimate",
+      "Reference": "accounting-reference D-221: unconfirmed outside receipts enter opening retained earnings, not confirmed capital"
     },
     {
       "Cast date": "2026-08-17",
@@ -297,8 +314,9 @@
       "Tx hash": "0xa5ba2491d98b91de46a3fc41ef521a76d369718710878a6fc12d820f60175045",
       "Log index": "373",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
-      "reporting_classification": "external_operating_receipt",
-      "quality": "estimate"
+      "reporting_classification": "contributed_capital",
+      "quality": "supported",
+      "Reference": "accounting-reference D-175/D-218: SFF grant, not services revenue"
     },
     {
       "Cast date": "2026-04-10",
@@ -310,8 +328,9 @@
       "Tx hash": "0x0626f84479931df2cb608787fb59b733726656ba490dd0eb6a9db6eed514b5fb",
       "Log index": "224",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
-      "reporting_classification": "external_operating_receipt",
-      "quality": "estimate"
+      "reporting_classification": "contributed_capital",
+      "quality": "supported",
+      "Reference": "accounting-reference D-175/D-218: SFF grant, not services revenue"
     },
     {
       "Cast date": "2026-05-13",
@@ -323,8 +342,9 @@
       "Tx hash": "0x77bb614ad57f40aeee3ad7afb43928e59cf0f01483d1d65b1c08ef1db48ff72a",
       "Log index": "225",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
-      "reporting_classification": "external_operating_receipt",
-      "quality": "estimate"
+      "reporting_classification": "contributed_capital",
+      "quality": "supported",
+      "Reference": "accounting-reference D-175/D-218: SFF grant, not services revenue"
     },
     {
       "Cast date": "2026-06-10",
@@ -336,8 +356,9 @@
       "Tx hash": "0xf07f0cc8bbbd86bf2d039efad25936b51201a15ee0e377d35ff6534967c37c83",
       "Log index": "289",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
-      "reporting_classification": "external_operating_receipt",
-      "quality": "estimate"
+      "reporting_classification": "contributed_capital",
+      "quality": "supported",
+      "Reference": "accounting-reference D-175/D-218: SFF grant, not services revenue"
     },
     {
       "Cast date": "2026-07-08",
@@ -349,8 +370,9 @@
       "Tx hash": "0xed7455b1bace27b325bcb849662013e7a51a4a6ca67b63b2444cc1c93bfb8d8a",
       "Log index": "251",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
-      "reporting_classification": "external_operating_receipt",
-      "quality": "estimate"
+      "reporting_classification": "contributed_capital",
+      "quality": "supported",
+      "Reference": "accounting-reference D-175/D-218: SFF grant, not services revenue"
     },
     {
       "Cast date": "2026-08-12",
@@ -362,8 +384,24 @@
       "Tx hash": "0xabc24894b0ba93fa9e10e1f725ccb0cc28282dbc242ef7e3912897077a08d170",
       "Log index": "559",
       "Source": "Supplied Osero Sources row 27 and exact retained transfer",
-      "reporting_classification": "external_operating_receipt",
-      "quality": "estimate"
+      "reporting_classification": "contributed_capital",
+      "quality": "supported",
+      "Reference": "accounting-reference D-175/D-218: SFF grant, not services revenue"
+    },
+    {
+      "Cast date": "2026-02-02",
+      "USDS": "10",
+      "Amount": "10",
+      "Token": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "Kind": "other",
+      "Settles accrual": "",
+      "Receiving wallet": "0xfdd055d3ccee0d955031cf1fd76c8db9317ccc58",
+      "Tx hash": "0x5b83983dc259a7afe7aaeda5495ef13c8bdc46efe376e25641e6210947f0002b",
+      "Log index": "298",
+      "reporting_classification": "external_capital",
+      "quality": "supported",
+      "Reference": "accounting-reference D-217: Plasma 10 USDT test is part of 2.5m capital",
+      "Source": "retained Ethereum receipt"
     }
   ]
 }

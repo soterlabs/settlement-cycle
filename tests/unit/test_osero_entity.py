@@ -1,6 +1,8 @@
+import json
 from copy import deepcopy
 from datetime import date
 from decimal import Decimal
+from importlib.resources import files
 
 import pytest
 
@@ -39,7 +41,7 @@ def test_osero_native_income_is_yield_not_principal_and_includes_gauntlet():
     assert find(rows, "investment.gauntlet.usdc")["value"] == "25"
     assert find(rows, "statement.investment_income")["value"] == "35"
     assert Decimal(find(rows, "expenses.total")["value"]) == Decimal("163769")
-    assert find(rows, "revenue.services")["value"] == "0"
+    assert not any(r["id"] == "revenue.services" for r in rows)
     assert not any(x["metric"].get("value") == "5000000" for x in rows)
     r["venue_breakdown"][1]["sd_share"] = "0.5"
     rows, _ = income_rows(
@@ -48,23 +50,32 @@ def test_osero_native_income_is_yield_not_principal_and_includes_gauntlet():
     assert find(rows, "investment.gauntlet.usdc")["status"] == "unavailable"
 
 
-def test_early_operating_expenses_survive_inactive_agent_and_allocations():
+def test_pre_launch_expenses_enter_opening_balances_instead_of_2026_profit():
     rows, _ = income_rows(base(), date(2026, 1, 31), load("osero"), expenses("osero"))
-    assert find(rows, "demand.agent_rate")["applicability"] == "not_applicable"
-    assert find(rows, "investment.sparklend.usds")["applicability"] == "not_applicable"
-    assert abs(Decimal(find(rows, "expenses.total")["value"]) - Decimal("183481")) < Decimal(".01")
-    assert abs(Decimal(find(rows, "statement.net_income")["value"]) + Decimal("183481")) < Decimal(
-        ".01"
+    for key in [
+        "demand.agent_rate",
+        "investment.sparklend.usds",
+        "expenses.total",
+        "statement.net_income",
+    ]:
+        assert find(rows, key)["applicability"] == "not_applicable"
+    assert "services_income" not in load("osero")
+
+
+def legacy_service_input():
+    c = load("osero")
+    c.update(
+        services_payer="0xf0e22ba1368f90e54dfd68b1442aa5aecdf6ce6a",
+        services_receiver="0xd2a6e8831180e05fbf19d4c9282f3ddfa79f285c",
     )
-    march, _ = income_rows(base(), date(2026, 3, 31), load("osero"), expenses("osero"))
-    assert find(march, "revenue.services")["value"] == "185000"
-    assert find(march, "revenue.services")["recognition"] == "receipt"
-    assert abs(Decimal(find(march, "statement.net_income")["value"])) < Decimal(".01")
+    source = json.loads(
+        files("settle.revenue.entity").joinpath("osero-services-income-2026.v1.json").read_text()
+    )
+    return c, source
 
 
 def test_services_source_rejects_duplicate_wrong_recipient_and_double_counted_conversion():
-    c = load("osero")
-    source = c["services_income"]
+    c, source = legacy_service_input()
     assert sum(Decimal(v) for v in source["values"].values() if v is not None) == Decimal("1095000")
     for key in ["duplicate", "recipient", "control"]:
         bad = deepcopy(source)
@@ -84,7 +95,8 @@ def test_prior_year_genesis_and_external_fundraise_are_capital_not_income():
     march = capital(c, date(2026, 3, 31))
     assert Decimal(january["known_value"]) >= Decimal("500000")
     assert Decimal(march["known_value"]) > Decimal("12999990")
-    assert march["quality"] == "estimate"
+    assert march["quality"] == "supported"
+    assert capital(c, date(2026, 9, 30))["known_value"] == "14095001"
 
 
 def test_non_usds_financing_matches_token_as_well_as_amount_and_stays_out_of_operations():
@@ -138,8 +150,7 @@ def test_fundraise_is_never_silently_lost_when_financing_capability_is_missing()
 
 
 def test_services_future_coverage_does_not_certify_future_zeros():
-    c = load("osero")
-    source = deepcopy(c["services_income"])
+    c, source = legacy_service_input()
     source["through"] = "2099-12-31"
     with pytest.raises(ValueError, match="completed"):
         services_source(source, c)

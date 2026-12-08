@@ -606,6 +606,18 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
             or vid in config["noncash_venues"]
         ):
             continue
+        if spec.get("start_date") and str(cutoff) < spec["start_date"]:
+            rows.append(
+                row(
+                    "assets.venue." + vid,
+                    spec["label"],
+                    inactive("Before the venue's reporting start date"),
+                    aggregation="last",
+                    parent="assets.allocations",
+                    depth=2,
+                )
+            )
+            continue
         item = views.get(vid, {})
         value = item.get("position_value_usd") if item.get("status") == "available" else None
         fallback = stocks.get(vid)

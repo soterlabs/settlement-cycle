@@ -156,6 +156,8 @@ BALANCE_IDS = {
 
 
 def identifier(kind, key):
+    if kind == "balance" and key.startswith("al.") and ".fam." not in key:
+        return "assets.venue." + key[3:]
     return {"income": INCOME_IDS, "cash": CASH_IDS, "balance": BALANCE_IDS}[kind].get(
         key,
         "reference." + kind + "." + key,
@@ -194,7 +196,10 @@ def eligible(config, cutoff):
     source = config.get("accounting_reference")
     return bool(
         source
-        and cutoff.day == calendar.monthrange(cutoff.year, cutoff.month)[1]
+        and (
+            str(cutoff)[:7] < source["first_month"]
+            or cutoff.day == calendar.monthrange(cutoff.year, cutoff.month)[1]
+        )
         and str(cutoff)[:7] <= source["through"]
     )
 
@@ -238,7 +243,11 @@ def frame(config, cutoff, kind):
     model = load(config)
     month = str(cutoff)[:7]
     source = config["accounting_reference"]
-    inactive_period = month < model[KINDS[kind]]["periods"][0]
+    first = model[KINDS[kind]]["periods"][0]
+    inactive_period = month < first
+    if kind == "balance":
+        y, m = map(int, first.split("-"))
+        inactive_period = cutoff < date(y, m, calendar.monthrange(y, m)[1])
     by_kind = {k: {r["id"]: r for r in model[v]["rows"] if r.get("id")} for k, v in KINDS.items()}
     memo = {}
     visiting = set()
@@ -335,6 +344,10 @@ def frame(config, cutoff, kind):
         key = spec.get("id")
         typ = spec["kind"]
         if not key or typ in {"blank", "memo"} or spec.get("percent"):
+            continue
+        if kind == "income" and key == "L1c" and config["prime"] != "skybase":
+            if any(v not in (0, None) for v in spec.get("values", {}).values()):
+                raise ValueError("Only Skybase may earn GAR")
             continue
         check = typ == "check"
         if (kind == "cash" and key.startswith("k") and key not in {"k35", "k37", "k38"}) or (
@@ -488,6 +501,10 @@ def expense_input(config, original):
 
     result = deepcopy(original)
     model = load(config)
+    for r in result["lines"]:
+        for month in r["values"]:
+            if month < config["accounting_reference"]["first_month"]:
+                r["values"][month] = None
     for period in model["income_statement"]["periods"]:
         if not period.startswith("2026-"):
             continue
