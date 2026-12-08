@@ -4,7 +4,8 @@
 Load credentials into the environment before invoking. Does not publish to the
 API or overwrite reports. Until the finalized November DR snapshot exists under
 data/distribution_rewards/2026-11, pass --allow-pending-dr; reports then carry
-no DR and are patched later with writer.refresh_dr_only.
+DR as TBD (primes that earn DR this month) and are patched later with
+writer.refresh_dr_only.
 """
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from settle.compute import compute_monthly_pnl  # noqa: E402
 from settle.domain import Month  # noqa: E402
 from settle.domain.config import load_prime_by_id  # noqa: E402
-from settle.load.dr_rewards import load_dr  # noqa: E402
+from settle.load.dr_rewards import _dr_retired_from, dr_primes, load_dr  # noqa: E402
 from settle.load.dr_snapshot import snapshot_rows  # noqa: E402
 from settle.load.writer import check_settlement_destination, write_settlement  # noqa: E402
 from settle.revenue.monthly import _reference_history, validate_interest  # noqa: E402
@@ -74,6 +75,7 @@ def main() -> int:
     # Validate the full batch before any calculation or report write.
     if snapshot_rows(ROOT, str(month)) is None and not args.allow_pending_dr:
         raise ValueError("Finalized November DR snapshot is unavailable; pass --allow-pending-dr")
+    dr_pending_month = snapshot_rows(ROOT, str(month)) is None
     prepared = []
     for prime_id in selected:
         prime = load_prime_by_id(prime_id, config_dir=ROOT / "config")
@@ -97,6 +99,10 @@ def main() -> int:
                      "alm_transfer_review_sha256": review_hash,
                      "reference_rate_status": "official November coverage; NY Fed SOFR"},
             reference_rates=reference,
+            # Obex has no ref codes and Keel's are retired: their DR is a
+            # known zero, not a pending value.
+            dr_pending=dr_pending_month and prime.id in dr_primes()
+            and str(month) < _dr_retired_from().get(prime.id, "9999-12"),
         )
         if "xlsx" not in paths:
             raise RuntimeError(f"{prime.id}: canonical workbook generation failed")

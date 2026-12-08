@@ -233,6 +233,9 @@ def render_summary(prov: dict) -> str:
     gar            = _D(r.get("gar"))
     dr_rows        = prov.get("dr_breakdown") or []
     demand_side_revenue = agent_rate + dist_rewards + chron_points + gar
+    # Written before the month's finalized DR snapshot: DR, and the total
+    # that includes it, are unknown rather than zero.
+    dr_pending     = prov.get("distribution_rewards_status") == "pending"
 
     def _row(label: str, val) -> str:
         if isinstance(val, str):
@@ -250,12 +253,13 @@ def render_summary(prov: dict) -> str:
     lines.append(_row("agent rate", agent_rate))
     # Primes with no DR source (e.g. obex — no group in the settle-dr-dune
     # workbook) earn no DR by definition: render 0.00, not "TBD".
-    lines.append(_row("distribution rewards", dist_rewards))
+    lines.append(_row("distribution rewards", "TBD" if dr_pending else dist_rewards))
     if chron_points:
         lines.append(_row("chronicle points", chron_points))
     if gar:
         lines.append(_row("governance accessibility rewards", gar))
-    lines.append(_row("**demand-side revenue**", f"**{_usds(demand_side_revenue)}**"))
+    lines.append(_row("**demand-side revenue**",
+                      "**TBD** (pending DR)" if dr_pending else f"**{_usds(demand_side_revenue)}**"))
     lines.append("")
     lines.append("#### Supply-Side revenue")
     lines.append("")

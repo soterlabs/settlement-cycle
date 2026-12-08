@@ -118,7 +118,8 @@ def replay(wallet_inputs=None):
     })
     # Human-readable Anchorage receipt attribution only; retained MSC inputs unchanged.
     reporting_sources['src/settle/load/loan_income_display.py'] = '7f43c1dc88a75541ef71a6ac18ac8a9cdaef266f0401c673c3ec1bce8f06c24c'
-    reporting_sources['src/settle/load/summary.py'] = '34b0381261040e2d2ca203927a19e899289a2f6fcdfdea07b5e15d5c8c8e33a1'
+    # MSC #15 renders a pending DR as TBD; presentation only, no formula change.
+    reporting_sources['src/settle/load/summary.py'] = '9ecff8777b1e1f07392a468ff9f411eff9f43eb3db5f58249b0088d7be488738'
     # PR291 stops synthesizing Grove's tracing-only E12_PAU capital account when
     # configured venue E44 already holds that Diamond PAU NFT. The module is only
     # reached through compute_monthly_pnl(include_allocation_financing=True),

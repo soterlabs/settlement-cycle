@@ -163,15 +163,17 @@ def _write_summary(ws, prov: dict, sheet_rows: list[dict]) -> None:
         ws.row_dimensions[ws.max_row].height = 75
     ws.append([])
 
-    def _block(title: str, rows: list[tuple[str, Decimal]], total: Decimal) -> None:
+    dr_pending = prov.get("distribution_rewards_status") == "pending"
+
+    def _block(title: str, rows: list[tuple[str, Decimal | str]], total: Decimal | str) -> None:
         """Three-block layout: header → addends → blank-label total row."""
         ws.append([title, "USD"])
         _header_row(ws, ws.max_row, 2)
         for lbl, val in rows:
-            ws.append([lbl, float(val)])
+            ws.append([lbl, val if isinstance(val, str) else float(val)])
             ws.cell(ws.max_row, 2).number_format = _USD
         # Total row — no label (matches the cleaned reference layout)
-        ws.append(["", float(total)])
+        ws.append(["", total if isinstance(total, str) else float(total)])
         cell = ws.cell(ws.max_row, 2)
         cell.number_format = _USD
         cell.font = _BOLD
@@ -181,7 +183,9 @@ def _write_summary(ws, prov: dict, sheet_rows: list[dict]) -> None:
         ("prime_agent_revenue (gross venue yield to prime)", par),
         ("+ agent_rate (subproxy USDS / sUSDS yield)",       ar),
     ]
-    if dr != 0:
+    if dr_pending:
+        prime_rows.append(("+ distribution_rewards (settle-dr-dune; pending)", "TBD"))
+    elif dr != 0:
         prime_rows.append(("+ distribution_rewards (settle-dr-dune)", dr))
     # Chronicle Points (Grove only) — keeps the tab's addends summing to
     # prime_agent_total_revenue, which includes the component.
@@ -195,7 +199,7 @@ def _write_summary(ws, prov: dict, sheet_rows: list[dict]) -> None:
     if gar != 0:
         gar_note = str(res.get("gar_basis") or "share × prior-month Sky Net Revenue")
         prime_rows.append((f"+ governance_accessibility_rewards ({gar_note})", gar))
-    _block("Prime side", rows=prime_rows, total=par_t)
+    _block("Prime side", rows=prime_rows, total="TBD" if dr_pending else par_t)
     ws.append([])
 
     _block(
