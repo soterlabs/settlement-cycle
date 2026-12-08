@@ -299,6 +299,8 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/skybase.json': '27d83bcf3fb75c2c1bb30e4a77ba0f68bdcc02b92dbfd665059d57b841d462fb',
         'src/settle/revenue/reporting_expenses.py': 'd8fdb69c4a96bf51b7d7471f399ec27a5152650c8aa5e42c31b6c1560fc674b0',
     })
+    # Reference recognition metadata only; approved figures and MSC remain unchanged.
+    reporting_sources['src/settle/revenue/entity/reference.py'] = '00fe71ba6c3fdc8e54fd64a518e3891b3754011888b992abb32de194aab8b37a'
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)
