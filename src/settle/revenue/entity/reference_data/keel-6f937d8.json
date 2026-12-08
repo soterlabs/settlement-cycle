@@ -1,0 +1,2518 @@
+{
+ "what": "Keel's three statements by month (March to September 2026; balance sheet 28 Feb to 30 Sep 2026)",
+ "start": {
+  "month": "2026-03",
+  "opening_balance_sheet": "2026-02-28",
+  "status": "decided 7 Dec 2026 (D-265): Keel's first month of demand-side rewards",
+  "evidence": "Evidence/2026-12-07 - Keel - start of the statements, facts.md"
+ },
+ "income_statement": {
+  "title": "Keel income statement ($)",
+  "periods": [
+   "2026-03",
+   "2026-04",
+   "2026-05",
+   "2026-06",
+   "2026-07",
+   "2026-08",
+   "2026-09"
+  ],
+  "period_labels": [
+   "Mar 2026",
+   "Apr 2026",
+   "May 2026",
+   "Jun 2026",
+   "Jul 2026",
+   "Aug 2026",
+   "Sep 2026"
+  ],
+  "rows": [
+   {
+    "kind": "section",
+    "id": "L0",
+    "label": "Revenue",
+    "note": ""
+   },
+   {
+    "kind": "face",
+    "id": "L1",
+    "label": "Demand-side revenue",
+    "note": "Sky Core's demand-side rewards to Keel, the same figure (SC-049; D-112): the settlement posts' demand-side totals for Keel's SubProxy, with later corrections in the months they belong to (Reconciliations I and II; D-097, SC-044). Children: AR from the 2026 settlement reports, DR the rest (as Grove). Keel's settlement is demand side only (settlement-cycle config/keel.yaml: 'its entire settlement is the demand-side agent rate'). Source: raw/keel/settlements.json.",
+    "formula": "sum:L1a,L1b,L1c"
+   },
+   {
+    "kind": "child",
+    "id": "L1a",
+    "label": "DR (Distribution Rewards)",
+    "note": "L1 less the settlement report's agent rate: the posts give one demand-side total, so the split is an estimate (as Grove's and Skybase's; file 0, Not yet specified 14). Keel's distribution rewards ended 19 Jun 2026 (wind-down); August and September carry only the rounding of the posted whole-USDS totals (0.23 and -0.19).",
+    "values": {
+     "2026-03": 29061.2,
+     "2026-04": 23262.31,
+     "2026-05": 22725.29,
+     "2026-06": 19688.21,
+     "2026-07": 4227.47,
+     "2026-08": 0.23,
+     "2026-09": -0.19
+    },
+    "status": {
+     "2026-03": "estimate",
+     "2026-04": "estimate",
+     "2026-05": "estimate",
+     "2026-06": "estimate",
+     "2026-07": "estimate",
+     "2026-08": "estimate",
+     "2026-09": "estimate"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "L1b",
+    "label": "AR (Agent rate)",
+    "note": "The settlement reports' agent rate for Keel (SSR + 20 bps on the SubProxy's USDS), as restated by the later reconciliations.",
+    "values": {
+     "2026-03": 2126.8,
+     "2026-04": 31676.69,
+     "2026-05": 32278.71,
+     "2026-06": 30997.79,
+     "2026-07": 32003.53,
+     "2026-08": 31775.77,
+     "2026-09": 31472.19
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "L1c",
+    "label": "GAR (Governance Accessibility Rewards)",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "L3",
+    "label": "Curator fees",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "L4",
+    "label": "Other incentives and rewards received",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "L5",
+    "label": "Gains (losses) on non-stable assets, net",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "subtotal",
+    "id": "L6",
+    "label": "Noninterest revenue",
+    "note": "",
+    "formula": "sum:L1,L3,L4,L5"
+   },
+   {
+    "kind": "face",
+    "id": "L7",
+    "label": "Allocation revenue",
+    "note": "Keel has no allocation positions: its settlement config has 'no ALM venues' (settlement-cycle config/keel.yaml), and its vault ALLOCATOR-NOVA-A (Atlas: 'ALLOCATOR Nova') had no debt at any month end from 31 Jan 2026. Its ALM Proxy holds 2.51 of stablecoins left from the vault test of December 2025 (Cash).",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "L8",
+    "label": "Cost of capital",
+    "note": "",
+    "formula": "sum:L8a,L8b"
+   },
+   {
+    "kind": "child",
+    "id": "L8a",
+    "label": "Base rate",
+    "note": "Nil: no debt on Keel's vault ALLOCATOR-NOVA-A at any month end from 31 Jan 2026 and no supply side in any settlement; the same figure as Sky Core's lending income from Keel (SC-041), nil.",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "L8b",
+    "label": "Savings vaults",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "subtotal",
+    "id": "L9",
+    "label": "Net interest income",
+    "note": "",
+    "formula": "expr:{L7}-{L8}"
+   },
+   {
+    "kind": "subtotal",
+    "id": "L10",
+    "label": "Total net revenue",
+    "note": "",
+    "formula": "expr:{L6}+{L9}"
+   },
+   {
+    "kind": "section",
+    "id": "L11",
+    "label": "Expenses",
+    "note": ""
+   },
+   {
+    "kind": "face",
+    "id": "L12",
+    "label": "Operating expenses",
+    "note": "Nil. Keel never paid its own running costs: its SubProxy has paid nothing out, and Sky paid Keel's teams (Matariki, then Elodin) from its own budgets (Launch Project, Core Council Buffer, Pioneer pool) without deducting them from Keel's 10,000,000 genesis capital. Under D-099 that is Sky's own cost, shown in the memo below; under D-101 Keel's operating wallets do not join and its operating expenses have not started. The expense sheet's Keel tab books them as Keel's (2,323,198 since June 2025); memo only, decided 7 Dec 2026 (D-099).",
+    "formula": "sum:L12.0,L12.1,L12.2,L12.3,L12.4"
+   },
+   {
+    "kind": "child",
+    "id": "L12.0",
+    "label": "Compensation and benefits",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "L12.1",
+    "label": "External services",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "L12.2",
+    "label": "Technology and infrastructure",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "L12.3",
+    "label": "Marketing and events",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "L12.4",
+    "label": "Other (travel, office, admin, etc.)",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "L13",
+    "label": "Incentives expense",
+    "note": "",
+    "formula": "sum:L13a,L13b"
+   },
+   {
+    "kind": "child",
+    "id": "L13a",
+    "label": "Prime token incentives",
+    "note": "Keel has no token (Atlas A.6.1.1.3: 'The address of KEEL will be specified in a future iteration').",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "L13b",
+    "label": "Stablecoin incentives",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "L14",
+    "label": "Distribution costs",
+    "note": "Nil. The Pioneer pool's payments to Solana partners (expense sheet: 65,000 in March and 30,000 in April 2026) are off the statement for now (D-269, open: Ketcher, 7 Dec 2026, 'leave Pioneer off it for now and leave it as an open item'; he does not think it is right): the pool is Sky-funded (Atlas A.2.8.2.3.2.1: payments 'from the Demand Side Buffer'), its remaining funds went back to Sky at the wind-down, and its Solana wallet is not in the address registry. Shown in the memo below.",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "L15",
+    "label": "Other expenses",
+    "note": "",
+    "formula": "sum:L15a,L15b,L15c"
+   },
+   {
+    "kind": "child",
+    "id": "L15a",
+    "label": "Protocol licence and revenue share",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "L15b",
+    "label": "Custody and venue fees",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "L15c",
+    "label": "Token liquidity and listing costs",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "subtotal",
+    "id": "L16",
+    "label": "Total noninterest expense",
+    "note": "",
+    "formula": "sum:L12,L13,L14,L15"
+   },
+   {
+    "kind": "main_total",
+    "id": "L17",
+    "label": "Net income",
+    "note": "",
+    "formula": "expr:{L10}-{L16}"
+   },
+   {
+    "kind": "blank",
+    "id": "bm",
+    "label": "",
+    "note": ""
+   },
+   {
+    "kind": "memo",
+    "id": "memo",
+    "label": "Memo: costs Sky paid and did not charge to the Prime Agent (not in the statement)",
+    "note": "S15 (1), D-099: what Sky paid towards Keel's running costs from its own budgets. Expense sheet, Keel tab (1rYoPZjy..., read 7 Dec 2026), memo row 32 (the same figures were in row 6, an expense line, until 7 Dec 2026): March 2026 the Matariki-era Sky funding spread evenly (1,986,029 over June 2025 to March 2026, 198,603 a month); April to July 2026 the Core Council Buffer's payments to Elodin (0xF5F83dEC..., on-chain) plus the Pioneer pool's payments to Elodin (500 April, 71,000 May), as paid; nothing after 2 Jul 2026. Before the start (June 2025 to February 2026): 1,787,427 on the same sheet (2,323,198 since June 2025 less 535,771 for March to July 2026).",
+    "values": {
+     "2026-03": 198603.0,
+     "2026-04": 95167.0,
+     "2026-05": 129667.0,
+     "2026-06": 58667.0,
+     "2026-07": 53667.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "estimate",
+     "2026-04": "estimate",
+     "2026-05": "estimate",
+     "2026-06": "estimate",
+     "2026-07": "estimate",
+     "2026-08": "estimate",
+     "2026-09": "estimate"
+    }
+   },
+   {
+    "kind": "memo",
+    "id": "memo2",
+    "label": "Memo: incentive pools Sky funded through the Prime Agent (not in the statement)",
+    "note": "D-269, open: off the statements for now. Keel's Pioneer Incentive Pool (Atlas A.2.8.2.3.2.1; Solana wallet 8JmDPG5B..., not in the address registry): payments to Solana partners (Kamino, Jupiter Lend, Manifest, Saros, MarginFi), expense sheet Keel tab memo row 33 (in row 22, Distribution costs, until 7 Dec 2026), from the Keel cash-flow workbook. 489,431 from July 2025 to April 2026, of which 95,000 in March and April 2026.",
+    "values": {
+     "2026-03": 65000.0,
+     "2026-04": 30000.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "estimate",
+     "2026-04": "estimate",
+     "2026-05": "estimate",
+     "2026-06": "estimate",
+     "2026-07": "estimate",
+     "2026-08": "estimate",
+     "2026-09": "estimate"
+    }
+   }
+  ]
+ },
+ "cash_flow": {
+  "title": "Keel cash flow statement ($)",
+  "periods": [
+   "2026-03",
+   "2026-04",
+   "2026-05",
+   "2026-06",
+   "2026-07",
+   "2026-08",
+   "2026-09"
+  ],
+  "period_labels": [
+   "Mar 2026",
+   "Apr 2026",
+   "May 2026",
+   "Jun 2026",
+   "Jul 2026",
+   "Aug 2026",
+   "Sep 2026"
+  ],
+  "rows": [
+   {
+    "kind": "caption",
+    "id": "c3",
+    "label": "Operating activities",
+    "note": ""
+   },
+   {
+    "kind": "face",
+    "id": "r4",
+    "label": "Net income",
+    "note": "The income statement's net income for the month (D-155).",
+    "formula": "expr:{L17}"
+   },
+   {
+    "kind": "face",
+    "id": "r5",
+    "label": "Adjustments for non-cash items",
+    "note": "",
+    "formula": "sum:r6,r7,r8,r9"
+   },
+   {
+    "kind": "child",
+    "id": "r6",
+    "label": "Prime token incentives",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "r7",
+    "label": "Gains (losses) on non-stable assets",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "r8",
+    "label": "Non-stable assets received (spent)",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "r9",
+    "label": "Other non-cash items",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "r10",
+    "label": "Change in receivables",
+    "note": "",
+    "formula": "sum:r11,r12,r13,r14"
+   },
+   {
+    "kind": "child",
+    "id": "r11",
+    "label": "Revenue earned, not yet received",
+    "note": "What Sky is to pay Keel for the month as the settlement post gives it (demand side) and each correction a later settlement makes, in the month it belongs to (D-271, 7 Dec 2026, replacing D-096): minus (the change in Receivable from Sky + row 13): Reconciliation I (945 + 1,969 + 22,600, paid by MSC #10 on 20 Jul 2026) and Reconciliation II (2 + 55 + 125 - 1,084, MSC #11, 17 Aug 2026) in the months they belong to. Row 13 keeps the spell date. Source: raw/keel/settlements.json.",
+    "values": {
+     "2026-03": -31188.0,
+     "2026-04": -54939.0,
+     "2026-05": -55004.0,
+     "2026-06": -50686.0,
+     "2026-07": -36230.0,
+     "2026-08": -31776.0,
+     "2026-09": -31472.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "r12",
+    "label": "Cash received from Sky: allocation system revenue",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "r13",
+    "label": "Cash received from Sky: demand-side revenue",
+    "note": "USDS sent to Keel's SubProxy at each spell, by spell month (D-164): MSC #7 30,241 (27 Apr), #8 52,915 (11 May), #9 32,279 (22 Jun), #10 77,284 (20 Jul), #11 35,328 (17 Aug), #12 31,776 (13 Sep 2026); #13 (31,472) on 12 Oct 2026, after the last month end. On-chain, the same transfers as Sky Core's settlement file.",
+    "values": {
+     "2026-03": 0,
+     "2026-04": 30241.0,
+     "2026-05": 52915.0,
+     "2026-06": 32279.0,
+     "2026-07": 77284.0,
+     "2026-08": 35328.0,
+     "2026-09": 31776.0
+    },
+    "status": {
+     "2026-03": "on-chain",
+     "2026-04": "on-chain",
+     "2026-05": "on-chain",
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "r14",
+    "label": "Cash received from External Parties",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "r15",
+    "label": "Change in payables",
+    "note": "",
+    "formula": "sum:r16,r17,r18"
+   },
+   {
+    "kind": "child",
+    "id": "r16",
+    "label": "Expenses booked",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "r17",
+    "label": "Expenses paid",
+    "note": "Nil: Keel's operating wallets are not on the statements (D-101; see the income statement, Operating expenses).",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "r18",
+    "label": "Revenue share owed to partners",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "subtotal",
+    "id": "r19",
+    "label": "Net cash from operating activities",
+    "note": "",
+    "formula": "sum:r4,r5,r10,r15"
+   },
+   {
+    "kind": "blank",
+    "id": "b1",
+    "label": "",
+    "note": ""
+   },
+   {
+    "kind": "caption",
+    "id": "c20",
+    "label": "Investing activities",
+    "note": ""
+   },
+   {
+    "kind": "face",
+    "id": "r21",
+    "label": "Net change in allocations",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "r22",
+    "label": "Purchases of (proceeds from) investments",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "subtotal",
+    "id": "r23",
+    "label": "Net cash from investing activities",
+    "note": "",
+    "formula": "sum:r21,r22"
+   },
+   {
+    "kind": "blank",
+    "id": "b2",
+    "label": "",
+    "note": ""
+   },
+   {
+    "kind": "caption",
+    "id": "c25",
+    "label": "Financing activities",
+    "note": ""
+   },
+   {
+    "kind": "face",
+    "id": "r26",
+    "label": "Net change in USDS drawn",
+    "note": "Nil: Keel's vault ALLOCATOR-NOVA-A had no debt at any month end from 31 Jan 2026. Its only draws were a test of 10 and 20 USDS on 2 and 3 Dec 2025, repaid by 26 Jan 2026, before the start (raw/keel/transfers/vat_nova_notes.jsonl.gz).",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "r27",
+    "label": "Net change in deposits",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "r28",
+    "label": "Contributions from Sky",
+    "note": "Genesis capital: 10,000,000 USDS minted to Keel's SubProxy on 30 Mar 2026 (tx 0xbebdd875...), the March 26, 2026 executive vote (Atlas A.2.8.2.3.2.3: 'The Genesis Capital Allocation for Keel is 10,000,000 USDS'). Nothing was deducted from it (D-175, D-218).",
+    "values": {
+     "2026-03": 10000000.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "on-chain",
+     "2026-04": "on-chain",
+     "2026-05": "on-chain",
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "r28a",
+    "label": "Funds from off-chain accounts",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "r29",
+    "label": "Token buybacks",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "subtotal",
+    "id": "r30",
+    "label": "Net cash from financing activities",
+    "note": "",
+    "formula": "sum:r26,r27,r28,r28a,r29"
+   },
+   {
+    "kind": "blank",
+    "id": "b3",
+    "label": "",
+    "note": ""
+   },
+   {
+    "kind": "main_total",
+    "id": "r32",
+    "label": "Net increase (decrease) in cash and stablecoin balances",
+    "note": "",
+    "formula": "sum:r19,r23,r30"
+   },
+   {
+    "kind": "blank",
+    "id": "b4",
+    "label": "",
+    "note": ""
+   },
+   {
+    "kind": "caption",
+    "id": "k0",
+    "label": "Check 1: cash balance (not part of the cash flow statement)",
+    "note": ""
+   },
+   {
+    "kind": "check",
+    "id": "k35",
+    "label": "Cash at the start of the month (measured)",
+    "note": "The balance sheet's Cash at the previous month end: Keel's SubProxy and ALM Proxy at the month-end block (S6, D-178).",
+    "values": {
+     "2026-03": 2.51,
+     "2026-04": 10000002.51,
+     "2026-05": 10030243.51,
+     "2026-06": 10083158.51,
+     "2026-07": 10115437.51,
+     "2026-08": 10192721.51,
+     "2026-09": 10228049.51
+    },
+    "status": {
+     "2026-03": "on-chain",
+     "2026-04": "on-chain",
+     "2026-05": "on-chain",
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "kind": "check",
+    "id": "k37",
+    "label": "Cash at the end of the month (measured)",
+    "note": "",
+    "values": {
+     "2026-03": 10000002.51,
+     "2026-04": 10030243.51,
+     "2026-05": 10083158.51,
+     "2026-06": 10115437.51,
+     "2026-07": 10192721.51,
+     "2026-08": 10228049.51,
+     "2026-09": 10259825.51
+    },
+    "status": {
+     "2026-03": "on-chain",
+     "2026-04": "on-chain",
+     "2026-05": "on-chain",
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "kind": "check",
+    "id": "k38",
+    "label": "Gap: measured change less the statement's net increase",
+    "note": "Since 7 Dec 2026 row 11 takes Reconciliation I and II's corrections in the months they belong to (March to June 2026), as net income does (D-271, D-097), so the gap is nil every month except July (-1: MSC #11 sent 1 USDS short). On the settlement-date basis it replaced the gaps were -947, -2,024, -22,725, +1,084, +25,514, -902 and 0.",
+    "formula": "expr:{k37}-{k35}-{r32}"
+   },
+   {
+    "kind": "check",
+    "id": "k39",
+    "label": "Gap as % of end-of-month cash",
+    "note": "",
+    "values": {
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": -9.810922421640851e-08,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-03": "on-chain",
+     "2026-04": "on-chain",
+     "2026-05": "on-chain",
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    },
+    "percent": true
+   },
+   {
+    "kind": "check",
+    "id": "k40",
+    "label": "Status (1% or less = good, 1% to 3% = okay, 3% or more = bad)",
+    "note": "",
+    "values": {
+     "2026-03": "good",
+     "2026-04": "good",
+     "2026-05": "good",
+     "2026-06": "good",
+     "2026-07": "good",
+     "2026-08": "good",
+     "2026-09": "good"
+    },
+    "status": {
+     "2026-03": "on-chain",
+     "2026-04": "on-chain",
+     "2026-05": "on-chain",
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   }
+  ]
+ },
+ "balance_sheet": {
+  "title": "Keel balance sheet ($)",
+  "periods": [
+   "2026-02",
+   "2026-03",
+   "2026-04",
+   "2026-05",
+   "2026-06",
+   "2026-07",
+   "2026-08",
+   "2026-09"
+  ],
+  "period_labels": [
+   "Feb 28, 2026",
+   "Mar 31, 2026",
+   "Apr 30, 2026",
+   "May 31, 2026",
+   "Jun 30, 2026",
+   "Jul 31, 2026",
+   "Aug 31, 2026",
+   "Sep 30, 2026"
+  ],
+  "rows": [
+   {
+    "kind": "section",
+    "id": "A",
+    "label": "Assets",
+    "note": ""
+   },
+   {
+    "kind": "face",
+    "id": "cash",
+    "label": "Cash",
+    "note": "Par stablecoins in Keel's cluster wallets at the month-end blocks, balanceOf x 1.00 (S6, D-069, D-184). Wallets: the Addresses & Labels tab, Keel rows (SubProxy, ALM Proxy, Foundation, DevCo; all on Ethereum). Source: raw/keel/bs_reads.json.",
+    "formula": "sum:cash.0,cash.1,cash.2,cash.3"
+   },
+   {
+    "kind": "child",
+    "id": "cash.0",
+    "label": "SubProxy",
+    "note": "Keel's SubProxy 0x355CD90E...: the 10,000,000 genesis capital and the settlement payments; it has paid nothing out.",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 10000000.0,
+     "2026-04": 10030241.0,
+     "2026-05": 10083156.0,
+     "2026-06": 10115435.0,
+     "2026-07": 10192719.0,
+     "2026-08": 10228047.0,
+     "2026-09": 10259823.0
+    },
+    "status": {
+     "2026-02": "on-chain",
+     "2026-03": "on-chain",
+     "2026-04": "on-chain",
+     "2026-05": "on-chain",
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "cash.1",
+    "label": "ALM Proxies",
+    "note": "Keel's ALM Proxy 0xa5139956...: 1.51 USDS and 1 USDC left from the vault test of December 2025 (drawn 20 USDS, sent part to other chains and back, repaid 20 on 26 Jan 2026). Idle stablecoins in the ALM are cash (D-108).",
+    "values": {
+     "2026-02": 2.51,
+     "2026-03": 2.51,
+     "2026-04": 2.51,
+     "2026-05": 2.51,
+     "2026-06": 2.51,
+     "2026-07": 2.51,
+     "2026-08": 2.51,
+     "2026-09": 2.51
+    },
+    "status": {
+     "2026-02": "on-chain",
+     "2026-03": "on-chain",
+     "2026-04": "on-chain",
+     "2026-05": "on-chain",
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "cash.2",
+    "label": "Foundation wallets",
+    "note": "Not counted (D-101: Keel has not paid its own running costs, so its operating wallets have not joined). Held by the Keel Foundation 0xdFaf0753... at the month ends: 14.54 from 31 Mar 2026 (6,850.43 at 31 Jan 2026), Sky's money from the Matariki transition compensation wallet.",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-02": "published",
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "cash.3",
+    "label": "DevCo wallets",
+    "note": "Not counted (D-101). Held by the Keel DevCo (Elodin) 0xF5F83dEC... at the month ends: 1.00 at 30 Apr, 58,749.25 at 31 May (the Core Council Buffer's 58,667 of 29 May, paid on 1 Jun), 82.25 at 30 Jun 2026, nil after.",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-02": "published",
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "alloc",
+    "label": "Allocations",
+    "note": "None: Keel has no allocation positions (settlement-cycle config/keel.yaml).",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-02": "published",
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "ar",
+    "label": "Accounts receivable",
+    "note": "",
+    "formula": "sum:ar.sky,ar.loans,ar.rewards,ar.other"
+   },
+   {
+    "kind": "child",
+    "id": "ar.sky",
+    "label": "Receivable from Sky",
+    "note": "What the next spells pay Keel's SubProxy for months already ended: the demand side, each correction from the month it belongs to (D-199, D-254). The same figure as Sky Core's Payable to the Prime Agents, Keel (SC-020, SC-044). Source: raw/keel/settlements.json.",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 31188.0,
+     "2026-04": 55886.0,
+     "2026-05": 57975.0,
+     "2026-06": 76382.0,
+     "2026-07": 35328.0,
+     "2026-08": 31776.0,
+     "2026-09": 31472.0
+    },
+    "status": {
+     "2026-02": "published",
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "ar.loans",
+    "label": "Accrued interest on loans",
+    "note": "",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-02": "published",
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "ar.rewards",
+    "label": "Rewards receivable",
+    "note": "",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-02": "published",
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "ar.other",
+    "label": "Other receivables",
+    "note": "",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-02": "published",
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "ns",
+    "label": "Non-stable assets",
+    "note": "",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-02": "published",
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "oa",
+    "label": "Other assets",
+    "note": "",
+    "formula": "sum:oa.eq,oa.other"
+   },
+   {
+    "kind": "child",
+    "id": "oa.eq",
+    "label": "Equity investments",
+    "note": "",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-02": "published",
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "oa.other",
+    "label": "Other",
+    "note": "",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-02": "published",
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "total",
+    "id": "ta",
+    "label": "Total assets",
+    "note": "",
+    "formula": "sum:cash,alloc,ar,ns,oa"
+   },
+   {
+    "kind": "blank",
+    "id": "blank1",
+    "label": "",
+    "note": ""
+   },
+   {
+    "kind": "section",
+    "id": "L",
+    "label": "Liabilities",
+    "note": ""
+   },
+   {
+    "kind": "face",
+    "id": "debt",
+    "label": "Debt to Sky",
+    "note": "Keel's vault ALLOCATOR-NOVA-A: art x rate at the month-end block (D-208); nil at every month end on the statement. Its line in the Atlas is 0 USDS (A.3.7.1.2.1.4). Source: raw/keel/bs_reads.json.",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-02": "on-chain",
+     "2026-03": "on-chain",
+     "2026-04": "on-chain",
+     "2026-05": "on-chain",
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "dep",
+    "label": "Deposits",
+    "note": "",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-02": "published",
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "ap",
+    "label": "Accounts payable",
+    "note": "",
+    "formula": "sum:ap.sky,ap.exp"
+   },
+   {
+    "kind": "child",
+    "id": "ap.sky",
+    "label": "Payable to Sky",
+    "note": "Nil: no settlement mints debt on Keel's vault (no supply side). The same figure as Sky Core's Receivable from the Prime Agents, Keel (SC-020).",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-02": "published",
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "child",
+    "id": "ap.exp",
+    "label": "Expenses accrued, not yet paid",
+    "note": "",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-02": "published",
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "ol",
+    "label": "Other liabilities",
+    "note": "",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-02": "published",
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "total",
+    "id": "tl",
+    "label": "Total liabilities",
+    "note": "",
+    "formula": "sum:debt,dep,ap,ol"
+   },
+   {
+    "kind": "blank",
+    "id": "blank2",
+    "label": "",
+    "note": ""
+   },
+   {
+    "kind": "section",
+    "id": "E",
+    "label": "Equity",
+    "note": ""
+   },
+   {
+    "kind": "face",
+    "id": "cc",
+    "label": "Contributed capital",
+    "note": "",
+    "formula": "sum:cc.sky"
+   },
+   {
+    "kind": "child",
+    "id": "cc.sky",
+    "label": "Contributions from Sky",
+    "note": "Genesis capital, 10,000,000 USDS to Keel's SubProxy on 30 Mar 2026, at the cash received (D-218, D-219). The amount the Atlas says Sky contributed is the same (A.3.7.1.6.6.1: 'Keel - 10,000,000 USDS'): nothing was deducted for costs Sky paid.",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 10000000.0,
+     "2026-04": 10000000.0,
+     "2026-05": 10000000.0,
+     "2026-06": 10000000.0,
+     "2026-07": 10000000.0,
+     "2026-08": 10000000.0,
+     "2026-09": 10000000.0
+    },
+    "status": {
+     "2026-02": "on-chain",
+     "2026-03": "on-chain",
+     "2026-04": "on-chain",
+     "2026-05": "on-chain",
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "pta",
+    "label": "Prime tokens awarded",
+    "note": "",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-02": "published",
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "pob",
+    "label": "Prime Opening Balance",
+    "note": "None: Keel's operating wallets have not joined (D-101, D-103).",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-02": "published",
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "offch",
+    "label": "Funds from off-chain accounts",
+    "note": "",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-02": "published",
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "re",
+    "label": "Retained earnings",
+    "note": "Opening 2.51 at 28 Feb 2026: what Keel held less what it owed at the start, the ALM Proxy's stablecoins with no debt on the vault (D-221); no own-token awards before the start (Keel has no token). Then net income from March 2026 (D-183). Never set to balance.",
+    "values": {
+     "2026-02": 2.51,
+     "2026-03": 31190.51,
+     "2026-04": 86129.51,
+     "2026-05": 141133.51,
+     "2026-06": 191819.51,
+     "2026-07": 228050.51,
+     "2026-08": 259826.51,
+     "2026-09": 291298.51
+    },
+    "status": {
+     "2026-02": "published",
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "face",
+    "id": "tb",
+    "label": "Token buybacks, at cost",
+    "note": "",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-02": "published",
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "total",
+    "id": "te",
+    "label": "Total equity",
+    "note": "",
+    "formula": "sum:cc,pta,pob,offch,re,tb"
+   },
+   {
+    "kind": "blank",
+    "id": "blank3",
+    "label": "",
+    "note": ""
+   },
+   {
+    "kind": "main_total",
+    "id": "tle",
+    "label": "Total liabilities and equity",
+    "note": "",
+    "formula": "sum:tl,te"
+   },
+   {
+    "kind": "blank",
+    "id": "blank4",
+    "label": "",
+    "note": ""
+   },
+   {
+    "kind": "caption",
+    "id": "k1h",
+    "label": "Check 1: balance (not part of the balance sheet)",
+    "note": ""
+   },
+   {
+    "kind": "check",
+    "id": "k1",
+    "label": "Total assets less total liabilities and equity",
+    "note": "-1 from 31 Jul 2026: Reconciliation II's lines for Keel add to -902 (2 + 55 + 125 - 1,084, placed in March to June as posted) while its stated total is -903 (forum t/28150: 'Total | | | -903'); MSC #11 paid by the total, 35,328 = 36,231 - 903. Net income keeps the four lines; the receivable (Sky Core's figure) and the cash carry 1 less (rounding in the post).",
+    "formula": "expr:{ta}-{tle}"
+   },
+   {
+    "kind": "check",
+    "id": "k1p",
+    "label": "Gap as % of total equity",
+    "note": "",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": -9.777034235627763e-08,
+     "2026-08": -9.746753505289049e-08,
+     "2026-09": -9.716946787893728e-08
+    },
+    "status": {
+     "2026-02": "on-chain",
+     "2026-03": "on-chain",
+     "2026-04": "on-chain",
+     "2026-05": "on-chain",
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    },
+    "percent": true
+   },
+   {
+    "kind": "check",
+    "id": "k1s",
+    "label": "Status (1% or less = good, 1% to 3% = okay, 3% or more = bad)",
+    "note": "",
+    "values": {
+     "2026-02": "good",
+     "2026-03": "good",
+     "2026-04": "good",
+     "2026-05": "good",
+     "2026-06": "good",
+     "2026-07": "good",
+     "2026-08": "good",
+     "2026-09": "good"
+    },
+    "status": {
+     "2026-02": "on-chain",
+     "2026-03": "on-chain",
+     "2026-04": "on-chain",
+     "2026-05": "on-chain",
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "kind": "blank",
+    "id": "blank5",
+    "label": "",
+    "note": ""
+   },
+   {
+    "kind": "caption",
+    "id": "sdh",
+    "label": "Sky direct exposure (not part of the balance sheet)",
+    "note": ""
+   },
+   {
+    "kind": "check",
+    "id": "sd.debt",
+    "label": "On-chain debt to Sky",
+    "note": "Vat art x rate of ALLOCATOR-NOVA-A at the month-end block.",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-02": "on-chain",
+     "2026-03": "on-chain",
+     "2026-04": "on-chain",
+     "2026-05": "on-chain",
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "kind": "check",
+    "id": "sd.tot",
+    "label": "Sky direct exposure",
+    "note": "None: Keel holds no Sky direct exposure (settlement-cycle config/sky_direct_exposures.yaml has no Keel leg).",
+    "values": {
+     "2026-02": 0.0,
+     "2026-03": 0.0,
+     "2026-04": 0.0,
+     "2026-05": 0.0,
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-02": "published",
+     "2026-03": "published",
+     "2026-04": "published",
+     "2026-05": "published",
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "kind": "check",
+    "id": "sd.net",
+    "label": "Debt to Sky (balance sheet)",
+    "note": "",
+    "formula": "expr:{sd.debt}-{sd.tot}"
+   }
+  ]
+ },
+ "net_income": {
+  "2026-03": 31188.0,
+  "2026-04": 54939.0,
+  "2026-05": 55004.0,
+  "2026-06": 50686.0,
+  "2026-07": 36231.0,
+  "2026-08": 31776.0,
+  "2026-09": 31472.0
+ },
+ "net_income_total": 291296.0,
+ "values": {
+  "cash": {
+   "2026-02": 2.51,
+   "2026-03": 10000002.51,
+   "2026-04": 10030243.51,
+   "2026-05": 10083158.51,
+   "2026-06": 10115437.51,
+   "2026-07": 10192721.51,
+   "2026-08": 10228049.51,
+   "2026-09": 10259825.51
+  },
+  "receivable_from_sky": {
+   "2026-02": 0.0,
+   "2026-03": 31188.0,
+   "2026-04": 55886.0,
+   "2026-05": 57975.0,
+   "2026-06": 76382.0,
+   "2026-07": 35328.0,
+   "2026-08": 31776.0,
+   "2026-09": 31472.0
+  },
+  "payable_to_sky": {
+   "2026-02": 0.0,
+   "2026-03": 0.0,
+   "2026-04": 0.0,
+   "2026-05": 0.0,
+   "2026-06": 0.0,
+   "2026-07": 0.0,
+   "2026-08": 0.0,
+   "2026-09": 0.0
+  },
+  "debt_to_sky": {
+   "2026-02": 0.0,
+   "2026-03": 0.0,
+   "2026-04": 0.0,
+   "2026-05": 0.0,
+   "2026-06": 0.0,
+   "2026-07": 0.0,
+   "2026-08": 0.0,
+   "2026-09": 0.0
+  },
+  "contributions_from_sky": {
+   "2026-02": 0.0,
+   "2026-03": 10000000.0,
+   "2026-04": 10000000.0,
+   "2026-05": 10000000.0,
+   "2026-06": 10000000.0,
+   "2026-07": 10000000.0,
+   "2026-08": 10000000.0,
+   "2026-09": 10000000.0
+  },
+  "retained_earnings": {
+   "2026-02": 2.51,
+   "2026-03": 31190.51,
+   "2026-04": 86129.51,
+   "2026-05": 141133.51,
+   "2026-06": 191819.51,
+   "2026-07": 228050.51,
+   "2026-08": 259826.51,
+   "2026-09": 291298.51
+  },
+  "total_assets": {
+   "2026-02": 2.51,
+   "2026-03": 10031190.51,
+   "2026-04": 10086129.51,
+   "2026-05": 10141133.51,
+   "2026-06": 10191819.51,
+   "2026-07": 10228049.51,
+   "2026-08": 10259825.51,
+   "2026-09": 10291297.51
+  },
+  "total_liabilities_and_equity": {
+   "2026-02": 2.51,
+   "2026-03": 10031190.51,
+   "2026-04": 10086129.51,
+   "2026-05": 10141133.51,
+   "2026-06": 10191819.51,
+   "2026-07": 10228050.51,
+   "2026-08": 10259826.51,
+   "2026-09": 10291298.51
+  },
+  "row32": {
+   "2026-03": 10000000.0,
+   "2026-04": 30241.0,
+   "2026-05": 52915.0,
+   "2026-06": 32279.0,
+   "2026-07": 77285.0,
+   "2026-08": 35328.0,
+   "2026-09": 31776.0
+  },
+  "row11": {
+   "2026-03": -31188.0,
+   "2026-04": -54939.0,
+   "2026-05": -55004.0,
+   "2026-06": -50686.0,
+   "2026-07": -36230.0,
+   "2026-08": -31776.0,
+   "2026-09": -31472.0
+  },
+  "row13": {
+   "2026-03": 0,
+   "2026-04": 30241.0,
+   "2026-05": 52915.0,
+   "2026-06": 32279.0,
+   "2026-07": 77284.0,
+   "2026-08": 35328.0,
+   "2026-09": 31776.0
+  },
+  "operating_wallets_not_counted": {
+   "Foundation": {
+    "2026-02": 0.0,
+    "2026-03": 14.54,
+    "2026-04": 14.54,
+    "2026-05": 14.54,
+    "2026-06": 14.54,
+    "2026-07": 14.54,
+    "2026-08": 14.54,
+    "2026-09": 14.54
+   },
+   "DevCo": {
+    "2026-02": 0.0,
+    "2026-03": 0.0,
+    "2026-04": 1.0,
+    "2026-05": 58749.25,
+    "2026-06": 82.25,
+    "2026-07": 0.0,
+    "2026-08": 0.0,
+    "2026-09": 0.0
+   }
+  }
+ },
+ "checks": {
+  "balance_sheet_check_1": {
+   "2026-02": 0.0,
+   "2026-03": 0.0,
+   "2026-04": 0.0,
+   "2026-05": 0.0,
+   "2026-06": 0.0,
+   "2026-07": -1.0,
+   "2026-08": -1.0,
+   "2026-09": -1.0
+  },
+  "cash_flow_check_1_gap": {
+   "2026-03": 0.0,
+   "2026-04": 0.0,
+   "2026-05": 0.0,
+   "2026-06": 0.0,
+   "2026-07": -1.0,
+   "2026-08": 0.0,
+   "2026-09": 0.0
+  }
+ },
+ "what_the_gaps_are_made_of": {
+  "2026-03": {
+   "cash_flow_check_1_gap": 0.0,
+   "cash_flow_items": {
+    "Settlement seam: net income against row 11, corrections in the month they belong to (D-271)": -0.0,
+    "Other (not itemised)": 0.0
+   },
+   "balance_sheet_check_1": 0.0,
+   "balance_sheet_items": {
+    "MSC #11's 1 USDS short (running total)": 0.0,
+    "Other (not itemised)": 0.0
+   }
+  },
+  "2026-04": {
+   "cash_flow_check_1_gap": 0.0,
+   "cash_flow_items": {
+    "Settlement seam: net income against row 11, corrections in the month they belong to (D-271)": -0.0,
+    "Other (not itemised)": 0.0
+   },
+   "balance_sheet_check_1": 0.0,
+   "balance_sheet_items": {
+    "MSC #11's 1 USDS short (running total)": 0.0,
+    "Other (not itemised)": 0.0
+   }
+  },
+  "2026-05": {
+   "cash_flow_check_1_gap": 0.0,
+   "cash_flow_items": {
+    "Settlement seam: net income against row 11, corrections in the month they belong to (D-271)": -0.0,
+    "Other (not itemised)": 0.0
+   },
+   "balance_sheet_check_1": 0.0,
+   "balance_sheet_items": {
+    "MSC #11's 1 USDS short (running total)": 0.0,
+    "Other (not itemised)": 0.0
+   }
+  },
+  "2026-06": {
+   "cash_flow_check_1_gap": 0.0,
+   "cash_flow_items": {
+    "Settlement seam: net income against row 11, corrections in the month they belong to (D-271)": -0.0,
+    "Other (not itemised)": 0.0
+   },
+   "balance_sheet_check_1": 0.0,
+   "balance_sheet_items": {
+    "MSC #11's 1 USDS short (running total)": 0.0,
+    "Other (not itemised)": 0.0
+   }
+  },
+  "2026-07": {
+   "cash_flow_check_1_gap": -1.0,
+   "cash_flow_items": {
+    "Settlement seam: net income against row 11, corrections in the month they belong to (D-271)": -1.0,
+    "Other (not itemised)": 0.0
+   },
+   "balance_sheet_check_1": -1.0,
+   "balance_sheet_items": {
+    "MSC #11's 1 USDS short (running total)": 0.0,
+    "Other (not itemised)": -1.0
+   }
+  },
+  "2026-08": {
+   "cash_flow_check_1_gap": 0.0,
+   "cash_flow_items": {
+    "Settlement seam: net income against row 11, corrections in the month they belong to (D-271)": -0.0,
+    "Other (not itemised)": 0.0
+   },
+   "balance_sheet_check_1": -1.0,
+   "balance_sheet_items": {
+    "MSC #11's 1 USDS short (running total)": -1.0,
+    "Other (not itemised)": 0.0
+   }
+  },
+  "2026-09": {
+   "cash_flow_check_1_gap": 0.0,
+   "cash_flow_items": {
+    "Settlement seam: net income against row 11, corrections in the month they belong to (D-271)": -0.0,
+    "Other (not itemised)": 0.0
+   },
+   "balance_sheet_check_1": -1.0,
+   "balance_sheet_items": {
+    "MSC #11's 1 USDS short (running total)": -1.0,
+    "Other (not itemised)": 0.0
+   }
+  }
+ },
+ "ties_per_balance_sheet_line": {
+  "2026-03": {
+   "Cash: opening + row 32 - closing": 0.0,
+   "Receivable from Sky: opening - row 11 - row 13 - closing": 0.0,
+   "Contributions from Sky: opening + row 28 - closing": 0.0,
+   "Retained earnings: opening + net income - closing": 0.0,
+   "Debt to Sky: opening + row 26 - closing": 0.0
+  },
+  "2026-04": {
+   "Cash: opening + row 32 - closing": 0.0,
+   "Receivable from Sky: opening - row 11 - row 13 - closing": 0.0,
+   "Contributions from Sky: opening + row 28 - closing": 0.0,
+   "Retained earnings: opening + net income - closing": 0.0,
+   "Debt to Sky: opening + row 26 - closing": 0.0
+  },
+  "2026-05": {
+   "Cash: opening + row 32 - closing": 0.0,
+   "Receivable from Sky: opening - row 11 - row 13 - closing": 0.0,
+   "Contributions from Sky: opening + row 28 - closing": 0.0,
+   "Retained earnings: opening + net income - closing": 0.0,
+   "Debt to Sky: opening + row 26 - closing": 0.0
+  },
+  "2026-06": {
+   "Cash: opening + row 32 - closing": 0.0,
+   "Receivable from Sky: opening - row 11 - row 13 - closing": 0.0,
+   "Contributions from Sky: opening + row 28 - closing": 0.0,
+   "Retained earnings: opening + net income - closing": 0.0,
+   "Debt to Sky: opening + row 26 - closing": 0.0
+  },
+  "2026-07": {
+   "Cash: opening + row 32 - closing": 1.0,
+   "Receivable from Sky: opening - row 11 - row 13 - closing": 0.0,
+   "Contributions from Sky: opening + row 28 - closing": 0.0,
+   "Retained earnings: opening + net income - closing": 0.0,
+   "Debt to Sky: opening + row 26 - closing": 0.0
+  },
+  "2026-08": {
+   "Cash: opening + row 32 - closing": 0.0,
+   "Receivable from Sky: opening - row 11 - row 13 - closing": 0.0,
+   "Contributions from Sky: opening + row 28 - closing": 0.0,
+   "Retained earnings: opening + net income - closing": 0.0,
+   "Debt to Sky: opening + row 26 - closing": 0.0
+  },
+  "2026-09": {
+   "Cash: opening + row 32 - closing": 0.0,
+   "Receivable from Sky: opening - row 11 - row 13 - closing": 0.0,
+   "Contributions from Sky: opening + row 28 - closing": 0.0,
+   "Retained earnings: opening + net income - closing": 0.0,
+   "Debt to Sky: opening + row 26 - closing": 0.0
+  }
+ },
+ "mirror_differences_with_sky_core": {
+  "2026-03": {
+   "L1 less Sky Core demand-side rewards to Keel (SC-049)": 0,
+   "L8a less Sky Core lending income from Keel (SC-041)": 0.0,
+   "Receivable from Sky less Sky Core Payable to Keel (SC-020)": 0.0
+  },
+  "2026-04": {
+   "L1 less Sky Core demand-side rewards to Keel (SC-049)": 0,
+   "L8a less Sky Core lending income from Keel (SC-041)": 0.0,
+   "Receivable from Sky less Sky Core Payable to Keel (SC-020)": 0.0
+  },
+  "2026-05": {
+   "L1 less Sky Core demand-side rewards to Keel (SC-049)": 0,
+   "L8a less Sky Core lending income from Keel (SC-041)": 0.0,
+   "Receivable from Sky less Sky Core Payable to Keel (SC-020)": 0.0
+  },
+  "2026-06": {
+   "L1 less Sky Core demand-side rewards to Keel (SC-049)": 0,
+   "L8a less Sky Core lending income from Keel (SC-041)": 0.0,
+   "Receivable from Sky less Sky Core Payable to Keel (SC-020)": 0.0
+  },
+  "2026-07": {
+   "L1 less Sky Core demand-side rewards to Keel (SC-049)": 0,
+   "L8a less Sky Core lending income from Keel (SC-041)": 0.0,
+   "Receivable from Sky less Sky Core Payable to Keel (SC-020)": 0.0
+  },
+  "2026-08": {
+   "L1 less Sky Core demand-side rewards to Keel (SC-049)": 0,
+   "L8a less Sky Core lending income from Keel (SC-041)": 0.0,
+   "Receivable from Sky less Sky Core Payable to Keel (SC-020)": 0.0
+  },
+  "2026-09": {
+   "L1 less Sky Core demand-side rewards to Keel (SC-049)": 0,
+   "L8a less Sky Core lending income from Keel (SC-041)": 0.0,
+   "Receivable from Sky less Sky Core Payable to Keel (SC-020)": 0.0
+  },
+  "2026-02": {
+   "Receivable from Sky less Sky Core Payable to Keel (SC-020)": 0.0
+  }
+ },
+ "notes": [
+  "Spark's and Grove's files are not changed by this build."
+ ]
+}

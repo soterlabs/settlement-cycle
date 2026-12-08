@@ -14,7 +14,7 @@
   },
   "prime": "keel",
   "policy": "keel-entity.events.v1",
-  "active_from": "2026-01-01",
+  "active_from": "2026-03-01",
   "business_model": "demand_only",
   "expense_snapshot": "keel-expenses-2026.v1.json",
   "monthly_income_snapshot": "keel-monthly-income-2026.v1.json",
@@ -22,19 +22,11 @@
     "ethereum": {
       "0x355cd90ecb1b409fdf8b64c4473c3b858da2c310": {
         "role": "wallet",
-        "label": "Keel SubProxy; supplied workbook Sources and exact funding transfers"
+        "label": "Keel SubProxy; approved accounting-reference D-265"
       },
-      "0x7e355aa168217d2a098b88e2507ce9f94a69f7c6": {
+      "0xa5139956ec99ae2e51ea39d0b57c42b6d8db0758": {
         "role": "wallet",
-        "label": "Keel Matariki transition compensation wallet; supplied workbook Sources and exact funding transfers"
-      },
-      "0xb38e6512209867a836fb53e225b86552dd1ea10b": {
-        "role": "wallet",
-        "label": "Keel Matariki operating multisig; supplied workbook Sources and exact funding transfers"
-      },
-      "0xf5f83dec72ddee91d08f802421e06dde3e907a91": {
-        "role": "wallet",
-        "label": "Keel Elodin DevCo; supplied workbook Sources and exact funding transfers"
+        "label": "Keel ALM; approved accounting-reference Build/scripts/keel_bs_at.py"
       }
     }
   },
@@ -59,6 +51,20 @@
         "symbol": "USDT",
         "decimals": 6,
         "cash": true
+      },
+      "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd": {
+        "symbol": "sUSDS",
+        "decimals": 18,
+        "cash": true,
+        "cash_vault": true,
+        "underlying_decimals": 18
+      },
+      "0xbc65ad17c5c0a2a4d159fa5a503f4992c7b545fe": {
+        "symbol": "sUSDC",
+        "decimals": 18,
+        "cash": true,
+        "cash_vault": true,
+        "underlying_decimals": 6
       }
     }
   },
@@ -69,11 +75,11 @@
   "borrowing_buffers": {},
   "scope_allocation_fee_proofs": true,
   "limitations": [
-    "Ethereum-controlled operational wallets only; Solana wallets/history remain unsourced because the supplied Sources tab has abbreviated addresses, not a verifiable complete registry",
-    "Operating wind-down is not an entitlement/cash cessation: preserve published July DR and ongoing treasury agent rate",
-    "Opening equity/receivables, native/fiat/exchange balances and residual payable schedules are incomplete",
-    "Expense staff-function breakdown is not provided; aggregate compensation is retained without inventing leaf zeros",
-    "The Sky-owned Pioneer pool is not a controlled prime wallet; no gross Pioneer transfers are added as Keel cash"
+    "Approved perimeter: SubProxy and ALM only. Sky-funded Foundation/DevCo teams are excluded, not Keel operating costs (D-099/D-101).",
+    "Sky-owned Pioneer pool and its Solana partner payments are excluded under D-269, an open source-policy decision; not an unsourced controlled cash account.",
+    "March begins reporting; early unposted/unpaid January-February report figures are not revenue.",
+    "Keep post-wind-down treasury agent rate and real settlement rounding corrections; do not zero balances at wind-down.",
+    "Native/fiat/exchange balances and residual payable schedules outside the approved perimeter remain unknown."
   ],
   "sources": [
     "config/keel.yaml",
@@ -81,27 +87,22 @@
     "soterlabs/settlement-reports monthly summary.md"
   ],
   "capital_receipts": "keel-genesis-receipt.v1.json",
-  "expense_counterparties": {
-    "ethereum": {
-      "0x68cf8c9a01411a0fca3a6676c3c9ae8f6f333ab7": {
-        "through": "2026-11-02",
-        "source": "Supplied workbook Sources row 29: Elodin payroll processors; observed positive transfers",
-        "quality": "estimate"
-      },
-      "0x1bddb3b906c5678d0648feb1416d90d97194183a": {
-        "through": "2026-11-02",
-        "source": "Supplied workbook Sources row 29: Elodin payroll processors; observed positive transfers",
-        "quality": "estimate"
-      }
-    }
-  },
   "lifecycle": {
     "operating_wind_down": "2026-06-19",
     "last_operating_payment": "2026-07-02",
     "distribution_rewards_inactive_from": "2026-08",
-    "treasury_runoff_continues": true
+    "treasury_runoff_continues": true,
+    "post_retirement_dr_rounding_limit_usd": "1"
   },
-  "unconfigured_cash_scopes": [
-    "solana"
-  ]
+  "accounting_reference": {
+    "repository": "soterlabs/accounting-reference",
+    "commit": "6f937d8fb343de3b0f2a91d00c6f7c8af0d4ebb7",
+    "artifact": "Build/raw/keel/statements_by_month.json",
+    "file": "reference_data/keel-6f937d8.json",
+    "sha256": "b2d19370f303c5c558c64f671641400cfc14a9835fba369910e4b2498a57cd5d",
+    "workbook_sha256": "9dc9d6c7f06a27ed67ea461febe760ebc2a9db423bcb97be1037a8e9e81a80ee",
+    "first_month": "2026-03",
+    "through": "2026-09"
+  },
+  "operating_costs_scope": "sky-funded-excluded"
 }

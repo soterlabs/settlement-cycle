@@ -16,7 +16,7 @@ from tests.integration.test_input_cache_postgres import database  # noqa:F401
 from tests.unit.test_entity_reporting import OTHER, OWNER, config, event, evidence
 
 
-@pytest.mark.parametrize("prime", ["skybase", "osero", "obex"])
+@pytest.mark.parametrize("prime", ["skybase", "osero", "obex", "keel"])
 def test_reference_is_durable_and_evidence_is_not_misrepresented(database, monkeypatch, prime):
     import calendar
 

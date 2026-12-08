@@ -14,7 +14,7 @@ from tests.unit.test_skybase_entity import base
 def test_wind_down_does_not_erase_treasury_runoff_or_published_july_rewards():
     c = load("keel")
     july, _ = income_rows(base(), date(2026, 7, 31), c, expenses("keel"))
-    assert find(july, "demand.distribution_rewards")["value"] == "4227.11"
+    assert find(july, "demand.distribution_rewards")["value"] == "4227.47"
     october, _ = income_rows(base(), date(2026, 10, 31), c, expenses("keel"))
     assert find(october, "demand.agent_rate")["value"] == "34033.81"
     assert find(october, "demand.distribution_rewards")["applicability"] == "not_applicable"
@@ -23,17 +23,11 @@ def test_wind_down_does_not_erase_treasury_runoff_or_published_july_rewards():
     assert c["venues"] == []
 
 
-def test_supported_expense_aggregate_survives_unknown_staff_function_split_once():
+def test_pre_reporting_periods_do_not_turn_sky_funded_costs_into_keel_expenses():
     rows, _ = income_rows(base(), date(2026, 1, 31), load("keel"), expenses("keel"))
-    assert find(rows, "expenses.compensation")["value"] == "198603"
-    assert find(rows, "expenses.compensation.engineering")["value"] is None
-    assert Decimal(find(rows, "expenses.total")["value"]) == Decimal("248603")
-    assert Decimal(find(rows, "statement.net_income")["value"]) == Decimal("28500.23") - Decimal(
-        "248603"
-    )
-    for r in rows:
-        if r["id"].startswith("expenses."):
-            assert r["metric"]["quality"] == "estimate"
+    assert find(rows, "expenses.total")["applicability"] == "not_applicable"
+    assert find(rows, "statement.net_income")["applicability"] == "not_applicable"
+    assert find(rows, "demand.agent_rate")["applicability"] == "not_applicable"
 
 
 def test_unsourced_solana_is_partial_coverage_even_with_available_ethereum():
@@ -81,3 +75,13 @@ def test_exact_receipt_amount_does_not_upgrade_provisional_economic_purpose():
     assert events[0]["quality"] == "estimate"
     assert events[0]["reason"] == "Operating advance; economic purpose provisional"
     assert find(rows, "sky-demand-receipts")["quality"] == "estimate"
+
+
+def test_small_published_post_retirement_rounding_survives_without_new_entitlement():
+    c = deepcopy(load("keel"))
+    m = c["monthly_income"]["2026-10"]["metrics"]
+    m["demand.distribution_rewards"]["value"] = "0.23"
+    m["demand.total"]["value"] = str(Decimal(m["demand.agent_rate"]["value"]) + Decimal("0.23"))
+    rows, _ = income_rows(base(), date(2026, 10, 31), c, expenses("keel"))
+    assert find(rows, "demand.distribution_rewards")["value"] == "0.23"
+    assert find(rows, "demand.distribution_rewards")["quality"] == "estimate"

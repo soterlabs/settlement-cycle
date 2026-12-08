@@ -1,4 +1,4 @@
-# Entity reporting: Grove and Skybase
+# Prime entity reporting
 
 ## Approved accounting-reference publications
 
@@ -192,97 +192,58 @@ the narrower query does not turn an unknown mint into a cash subscription.
 
 ## Skybase
 
-Skybase uses `skybase-entity.events.v1` and `business_model: demand_only` through
-the same three annual endpoints, expenses endpoint and retained evidence reads.
-Its root configuration has no allocator ilk or allocation venues; incompatible
-future configuration fails rather than suppressing real allocation revenue.
-The income statement contains AR, DR and historically eligible GAR, expenses
-and net income. GAR was included in MSC January–July 2026. From August it
-continues as a separate Core Council Buffer → Skybase SubProxy payment; the MSC
-cutoff is not an entitlement cutoff. Do not remove the MSC cutoff from
-`config/skybase.yaml`, because historical MSC calculations must stay unchanged.
+Skybase is demand-side only: no allocator debt or allocation venue placeholders.
+Its approved January–September statements and current earned-month GAR/DR timing
+exceptions are described above. Later periods use retained observations and
+explicit source gaps, never carried-forward reference revenue.
 
-`direct_gar` supplies the reporting-only rule: 1% of the same earned month's
-positive consolidated Sky net revenue (zero when negative). Monthly
-`settlements/sky_total/YYYY-MM/summary.md` files supply the source, with their
-byte hashes retained in each publication. Include new monthly summaries in the
-deployment; the hourly publisher picks them up without more receipt mappings.
-Full-month sources cannot supply MTD GAR, and missing summaries remain TBD.
-Income is rounded to cents consistently with January–July; the matching cash
-payments are rounded to whole USDS. Never replace accrued GAR with cash amounts.
+The current cash cluster comprises SubProxy, Foundation, DevCo and the Demand
+Subsidies Multisig. The 10m SubProxy + 5m DSM genesis receipts are capital, not
+income. The DSM's incentive spending and Pendle holdings/gains belong within
+that perimeter. Source estimates remain estimates. Legacy Sky-funded teams and
+SFF-paid marketing are excluded from Skybase's operating expenses under the
+approved reference; prior onboarding assumptions do not override it.
 
-Verified direct receipts are August GAR paid September 18 (157,453 USDS),
-September GAR paid October 14 (146,359), and October GAR paid December 3
-(186,004). Future receipts require the exact Ethereum USDS token, Core Council
-payer and SubProxy recipient, and a unique whole-token amount match against a
-completed service month. Ambiguous/unmatched transfers stay unclassified unless
-separately reviewed. Cash belongs to its actual receipt month, with the matched
-`earned_period` retained as evidence; it never creates another income entry.
-August–October cash payments total 489,816, with a 0.55 rounding difference
-versus their accruals. January–July now use the approved accounting reference
-true-up ledger described above, rather than the older uncorrected summaries.
+Direct GAR remains earned-month even though payments now bypass MSC. The March
+DR true-up follows its sourced earning-month split, with pre-2026 earnings in
+opening balances. Actual payments retain their transfer dates in cash flow.
+Stablecoin incentive expenses currently remain the explicitly disclosed
+receipt-basis exception awaiting campaign/service-period evidence; never relabel
+cash payments as accrued expenses. Internal grants and conserved PSM conversions
+are internal movements. Unknown remittances remain unclassified.
 
-`skybase-monthly-income-2026.v1.json` retains exact January–October published
-settlement summary bytes, Git commit/blob and SHA256 hashes. Only Skybase is
-overlaid; other primes and historical source selections are unchanged. Preserve
-monthly demand totals and their cent-rounding bridge. Later AR uses retained
-financial observations; missing later DR/expenses remain missing. Import a new
-versioned monthly snapshot when additional approved summaries arrive.
+The hourly :30 publisher retains all 2026 periods and current MTD. Historical
+source selections and expense-source revisions stay readable. The source
+manifest distinguishes approved historical snapshots from event-backed periods.
 
-The provisional workbook import includes only rows 6–27, Jan–Dec 2026. Staff
-functions are retained; memo cash flows, legacy teams paid by Sky and the
-historical DR true-up are not added as expense. SFF-paid marketing stays in the
-provided expense schedule and does not create another onchain payment.
+## Keel: approved perimeter, start and treasury runoff
 
-The cash perimeter includes SubProxy `0x08978e3700859e476201c1d7438b3427e3c81140`,
-Foundation `0x58b945c8ce34bd8cea3fc0437626f9f87d58a621` and DevCo
-`0x32675687746bcea0f0e37106f1bd8048bdc2f916`, supported by the supplied workbook
-Sources and matched transfers. USDS/USDC/DAI/USDT are cash. Independently checked
-SubProxy/Foundation sUSDS opening/closing shares and all 2026 transfers through
-December 4 were zero. There is no invented allocation revenue or balance.
-The February 2 10m USDS initial treasury contribution has an exact retained
-receipt; it is financing and supported partial capital, never revenue.
+The approved reference starts income/cash-flow reporting in March 2026, with a
+February 28 opening balance sheet. Unposted/unpaid January–February report figures
+are not revenue; those income months are N/A. All 656 numeric workbook controls
+match exactly. The opening 2.51, 10m genesis capital and later receivables/equity
+come from the approved artifact, not balancing plugs.
 
-The March 1,680,846.40 USDS DR true-up is an operating receipt covering September
-2024–January 2026. It is not extra March income on top of service-period summary
-revenue. Opening receivables/equity still need a full schedule. Internal grants
-and authenticated PSM conversions are internal. Positive operating-wallet
-remittances identified by the supplied audit are provisional operating cash,
-only through its November 2 coverage. Zero-value transfer spam does not create
-a counterparty classification. Later/unidentified flows remain unclassified.
-Fiat/exchange balances, native gas and complete payables remain missing.
+The perimeter is the SubProxy and ALM only. Sky funded the operating teams without
+charging Keel (D-099/D-101), so Foundation/DevCo payments are excluded from Keel
+expenses and cash. Pioneer and its Solana partner payments are excluded under
+D-269, an explicitly open source decision. They are not controlled cash accounts
+with missing Solana coverage. The complete configured Ethereum scope replaces
+old provisional company-wallet/processor assumptions. Existing source selections
+and expense-snapshot revisions remain readable.
 
-`settle-reporting-skybase` runs hourly at :30. All entity jobs retain their 2026
-end-date after year rollover, and an occupied per-prime publication lock is an
-explicit successful skip rather than a failed publication. Backend and frontend
-must be deployed before publishing a full new prime's annual source selection.
+Wind-down on June 19 does not erase treasury AR, subsequent receipts or cash.
+July's DR runoff remains; August/September's 0.23/-0.19 are published whole-USDS
+rounding differences. Later published corrections below 1 USD are retained as
+estimated rounding; a new material DR amount still fails the retired-eligibility
+check. Cash uses actual spell dates. July's -1 cash gap and the -1 balance-sheet
+gap from July remain visible, as in the source.
 
-## Keel wind-down and treasury runoff
-
-`keel-entity.events.v1` uses the same API-owned statements and expenses. Exact
-January–October published summaries provide AR/DR. Keel has no allocator ilk or
-venue business. The supplied handover record ends operating programmes on June
-19, with the last Elodin payment July 2; published July DR is preserved as runoff.
-DR is N/A from August, while supported ongoing SubProxy AR and residual balances
-remain visible. Cessation is not evidence that treasury assets disappeared.
-
-The Ethereum scope names the configured SubProxy plus the Matariki transition,
-Matariki operating and Elodin wallets, resolving supplied Source labels against
-positive Core Council Buffer transfers. The Sky-owned Pioneer pool is excluded.
-Its abbreviated Solana references cannot establish a full wallet/token registry:
-cash totals remain partial with `solana` in missing coverage. Native, fiat and
-exchange assets, opening receivables/equity and residual payables remain missing.
-
-The exact March 30 10m USDS receipt is financing/partial capital. Exact later Sky
-payments and operating funding are cash receipts, never extra income on top of
-service-period revenue. Payroll processors are provisional cash expenses within
-the supplied audit coverage; unexplained transfers remain unclassified.
-
-Workbook rows 6–27 retain aggregate compensation even where the staff split is
-unsupplied. Parent and child amounts never both feed totals. Supplied August–
-October runoff zeros stay provisional; November/December blanks stay unknown.
-`settle-reporting-keel` runs hourly at :40, refreshing all 2026 closed months and
-current MTD without running MSC calculations.
+After September, the hourly :40 publisher continues event-backed treasury and
+published entitlement observations; it does not extrapolate reference values.
+Zero sUSDS/sUSDC holdings are checked; a future nonzero share balance/flow requires
+underlying valuation before publication, never one-dollar share pricing.
+The dashboard retains its shared 2026 layouts, typography and estimate markers.
 
 ## Osero: approved opening and allocation revenue
 

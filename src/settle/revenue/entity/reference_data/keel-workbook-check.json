@@ -1,0 +1,19 @@
+{
+  "prime": "keel",
+  "commit": "6f937d8fb343de3b0f2a91d00c6f7c8af0d4ebb7",
+  "workbook_sha256": "9dc9d6c7f06a27ed67ea461febe760ebc2a9db423bcb97be1037a8e9e81a80ee",
+  "comparisons": {
+    "income_statement": {
+      "cells": 189,
+      "largest_cached_difference": "0"
+    },
+    "cash_flow": {
+      "cells": 203,
+      "largest_cached_difference": "0"
+    },
+    "balance_sheet": {
+      "cells": 264,
+      "largest_cached_difference": "0"
+    }
+  }
+}

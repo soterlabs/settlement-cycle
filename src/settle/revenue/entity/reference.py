@@ -569,6 +569,16 @@ def expense_input(config, original):
         for month in r["values"]:
             if month < config["accounting_reference"]["first_month"]:
                 r["values"][month] = None
+    if config["prime"] == "keel" and config.get("operating_costs_scope") == "sky-funded-excluded":
+        for r in result["lines"]:
+            if ".engineering" in r["id"] or r["id"].count(".") > 1:
+                continue  # Keep unsupplied staff-function detail missing.
+            for month in r["values"]:
+                if month >= config["accounting_reference"]["first_month"]:
+                    r["values"][month] = "0"
+        result["scope_policy"] = (
+            "D-099/D-101: Sky-funded companies excluded; zero applies to the approved Keel perimeter only"
+        )
     for period in model["income_statement"]["periods"]:
         if not period.startswith("2026-"):
             continue
