@@ -17,11 +17,15 @@ ROOTS = ("expenses.operating", "expenses.incentives", "expenses.distribution", "
 
 
 def snapshot(prime, year, revision=None):
-    from .entity.config import SUPPORTED, expenses
+    from .entity.config import SUPPORTED, expenses, load
     if prime in SUPPORTED and year == 2026:
         data = expenses(prime)
         if data is None:
             raise ValueError("Expense source not supplied for this prime")
+        old_ref = hashlib.sha256(json.dumps(data,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
+        from .entity.reference import expense_input
+        if revision != old_ref:
+            data = expense_input(load(prime), data)
         ref = hashlib.sha256(json.dumps(data,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
         if revision is not None and revision != ref:
             raise ValueError("Unknown expense revision")

@@ -39,6 +39,10 @@
       "0x32675687746bcea0f0e37106f1bd8048bdc2f916": {
         "role": "wallet",
         "label": "Skybase DevCo; supplied workbook Sources and exact Foundation remittances"
+      },
+      "0x3f32bc09d41ee699844f8296e806417d6bf61bba": {
+        "role": "wallet",
+        "label": "Skybase USDS Demand Subsidies Multisig; accounting-reference D-264"
       }
     }
   },
@@ -143,5 +147,16 @@
         "quality": "estimate"
       }
     }
+  },
+  "accounting_reference": {
+    "repository": "soterlabs/accounting-reference",
+    "commit": "6f937d8fb343de3b0f2a91d00c6f7c8af0d4ebb7",
+    "artifact": "Build/raw/skybase/statements_by_month.json",
+    "file": "reference_data/skybase-6f937d8.json",
+    "sha256": "eafb6e9f9f121694b99ef701e5ff59afeee75af60d6b0ce84da4955b2dd97753",
+    "workbook_sha256": "9dc9d6c7f06a27ed67ea461febe760ebc2a9db423bcb97be1037a8e9e81a80ee",
+    "through": "2026-09",
+    "first_month": "2025-05",
+    "gar_recognition": "earned"
   }
 }

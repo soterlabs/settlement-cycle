@@ -29,19 +29,19 @@ def base():
 def test_skybase_closed_income_uses_published_demand_only_and_disjoint_expense_leaves():
     c = load("skybase")
     rows, _ = income_rows(base(), date(2026, 10, 31), c, expenses("skybase"))
-    assert find(rows, "statement.net_revenue")["value"] == "331442.98"
+    assert find(rows, "statement.net_revenue")["known_value"] == "331442.98"
     assert find(rows, "demand.distribution_rewards")["value"] == "102991.76"
     assert find(rows, "demand.gar")["value"] == "186004.12"
     assert not any(r["id"].startswith(("investment.", "funding.")) for r in rows)
     cost = find(rows, "expenses.total")
     assert cost["quality"] == "estimate"
-    assert Decimal(find(rows, "statement.net_income")["value"]) == Decimal("331442.98") - Decimal(
+    assert Decimal(find(rows, "statement.net_income")["known_value"]) == Decimal("331442.98") - Decimal(
         cost["value"]
     )
     assert abs(Decimal(cost["value"]) - Decimal("195892")) < Decimal(".01")
     january, _ = income_rows(base(), date(2026, 1, 31), c, expenses("skybase"))
-    assert find(january, "demand.gar")["value"] == "92187.14"
-    assert abs(Decimal(find(january, "expenses.total")["value"]) - Decimal("240132")) < Decimal(
+    assert find(january, "demand.gar")["value"] == "94201.65"
+    assert abs(Decimal(find(january, "expenses.total")["value"]) - Decimal("185513")) < Decimal(
         ".01"
     )
 
@@ -57,7 +57,7 @@ def test_skybase_capital_is_not_income_and_pre_receipt_capital_is_not_invented()
     c = load("skybase")
     assert c["venues"] == []
     assert capital(c, date(2026, 1, 31))["status"] == "unavailable"
-    assert capital(c, date(2026, 2, 28))["known_value"] == "10000000"
+    assert capital(c, date(2026, 2, 28))["known_value"] == "15000000"
 
 
 def test_operating_remittance_estimates_respect_source_coverage_and_internal_priority():

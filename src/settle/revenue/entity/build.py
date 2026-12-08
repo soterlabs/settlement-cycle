@@ -35,6 +35,10 @@ def subtotal(rows, key, label, terms, **meta):
 
 
 def income_rows(base, cutoff, config, expense, income_sources=None):
+    from .reference import eligible as reference_eligible, frame as reference_frame
+
+    if reference_eligible(config, cutoff):
+        return reference_frame(config, cutoff, "income"), config["accounting_reference"]["sha256"]
     month = str(cutoff)[:7]
     rows = []
     for r in base["lines"]:
@@ -165,7 +169,9 @@ def income_rows(base, cutoff, config, expense, income_sources=None):
         # Before launch, no summed components imply a financial zero.
         for r in rows:
             r.pop("components", None)
-    return rows, source_ref
+    from .reference import uncovered_income
+
+    return uncovered_income(rows, config, cutoff), source_ref
 
 
 def cash_rows(evidence, income, config, payments):
@@ -717,6 +723,9 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
         kind="subtotal",
     )
     rows.append(row("equity", "Equity", kind="section", aggregation="last"))
+    from .reference import opening_retained
+
+    retained = opening_retained(config)
     for key, label in [
         ("capital", "Contributed capital"),
         ("retained", "Opening retained earnings"),
@@ -727,6 +736,8 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
             if key == "current"
             else deepcopy(capital)
             if key == "capital" and capital is not None
+            else deepcopy(retained)
+            if key == "retained" and retained is not None
             else known(
                 reason="Independent opening equity not supplied", recognition="closing_balance"
             )
