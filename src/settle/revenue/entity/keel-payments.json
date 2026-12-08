@@ -1,5 +1,5 @@
 {
-  "source": "soterlabs/msc-dashboard/data/prime/payments.csv; exact transfer matching; retained Ethereum SubProxy mints and supplied workbook operational funding",
+  "source": "soterlabs/msc-dashboard/data/prime/payments.csv; exact transfer matching; retained Ethereum SubProxy mints and supplied workbook operational funding; approved D-099/D-101 excludes Sky-funded operating companies",
   "records": [
     {
       "Cast date": "2026-06-22",
@@ -98,116 +98,6 @@
       "Tx hash": "0x4babaf4be2f91bdcf19e8c7213144ed0481d05ac468bb27aae24de272a644e29",
       "Log index": "281",
       "Source": "Observed Sky mint to Keel treasury; retained monthly agent-rate settlement runoff",
-      "reporting_classification": "operating_receipt",
-      "quality": "estimate"
-    },
-    {
-      "Cast date": "2026-01-20",
-      "USDS": "1",
-      "Kind": "other",
-      "Receiving wallet": "0x7e355aa168217d2a098b88e2507ce9f94a69f7c6",
-      "Tx hash": "0xe0467de16d2d8cafa057028b66de071ab3ee382feda1660cb7519c73d1969dd6",
-      "Log index": "156",
-      "Source": "Workbook Sources row 29: Matariki/Elodin operating funding; expense snapshot remains separate",
-      "reporting_classification": "operating_receipt",
-      "quality": "estimate"
-    },
-    {
-      "Cast date": "2026-01-20",
-      "USDS": "469311",
-      "Kind": "other",
-      "Receiving wallet": "0x7e355aa168217d2a098b88e2507ce9f94a69f7c6",
-      "Tx hash": "0xb1f41fb3b133d87a073ec5534419af09e2737fece0907da7b50098a2da90bdd6",
-      "Log index": "1916",
-      "Source": "Workbook Sources row 29: Matariki/Elodin operating funding; expense snapshot remains separate",
-      "reporting_classification": "operating_receipt",
-      "quality": "estimate"
-    },
-    {
-      "Cast date": "2026-02-02",
-      "USDS": "17000",
-      "Kind": "other",
-      "Receiving wallet": "0x7e355aa168217d2a098b88e2507ce9f94a69f7c6",
-      "Tx hash": "0x78e594401fd7dcf6d66dbf2affb0b7c31875c251b37024f21c6e26813fe81748",
-      "Log index": "368",
-      "Source": "Workbook Sources row 29: Matariki/Elodin operating funding; expense snapshot remains separate",
-      "reporting_classification": "operating_receipt",
-      "quality": "estimate"
-    },
-    {
-      "Cast date": "2026-02-24",
-      "USDS": "1",
-      "Kind": "other",
-      "Receiving wallet": "0xb38e6512209867a836fb53e225b86552dd1ea10b",
-      "Tx hash": "0x18e40d69945aef5956b9d46017e4848131457a0d1fa945f1f3cb9987447a230d",
-      "Log index": "672",
-      "Source": "Workbook Sources row 29: Matariki/Elodin operating funding; expense snapshot remains separate",
-      "reporting_classification": "operating_receipt",
-      "quality": "estimate"
-    },
-    {
-      "Cast date": "2026-03-04",
-      "USDS": "500000",
-      "Kind": "other",
-      "Receiving wallet": "0xb38e6512209867a836fb53e225b86552dd1ea10b",
-      "Tx hash": "0xfdcf740aa83b602b6c67184e9a220787d3104784faa5134ab42f45428353a1ba",
-      "Log index": "655",
-      "Source": "Workbook Sources row 29: Matariki/Elodin operating funding; expense snapshot remains separate",
-      "reporting_classification": "operating_receipt",
-      "quality": "estimate"
-    },
-    {
-      "Cast date": "2026-04-02",
-      "USDS": "1",
-      "Kind": "other",
-      "Receiving wallet": "0xf5f83dec72ddee91d08f802421e06dde3e907a91",
-      "Tx hash": "0x2d26d115cbd37e8f5b41e827465109c8f204bd0ebb72525a24fb49a51ec21ebe",
-      "Log index": "513",
-      "Source": "Workbook Sources row 29: Matariki/Elodin operating funding; expense snapshot remains separate",
-      "reporting_classification": "operating_receipt",
-      "quality": "estimate"
-    },
-    {
-      "Cast date": "2026-04-06",
-      "USDS": "94667",
-      "Kind": "other",
-      "Receiving wallet": "0xf5f83dec72ddee91d08f802421e06dde3e907a91",
-      "Tx hash": "0x580a849d9f6305cc401b11104e2ae97bc6f48b96eed81ac1c2c276f55cc914d8",
-      "Log index": "2384",
-      "Source": "Workbook Sources row 29: Matariki/Elodin operating funding; expense snapshot remains separate",
-      "reporting_classification": "operating_receipt",
-      "quality": "estimate"
-    },
-    {
-      "Cast date": "2026-05-01",
-      "USDS": "58667",
-      "Kind": "other",
-      "Receiving wallet": "0xf5f83dec72ddee91d08f802421e06dde3e907a91",
-      "Tx hash": "0xbf9c1a05522755f1044ac675da0ba294e17324d65ec01c3d53189adb5de78992",
-      "Log index": "369",
-      "Source": "Workbook Sources row 29: Matariki/Elodin operating funding; expense snapshot remains separate",
-      "reporting_classification": "operating_receipt",
-      "quality": "estimate"
-    },
-    {
-      "Cast date": "2026-05-29",
-      "USDS": "58667",
-      "Kind": "other",
-      "Receiving wallet": "0xf5f83dec72ddee91d08f802421e06dde3e907a91",
-      "Tx hash": "0x7f78edec8a57172380cb587d1d2335576289b33cf0841027d156a04d67f6f72a",
-      "Log index": "627",
-      "Source": "Workbook Sources row 29: Matariki/Elodin operating funding; expense snapshot remains separate",
-      "reporting_classification": "operating_receipt",
-      "quality": "estimate"
-    },
-    {
-      "Cast date": "2026-07-02",
-      "USDS": "53667",
-      "Kind": "other",
-      "Receiving wallet": "0xf5f83dec72ddee91d08f802421e06dde3e907a91",
-      "Tx hash": "0x65abf5e66c1b99c270aa215d8a7fa596041bd1b1e5c6af78431f209b53c9173d",
-      "Log index": "559",
-      "Source": "Workbook Sources row 29: Matariki/Elodin operating funding; expense snapshot remains separate",
       "reporting_classification": "operating_receipt",
       "quality": "estimate"
     }

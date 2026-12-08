@@ -83,6 +83,9 @@ def income_rows(base, cutoff, config, expense, income_sources=None):
         else None
     )
     last = cutoff.replace(day=__import__("calendar").monthrange(cutoff.year, cutoff.month)[1])
+    excluded_costs = (
+        config["prime"] == "keel" and config.get("operating_costs_scope") == "sky-funded-excluded"
+    )
     if expense:
         definitions = expense["lines"]
         roots = [
@@ -102,7 +105,13 @@ def income_rows(base, cutoff, config, expense, income_sources=None):
                 if key == "expenses.total"
                 else [x["id"] for x in definitions if x["parent"] == key]
             )
-            if cutoff != last:
+            if excluded_costs:
+                cell = known(
+                    "0",
+                    refs=[source_ref, config["revision"]],
+                    reason="D-099/D-101: Sky-funded operating companies are outside Keel's approved perimeter",
+                )
+            elif cutoff != last:
                 cell = known(reason="Only full-month expense schedule supplied", quality="estimate")
             elif children:
                 children_cells = [value(k) for k in children]
@@ -127,7 +136,7 @@ def income_rows(base, cutoff, config, expense, income_sources=None):
 
         for r in definitions:
             cell = value(r["id"])
-            cell["quality"] = "estimate"
+            cell["quality"] = "supported" if excluded_costs else "estimate"
             parent = r["parent"]
             depth = 1
             while parent:

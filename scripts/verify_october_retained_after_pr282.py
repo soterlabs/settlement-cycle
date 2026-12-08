@@ -342,6 +342,17 @@ def replay(wallet_inputs=None):
     reporting_sources['src/settle/revenue/entity/obex.py'] = '2b9098d09ce13a962ddd248aeab727c62a2abc6093309c2dffbb963f02038d12'
     # Preserve pre-first-publication legacy income on entity migration.
     reporting_sources['src/settle/api/entity.py'] = 'b409e46f34f85c6411cd71a99058c959831ec774ab76c2eb52b78f38b09ca239'
+    # Keel approved perimeter/start/rounding: reporting only; MSC unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/entity/reference_data/keel-6f937d8.json': 'b2d19370f303c5c558c64f671641400cfc14a9835fba369910e4b2498a57cd5d',
+        'src/settle/revenue/entity/reference_data/keel-workbook-check.json': '3e9ca8aaa995a21b684763888407dd58be33d92de7805ddaf6163da6a016ff70',
+        'src/settle/revenue/entity/README.md': '857d3b898565ff900e1daf81f28457b786d8c9d1f8de399c028d0f14f4bde120',
+        'src/settle/revenue/entity/build.py': 'e3822fe6b1ac832c8ee1c7d733aec6be68ed446590d91344c8fc1725285b6b56',
+        'src/settle/revenue/entity/demand.py': '091e6130a8dd6f9fd1e5d203f5d590daab0ad8a03e978ec5766808c2eaf96404',
+        'src/settle/revenue/entity/keel-payments.json': '94cbf81169428596a04c12d5da4265fa69ded38311ac70c40a5f255cd719fe4c',
+        'src/settle/revenue/entity/keel.json': '60e1c0a6d8f22cd4a2a2f6fc41a00a76be37fad2806706c9aff2fc1e36c60e29',
+        'src/settle/revenue/entity/reference.py': 'fb2d4c110d3f0c26b0da3c45734b9970601c479904b7ccd8daec5434ef52564a',
+    })
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)

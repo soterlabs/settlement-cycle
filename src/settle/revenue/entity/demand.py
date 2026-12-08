@@ -1,6 +1,7 @@
 """Demand-only reporting: preserve published entitlements and exclude allocation placeholders."""
 
 from copy import deepcopy
+from decimal import Decimal
 
 from .project import amount, combine, inactive, known
 
@@ -42,11 +43,27 @@ def rows(base, cutoff, config):
             )
         inactive_from = config.get("lifecycle", {}).get("distribution_rewards_inactive_from")
         if key == "demand.distribution_rewards" and inactive_from and month >= inactive_from:
-            if amount(cell) not in (None, 0):
-                raise ValueError("Published DR conflicts with its retired eligibility")
-            cell = inactive(
-                "Distribution rewards ended; treasury agent-rate runoff remains separate"
+            value = amount(cell)
+            limit = Decimal(
+                config.get("lifecycle", {}).get("post_retirement_dr_rounding_limit_usd", "0")
             )
+            if value not in (None, 0):
+                if (
+                    config["prime"] == "keel"
+                    and monthly
+                    and cell["status"] == "available"
+                    and abs(value) < limit
+                ):
+                    cell["quality"] = "estimate"
+                    cell["reason"] = (
+                        "Published whole-USDS settlement rounding after DR retirement; not a new programme entitlement"
+                    )
+                else:
+                    raise ValueError("Published DR conflicts with its retired eligibility")
+            else:
+                cell = inactive(
+                    "Distribution rewards ended; treasury agent-rate runoff remains separate"
+                )
         if key == "demand.gar" and not gar_active:
             if direct_gar:
                 from .gar import earned
