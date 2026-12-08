@@ -13,7 +13,11 @@ It checks all three tabs without executing workbook formulas or macros.
 
 The reference corrects historical demand true-ups, excludes Sky-funded costs,
 includes the Demand Subsidies Multisig's incentive spending and Pendle holdings,
-and supplies inception-based receivables, payables and equity. Formula totals are
+and supplies inception-based receivables, payables and equity. The same cluster
+adds the DSM wallet to later chain captures, and the separately verified 5m USDS
+genesis mint brings supported contributed capital to 15m (not another revenue
+entry). Later balance sheets use the sourced 2025 opening retained earnings.
+Formula totals are
 recomputed from the reference's published inputs; source estimate flags and
 non-zero reconciliation gaps are retained. The API remains 2026-only; the same
 offline `reference.frame` function can reproduce the artifact's 2025 months.
@@ -205,8 +209,9 @@ payer and SubProxy recipient, and a unique whole-token amount match against a
 completed service month. Ambiguous/unmatched transfers stay unclassified unless
 separately reviewed. Cash belongs to its actual receipt month, with the matched
 `earned_period` retained as evidence; it never creates another income entry.
-January–October earned GAR totals 1,651,298.14 USDS; the August–October cash
-payments total 489,816, with a 0.55 rounding difference versus their accruals.
+August–October cash payments total 489,816, with a 0.55 rounding difference
+versus their accruals. January–July now use the approved accounting reference
+true-up ledger described above, rather than the older uncorrected summaries.
 
 `skybase-monthly-income-2026.v1.json` retains exact January–October published
 settlement summary bytes, Git commit/blob and SHA256 hashes. Only Skybase is

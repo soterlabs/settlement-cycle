@@ -39,6 +39,10 @@
       "0x32675687746bcea0f0e37106f1bd8048bdc2f916": {
         "role": "wallet",
         "label": "Skybase DevCo; supplied workbook Sources and exact Foundation remittances"
+      },
+      "0x3f32bc09d41ee699844f8296e806417d6bf61bba": {
+        "role": "wallet",
+        "label": "Skybase USDS Demand Subsidies Multisig; accounting-reference D-264"
       }
     }
   },

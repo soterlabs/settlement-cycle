@@ -286,16 +286,18 @@ def replay(wallet_inputs=None):
     reporting_sources.update({
         'src/settle/api/cash_flow.py': '0a7e9df36704a37d9848aff67ffd3bc4b5e6237a33e0db952f1185024dea2dc2',
         'src/settle/api/entity.py': '9196077de424fd35ad95d2cfcb736d21cb7419a769d744387ee943a6854d2a08',
-        'src/settle/revenue/reporting_expenses.py': 'd8fdb69c4a96bf51b7d7471f399ec27a5152650c8aa5e42c31b6c1560fc674b0',
-        'src/settle/revenue/entity/README.md': '51a76a29fd54cb2717cee8e9c948a9347105d2ed7e43c49cdedfcbf344b9200a',
+        'src/settle/revenue/entity/README.md': '2ca3e06094eee68c10ff6f0e931fad43144d5e9fcd9086a44601dcaa577efb1a',
+        'src/settle/revenue/entity/build.py': '058b8579871c06845f8ccb69f4cb2ba6448eec972c6216a6aed9272dcad076e9',
         'src/settle/revenue/entity/config.py': '783f278602706ba3652a08fcba2d3aec768345b4cdd82eed977febe905d9aa9a',
-        'src/settle/revenue/entity/build.py': '9391ba64ee1d25ca64c41bdf8dc720dad7bae0fdc4e93fb3ee5cd3a5fc63b183',
         'src/settle/revenue/entity/job.py': '5fc16a734677ed48cd4ead5b732435538396ac98e9dae9f3c270c32d268d4357',
         'src/settle/revenue/entity/project.py': 'bb2eb9e5d893cba6db4106663d24f39c3205b73d680c06ec9a6f22331ea96015',
-        'src/settle/revenue/entity/reference.py': 'd8f8d4c2cc0fcfdf8bda4a4f27b933d250e1d43b6b0f4d778e2d248cedd10b3b',
-        'src/settle/revenue/entity/skybase.json': 'd48a6e25a0a4b4f528f8549532ec0f157091093b8030753bf1dbca00bfd788df',
+        'src/settle/revenue/entity/reference.py': 'd3a3218e0bd745d029d89686c58750f057ff839f3c41911e50d7cf8b2948c11d',
         'src/settle/revenue/entity/reference_data/skybase-6f937d8.json': 'eafb6e9f9f121694b99ef701e5ff59afeee75af60d6b0ce84da4955b2dd97753',
         'src/settle/revenue/entity/reference_data/skybase-workbook-check.json': '37bc42a82d8b519048830c631da0c0637f2dc5b7f1bea9bd47dbebb26ba74c18',
+        'src/settle/revenue/entity/skybase-genesis-receipt.v1.json': '13737516afad6dd9468ae05db4b9f302d53f2d202d50ffa4f039039904b39a82',
+        'src/settle/revenue/entity/skybase-payments.json': 'a8ad469b302d981e5d1123cfbe27d65a516c51045259b4af29d77b05aa2d8ec1',
+        'src/settle/revenue/entity/skybase.json': '27d83bcf3fb75c2c1bb30e4a77ba0f68bdcc02b92dbfd665059d57b841d462fb',
+        'src/settle/revenue/reporting_expenses.py': 'd8fdb69c4a96bf51b7d7471f399ec27a5152650c8aa5e42c31b6c1560fc674b0',
     })
     for path, sha in reporting_sources.items():
         if path in changed:

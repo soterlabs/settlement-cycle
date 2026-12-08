@@ -485,3 +485,15 @@ def expense_input(config, original):
         "accounting_reference": config["accounting_reference"],
     }
     return result
+
+
+def opening_retained(config):
+    """Use a sourced opening, never the assets-minus-liabilities residual."""
+    if not config.get("accounting_reference"):
+        return None
+    model = load(config)
+    periods = model["balance_sheet"]["periods"]
+    opening = "2025-12" if "2025-12" in periods else periods[0]
+    y, m = map(int, opening.split("-"))
+    rows = frame(config, date(y, m, calendar.monthrange(y, m)[1]), "balance")
+    return next(r["metric"] for r in rows if r["id"] == "equity.retained")

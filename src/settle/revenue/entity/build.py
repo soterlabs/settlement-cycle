@@ -721,6 +721,9 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
         kind="subtotal",
     )
     rows.append(row("equity", "Equity", kind="section", aggregation="last"))
+    from .reference import opening_retained
+
+    retained = opening_retained(config)
     for key, label in [
         ("capital", "Contributed capital"),
         ("retained", "Opening retained earnings"),
@@ -731,6 +734,8 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
             if key == "current"
             else deepcopy(capital)
             if key == "capital" and capital is not None
+            else deepcopy(retained)
+            if key == "retained" and retained is not None
             else known(
                 reason="Independent opening equity not supplied", recognition="closing_balance"
             )

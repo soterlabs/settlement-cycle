@@ -57,7 +57,7 @@ def test_skybase_capital_is_not_income_and_pre_receipt_capital_is_not_invented()
     c = load("skybase")
     assert c["venues"] == []
     assert capital(c, date(2026, 1, 31))["status"] == "unavailable"
-    assert capital(c, date(2026, 2, 28))["known_value"] == "10000000"
+    assert capital(c, date(2026, 2, 28))["known_value"] == "15000000"
 
 
 def test_operating_remittance_estimates_respect_source_coverage_and_internal_priority():

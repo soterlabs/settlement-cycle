@@ -115,6 +115,18 @@
       "Reference": "October GAR: 1% of Sky net revenue, rounded to whole USDS",
       "Source": "retained Ethereum transfer from Core Council Buffer",
       "reporting_classification": "operating_receipt"
+    },
+    {
+      "Cast date": "2026-02-02",
+      "USDS": "5000000",
+      "Kind": "other",
+      "Settles accrual": "",
+      "Receiving wallet": "0x3f32bc09d41ee699844f8296e806417d6bf61bba",
+      "Tx hash": "0xe5a95157c05e43539f52a9631c07256354c7a8c01471ad055efdf2efdbda75c6",
+      "Log index": "185",
+      "Reference": "accounting-reference 6f937d8; D-175/D-218/D-264; DSM genesis funding",
+      "Source": "retained Ethereum receipt",
+      "reporting_classification": "contributed_capital"
     }
   ]
 }
