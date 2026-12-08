@@ -106,6 +106,20 @@ def test_artifact_tampering_is_rejected_before_publication():
         document(c, date(2026, 9, 30))
 
 
+def test_later_income_keeps_observed_components_without_claiming_untracked_gains_are_zero():
+    from settle.revenue.entity.build import income_rows
+    from tests.unit.test_skybase_entity import base
+
+    rows, _ = income_rows(base(), date(2026, 10, 31), load("skybase"), expenses("skybase"))
+    indexed = {r["id"]: r["metric"] for r in rows}
+    assert amount(indexed["statement.demand"]) == Decimal("331442.98")
+    assert indexed["statement.demand"]["status"] == "available"
+    assert indexed["statement.gains"]["status"] == "unavailable"
+    assert indexed["statement.net_revenue"]["status"] == "partial"
+    assert amount(indexed["statement.net_revenue"]) == Decimal("331442.98")
+    assert indexed["statement.net_income"]["status"] == "partial"
+
+
 def test_reference_job_does_not_claim_to_collect_new_chain_events(monkeypatch):
     from settle.revenue.entity import job
 

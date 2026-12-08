@@ -55,7 +55,7 @@ def test_gar_earned_months_full_year_and_ytd_do_not_follow_receipt_dates():
 def test_gar_adds_to_the_published_demand_total_once_and_preserves_rounding_bridge():
     c = load("skybase")
     rows, _ = income_rows(base(), date(2026, 10, 31), c, expenses("skybase"))
-    assert find(rows, "statement.net_revenue")["value"] == "331442.98"
+    assert find(rows, "statement.net_revenue")["known_value"] == "331442.98"
     assert find(rows, "demand.gar")["period_start"] == "2026-10-01"
     assert find(rows, "demand.gar")["recognition"] == "accrual"
     # A full month-end SNR must never supply a partial-month projection.

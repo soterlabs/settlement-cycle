@@ -497,3 +497,57 @@ def opening_retained(config):
     y, m = map(int, opening.split("-"))
     rows = frame(config, date(y, m, calendar.monthrange(y, m)[1]), "balance")
     return next(r["metric"] for r in rows if r["id"] == "equity.retained")
+
+
+def uncovered_income(rows, config, cutoff):
+    """Keep later observed amounts, but do not imply missing treasury streams are zero."""
+    source = config.get("accounting_reference")
+    if not source or str(cutoff)[:7] <= source["through"]:
+        return rows
+    model = load(config)
+    by_id = {r["id"]: r for r in rows}
+    gaps = []
+    for spec in model["income_statement"]["rows"]:
+        ident = identifier("income", spec.get("id", ""))
+        if ident != "statement.gains" and not ident.startswith("revenue."):
+            continue
+        if ident in by_id or not any(
+            isinstance(v, (int, float, Decimal)) and v != 0 for v in spec.get("values", {}).values()
+        ):
+            continue
+        gaps.append(ident)
+        rows.append(
+            dict(
+                id=ident,
+                label=spec["label"],
+                parent=None,
+                depth=1,
+                kind=None,
+                aggregation="sum",
+                source_aggregation="leaf",
+                check=False,
+                metric=known(
+                    reason="Later source for this reference treasury stream is not yet available"
+                ),
+            )
+        )
+    if not gaps:
+        return rows
+    from ..cash_flow.model import amount
+
+    for key in ["statement.noninterest_income", "statement.net_revenue"]:
+        cell = by_id[key]["metric"]
+        value = amount(cell)
+        if value is not None:
+            cell.update(
+                value=None,
+                known_value=str(value),
+                status="partial",
+                reason="Known components exclude pending treasury streams: " + ", ".join(gaps),
+            )
+    net = by_id["statement.net_income"]
+    if net.get("components"):
+        net["metric"] = combine(
+            [signed(by_id[t["id"]]["metric"], t["sign"]) for t in net["components"]]
+        )
+    return rows

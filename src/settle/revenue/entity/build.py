@@ -169,7 +169,9 @@ def income_rows(base, cutoff, config, expense, income_sources=None):
         # Before launch, no summed components imply a financial zero.
         for r in rows:
             r.pop("components", None)
-    return rows, source_ref
+    from .reference import uncovered_income
+
+    return uncovered_income(rows, config, cutoff), source_ref
 
 
 def cash_rows(evidence, income, config, payments):
