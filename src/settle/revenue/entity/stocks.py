@@ -21,6 +21,7 @@ def collect(config, cutoff, raw, evidence, progress=None):
         v
         for v in prime.venues
         if v.reporting_view.enabled
+        and (v.start_date is None or v.start_date <= cutoff)
         and v.id not in excluded
         and (v.id not in observed or observed[v.id].get("position_value_usd") is None)
     ]

@@ -301,6 +301,20 @@ def replay(wallet_inputs=None):
     })
     # Reference recognition metadata only; approved figures and MSC remain unchanged.
     reporting_sources['src/settle/revenue/entity/reference.py'] = '00fe71ba6c3fdc8e54fd64a518e3891b3754011888b992abb32de194aab8b37a'
+    # Osero approved reference and later Base venue: reporting only; MSC unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/entity/reference_data/osero-6f937d8.json': '4d5a39b25ce488fe47f6fec2db4408c32564405ca8d3e3e1317e45071cfb585e',
+        'src/settle/revenue/entity/reference_data/osero-workbook-check.json': 'a57559126ee3896cfb240b5423eec43a5be4caf585100a79c6e6b0e0cd32ca5b',
+        'src/settle/revenue/entity/README.md': '36bbd3d51719fad47d013d62d28640c865bee63db19fcbca7fd53833dbcf5def',
+        'src/settle/revenue/entity/build.py': 'd3bd6e6347c0774f77ffd1728e3e5330d1aa25908e50482b79a5aa55857af77d',
+        'src/settle/revenue/entity/osero-capital-receipts.v1.json': '2e11b84a788c1cbe7bc1a3e5204684af065094f8bd9652a98e7964198e20c016',
+        'src/settle/revenue/entity/osero-payments.json': '78e4d04cd9fdb7ffb9c6b07833c05e97932f7b8070dceef88a86a1de0b1b9e79',
+        'src/settle/revenue/entity/osero.json': '38dcb5631957e4a09cffa1a44d34ce297653ebb799efe7dfa08e2c3b88cdfe0c',
+        'src/settle/revenue/entity/osero.py': 'f71b8489dd2f56d4d6fbb7b01831a5ea6b4c7caed8a928a05b098d9c7d2fefbb',
+        'src/settle/revenue/entity/project.py': '7870a0d057c2c2c41e8bec72acf53df26632ad236b6f56aaddbe1546b6f8af3a',
+        'src/settle/revenue/entity/reference.py': 'f3d6d0a5ebef24cb2b8725e1da8dcf29ebf65bdb393d8fcc3631f85a04333d97',
+        'src/settle/revenue/entity/stocks.py': 'b6b1e32dabf1d8c80e4dece10a6e3ebfe7676e147dbe1c5e17042344ae618b06',
+    })
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)

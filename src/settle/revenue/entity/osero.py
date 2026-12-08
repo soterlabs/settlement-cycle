@@ -44,27 +44,28 @@ def rows(base, cutoff, config, sources):
     subtotal("statement.demand", "Demand-side revenue", [(r["id"], 1) for r in result])
     # Contract period detail is absent; the provided actual receipt-month schedule
     # is provisional revenue, never another expense or intercompany grant.
-    service = config["services_income"]
-    value = service["values"].get(month) if str(cutoff) <= service["through"] else None
+    service = config.get("services_income")
+    value = service["values"].get(month) if service and str(cutoff) <= service["through"] else None
     if cutoff.day != __import__("calendar").monthrange(cutoff.year, cutoff.month)[1]:
         value = None
-    result.append(
-        row(
-            "revenue.services",
-            "Services revenue",
-            known(
-                value,
-                recognition="receipt",
-                quality="estimate",
-                refs=[digest(service)],
-                reason="Only reviewed full-month contract receipts supplied",
-            ),
+    if service:
+        result.append(
+            row(
+                "revenue.services",
+                "Services revenue",
+                known(
+                    value,
+                    recognition="receipt",
+                    quality="estimate",
+                    refs=[digest(service)],
+                    reason="Only reviewed full-month contract receipts supplied",
+                ),
+            )
         )
-    )
     subtotal(
         "statement.noninterest_income",
         "Noninterest revenue",
-        [("statement.demand", 1), ("revenue.services", 1)],
+        [("statement.demand", 1)] + ([("revenue.services", 1)] if service else []),
     )
     native = []
     rewards = []

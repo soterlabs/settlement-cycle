@@ -1,0 +1,1963 @@
+{
+ "what": "Osero's three statements by month, first run (7 Dec 2026): built by Build/scripts/osero_assemble_statements.py from the osero_* pieces; not edited by hand. Start July 2026, the first month Osero earned revenue (D-263); opening balance sheet at 30 Jun 2026.",
+ "income_statement": {
+  "title": "Osero income statement ($)",
+  "periods": [
+   "2026-07",
+   "2026-08",
+   "2026-09"
+  ],
+  "period_labels": [
+   "Jul 2026",
+   "Aug 2026",
+   "Sep 2026"
+  ],
+  "rows": [
+   {
+    "id": "L0",
+    "label": "Revenue",
+    "kind": "section",
+    "values": null,
+    "formula": null,
+    "note": null
+   },
+   {
+    "id": "L1",
+    "label": "Demand-side revenue",
+    "kind": "face",
+    "values": null,
+    "formula": "sum:L1a,L1b,L1c",
+    "note": "Sky Core's demand-side rewards to Osero, the same figure (SC-049; D-112): the settlement posts' demand side, July 2026 onwards (first settlement MSC #11). Children from the settlement reports: AR (agent rate on the SubProxy's USDS, from 20 Jul 2026) and DR (referral codes). Start July 2026, the first month Osero earned revenue (D-263); opening balance sheet at 30 Jun 2026."
+   },
+   {
+    "id": "L1a",
+    "label": "DR (Distribution Rewards)",
+    "kind": "child",
+    "values": {
+     "2026-07": 54.44,
+     "2026-08": 463.09,
+     "2026-09": 815.21
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "L1b",
+    "label": "AR (Agent rate)",
+    "kind": "child",
+    "values": {
+     "2026-07": 12094.56,
+     "2026-08": 31140.91,
+     "2026-09": 30805.79
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "L1c",
+    "label": "GAR (Governance Accessibility Rewards)",
+    "kind": "child",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "L3",
+    "label": "Curator fees",
+    "kind": "face",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "L4",
+    "label": "Other incentives and rewards received",
+    "kind": "face",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "L5",
+    "label": "Gains (losses) on non-stable assets, net",
+    "kind": "face",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "L6",
+    "label": "Noninterest revenue",
+    "kind": "subtotal",
+    "values": null,
+    "formula": "sum:L1,L3,L4,L5",
+    "note": null
+   },
+   {
+    "id": "L7",
+    "label": "Allocation revenue",
+    "kind": "face",
+    "values": null,
+    "formula": "sum:L7.fam.SparkLend",
+    "note": "Osero's yield on its allocation positions (D-122): per venue, closing value - opening value - principal moved in, values read on-chain at the month-end blocks (raw/osero/<month>/bs_reads.json), principal from the transfer ledger (raw/osero/ledger.json). Osero's only venue to Sep 30, 2026: SparkLend USDS (venue O1 of the settlement config), from the first draw of 24 Jul 2026. No Sky direct exposure (settlement repo list: none for Osero)."
+   },
+   {
+    "id": "L7.fam.SparkLend",
+    "label": "SparkLend",
+    "kind": "child",
+    "values": null,
+    "formula": "sum:L7.O1",
+    "note": null
+   },
+   {
+    "id": "L7.O1",
+    "label": "Spark USDS (SparkLend spToken)",
+    "kind": "grandchild",
+    "values": {
+     "2026-07": 426.11,
+     "2026-08": 5792.66,
+     "2026-09": 72864.63
+    },
+    "formula": null,
+    "note": "spUSDS balanceOf at the month-end block (rebasing, in USDS, D-189) - opening - USDS deposited less withdrawn (D-122). Settlement reports for comparison: July 390.31, August 5,557.82, September 72,864.63; Reconciliation IV (forum t/28405) corrects July by 35.81 and August by 234.83, so the corrected figures equal these.",
+    "status": {
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "L8",
+    "label": "Cost of capital",
+    "kind": "face",
+    "values": null,
+    "formula": "sum:L8a,L8b",
+    "note": null
+   },
+   {
+    "id": "L8a",
+    "label": "Base rate",
+    "kind": "child",
+    "values": {
+     "2026-07": 496.99,
+     "2026-08": 7005.67,
+     "2026-09": 76824.23
+    },
+    "formula": null,
+    "note": "What Sky charges Osero on its borrowing, the same figure as Sky Core's lending income from Osero (SC-041; D-131): the settlement report's prime cost of funds, from the first draw (24 Jul 2026). Source: raw/osero/settlements.json.",
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "L8b",
+    "label": "Savings vaults",
+    "kind": "child",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "L9",
+    "label": "Net interest income",
+    "kind": "subtotal",
+    "values": null,
+    "formula": "expr:{L7}-{L8}",
+    "note": null
+   },
+   {
+    "id": "L10",
+    "label": "Total net revenue",
+    "kind": "subtotal",
+    "values": null,
+    "formula": "expr:{L6}+{L9}",
+    "note": null
+   },
+   {
+    "id": "L11",
+    "label": "Expenses",
+    "kind": "section",
+    "values": null,
+    "formula": null,
+    "note": null
+   },
+   {
+    "id": "L12",
+    "label": "Operating expenses",
+    "kind": "face",
+    "values": null,
+    "formula": "sum:L12.0,L12.1,L12.2,L12.3,L12.4",
+    "note": "Expense sheet, Osero tab (1rYoPZjy..., accrual estimate): July to September 2026 Osero's budget (data pack), red. Osero's running costs began in December 2025; those before the start (July 2026, D-263) are in the opening balances, not on this statement (D-235): 1,168,524 booked December 2025 to June 2026."
+   },
+   {
+    "id": "L12.0",
+    "label": "Compensation and benefits",
+    "kind": "child",
+    "values": {
+     "2026-07": 121780.0,
+     "2026-08": 121780.0,
+     "2026-09": 121780.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "estimate",
+     "2026-08": "estimate",
+     "2026-09": "estimate"
+    }
+   },
+   {
+    "id": "L12.1",
+    "label": "External services",
+    "kind": "child",
+    "values": {
+     "2026-07": 19050.0,
+     "2026-08": 19050.0,
+     "2026-09": 19050.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "estimate",
+     "2026-08": "estimate",
+     "2026-09": "estimate"
+    }
+   },
+   {
+    "id": "L12.2",
+    "label": "Technology and infrastructure",
+    "kind": "child",
+    "values": {
+     "2026-07": 3480.0,
+     "2026-08": 3480.0,
+     "2026-09": 3480.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "estimate",
+     "2026-08": "estimate",
+     "2026-09": "estimate"
+    }
+   },
+   {
+    "id": "L12.3",
+    "label": "Marketing and events",
+    "kind": "child",
+    "values": {
+     "2026-07": 5280.0,
+     "2026-08": 5280.0,
+     "2026-09": 5280.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "estimate",
+     "2026-08": "estimate",
+     "2026-09": "estimate"
+    }
+   },
+   {
+    "id": "L12.4",
+    "label": "Other (travel, office, admin, etc.)",
+    "kind": "child",
+    "values": {
+     "2026-07": 14179.0,
+     "2026-08": 14179.0,
+     "2026-09": 14179.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "estimate",
+     "2026-08": "estimate",
+     "2026-09": "estimate"
+    }
+   },
+   {
+    "id": "L13",
+    "label": "Incentives expense",
+    "kind": "face",
+    "values": null,
+    "formula": "sum:L13a,L13b",
+    "note": null
+   },
+   {
+    "id": "L13a",
+    "label": "Prime token incentives",
+    "kind": "child",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "L13b",
+    "label": "Stablecoin incentives",
+    "kind": "child",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "L14",
+    "label": "Distribution costs",
+    "kind": "face",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "L15",
+    "label": "Other expenses",
+    "kind": "face",
+    "values": null,
+    "formula": "sum:L15a,L15b,L15c",
+    "note": null
+   },
+   {
+    "id": "L15a",
+    "label": "Protocol licence and revenue share",
+    "kind": "child",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "L15b",
+    "label": "Custody and venue fees",
+    "kind": "child",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "L15c",
+    "label": "Token liquidity and listing costs",
+    "kind": "child",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "L16",
+    "label": "Total noninterest expense",
+    "kind": "subtotal",
+    "values": null,
+    "formula": "sum:L12,L13,L14,L15",
+    "note": null
+   },
+   {
+    "id": "L17",
+    "label": "Net income",
+    "kind": "main_total",
+    "values": null,
+    "formula": "expr:{L10}-{L16}",
+    "note": null
+   },
+   {
+    "id": "memo",
+    "label": "Memo: costs Sky paid and did not charge to the Prime Agent (not in the statement)",
+    "kind": "memo",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": "None. The Sky Frontier Foundation's payments to the Stablewatch Safe reached a cluster wallet and are grants, in Contributions from Sky (D-175; Ketcher, 7 Dec 2026), not costs Sky paid outside the cluster (D-099).",
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   }
+  ]
+ },
+ "cash_flow": {
+  "title": "Osero cash flow statement ($)",
+  "periods": [
+   "2026-07",
+   "2026-08",
+   "2026-09"
+  ],
+  "period_labels": [
+   "Jul 2026",
+   "Aug 2026",
+   "Sep 2026"
+  ],
+  "rows": [
+   {
+    "id": "c3",
+    "label": "Operating activities",
+    "kind": "caption",
+    "values": null,
+    "formula": null,
+    "note": null
+   },
+   {
+    "id": "r4",
+    "label": "Net income",
+    "kind": "face",
+    "values": null,
+    "formula": "expr:{L17}",
+    "note": "The income statement's net income for the month (D-155). Start July 2026, the first month Osero earned revenue (D-263); opening balance sheet at 30 Jun 2026."
+   },
+   {
+    "id": "r5",
+    "label": "Adjustments for non-cash items",
+    "kind": "face",
+    "values": null,
+    "formula": "sum:r6,r7,r8,r9",
+    "note": null
+   },
+   {
+    "id": "r6",
+    "label": "Prime token incentives",
+    "kind": "child",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "r7",
+    "label": "Gains (losses) on non-stable assets",
+    "kind": "child",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "r8",
+    "label": "Non-stable assets received (spent)",
+    "kind": "child",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "r9",
+    "label": "Other non-cash items",
+    "kind": "child",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "r10",
+    "label": "Change in receivables",
+    "kind": "face",
+    "values": null,
+    "formula": "sum:r11,r12,r13,r14",
+    "note": null
+   },
+   {
+    "id": "r11",
+    "label": "Revenue earned, not yet received",
+    "kind": "child",
+    "values": {
+     "2026-07": -12149.0,
+     "2026-08": -31604.0,
+     "2026-09": -31621.0
+    },
+    "formula": null,
+    "note": "What Sky is to pay Osero for the month (demand side plus Osero's supply-side share) and each correction a later settlement makes, in the month it belongs to (D-271, 7 Dec 2026, replacing D-096): minus (the change in Receivable from Sky + rows 12 and 13). The refunds of Osero's supply-side shortfall (106, 1,448, 3,960; Reconciliation IV, paid by MSC #14 on 23 Nov 2026) are in the receivable from July to September, and not in Osero's income statement: that difference is in check 1 below. Rows 12 and 13 keep the spell date. Source: raw/osero/settlements.json.",
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "r12",
+    "label": "Cash received from Sky: allocation system revenue",
+    "kind": "child",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": -106.0,
+     "2026-09": -1448.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "r13",
+    "label": "Cash received from Sky: demand-side revenue",
+    "kind": "child",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 12149.0,
+     "2026-09": 31604.0
+    },
+    "formula": null,
+    "note": "USDS minted to Osero's SubProxy at the spells of MSC #11 (17 Aug 2026, 12,043) and MSC #12 (13 Sep 2026, 30,156), split as the posts split them: demand side in row 13, Osero's negative supply-side share in row 12. MSC #13 (12 Oct 2026) is after the window. Source: raw/osero/settlements.json, raw/osero/ledger.json.",
+    "status": {
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "r14",
+    "label": "Cash received from External Parties",
+    "kind": "child",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "r15",
+    "label": "Change in payables",
+    "kind": "face",
+    "values": null,
+    "formula": "sum:r16,r17,r18",
+    "note": null
+   },
+   {
+    "id": "r16",
+    "label": "Expenses booked",
+    "kind": "child",
+    "values": {
+     "2026-07": 163769.0,
+     "2026-08": 163769.0,
+     "2026-09": 163769.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "estimate",
+     "2026-08": "estimate",
+     "2026-09": "estimate"
+    }
+   },
+   {
+    "id": "r17",
+    "label": "Expenses paid",
+    "kind": "child",
+    "values": {
+     "2026-07": -330000.0,
+     "2026-08": 0.0,
+     "2026-09": -150000.0
+    },
+    "formula": null,
+    "note": "Stablecoins the Foundation and the Stablewatch Safe paid to outside addresses (D-168): the Safe's payments to Kraken deposit 0xd92d288e and the Foundation's to 0x585d8108 (Kraken), 0xc38828f6 and others; exchange deposits count as paid out (S1). Swaps between stablecoins are not here. Source: raw/osero/ledger.json.",
+    "status": {
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "r18",
+    "label": "Revenue share owed to partners",
+    "kind": "child",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "r19",
+    "label": "Net cash from operating activities",
+    "kind": "subtotal",
+    "values": null,
+    "formula": "sum:r4,r5,r10,r15",
+    "note": null
+   },
+   {
+    "id": "b1",
+    "label": "",
+    "kind": "blank",
+    "values": null,
+    "formula": null,
+    "note": null
+   },
+   {
+    "id": "c20",
+    "label": "Investing activities",
+    "kind": "caption",
+    "values": null,
+    "formula": null,
+    "note": null
+   },
+   {
+    "id": "r21",
+    "label": "Net change in allocations",
+    "kind": "face",
+    "values": {
+     "2026-07": -1000000.0,
+     "2026-08": -13001000.0,
+     "2026-09": -35998503.0
+    },
+    "formula": null,
+    "note": "USDS the ALM Proxy deposited into SparkLend USDS less withdrawn (D-170). Source: raw/osero/ledger.json.",
+    "status": {
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "r22",
+    "label": "Purchases of (proceeds from) investments",
+    "kind": "face",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "r23",
+    "label": "Net cash from investing activities",
+    "kind": "subtotal",
+    "values": null,
+    "formula": "sum:r21,r22",
+    "note": null
+   },
+   {
+    "id": "b2",
+    "label": "",
+    "kind": "blank",
+    "values": null,
+    "formula": null,
+    "note": null
+   },
+   {
+    "id": "c25",
+    "label": "Financing activities",
+    "kind": "caption",
+    "values": null,
+    "formula": null,
+    "note": null
+   },
+   {
+    "id": "r26",
+    "label": "Net change in USDS drawn",
+    "kind": "face",
+    "values": {
+     "2026-07": 1000000.0,
+     "2026-08": 13001000.0,
+     "2026-09": 35998503.0
+    },
+    "formula": null,
+    "note": "Draws less repays on ALLOCATOR-PRYSM-A through the AllocatorBuffer 0xd0bb61b3 (settlement mints excluded, D-172); no Sky direct deployments. Source: raw/osero/ledger.json.",
+    "status": {
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "r27",
+    "label": "Net change in deposits",
+    "kind": "face",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "r28",
+    "label": "Contributions from Sky",
+    "kind": "face",
+    "values": {
+     "2026-07": 150000.0,
+     "2026-08": 150000.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": "The Sky Frontier Foundation's grants to the Stablewatch Safe: 150,000 USDS on 8 Jul and 150,000 USDS on 12 Aug 2026 (D-175, D-218; Ketcher, 7 Dec 2026: 'probably grants'). Osero's genesis capital and the earlier grants (795,000) arrived before the start (D-263) and are in the opening balance.",
+    "status": {
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "r28a",
+    "label": "Funds from off-chain accounts",
+    "kind": "face",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "r29",
+    "label": "Token buybacks",
+    "kind": "face",
+    "values": {
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "r30",
+    "label": "Net cash from financing activities",
+    "kind": "subtotal",
+    "values": null,
+    "formula": "sum:r26,r27,r28,r28a,r29",
+    "note": null
+   },
+   {
+    "id": "b3",
+    "label": "",
+    "kind": "blank",
+    "values": null,
+    "formula": null,
+    "note": null
+   },
+   {
+    "id": "r32",
+    "label": "Net increase (decrease) in cash and stablecoin balances",
+    "kind": "main_total",
+    "values": null,
+    "formula": "sum:r19,r23,r30",
+    "note": null
+   },
+   {
+    "id": "b4",
+    "label": "",
+    "kind": "blank",
+    "values": null,
+    "formula": null,
+    "note": null
+   },
+   {
+    "id": "k0",
+    "label": "Check 1: cash balance (not part of the cash flow statement)",
+    "kind": "caption",
+    "values": null,
+    "formula": null,
+    "note": null
+   },
+   {
+    "id": "k35",
+    "label": "Cash at the start of the month (measured)",
+    "kind": "check",
+    "values": {
+     "2026-07": 13072598.07,
+     "2026-08": 12892598.07,
+     "2026-09": 13054643.23
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "k37",
+    "label": "Cash at the end of the month (measured)",
+    "kind": "check",
+    "values": {
+     "2026-07": 12892598.07,
+     "2026-08": 13054643.23,
+     "2026-09": 12934799.23
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "k38",
+    "label": "Gap: measured change less the statement's net increase",
+    "kind": "check",
+    "values": null,
+    "formula": "expr:{k37}-{k35}-{r32}",
+    "note": "Named items: raw/osero/statements_by_month.json, what_the_gaps_are_made_of. Nothing is forced to close."
+   },
+   {
+    "id": "k39",
+    "label": "Gap as % of end-of-month cash",
+    "kind": "check",
+    "percent": true,
+    "values": {
+     "2026-07": 5e-06,
+     "2026-08": 9.3e-05,
+     "2026-09": 0.000306
+    },
+    "status": {
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "k40",
+    "label": "Status (1% or less = good, 1% to 3% = okay, 3% or more = bad)",
+    "kind": "check",
+    "values": {
+     "2026-07": "good",
+     "2026-08": "good",
+     "2026-09": "good"
+    },
+    "status": {
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   }
+  ]
+ },
+ "balance_sheet": {
+  "title": "Osero balance sheet ($)",
+  "periods": [
+   "2026-06",
+   "2026-07",
+   "2026-08",
+   "2026-09"
+  ],
+  "period_labels": [
+   "Jun 30, 2026",
+   "Jul 31, 2026",
+   "Aug 31, 2026",
+   "Sep 30, 2026"
+  ],
+  "rows": [
+   {
+    "id": "A",
+    "label": "Assets",
+    "kind": "section",
+    "values": null,
+    "formula": null,
+    "note": null
+   },
+   {
+    "id": "cash",
+    "label": "Cash",
+    "kind": "face",
+    "values": null,
+    "formula": "sum:cash.0,cash.1,cash.2,cash.3",
+    "note": "Par stablecoins (USDS, USDC, USDT) in Osero's four registry wallets at the month-end blocks, balanceOf x 1.00 (S6, D-069, D-184). Wallets: the Addresses & Labels tab, Osero rows (SubProxy, Diamond PAU ALM Proxy, Foundation, the Stablewatch Safe). Source: raw/osero/<month>/bs_reads.json. Start July 2026, the first month Osero earned revenue (D-263); opening balance sheet at 30 Jun 2026."
+   },
+   {
+    "id": "cash.0",
+    "label": "SubProxy",
+    "kind": "child",
+    "values": {
+     "2026-06": 10000000.0,
+     "2026-07": 10000000.0,
+     "2026-08": 10012044.08,
+     "2026-09": 10042200.08
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "cash.1",
+    "label": "ALM Proxies",
+    "kind": "child",
+    "values": {
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 1.08,
+     "2026-09": 1.08
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "cash.2",
+    "label": "Foundation wallets",
+    "kind": "child",
+    "values": {
+     "2026-06": 2642598.07,
+     "2026-07": 2542598.07,
+     "2026-08": 2542598.07,
+     "2026-09": 2542598.07
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "cash.3",
+    "label": "DevCo wallets",
+    "kind": "child",
+    "values": {
+     "2026-06": 430000.0,
+     "2026-07": 350000.0,
+     "2026-08": 500000.0,
+     "2026-09": 350000.0
+    },
+    "formula": null,
+    "note": "The Stablewatch Safe 0xd2a6e883 (registry: 'Osero DevCo (Stablewatch) \u2014 inferred'); the Atlas names Stablewatch as part of Osero (A.2.8.2.6.1.1.2).",
+    "status": {
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "alloc",
+    "label": "Allocations",
+    "kind": "face",
+    "values": null,
+    "formula": "sum:al.fam.SparkLend",
+    "note": "Every position Osero's ALM Proxy holds in the allocation system at closing value at the month-end block (D-186, D-189), by the settlement code's getter: spUSDS at balanceOf (soterlabs/settlement-cycle config/osero.yaml at 8d37013, venue O1). Idle USDS in the ALM Proxy is Cash (D-108). No Sky direct exposure. Source: raw/osero/<month>/bs_reads.json."
+   },
+   {
+    "id": "al.fam.SparkLend",
+    "label": "SparkLend",
+    "kind": "child",
+    "values": null,
+    "formula": "sum:al.O1",
+    "note": null
+   },
+   {
+    "id": "al.O1",
+    "label": "Spark USDS (SparkLend spToken)",
+    "kind": "grandchild",
+    "values": {
+     "2026-06": 0.0,
+     "2026-07": 1000426.11,
+     "2026-08": 14007218.77,
+     "2026-09": 50078586.4
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "ar",
+    "label": "Accounts receivable",
+    "kind": "face",
+    "values": null,
+    "formula": "sum:ar.sky,ar.loans,ar.rewards,ar.other",
+    "note": null
+   },
+   {
+    "id": "ar.sky",
+    "label": "Receivable from Sky",
+    "kind": "child",
+    "values": {
+     "2026-06": 0.0,
+     "2026-07": 12149.0,
+     "2026-08": 31710.0,
+     "2026-09": 33175.0
+    },
+    "formula": null,
+    "note": "What the next spells pay Osero's SubProxy for months already ended: demand side plus Osero's supply-side share, each correction from the month it belongs to (D-199, D-254): includes the refunds of the supply-side shortfall withheld from MSC #11 to #13 (106, 1,448, 3,960; Reconciliation IV, paid in MSC #14). The same figure as Sky Core's Payable to the Prime Agents, Osero (SC-020, SC-044). Source: raw/osero/settlements.json.",
+    "status": {
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "ar.loans",
+    "label": "Accrued interest on loans",
+    "kind": "child",
+    "values": {
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "ar.rewards",
+    "label": "Rewards receivable",
+    "kind": "child",
+    "values": {
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "ar.other",
+    "label": "Other receivables",
+    "kind": "child",
+    "values": {
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "ns",
+    "label": "Non-stable assets",
+    "kind": "face",
+    "values": {
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": "No ETH and no priced non-stable token in Osero's wallets at any month end (D-203). Airdropped dust is listed in the reads and not priced (APE 0.0000006, YFTE 0.01, DOG, DIXT, yRise). Source: raw/osero/<month>/bs_reads.json.",
+    "status": {
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "oa",
+    "label": "Other assets",
+    "kind": "face",
+    "values": null,
+    "formula": "sum:oa.eq,oa.other",
+    "note": null
+   },
+   {
+    "id": "oa.eq",
+    "label": "Equity investments",
+    "kind": "child",
+    "values": {
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "oa.other",
+    "label": "Other",
+    "kind": "child",
+    "values": {
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "ta",
+    "label": "Total assets",
+    "kind": "total",
+    "values": null,
+    "formula": "sum:cash,alloc,ar,ns,oa",
+    "note": null
+   },
+   {
+    "id": "blank1",
+    "label": "",
+    "kind": "blank",
+    "values": null,
+    "formula": null,
+    "note": null
+   },
+   {
+    "id": "L",
+    "label": "Liabilities",
+    "kind": "section",
+    "values": null,
+    "formula": null,
+    "note": null
+   },
+   {
+    "id": "debt",
+    "label": "Debt to Sky",
+    "kind": "face",
+    "values": {
+     "2026-06": 0.0,
+     "2026-07": 1000000.0,
+     "2026-08": 14001497.0,
+     "2026-09": 50007006.0
+    },
+    "formula": null,
+    "note": "Osero's allocator vault ALLOCATOR-PRYSM-A (urn: the AllocatorVault 0x146181aa): art x rate at the month-end block (D-208); no Sky direct legs. Includes settlement debt already minted (497 at the 17 Aug 2026 spell, 7,006 at the 13 Sep 2026 spell). Roll-forward: draws (raw/osero/ledger.json) + mints = the Vat at every month end. Source: raw/osero/<month>/bs_reads.json.",
+    "status": {
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "dep",
+    "label": "Deposits",
+    "kind": "face",
+    "values": {
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "ap",
+    "label": "Accounts payable",
+    "kind": "face",
+    "values": null,
+    "formula": "sum:ap.sky,ap.exp",
+    "note": null
+   },
+   {
+    "id": "ap.sky",
+    "label": "Payable to Sky",
+    "kind": "child",
+    "values": {
+     "2026-06": 0.0,
+     "2026-07": 497.0,
+     "2026-08": 7006.0,
+     "2026-09": 76824.0
+    },
+    "formula": null,
+    "note": "What the next spells add to Osero's vault debt for months already ended: Sky's share (the base rate), from the month it belongs to (D-213, D-254). The same figure as Sky Core's Receivable from the Prime Agents, Osero (SC-020). Source: raw/osero/settlements.json.",
+    "status": {
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "ap.exp",
+    "label": "Expenses accrued, not yet paid",
+    "kind": "child",
+    "values": {
+     "2026-06": 228949.75,
+     "2026-07": 62718.75,
+     "2026-08": 226487.75,
+     "2026-09": 240256.75
+    },
+    "formula": null,
+    "note": "Built from flows (D-215) from the first month of Osero's running costs, December 2025: expenses booked (expense sheet) - stablecoins the Foundation and the Stablewatch Safe paid to outside addresses (exchange deposits count as paid out, S1). Opening at 30 Jun 2026: 1,168,524 booked less 939,574 paid, December 2025 to June 2026 = 228,949.75 (D-215: for a start after the running costs began, the opening is built the same way from the first month of costs). Source: raw/osero/ledger.json.",
+    "status": {
+     "2026-06": "estimate",
+     "2026-07": "estimate",
+     "2026-08": "estimate",
+     "2026-09": "estimate"
+    }
+   },
+   {
+    "id": "ol",
+    "label": "Other liabilities",
+    "kind": "face",
+    "values": {
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "tl",
+    "label": "Total liabilities",
+    "kind": "total",
+    "values": null,
+    "formula": "sum:debt,dep,ap,ol",
+    "note": null
+   },
+   {
+    "id": "blank2",
+    "label": "",
+    "kind": "blank",
+    "values": null,
+    "formula": null,
+    "note": null
+   },
+   {
+    "id": "E",
+    "label": "Equity",
+    "kind": "section",
+    "values": null,
+    "formula": null,
+    "note": null
+   },
+   {
+    "id": "cc",
+    "label": "Contributed capital",
+    "kind": "face",
+    "values": null,
+    "formula": "sum:cc.sky,cc.inv",
+    "note": null
+   },
+   {
+    "id": "cc.sky",
+    "label": "Contributions from Sky",
+    "kind": "child",
+    "values": {
+     "2026-06": 11295001.0,
+     "2026-07": 11445001.0,
+     "2026-08": 11595001.0,
+     "2026-09": 11595001.0
+    },
+    "formula": null,
+    "note": "Capital Sky put into Osero outside the MSC, at the cash received, since inception (D-175, D-218). Genesis capital (Atlas A.2.8.2.6.2.2: 10,500,000): 500,001 USDS from the Core Council Buffer to the Osero Foundation on 23 Dec 2025 (500,000 and a 1 USDS test) and 10,000,000 USDS to the SubProxy on 30 Mar 2026. Grants from the Sky Frontier Foundation (SFF Ops 0xf0e22ba1) to the Stablewatch Safe: 1,095,000 USDS, 18 Mar to 12 Aug 2026 (Ketcher, 7 Dec 2026: 'these were probably grants to Stablewatch/Osero from Sky Frontier Foundation'); 795,000 before the start (opening) and 150,000 each in July and August 2026. Mirror differences with Sky Core (SC-004): its genesis capital counts the SubProxy's 10,000,000 only (SC-016); it books the grants as payments out of Sky (SC-052).",
+    "status": {
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "cc.inv",
+    "label": "Contributions from Plasma",
+    "kind": "child",
+    "values": {
+     "2026-06": 2500000.0,
+     "2026-07": 2500000.0,
+     "2026-08": 2500000.0,
+     "2026-09": 2500000.0
+    },
+    "formula": null,
+    "note": "Plasma's investment in Osero: 2,500,000 USDT to the Osero Foundation on 2 Feb 2026 (a 10 USDT test and 2,499,990) from 0x3b98b9e9 (Ketcher, 7 Dec 2026: '$2.5 million investment from Plasma'). Cash put into the Prime Agent as capital, one child per contributor (D-217). The round was a SAFT, future OSERO tokens for cash (The Block, 12 May 2026: 'structured entirely as a simple agreement for future tokens'): equity rises by the cash received (D-074). Before the start (D-263), so in the opening balance. The other 217,528.80 the Foundation and the Safe received from outside addresses (likely the round's angels; not confirmed) stays in opening retained earnings.",
+    "status": {
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "pta",
+    "label": "Prime tokens awarded",
+    "kind": "face",
+    "values": {
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "pob",
+    "label": "Prime Opening Balance",
+    "kind": "face",
+    "values": {
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": "What Osero's operating wallets held when they joined, at the close of 30 Nov 2025, before the first month Osero paid its own running costs (D-101, D-103, D-104): nothing (no transfer of any Osero wallet before 17 Dec 2025; no ETH).",
+    "status": {
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "offch",
+    "label": "Funds from off-chain accounts",
+    "kind": "face",
+    "values": {
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "re",
+    "label": "Retained earnings",
+    "kind": "face",
+    "values": {
+     "2026-06": -951352.68,
+     "2026-07": -1103043.56,
+     "2026-08": -1236421.57,
+     "2026-09": -1372529.17
+    },
+    "formula": null,
+    "note": "Opening at 30 Jun 2026, measured (D-221): everything held less owed at the start on lines with no equity row of their own = cash 13,072,598.07 - Expenses accrued, not yet paid 228,949.75 - Contributions from Sky 11,295,001.00 - Contributions from Plasma 2,500,000.00 = -951,352.68. Made of: expenses booked December 2025 to June 2026 (expense sheet) -1,168,524.00; received from outside addresses by the Foundation and the Stablewatch Safe, other than Plasma's investment (no known reason) 217,528.80; cost of swaps between stablecoins (CoW) -357.49; rounding 0.01. Then net income from July 2026 (D-183). Never set to balance.",
+    "status": {
+     "2026-06": "estimate",
+     "2026-07": "estimate",
+     "2026-08": "estimate",
+     "2026-09": "estimate"
+    }
+   },
+   {
+    "id": "tb",
+    "label": "Token buybacks, at cost",
+    "kind": "face",
+    "values": {
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "te",
+    "label": "Total equity",
+    "kind": "total",
+    "values": null,
+    "formula": "sum:cc,pta,pob,offch,re,tb",
+    "note": null
+   },
+   {
+    "id": "blank3",
+    "label": "",
+    "kind": "blank",
+    "values": null,
+    "formula": null,
+    "note": null
+   },
+   {
+    "id": "tle",
+    "label": "Total liabilities and equity",
+    "kind": "main_total",
+    "values": null,
+    "formula": "sum:tl,te",
+    "note": null
+   },
+   {
+    "id": "blank4",
+    "label": "",
+    "kind": "blank",
+    "values": null,
+    "formula": null,
+    "note": null
+   },
+   {
+    "id": "k1h",
+    "label": "Check 1: balance (not part of the balance sheet)",
+    "kind": "caption",
+    "values": null,
+    "formula": null,
+    "note": null
+   },
+   {
+    "id": "k1",
+    "label": "Total assets less total liabilities and equity",
+    "kind": "check",
+    "values": null,
+    "formula": "expr:{ta}-{tle}",
+    "note": "Named items: raw/osero/statements_by_month.json, what_the_gaps_are_made_of. Nothing is forced to close."
+   },
+   {
+    "id": "k1p",
+    "label": "Gap as % of total equity",
+    "kind": "check",
+    "percent": true,
+    "values": {
+     "2026-06": 0.0,
+     "2026-07": -0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "status": {
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "k1s",
+    "label": "Status (1% or less = good, 1% to 3% = okay, 3% or more = bad)",
+    "kind": "check",
+    "values": {
+     "2026-06": "good",
+     "2026-07": "good",
+     "2026-08": "good",
+     "2026-09": "good"
+    },
+    "status": {
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "blank5",
+    "label": "",
+    "kind": "blank",
+    "values": null,
+    "formula": null,
+    "note": null
+   },
+   {
+    "id": "sdh",
+    "label": "Sky direct exposure (not part of the balance sheet)",
+    "kind": "caption",
+    "values": null,
+    "formula": null,
+    "note": null
+   },
+   {
+    "id": "sd.debt",
+    "label": "On-chain debt to Sky",
+    "kind": "check",
+    "values": {
+     "2026-06": 0.0,
+     "2026-07": 1000000.0,
+     "2026-08": 14001497.0,
+     "2026-09": 50007006.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-06": "on-chain",
+     "2026-07": "on-chain",
+     "2026-08": "on-chain",
+     "2026-09": "on-chain"
+    }
+   },
+   {
+    "id": "sd.tot",
+    "label": "Sky direct exposure",
+    "kind": "check",
+    "values": {
+     "2026-06": 0.0,
+     "2026-07": 0.0,
+     "2026-08": 0.0,
+     "2026-09": 0.0
+    },
+    "formula": null,
+    "note": null,
+    "status": {
+     "2026-06": "published",
+     "2026-07": "published",
+     "2026-08": "published",
+     "2026-09": "published"
+    }
+   },
+   {
+    "id": "sd.net",
+    "label": "Debt to Sky (balance sheet)",
+    "kind": "check",
+    "values": null,
+    "formula": "expr:{sd.debt}-{sd.tot}",
+    "note": null
+   }
+  ]
+ },
+ "net_income": {
+  "2026-07": -151690.88,
+  "2026-08": -133378.01,
+  "2026-09": -136107.6
+ },
+ "checks": {
+  "balance_sheet_check_1": {
+   "2026-06": 0.0,
+   "2026-07": -0.01,
+   "2026-08": 1.82,
+   "2026-09": 2.05
+  },
+  "cash_flow_check_1_gap": {
+   "2026-07": 70.88,
+   "2026-08": 1215.17,
+   "2026-09": 3959.6
+  },
+  "retained_earnings_roll": {
+   "2026-07": 0.0,
+   "2026-08": 0.0,
+   "2026-09": 0.0
+  }
+ },
+ "what_the_gaps_are_made_of": {
+  "2026-07": {
+   "cash_flow_check_1_gap": 70.88,
+   "cash_flow_items": {
+    "Received from outside addresses by Osero's wallets, on no line (2.16 of USDC dust at the SubProxy and ALM Proxy, 9 Aug 2026; the receipts before the start are in opening retained earnings)": 0.0,
+    "Cost of swaps between stablecoins (CoW), on no line": 0.0,
+    "Settlement seam: our demand side and allocation revenue less base rate (non-cash) against the settlement's own amount for the month (row 11)": 70.88,
+    "Other (rounding; not yet itemised)": 0.0
+   },
+   "balance_sheet_check_1": -0.01,
+   "balance_sheet_items": {
+    "Received from outside addresses by the operating wallets, on no line (running total)": 0.0,
+    "Cost of swaps between stablecoins (CoW), on no line (running total)": 0.0,
+    "Other (rounding of the posts and the mirror; not yet itemised)": -0.01
+   }
+  },
+  "2026-08": {
+   "cash_flow_check_1_gap": 1215.17,
+   "cash_flow_items": {
+    "Received from outside addresses by Osero's wallets, on no line (2.16 of USDC dust at the SubProxy and ALM Proxy, 9 Aug 2026; the receipts before the start are in opening retained earnings)": 2.16,
+    "Cost of swaps between stablecoins (CoW), on no line": 0.0,
+    "Settlement seam: our demand side and allocation revenue less base rate (non-cash) against the settlement's own amount for the month (row 11)": 1213.01,
+    "Other (rounding; not yet itemised)": 0.0
+   },
+   "balance_sheet_check_1": 1.82,
+   "balance_sheet_items": {
+    "Received from outside addresses by the operating wallets, on no line (running total)": 2.16,
+    "Cost of swaps between stablecoins (CoW), on no line (running total)": 0.0,
+    "Other (rounding of the posts and the mirror; not yet itemised)": -0.34
+   }
+  },
+  "2026-09": {
+   "cash_flow_check_1_gap": 3959.6,
+   "cash_flow_items": {
+    "Received from outside addresses by Osero's wallets, on no line (2.16 of USDC dust at the SubProxy and ALM Proxy, 9 Aug 2026; the receipts before the start are in opening retained earnings)": 0.0,
+    "Cost of swaps between stablecoins (CoW), on no line": 0.0,
+    "Settlement seam: our demand side and allocation revenue less base rate (non-cash) against the settlement's own amount for the month (row 11)": 3959.6,
+    "Other (rounding; not yet itemised)": -0.0
+   },
+   "balance_sheet_check_1": 2.05,
+   "balance_sheet_items": {
+    "Received from outside addresses by the operating wallets, on no line (running total)": 2.16,
+    "Cost of swaps between stablecoins (CoW), on no line (running total)": 0.0,
+    "Other (rounding of the posts and the mirror; not yet itemised)": -0.11
+   }
+  }
+ },
+ "ties_per_balance_sheet_line": {
+  "2026-07": {
+   "lines": {
+    "Cash": {
+     "measured_change": -180000.0,
+     "expected_from_the_statements": -180070.88,
+     "residual": 70.88,
+     "formula": "row 32"
+    },
+    "Allocations": {
+     "measured_change": 1000426.11,
+     "expected_from_the_statements": 1000426.11,
+     "residual": 0.0,
+     "formula": "- row 21 + venue revenue (L7)"
+    },
+    "Receivable from Sky": {
+     "measured_change": 12149.0,
+     "expected_from_the_statements": 12149.0,
+     "residual": 0.0,
+     "formula": "- (row 11 + row 12 + row 13), both by the month a correction belongs to (D-254, D-271)"
+    },
+    "Debt to Sky": {
+     "measured_change": 1000000.0,
+     "expected_from_the_statements": 1000000.0,
+     "residual": 0.0,
+     "formula": "row 26 + settlement debt minted"
+    },
+    "Payable to Sky": {
+     "measured_change": 497.0,
+     "expected_from_the_statements": 496.99,
+     "residual": 0.01,
+     "formula": "L8a - debt minted; residual = whole-dollar rounding of the posts"
+    },
+    "Expenses accrued, not yet paid": {
+     "measured_change": -166231.0,
+     "expected_from_the_statements": -166231.0,
+     "residual": 0.0,
+     "formula": "row 16 + row 17"
+    },
+    "Equity": {
+     "measured_change": -1690.88,
+     "expected_from_the_statements": -1690.88,
+     "residual": 0.0,
+     "formula": "net income + row 28 (D-225); no investor capital inside the window"
+    }
+   }
+  },
+  "2026-08": {
+   "lines": {
+    "Cash": {
+     "measured_change": 162045.16,
+     "expected_from_the_statements": 160829.99,
+     "residual": 1215.17,
+     "formula": "row 32"
+    },
+    "Allocations": {
+     "measured_change": 13006792.66,
+     "expected_from_the_statements": 13006792.66,
+     "residual": -0.0,
+     "formula": "- row 21 + venue revenue (L7)"
+    },
+    "Receivable from Sky": {
+     "measured_change": 19561.0,
+     "expected_from_the_statements": 19561.0,
+     "residual": 0.0,
+     "formula": "- (row 11 + row 12 + row 13), both by the month a correction belongs to (D-254, D-271)"
+    },
+    "Debt to Sky": {
+     "measured_change": 13001497.0,
+     "expected_from_the_statements": 13001497.0,
+     "residual": 0.0,
+     "formula": "row 26 + settlement debt minted"
+    },
+    "Payable to Sky": {
+     "measured_change": 6509.0,
+     "expected_from_the_statements": 6508.67,
+     "residual": 0.33,
+     "formula": "L8a - debt minted; residual = whole-dollar rounding of the posts"
+    },
+    "Expenses accrued, not yet paid": {
+     "measured_change": 163769.0,
+     "expected_from_the_statements": 163769.0,
+     "residual": 0.0,
+     "formula": "row 16 + row 17"
+    },
+    "Equity": {
+     "measured_change": 16621.99,
+     "expected_from_the_statements": 16621.99,
+     "residual": -0.0,
+     "formula": "net income + row 28 (D-225); no investor capital inside the window"
+    }
+   }
+  },
+  "2026-09": {
+   "lines": {
+    "Cash": {
+     "measured_change": -119844.0,
+     "expected_from_the_statements": -123803.6,
+     "residual": 3959.6,
+     "formula": "row 32"
+    },
+    "Allocations": {
+     "measured_change": 36071367.63,
+     "expected_from_the_statements": 36071367.63,
+     "residual": 0.0,
+     "formula": "- row 21 + venue revenue (L7)"
+    },
+    "Receivable from Sky": {
+     "measured_change": 1465.0,
+     "expected_from_the_statements": 1465.0,
+     "residual": 0.0,
+     "formula": "- (row 11 + row 12 + row 13), both by the month a correction belongs to (D-254, D-271)"
+    },
+    "Debt to Sky": {
+     "measured_change": 36005509.0,
+     "expected_from_the_statements": 36005509.0,
+     "residual": 0.0,
+     "formula": "row 26 + settlement debt minted"
+    },
+    "Payable to Sky": {
+     "measured_change": 69818.0,
+     "expected_from_the_statements": 69818.23,
+     "residual": -0.23,
+     "formula": "L8a - debt minted; residual = whole-dollar rounding of the posts"
+    },
+    "Expenses accrued, not yet paid": {
+     "measured_change": 13769.0,
+     "expected_from_the_statements": 13769.0,
+     "residual": 0.0,
+     "formula": "row 16 + row 17"
+    },
+    "Equity": {
+     "measured_change": -136107.6,
+     "expected_from_the_statements": -136107.6,
+     "residual": 0.0,
+     "formula": "net income + row 28 (D-225); no investor capital inside the window"
+    }
+   }
+  }
+ },
+ "mirror_differences_with_sky_core": {
+  "Contributions from Sky against Sky Core's genesis capital": {
+   "osero_at_2026-09": 11595001.0,
+   "sky_core_counts": 10000000.0,
+   "difference": 1595001.0,
+   "why": "Sky Core counts only the USDS in the SubProxy (SC-016: 'Osero's foundation' not counted); Osero's side takes the cash received (D-218), the Foundation's 500,001 included"
+  },
+  "Sky Frontier Foundation's grants to the Stablewatch Safe": {
+   "amount_to_2026-09": 1095000.0,
+   "why": "Osero: Contributions from Sky (D-175, D-218; Ketcher, 7 Dec 2026: 'probably grants'); Sky Core books them as payments out of Sky (SC-052), an expense"
+  },
+  "Base rate, demand side, Receivable from Sky, Payable to Sky": "tie by construction: read from the Sky Core files (osero_settlements.py)"
+ },
+ "notes": []
+}

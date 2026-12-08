@@ -35,7 +35,8 @@ def subtotal(rows, key, label, terms, **meta):
 
 
 def income_rows(base, cutoff, config, expense, income_sources=None):
-    from .reference import eligible as reference_eligible, frame as reference_frame
+    from .reference import eligible as reference_eligible
+    from .reference import frame as reference_frame
 
     if reference_eligible(config, cutoff):
         return reference_frame(config, cutoff, "income"), config["accounting_reference"]["sha256"]
@@ -605,6 +606,18 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
             or vid in config["cash_venue_ids"]
             or vid in config["noncash_venues"]
         ):
+            continue
+        if spec.get("start_date") and str(cutoff) < spec["start_date"]:
+            rows.append(
+                row(
+                    "assets.venue." + vid,
+                    spec["label"],
+                    inactive("Before the venue's reporting start date"),
+                    aggregation="last",
+                    parent="assets.allocations",
+                    depth=2,
+                )
+            )
             continue
         item = views.get(vid, {})
         value = item.get("position_value_usd") if item.get("status") == "available" else None

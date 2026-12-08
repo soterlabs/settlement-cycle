@@ -35,6 +35,12 @@
         "role": "wallet",
         "label": "Osero Stablewatch DevCo; configured contracts / supplied workbook Sources row 27"
       }
+    },
+    "base": {
+      "0x61ee4c5157ac876d1f5132dc6832ac4896f533c9": {
+        "role": "wallet",
+        "label": "Osero Base ALM; config/osero.yaml PR309, active 2026-11-27"
+      }
     }
   },
   "tokens": {
@@ -59,6 +65,13 @@
         "decimals": 6,
         "cash": true
       }
+    },
+    "base": {
+      "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": {
+        "symbol": "USDC",
+        "decimals": 6,
+        "cash": true
+      }
     }
   },
   "cash_venue_ids": [
@@ -70,6 +83,9 @@
     "ethereum": [
       "0xc02ab1a5eaa8d1b114ef786d9bde108cd4364359",
       "0x802148d518a6de2af866f9a61ffb5e5c39156db2"
+    ],
+    "base": [
+      "0x8c1e205c408b90a0dddbd53594049a379557c651"
     ]
   },
   "borrowing_buffers": {
@@ -81,9 +97,9 @@
   "limitations": [
     "Operational Ethereum treasury scope; native/fiat/exchange balances, full opening equity and accrued payables remain unknown",
     "The 8m returnable XPL belongs to Plasma; it is not Osero income/equity or proprietary token exposure",
-    "Services revenue uses reviewed actual receipt months; service-period accrual detail is not supplied",
     "Smaller external fundraise purpose and operating exchange remittances remain provisional; unknown flows stay unclassified",
-    "SparkLend redemption principal/interest reconstruction remains incomplete where ERC4626 evidence cannot apply"
+    "SparkLend redemption principal/interest reconstruction remains incomplete where ERC4626 evidence cannot apply",
+    "Sky Frontier Foundation payments are grants/capital, not services revenue; earlier costs enter through the approved June 2026 opening"
   ],
   "sources": [
     "config/osero.yaml",
@@ -100,7 +116,6 @@
       }
     }
   },
-  "services_income_snapshot": "osero-services-income-2026.v1.json",
   "external_capital": true,
   "lifecycle": {
     "agent_rate_from": "2026-07-20",
@@ -131,8 +146,27 @@
         "tx_hash": "0x0c7bc66495352a4f9789c3e8a2dc12a0ab67e6f87e43587b0c674ba4d178e04f",
         "log_index": 265
       }
+    },
+    {
+      "venue": "O4",
+      "key": "gauntlet.base.usdc",
+      "label": "Osero x Gauntlet USDC Prime (Base) revenue",
+      "category": "B",
+      "family": "Gauntlet vaults",
+      "first_activity": {
+        "date": "2026-11-27",
+        "source": "config/osero.yaml PR309; Base ALM/vault start"
+      }
     }
   ],
-  "services_payer": "0xf0e22ba1368f90e54dfd68b1442aa5aecdf6ce6a",
-  "services_receiver": "0xd2a6e8831180e05fbf19d4c9282f3ddfa79f285c"
+  "accounting_reference": {
+    "repository": "soterlabs/accounting-reference",
+    "commit": "6f937d8fb343de3b0f2a91d00c6f7c8af0d4ebb7",
+    "artifact": "Build/raw/osero/statements_by_month.json",
+    "file": "reference_data/osero-6f937d8.json",
+    "sha256": "4d5a39b25ce488fe47f6fec2db4408c32564405ca8d3e3e1317e45071cfb585e",
+    "workbook_sha256": "9dc9d6c7f06a27ed67ea461febe760ebc2a9db423bcb97be1037a8e9e81a80ee",
+    "through": "2026-09",
+    "first_month": "2026-07"
+  }
 }

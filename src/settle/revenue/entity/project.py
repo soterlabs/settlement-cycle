@@ -206,7 +206,9 @@ def annual(prime, year, as_of, rows, kind, selection=None):
                 or digest(item["document"]["cash_evidence"]),
             )
             if item["document"].get("accounting_reference"):
-                manifest[item["revision_id"]]["accounting_reference"] = item["document"]["accounting_reference"]
+                manifest[item["revision_id"]]["accounting_reference"] = item["document"][
+                    "accounting_reference"
+                ]
     definitions = {}
     for item in chosen:
         if item:
@@ -239,20 +241,56 @@ def annual(prime, year, as_of, rows, kind, selection=None):
         ]
         totals_through = eligible[-1]["expected_cutoff"] if eligible else None
     lines = []
+
+    def observed(item, ident, visiting=()):
+        if not item:
+            return known(reason="Entity month/row not published")
+        row = next((r for r in item["document"][kind] if r["id"] == ident), None)
+        if row:
+            return deepcopy(row["metric"])
+        if item["document"].get("accounting_reference"):
+            return inactive("Not part of this approved reference statement")
+        present = {r["id"] for r in item["document"][kind]}
+        aliases = {
+            "demand.total": "statement.demand",
+            "statement.noninterest_expense": "expenses.total",
+        }
+        if ident in aliases and aliases[ident] in present:
+            return observed(item, aliases[ident], (*visiting, ident))
+        if (
+            kind == "income"
+            and item["document"].get("business_model") == "demand_only"
+            and ident
+            in {
+                "statement.investment_income",
+                "statement.cost_of_capital",
+                "statement.net_interest_income",
+            }
+        ):
+            return known("0", refs=["configuration:demand_only"])
+        if (
+            kind == "income"
+            and ident == "statement.cost_of_capital"
+            and "funding.sky.net" in present
+        ):
+            terms = [observed(item, "funding.sky.net", (*visiting, ident))]
+            if "funding.savings" in present:
+                terms.append(observed(item, "funding.savings", (*visiting, ident)))
+            return combine(terms)
+        spec = definitions[ident]
+        if ".fam." in spec.get("reference_id", "") and ident not in visiting:
+            children = [r["id"] for r in definitions.values() if r.get("parent") == ident]
+            if children:
+                cell = combine([observed(item, child, (*visiting, ident)) for child in children])
+                if kind == "balance":
+                    cell["recognition"] = "closing_balance"
+                return cell
+        return known(reason="Entity month/row not published")
+
     for spec in definitions.values():
         values = {}
         for p, item in zip(periods, chosen, strict=True):
-            row = (
-                next((x for x in item["document"][kind] if x["id"] == spec["id"]), None)
-                if item
-                else None
-            )
-            cell = (
-                deepcopy(row["metric"]) if row else
-                inactive("Not part of this approved reference statement")
-                if item and item["document"].get("accounting_reference")
-                else known(reason="Entity month/row not published")
-            )
+            cell = observed(item, spec["id"])
             if p["state"] == "future":
                 cell = {**known(reason="future_period"), "status": "future"}
             elif p["stale"] and amount(cell) is not None:
@@ -330,10 +368,29 @@ def annual(prime, year, as_of, rows, kind, selection=None):
         source_note="Cash uses actual transfer dates. Revenue and expenses retain their disclosed accrual/receipt/estimate basis.",
     )
     if kind == "income":
-        layouts = [item["document"]["statement_rows"] for item in chosen
-                   if item and item["document"].get("statement_rows")]
+        layouts = [
+            item["document"]["statement_rows"]
+            for item in chosen
+            if item and item["document"].get("statement_rows")
+        ]
         if layouts:
-            result["statement_rows"] = layouts[-1]
+            layout = deepcopy(layouts[-1])
+            displayed = {r["metric_id"] for r in layout}
+            additions = [
+                dict(
+                    id=r["id"],
+                    label=r["label"],
+                    parent="interest",
+                    depth=2,
+                    kind=None,
+                    metric_id=r["id"],
+                )
+                for r in lines
+                if r["id"].startswith("investment.") and r["id"] not in displayed
+            ]
+            position = next((i for i, r in enumerate(layout) if r["id"] == "funding"), len(layout))
+            layout[position:position] = additions
+            result["statement_rows"] = layout
         if expense_source_present:
             result["totals_through"] = totals_through
         for p in periods:

@@ -268,6 +268,7 @@ export default defineRailway(() => {
       DATABASE_URL: "${{Postgres.DATABASE_URL}}",
       ENVIO_API_TOKEN: "${{settle-revenue-daily.ENVIO_API_TOKEN}}",
       ETH_RPC: "${{settle-revenue-daily.ETH_RPC}}",
+      BASE_RPC: "${{settle-revenue-daily.BASE_RPC}}",
       SETTLE_REQUIRE_POSTGRES: "1",
     },
   });
