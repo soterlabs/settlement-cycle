@@ -322,6 +322,26 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/reference.py': '4b06b1766687005d5994114ba883586504508d65f8716207e44ae9008b57d3eb',
         'src/settle/revenue/entity/skybase.json': '59b72ac2ad14b5c32a22d480a25c9346168a56dd4360babb5dc2f7ef7e88358f',
     })
+    # Obex approved allocation-system statements: reporting only; MSC unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/entity/obex-capital-receipts.v1.json': 'e73b3e0c33eca35fd20afc1d8de1f9be29628681528651763d565973b101e58d',
+        'src/settle/revenue/entity/obex-expenses-2026.v1.json': 'f31940a2887cdac5151ebaaf922889f03c6151bb1cf04b836cc0c18db039be66',
+        'src/settle/revenue/entity/obex-monthly-income-2026.v1.json': 'c78ef8517699dd2b1d88870f61e458cfdc36cdc6967b3a80e0ac480da225189d',
+        'src/settle/revenue/entity/obex-payments.json': '0c750073c61d5ce09c53519a42feb872a1f26f1a86df31210cbb226ba7774b8d',
+        'src/settle/revenue/entity/obex.json': '95759299cd560f2fcf9f5576a70edca8452c50880b05a994713214cc783ea7bb',
+        'src/settle/revenue/entity/obex.py': '3b791925a352727653b7a8ef4e4cca1209cf27478b8b7d971f7b8aa5617b6654',
+        'src/settle/revenue/entity/reference_data/obex-6f937d8.json': 'ba013dc5d7f14e3e036602e42a84ed74dbabef5a7627eef90d89a27c58824eb9',
+        'src/settle/revenue/entity/reference_data/obex-workbook-check.json': 'f9d8822afb244593462077bb604477e64a3f9afba1ebc6c92e611635d963d6d8',
+        'src/settle/revenue/entity/README.md': '221ccfdeedb01ca73bd80ba7cb004d6718f2bc97d60992544c4aa59fda9c1526',
+        'src/settle/revenue/entity/build.py': '8a6b10226c5f75df8a4c7750321f61779719c3dbe7b289cd69defd62aeb96513',
+        'src/settle/revenue/entity/config.py': 'fe738882eee791022846add228e6bcabdc3cfd6b68ccddbc7e5da999e5594486',
+        'src/settle/revenue/entity/reference.py': '9d2dfa71e73b5222f252f2ed5e55052ce4d6150579b4508a4873161b99644b3d',
+    })
+    # Preserve closing retained earnings across reference and event-backed months.
+    reporting_sources['src/settle/revenue/entity/project.py'] = '491bda74a2184709d4d5438975648ad683795454ddcfcb7b24482ce74bc341fa'
+    reporting_sources['src/settle/revenue/entity/obex.py'] = '2b9098d09ce13a962ddd248aeab727c62a2abc6093309c2dffbb963f02038d12'
+    # Preserve pre-first-publication legacy income on entity migration.
+    reporting_sources['src/settle/api/entity.py'] = 'b409e46f34f85c6411cd71a99058c959831ec774ab76c2eb52b78f38b09ca239'
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)

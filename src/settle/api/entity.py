@@ -3,6 +3,7 @@
 from datetime import date, timedelta
 
 from fastapi import HTTPException
+from psycopg.errors import UndefinedTable
 
 from ..revenue.entity import store
 from ..revenue.entity.project import annual, decode
@@ -12,9 +13,15 @@ from . import revenue
 class EntityReaderMixin:
     def entity_year(self, prime, year, as_of, revisions=None):
         with self._pool.connection() as conn:
-            with conn.transaction():
-                conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
-                return store.year_rows(conn, prime, year, as_of, revisions)
+            try:
+                with conn.transaction():
+                    conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+                    return store.year_rows(conn, prime, year, as_of, revisions)
+            except UndefinedTable:
+                # Before the first entity publisher creates its append-only
+                # store, preserve legacy income and return missing for new tabs.
+                # Other database/provider failures must still surface as errors.
+                return []
 
     def entity_evidence(
         self, prime, month, revision, line=None, offset=0, limit=100, balances=False

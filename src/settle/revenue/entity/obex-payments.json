@@ -1,0 +1,125 @@
+{
+  "source": "soterlabs/accounting-reference 6f937d8 Build/raw/obex/ledger_classified.json",
+  "records": [
+    {
+      "Cast date": "2025-11-17",
+      "USDS": "21000000.0",
+      "Kind": "other",
+      "Settles accrual": "",
+      "Receiving wallet": "0x8be042581f581e3620e29f213ea8b94afa1c8071",
+      "Tx hash": "0x865f7bbd3976013411cb77c68822b362f50ea114c798257c1a041352e6ffc518",
+      "Log index": "208",
+      "Reference": "Approved reference ledger 6f937d8",
+      "Source": "reference exact Ethereum transfer",
+      "reporting_classification": "contributed_capital"
+    },
+    {
+      "Cast date": "2026-02-02",
+      "USDS": "442327.0",
+      "Kind": "settlement cycle",
+      "Settles accrual": "",
+      "Receiving wallet": "0x8be042581f581e3620e29f213ea8b94afa1c8071",
+      "Tx hash": "0xe5a95157c05e43539f52a9631c07256354c7a8c01471ad055efdf2efdbda75c6",
+      "Log index": "93",
+      "Reference": "Approved reference ledger 6f937d8",
+      "Source": "reference exact Ethereum transfer",
+      "reporting_classification": "operating_receipt"
+    },
+    {
+      "Cast date": "2026-03-02",
+      "USDS": "71342.0",
+      "Kind": "settlement cycle",
+      "Settles accrual": "",
+      "Receiving wallet": "0x8be042581f581e3620e29f213ea8b94afa1c8071",
+      "Tx hash": "0xdac2121d767cc100190a6f64ef26d5849af523a3fb0b92d9d6155f336990f289",
+      "Log index": "292",
+      "Reference": "Approved reference ledger 6f937d8",
+      "Source": "reference exact Ethereum transfer",
+      "reporting_classification": "operating_receipt"
+    },
+    {
+      "Cast date": "2026-03-30",
+      "USDS": "65719.0",
+      "Kind": "settlement cycle",
+      "Settles accrual": "",
+      "Receiving wallet": "0x8be042581f581e3620e29f213ea8b94afa1c8071",
+      "Tx hash": "0xbebdd875ef02efe938554d4ea04b5822db0d69bef95c789c27b84b5206b404eb",
+      "Log index": "112",
+      "Reference": "Approved reference ledger 6f937d8",
+      "Source": "reference exact Ethereum transfer",
+      "reporting_classification": "operating_receipt"
+    },
+    {
+      "Cast date": "2026-04-27",
+      "USDS": "69793.0",
+      "Kind": "settlement cycle",
+      "Settles accrual": "",
+      "Receiving wallet": "0x8be042581f581e3620e29f213ea8b94afa1c8071",
+      "Tx hash": "0xa02c0c6809d65b0f6b1f32c4dd6aa974052b798f02e0fbbb1d3e4d39e98cd5db",
+      "Log index": "459",
+      "Reference": "Approved reference ledger 6f937d8",
+      "Source": "reference exact Ethereum transfer",
+      "reporting_classification": "operating_receipt"
+    },
+    {
+      "Cast date": "2026-05-11",
+      "USDS": "64862.0",
+      "Kind": "settlement cycle",
+      "Settles accrual": "",
+      "Receiving wallet": "0x8be042581f581e3620e29f213ea8b94afa1c8071",
+      "Tx hash": "0xb03f728b109246f53d8fbc88c6a35584b8df9e2f0281dfca6e6d401adb7230d6",
+      "Log index": "623",
+      "Reference": "Approved reference ledger 6f937d8",
+      "Source": "reference exact Ethereum transfer",
+      "reporting_classification": "operating_receipt"
+    },
+    {
+      "Cast date": "2026-06-22",
+      "USDS": "526204.0",
+      "Kind": "settlement cycle",
+      "Settles accrual": "",
+      "Receiving wallet": "0x8be042581f581e3620e29f213ea8b94afa1c8071",
+      "Tx hash": "0xa2bffc99b76e5a2e2733ac1f5c350c1d7590e5ae74862fad58b2816b7ab8fba6",
+      "Log index": "199",
+      "Reference": "Approved reference ledger 6f937d8",
+      "Source": "reference exact Ethereum transfer",
+      "reporting_classification": "operating_receipt"
+    },
+    {
+      "Cast date": "2026-07-20",
+      "USDS": "1519539.0",
+      "Kind": "settlement cycle",
+      "Settles accrual": "",
+      "Receiving wallet": "0x8be042581f581e3620e29f213ea8b94afa1c8071",
+      "Tx hash": "0x6edea9580f8cc7f74257ea1e5591137fb772258a1f3a2a569a9f4b51a42a3268",
+      "Log index": "733",
+      "Reference": "Approved reference ledger 6f937d8",
+      "Source": "reference exact Ethereum transfer",
+      "reporting_classification": "operating_receipt"
+    },
+    {
+      "Cast date": "2026-08-17",
+      "USDS": "916736.0",
+      "Kind": "settlement cycle",
+      "Settles accrual": "",
+      "Receiving wallet": "0x8be042581f581e3620e29f213ea8b94afa1c8071",
+      "Tx hash": "0x4d4f4d480a53ec6af365068283b90c59cf722aac6654920166c38e4f5c637bf4",
+      "Log index": "204",
+      "Reference": "Approved reference ledger 6f937d8",
+      "Source": "reference exact Ethereum transfer",
+      "reporting_classification": "operating_receipt"
+    },
+    {
+      "Cast date": "2026-09-13",
+      "USDS": "458340.0",
+      "Kind": "settlement cycle",
+      "Settles accrual": "",
+      "Receiving wallet": "0x8be042581f581e3620e29f213ea8b94afa1c8071",
+      "Tx hash": "0xcd57535f7a9e60e61d34b31f793501fa6178b4ae37fe0b2900f76efd54e192c3",
+      "Log index": "282",
+      "Reference": "Approved reference ledger 6f937d8",
+      "Source": "reference exact Ethereum transfer",
+      "reporting_classification": "operating_receipt"
+    }
+  ]
+}

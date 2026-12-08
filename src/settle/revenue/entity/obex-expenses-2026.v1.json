@@ -1,0 +1,476 @@
+{
+  "schema_version": 1,
+  "id": "obex-allocation-scope-expenses-2026.v1",
+  "prime": "obex",
+  "year": 2026,
+  "currency": "USD",
+  "quality": "estimate",
+  "status": "provisional_unverified",
+  "source": {
+    "file": "accounting-reference/Decisions.md D-267",
+    "sheet": "Obex",
+    "sha256": "0176dd8800419a9b176d4113a1463bf8c31fdbb69814ce92309333d0a8f96479"
+  },
+  "operating_basis": {
+    "2026-01": "D-267: allocation-system scope only; Foundation/DevCo costs excluded",
+    "2026-02": "D-267: allocation-system scope only; Foundation/DevCo costs excluded",
+    "2026-03": "D-267: allocation-system scope only; Foundation/DevCo costs excluded",
+    "2026-04": "D-267: allocation-system scope only; Foundation/DevCo costs excluded",
+    "2026-05": "D-267: allocation-system scope only; Foundation/DevCo costs excluded",
+    "2026-06": "D-267: allocation-system scope only; Foundation/DevCo costs excluded",
+    "2026-07": "D-267: allocation-system scope only; Foundation/DevCo costs excluded",
+    "2026-08": "D-267: allocation-system scope only; Foundation/DevCo costs excluded",
+    "2026-09": "D-267: allocation-system scope only; Foundation/DevCo costs excluded",
+    "2026-10": "D-267: allocation-system scope only; Foundation/DevCo costs excluded",
+    "2026-11": "D-267: allocation-system scope only; Foundation/DevCo costs excluded",
+    "2026-12": "D-267: allocation-system scope only; Foundation/DevCo costs excluded"
+  },
+  "lines": [
+    {
+      "id": "expenses.operating",
+      "label": "Operating expenses",
+      "parent": null,
+      "source_row": 6,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.compensation",
+      "label": "Compensation and benefits",
+      "parent": "expenses.operating",
+      "source_row": 7,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.compensation.engineering",
+      "label": "Engineering",
+      "parent": "expenses.compensation",
+      "source_row": 8,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.compensation.operations",
+      "label": "Operations",
+      "parent": "expenses.compensation",
+      "source_row": 9,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.compensation.credit_risk",
+      "label": "Credit and risk",
+      "parent": "expenses.compensation",
+      "source_row": 10,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.compensation.growth",
+      "label": "Growth",
+      "parent": "expenses.compensation",
+      "source_row": 11,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.compensation.leadership",
+      "label": "Leadership",
+      "parent": "expenses.compensation",
+      "source_row": 12,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.external_services",
+      "label": "External services",
+      "parent": "expenses.operating",
+      "source_row": 13,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.external_services.engineering",
+      "label": "Engineering (audits, security, development)",
+      "parent": "expenses.external_services",
+      "source_row": 14,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.external_services.legal",
+      "label": "Legal, tax and accounting",
+      "parent": "expenses.external_services",
+      "source_row": 15,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.technology",
+      "label": "Technology and infrastructure",
+      "parent": "expenses.operating",
+      "source_row": 16,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.marketing",
+      "label": "Marketing and events",
+      "parent": "expenses.operating",
+      "source_row": 17,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.other_operating",
+      "label": "Other (travel, office, admin, etc.)",
+      "parent": "expenses.operating",
+      "source_row": 18,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.incentives",
+      "label": "Incentives expense",
+      "parent": null,
+      "source_row": 19,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.prime_token",
+      "label": "Prime token incentives",
+      "parent": "expenses.incentives",
+      "source_row": 20,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.stablecoin",
+      "label": "Stablecoin incentives",
+      "parent": "expenses.incentives",
+      "source_row": 21,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.distribution",
+      "label": "Distribution costs",
+      "parent": null,
+      "source_row": 22,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.other",
+      "label": "Other expenses",
+      "parent": null,
+      "source_row": 23,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.licence",
+      "label": "Protocol licence and revenue share",
+      "parent": "expenses.other",
+      "source_row": 24,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.custody",
+      "label": "Custody and venue fees",
+      "parent": "expenses.other",
+      "source_row": 25,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.liquidity",
+      "label": "Token liquidity and listing costs",
+      "parent": "expenses.other",
+      "source_row": 26,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    },
+    {
+      "id": "expenses.total",
+      "label": "Total noninterest expense",
+      "parent": null,
+      "source_row": 27,
+      "values": {
+        "2026-01": "0",
+        "2026-02": "0",
+        "2026-03": "0",
+        "2026-04": "0",
+        "2026-05": "0",
+        "2026-06": "0",
+        "2026-07": "0",
+        "2026-08": "0",
+        "2026-09": "0",
+        "2026-10": "0",
+        "2026-11": "0",
+        "2026-12": "0"
+      }
+    }
+  ],
+  "notes": [
+    "Workbook rows 6\u201327 only; retain staff functions and all amounts as provisional.",
+    "Expenses began December 2025, before July 2026 agent-rate eligibility; do not erase early actual operating costs.",
+    "The row 30 services contract is revenue, separately sourced and never an expense.",
+    "November and December expense blanks remain unknown."
+  ]
+}

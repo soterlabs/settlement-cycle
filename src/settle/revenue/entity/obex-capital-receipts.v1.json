@@ -1,0 +1,35 @@
+{
+  "schema_version": "entity-capital-receipts.v1",
+  "prime": "obex",
+  "chain": "ethereum",
+  "chain_id": 1,
+  "opening_capital_complete": false,
+  "source": "Approved reference 6f937d8; 21m genesis cash contribution; exact Ethereum receipt",
+  "receipts": [
+    {
+      "transactionHash": "0x865f7bbd3976013411cb77c68822b362f50ea114c798257c1a041352e6ffc518",
+      "status": "0x1",
+      "block": {
+        "number": "0x16b7454",
+        "hash": "0xda0805f333651b7f6f0a47f8f1de57863735c58287d0487cf69d4e028be3c453",
+        "timestamp": "0x691b2a77"
+      },
+      "log": {
+        "address": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000008be042581f581e3620e29f213ea8b94afa1c8071"
+        ],
+        "data": "0x000000000000000000000000000000000000000000115eec47f6cf7e35000000",
+        "blockHash": "0xda0805f333651b7f6f0a47f8f1de57863735c58287d0487cf69d4e028be3c453",
+        "blockNumber": "0x16b7454",
+        "blockTimestamp": "0x691b2a77",
+        "transactionHash": "0x865f7bbd3976013411cb77c68822b362f50ea114c798257c1a041352e6ffc518",
+        "transactionIndex": "0x1d",
+        "logIndex": "0xd0",
+        "removed": false
+      }
+    }
+  ]
+}

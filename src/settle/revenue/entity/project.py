@@ -220,6 +220,14 @@ def annual(prime, year, as_of, rows, kind, selection=None):
         if item and item["document"].get("accounting_reference"):
             for row in item["document"][kind]:
                 definitions[row["id"]] = {k: v for k, v in row.items() if k != "metric"}
+    # Reference retained earnings are inception-to-date. Later bundles keep an
+    # opening/current-year split internally; present the same single closing
+    # retained-earnings row across the year without changing stored snapshots.
+    closing_retained = (
+        kind == "balance" and definitions.get("equity.retained", {}).get("reference_id") == "re"
+    )
+    if closing_retained:
+        definitions.pop("equity.current", None)
     # Even cold/empty stores have no invented numeric rows. The caller can
     # distinguish a missing publication (404) from a real all-zero month.
     if not definitions:
@@ -247,6 +255,14 @@ def annual(prime, year, as_of, rows, kind, selection=None):
             return known(reason="Entity month/row not published")
         row = next((r for r in item["document"][kind] if r["id"] == ident), None)
         if row:
+            if closing_retained and ident == "equity.retained":
+                current = next(
+                    (r for r in item["document"][kind] if r["id"] == "equity.current"), None
+                )
+                if current:
+                    cell = combine([row["metric"], current["metric"]])
+                    cell["recognition"] = "closing_balance"
+                    return cell
             return deepcopy(row["metric"])
         if item["document"].get("accounting_reference"):
             return inactive("Not part of this approved reference statement")
