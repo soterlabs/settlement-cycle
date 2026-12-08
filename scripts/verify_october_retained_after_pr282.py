@@ -340,6 +340,8 @@ def replay(wallet_inputs=None):
     # Preserve closing retained earnings across reference and event-backed months.
     reporting_sources['src/settle/revenue/entity/project.py'] = '491bda74a2184709d4d5438975648ad683795454ddcfcb7b24482ce74bc341fa'
     reporting_sources['src/settle/revenue/entity/obex.py'] = '2b9098d09ce13a962ddd248aeab727c62a2abc6093309c2dffbb963f02038d12'
+    # Preserve pre-first-publication legacy income on entity migration.
+    reporting_sources['src/settle/api/entity.py'] = 'b409e46f34f85c6411cd71a99058c959831ec774ab76c2eb52b78f38b09ca239'
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)
