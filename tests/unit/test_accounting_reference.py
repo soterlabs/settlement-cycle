@@ -59,10 +59,30 @@ def test_current_earned_gar_override_ties_all_three_statements_without_changing_
         - amount(metric(reference, "balance", "assets.receivables"))
         == earned_less_receipts
     )
+
     assert (
         amount(metric(changed, "balance", "equity.retained"))
         - amount(metric(reference, "balance", "equity.retained"))
         == earned_less_receipts
+    )
+
+
+def test_reference_recognition_metadata_preserves_receipt_and_remeasurement_exceptions():
+    c = load("skybase")
+    january = document(c, date(2026, 1, 31))
+    assert metric(january, "income", "statement.net_income")["recognition"] == "accrual"
+    september = document(c, date(2026, 9, 30))
+    assert metric(september, "income", "expenses.stablecoin")["recognition"] == "receipt"
+    assert metric(september, "income", "statement.gains")["recognition"] == "remeasurement"
+    assert metric(september, "income", "demand.gar")["recognition"] == "accrual"
+    assert (
+        metric(september, "income", "statement.net_income")["recognition"]
+        == "mixed_management_components"
+    )
+    march = document(c, date(2026, 3, 31))
+    assert (
+        metric(march, "income", "demand.distribution_rewards")["recognition"]
+        == "mixed_management_components"
     )
 
 

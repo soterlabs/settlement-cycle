@@ -14,6 +14,7 @@ from datetime import date
 from decimal import Decimal
 from importlib.resources import files
 
+from ..cash_flow.model import amount
 from ..verification import digest
 from .project import combine, inactive, known, signed, validate_month
 
@@ -213,6 +214,26 @@ def terms(formula):
     raise ValueError("Unsupported accounting reference formula")
 
 
+def recognition(config, family, key, month):
+    if family == "balance":
+        return "closing_balance"
+    if family == "cash":
+        return "accrual" if key in {"r11", "r16"} else "remeasurement" if key == "r7" else "receipt"
+    if key == "L5":
+        return "remeasurement"
+    if key == "L13b":
+        return "receipt"
+    if config["prime"] == "skybase" and key == "L1a" and month == "2026-03":
+        return "mixed_management_components"  # Earned DR plus the D-150 direct-payment true-up.
+    if key == "L1c" and config.get("direct_gar") and month >= config["direct_gar"]["from"]:
+        return (
+            "accrual"
+            if config["accounting_reference"].get("gar_recognition") == "earned"
+            else "receipt"
+        )
+    return "accrual"
+
+
 def frame(config, cutoff, kind):
     model = load(config)
     month = str(cutoff)[:7]
@@ -255,7 +276,11 @@ def frame(config, cutoff, kind):
         if inactive_period:
             result = inactive("Before the accounting reference's first reporting month")
         elif spec.get("formula"):
-            result = combine([signed(cell(family, k), sign) for k, sign in terms(spec["formula"])])
+            parts = [signed(cell(family, k), sign) for k, sign in terms(spec["formula"])]
+            result = combine(parts)
+            methods = {c["recognition"] for c in parts if amount(c) not in (None, Decimal(0))}
+            if len(methods) == 1:
+                result["recognition"] = methods.pop()
         else:
             value = spec.get("values", {}).get(month)
             if isinstance(value, (int, float, Decimal)):
@@ -276,11 +301,7 @@ def frame(config, cutoff, kind):
                 quality="estimate"
                 if spec.get("status", {}).get(month) == "estimate"
                 else "supported",
-                recognition="closing_balance"
-                if family == "balance"
-                else "accrual"
-                if family == "income"
-                else "receipt",
+                recognition=recognition(config, family, key, month),
                 reason=spec.get("note") or "Accounting reference does not supply this cell",
                 refs=refs,
             )
@@ -297,8 +318,6 @@ def frame(config, cutoff, kind):
         result["source_paths"] = sorted(set([*result["source_paths"], *refs]))
         if family == "balance":
             result["recognition"] = "closing_balance"
-        if family == "income":
-            result["recognition"] = "accrual"
         if result["value"] is not None or result["known_value"] is not None:
             result["reason"] = spec.get("note")
             if override:
