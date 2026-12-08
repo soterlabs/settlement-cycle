@@ -314,3 +314,34 @@ the reporting perimeter and the publisher has BASE_RPC. Unknown later expenses,
 valuation and classification remain missing/estimated rather than extrapolated.
 The hourly :50 publisher refreshes all 2026 periods. Shared statement layout,
 whole-dollar formatting and estimate markers apply unchanged.
+
+## Obex: allocation-system statements
+
+The approved D-267 perimeter includes only the SubProxy and ALM on Ethereum.
+Foundation Rubicon and DevCo Treadstone are deliberately excluded known gaps;
+zero operating-company expenses mean out of scope, not free company operations.
+The 22-row expense input encodes that scope consistently for later periods.
+The approved November 2025–September 2026 source supplies all three statements;
+2026 cached workbook controls compare 846 numeric cells (maximum cached rounding
+variance 0.05 USD). Original source precision and small genuine gaps are retained.
+The offline frame can also reproduce the source's 2025 months.
+
+Maple syrupUSDC V1 is an allocation: only yield enters income. Its historical
+and later API metric is `investment.maple_syrup_usdc`; a single venue asset row
+retains principal on the balance sheet. Later native yield/funding reuse retained
+reporting inputs, demand uses published settlement summaries where available,
+and absent amounts remain missing. No GAR row is introduced for Obex.
+The independently verified 21m genesis cash transfer is capital, not revenue;
+pre-2026 retained earnings come from the approved December opening source.
+
+Cash includes par stablecoins and savings cash equivalents at underlying value.
+Live capture explicitly checks sUSDS/sUSDC holdings and transfers. Zero balances
+prove absence; a future nonzero share balance/flow blocks live publication until
+its underlying-value evidence is implemented. Share units must never be treated
+as dollars. Approved historical snapshots already carry the correct valuation.
+Unknown receipts and asynchronous redemption splits remain visible gaps.
+
+The independent hourly :55 `settle-reporting-obex` service publishes all 2026
+month ends/current MTD, independently of MSC. API-owned layout and shared UI
+components give Obex the same income, cash-flow, balance-sheet and reconciliation
+tabs and formatting as other primes.

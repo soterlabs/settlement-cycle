@@ -1,0 +1,103 @@
+{
+  "schema_version": "entity-perimeter.v1",
+  "year": 2026,
+  "active_until": null,
+  "savings": [],
+  "routing_contracts": {
+    "ethereum": [
+      "0x3225737a9bbb6473cb4a45b7244aca2befdb276a",
+      "0xf6e72db5454dd049d0788e411b06cfaf16853042",
+      "0x37305b1cd40574e4c5ce33f8e8306be057fd7341",
+      "0xa188eec8f81263234da3622a406892f3d630f98c",
+      "0x0000000000000000000000000000000000000000"
+    ]
+  },
+  "prime": "obex",
+  "policy": "obex-entity.events.v1",
+  "active_from": "2025-11-17",
+  "expense_snapshot": "obex-expenses-2026.v1.json",
+  "wallets": {
+    "ethereum": {
+      "0x8be042581f581e3620e29f213ea8b94afa1c8071": {
+        "role": "wallet",
+        "label": "Obex SubProxy; reference D-267"
+      },
+      "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2": {
+        "role": "wallet",
+        "label": "Obex ALM; reference D-267"
+      }
+    }
+  },
+  "tokens": {
+    "ethereum": {
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": {
+        "symbol": "USDC",
+        "decimals": 6,
+        "cash": true
+      },
+      "0xdc035d45d973e3ec169d2276ddab16f1e407384f": {
+        "symbol": "USDS",
+        "decimals": 18,
+        "cash": true
+      },
+      "0x6b175474e89094c44da98b954eedeac495271d0f": {
+        "symbol": "DAI",
+        "decimals": 18,
+        "cash": true
+      },
+      "0xdac17f958d2ee523a2206206994597c13d831ec7": {
+        "symbol": "USDT",
+        "decimals": 6,
+        "cash": true
+      },
+      "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd": {
+        "symbol": "sUSDS",
+        "decimals": 18,
+        "cash": true,
+        "cash_vault": true,
+        "underlying_decimals": 18
+      },
+      "0xbc65ad17c5c0a2a4d159fa5a503f4992c7b545fe": {
+        "symbol": "sUSDC",
+        "decimals": 18,
+        "cash": true,
+        "cash_vault": true,
+        "underlying_decimals": 6
+      }
+    }
+  },
+  "cash_venue_ids": [],
+  "noncash_venues": [],
+  "ownership_pending": [],
+  "investment_contracts": {
+    "ethereum": [
+      "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b"
+    ]
+  },
+  "borrowing_buffers": {
+    "ethereum": [
+      "0x51e9681d7a05abfd33efafd43e5dd3afc0093f1d"
+    ]
+  },
+  "scope_allocation_fee_proofs": true,
+  "limitations": [
+    "Allocation-system scope only: Foundation Rubicon and DevCo Treadstone deliberately excluded by approved D-267; no claim to full consolidated operating costs.",
+    "Nonzero savings cash-equivalent shares require underlying valuation, never share units at par. Unknown holdings/classifications remain gaps."
+  ],
+  "sources": [
+    "config/obex.yaml",
+    "soterlabs/accounting-reference 6f937d8 D-267"
+  ],
+  "capital_receipts": "obex-capital-receipts.v1.json",
+  "accounting_reference": {
+    "repository": "soterlabs/accounting-reference",
+    "commit": "6f937d8fb343de3b0f2a91d00c6f7c8af0d4ebb7",
+    "artifact": "Build/raw/obex/statements_by_month.json",
+    "file": "reference_data/obex-6f937d8.json",
+    "sha256": "ba013dc5d7f14e3e036602e42a84ed74dbabef5a7627eef90d89a27c58824eb9",
+    "workbook_sha256": "9dc9d6c7f06a27ed67ea461febe760ebc2a9db423bcb97be1037a8e9e81a80ee",
+    "through": "2026-09",
+    "first_month": "2025-11"
+  },
+  "monthly_income_snapshot": "obex-monthly-income-2026.v1.json"
+}

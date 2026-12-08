@@ -69,6 +69,10 @@ def income_rows(base, cutoff, config, expense, income_sources=None):
         from .osero import rows as osero_rows
 
         rows = osero_rows(base, cutoff, config, income_sources or {})
+    if config["prime"] == "obex":
+        from .obex import rows as obex_rows
+
+        rows = obex_rows(base, cutoff, config)
     import hashlib
 
     source_ref = (
@@ -189,6 +193,22 @@ def cash_rows(evidence, income, config, payments):
         | {ch for ch, s in evidence["chains"].items() if s["status"] == "unavailable"}
     )
     partial = sorted(ch for ch, s in evidence["chains"].items() if s["status"] == "partial")
+    # Do not silently price yield-bearing cash-equivalent shares at one dollar.
+    # The approved Obex snapshots value these at convertToAssets; live capture
+    # currently proves absence only. A nonzero holding/flow needs that valuation.
+    for ch, source in evidence["chains"].items():
+        share_tokens = {a for a, t in config["tokens"][ch].items() if t.get("cash_vault")}
+        if any(
+            b["token"] in share_tokens
+            and any(int(b.get(k) or 0) != 0 for k in ("opening", "closing"))
+            for b in source.get("balances", [])
+        ) or any(
+            e["address"] in share_tokens and int(e["data"], 16) != 0
+            for e in source.get("events", [])
+        ):
+            raise ValueError(
+                "Nonzero cash-equivalent shares require underlying valuation before publication"
+            )
     opening = []
     closing = []
     for ch, source in evidence["chains"].items():

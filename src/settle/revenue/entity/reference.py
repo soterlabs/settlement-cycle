@@ -53,7 +53,7 @@ INCOME_IDS = {
     "L16": "expenses.total",
     "L17": "statement.net_income",
     "L7.O1": "investment.sparklend.usds",
-    "L7.V1": "investment.maple.syrupusdc",
+    "L7.V1": "investment.maple_syrup_usdc",
 }
 CASH_IDS = dict(
     zip(

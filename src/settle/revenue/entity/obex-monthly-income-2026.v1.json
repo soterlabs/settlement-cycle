@@ -1,0 +1,69 @@
+{
+  "schema_version": "published-settlement-summaries.v1",
+  "repository": "soterlabs/settlement-reports",
+  "commit": "ebe6775a092f940d62052a127327b6c322ed6863",
+  "prime": "obex",
+  "year": 2026,
+  "reports": [
+    {
+      "path": "reports/obex/2026-01/summary.md",
+      "text": "# OBEX \u2014 2026-01\n\nPeriod: 2026-01-01 \u2192 2026-01-31 (31 days)\n\n## Headline\n\n### Prime side\n\n#### Demand-Side revenue\n\n| Field | USDS |\n|---|---:|\n| agent rate | 73,520.27 |\n| distribution rewards | 0.00 |\n| **demand-side revenue** | **73,520.27** |\n\n#### Supply-Side revenue\n\n| Field | USDS |\n|---|---:|\n| **supply-side revenue** | **439,227.68** |\n\n### Sky side\n\n| Field | USDS |\n|---|---:|\n| prime cost of funds | 2,110,933.27 |\n| sky direct exposure | 0.00 |\n| **supply-side revenue** | **2,110,933.27** |\n\n## Per-venue\n\n| Venue | Label | value_som | value_eom | period_inflow | actual_rev | revenue | sd_revenue | sd_share | spread_reimb |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|\n| V1 | Maple syrupUSDC (Category B \u2014 ERC-4626 vault) | $471,768,772.81 | $604,322,210.79 | $130,003,277.03 | $2,550,160.95 | $2,550,160.95 | $0.00 | 0% | $0.00 |\n\n",
+      "sha256": "ca34e694f33d8373ffd748d033874ad41dd5a7038d133dcb2f4c02187911a89c",
+      "git_blob_sha": "992860704b68ea72c414d978578e9b5926c6d291"
+    },
+    {
+      "path": "reports/obex/2026-02/summary.md",
+      "text": "# OBEX \u2014 2026-02\n\nPeriod: 2026-02-01 \u2192 2026-02-28 (28 days)\n\n## Headline\n\n### Prime side\n\n#### Demand-Side revenue\n\n| Field | USDS |\n|---|---:|\n| agent rate | 67,754.17 |\n| distribution rewards | 0.00 |\n| **demand-side revenue** | **67,754.17** |\n\n#### Supply-Side revenue\n\n| Field | USDS |\n|---|---:|\n| **supply-side revenue** | **170,350.31** |\n\n### Sky side\n\n| Field | USDS |\n|---|---:|\n| prime cost of funds | 1,948,739.35 |\n| sky direct exposure | 0.00 |\n| **supply-side revenue** | **1,948,739.35** |\n\n## Per-venue\n\n| Venue | Label | value_som | value_eom | period_inflow | actual_rev | revenue | sd_revenue | sd_share | spread_reimb |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|\n| V1 | Maple syrupUSDC (Category B \u2014 ERC-4626 vault) | $604,322,210.79 | $606,441,300.46 | $0.00 | $2,119,089.66 | $2,119,089.66 | $0.00 | 0% | $0.00 |\n\n",
+      "sha256": "678d4afbbfd74cc3acc94f9125bb0eb78f13554314d6eb5e7af5d8a795d64ed0",
+      "git_blob_sha": "2f84ccd43b88f23aa8616ef1ccac72bccaca76dc"
+    },
+    {
+      "path": "reports/obex/2026-03/summary.md",
+      "text": "# OBEX \u2014 2026-03\n\nPeriod: 2026-03-01 \u2192 2026-03-31 (31 days)\n\n## Headline\n\n### Prime side\n\n#### Demand-Side revenue\n\n| Field | USDS |\n|---|---:|\n| agent rate | 72,061.47 |\n| distribution rewards | 0.00 |\n| **demand-side revenue** | **72,061.47** |\n\n#### Supply-Side revenue\n\n| Field | USDS |\n|---|---:|\n| **supply-side revenue** | **153,517.58** |\n\n### Sky side\n\n| Field | USDS |\n|---|---:|\n| prime cost of funds | 2,073,865.93 |\n| sky direct exposure | 0.00 |\n| **supply-side revenue** | **2,073,865.93** |\n\n## Per-venue\n\n| Venue | Label | value_som | value_eom | period_inflow | actual_rev | revenue | sd_revenue | sd_share | spread_reimb |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|\n| V1 | Maple syrupUSDC (Category B \u2014 ERC-4626 vault) | $606,441,300.46 | $608,668,683.96 | $0.00 | $2,227,383.50 | $2,227,383.50 | $0.00 | 0% | $0.00 |\n\n",
+      "sha256": "78398af1a23ca1f50b080a2d599798685c83458a6da2176c1e1ec6e5bb58c23c",
+      "git_blob_sha": "2ff3a8b565e0c98ff62487e852208320fcaece59"
+    },
+    {
+      "path": "reports/obex/2026-04/summary.md",
+      "text": "# OBEX \u2014 2026-04\n\nPeriod: 2026-04-01 \u2192 2026-04-30 (30 days)\n\n## Headline\n\n### Prime side\n\n#### Demand-Side revenue\n\n| Field | USDS |\n|---|---:|\n| agent rate | 68,358.25 |\n| distribution rewards | 0.00 |\n| **demand-side revenue** | **68,358.25** |\n\n#### Supply-Side revenue\n\n| Field | USDS |\n|---|---:|\n| **supply-side revenue** | **262,250.32** |\n\n### Sky side\n\n| Field | USDS |\n|---|---:|\n| prime cost of funds | 1,968,813.08 |\n| sky direct exposure | 0.00 |\n| **supply-side revenue** | **1,968,813.08** |\n\n## Per-venue\n\n| Venue | Label | value_som | value_eom | period_inflow | actual_rev | revenue | sd_revenue | sd_share | spread_reimb |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|\n| V1 | Maple syrupUSDC (Category B \u2014 ERC-4626 vault) | $608,668,683.96 | $610,899,747.35 | $0.00 | $2,231,063.39 | $2,231,063.39 | $0.00 | 0% | $0.00 |\n\n",
+      "sha256": "b73f177afcf5a94e29add1c0f88dcfa0b191d50d9cfa65588f41cf095272a3d4",
+      "git_blob_sha": "8ba4ef98975fd388dcabe2890515fcf851cae2a8"
+    },
+    {
+      "path": "reports/obex/2026-05/summary.md",
+      "text": "# OBEX \u2014 2026-05\n\nPeriod: 2026-05-01 \u2192 2026-05-31 (31 days)\n\n## Headline\n\n### Prime side\n\n#### Demand-Side revenue\n\n| Field | USDS |\n|---|---:|\n| agent rate | 69,563.01 |\n| distribution rewards | 0.00 |\n| **demand-side revenue** | **69,563.01** |\n\n#### Supply-Side revenue\n\n| Field | USDS |\n|---|---:|\n| **supply-side revenue** | **456,640.85** |\n\n### Sky side\n\n| Field | USDS |\n|---|---:|\n| prime cost of funds | 2,005,204.07 |\n| sky direct exposure | 0.00 |\n| **supply-side revenue** | **2,005,204.07** |\n\n## Per-venue\n\n| Venue | Label | value_som | value_eom | period_inflow | actual_rev | revenue | sd_revenue | sd_share | spread_reimb |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|\n| V1 | Maple syrupUSDC (Category B \u2014 ERC-4626 vault) | $610,899,747.35 | $613,361,592.27 | $0.00 | $2,461,844.92 | $2,461,844.92 | $0.00 | 0% | $0.00 |\n\n",
+      "sha256": "dc90eb35d3778d6642e5f5b73c5f184196237f3067274d3f1d7ecf408ce145a9",
+      "git_blob_sha": "12584f672c433d317cafa54bee6d12ab02643a5f"
+    },
+    {
+      "path": "reports/obex/2026-06/summary.md",
+      "text": "# OBEX \u2014 2026-06\n\nPeriod: 2026-06-01 \u2192 2026-06-30 (30 days)\n\n## Headline\n\n### Prime side\n\n#### Demand-Side revenue\n\n| Field | USDS |\n|---|---:|\n| agent rate | 67,174.42 |\n| distribution rewards | 0.00 |\n| **demand-side revenue** | **67,174.42** |\n\n#### Supply-Side revenue\n\n| Field | USDS |\n|---|---:|\n| **supply-side revenue** | **497,046.87** |\n\n### Sky side\n\n| Field | USDS |\n|---|---:|\n| prime cost of funds | 1,925,370.69 |\n| sky direct exposure | 0.00 |\n| **supply-side revenue** | **1,925,370.69** |\n\n## Per-venue\n\n| Venue | Label | value_som | value_eom | period_inflow | actual_rev | revenue | sd_revenue | sd_share | spread_reimb |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|\n| V1 | Maple syrupUSDC (Category B \u2014 ERC-4626 vault) | $613,361,592.27 | $615,784,009.83 | $0.00 | $2,422,417.56 | $2,422,417.56 | $0.00 | 0% | $0.00 |\n\n",
+      "sha256": "c8ee63ecbee20699258e0abc1aba28443cdd0b231b829be0fb3095148650c758",
+      "git_blob_sha": "7aa2b169a04d90378903152799f6f0eed976a3f7"
+    },
+    {
+      "path": "reports/obex/2026-07/summary.md",
+      "text": "# OBEX \u2014 2026-07\n\nPeriod: 2026-07-01 \u2192 2026-07-31 (31 days)\n\n## Headline\n\n### Prime side\n\n#### Demand-Side revenue\n\n| Field | USDS |\n|---|---:|\n| agent rate | 71,996.70 |\n| distribution rewards | 0.00 |\n| **demand-side revenue** | **71,996.70** |\n\n#### Supply-Side revenue\n\n| Field | USDS |\n|---|---:|\n| **supply-side revenue** | **764,734.69** |\n\n### Sky side\n\n| Field | USDS |\n|---|---:|\n| prime cost of funds | 1,761,245.42 |\n| sky direct exposure | 0.00 |\n| **supply-side revenue** | **1,761,245.42** |\n\n## Per-venue\n\n| Venue | Label | value_som | value_eom | period_inflow | actual_rev | revenue | sd_revenue | sd_share | spread_reimb |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|\n| V1 | Maple syrupUSDC (Category B \u2014 ERC-4626 vault) | $615,784,009.83 | $402,261,461.63 | -$216,048,528.31 | $2,525,980.11 | $2,525,980.11 | $0.00 | 0% | $0.00 |\n\n",
+      "sha256": "2211f7d9a20b1f3d5d6de48208b973f4a389b135450c4be36acdf28e16e97fb7",
+      "git_blob_sha": "f8ddc05601fe289003338681c7ce1be326cae1ca"
+    },
+    {
+      "path": "reports/obex/2026-08/summary.md",
+      "text": "# OBEX \u2014 2026-08\n\nPeriod: 2026-08-01 \u2192 2026-08-31 (31 days)\n\n## Headline\n\n### Prime side\n\n#### Demand-Side revenue\n\n| Field | USDS |\n|---|---:|\n| agent rate | 75,327.60 |\n| distribution rewards | 0.00 |\n| **demand-side revenue** | **75,327.60** |\n\n#### Supply-Side revenue\n\n| Field | USDS |\n|---|---:|\n| **supply-side revenue** | **383,012.46** |\n\n### Sky side\n\n| Field | USDS |\n|---|---:|\n| prime cost of funds | 1,248,716.85 |\n| sky direct exposure | 0.00 |\n| **supply-side revenue** | **1,248,716.85** |\n\n## Per-venue\n\n| Venue | Label | value_som | value_eom | period_inflow | actual_rev | revenue | sd_revenue | sd_share | spread_reimb |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|\n| V1 | Maple syrupUSDC (Category B \u2014 ERC-4626 vault) | $402,261,461.63 | $403,893,190.94 | $0.00 | $1,631,729.31 | $1,631,729.31 | $0.00 | 0% | $0.00 |\n\n",
+      "sha256": "35e7d02ac6208393d2857305aee001b36b6cc201d8b748c5fd260d1dd3c372cf",
+      "git_blob_sha": "be92fb7716cd8c5427dc27b462ca1e434432cb59"
+    },
+    {
+      "path": "reports/obex/2026-09/summary.md",
+      "text": "# OBEX \u2014 2026-09\n\nPeriod: 2026-09-01 \u2192 2026-09-30 (30 days)\n\n## Headline\n\n### Prime side\n\n#### Demand-Side revenue\n\n| Field | USDS |\n|---|---:|\n| agent rate | 76,635.17 |\n| distribution rewards | 0.00 |\n| **demand-side revenue** | **76,635.17** |\n\n#### Supply-Side revenue\n\n| Field | USDS |\n|---|---:|\n| **supply-side revenue** | **404,044.76** |\n\n### Sky side\n\n| Field | USDS |\n|---|---:|\n| prime cost of funds | 1,239,312.89 |\n| sky direct exposure | 0.00 |\n| **supply-side revenue** | **1,239,312.89** |\n\n## Per-venue\n\n| Venue | Label | value_som | value_eom | tw_avg_value | period_inflow | actual_rev | revenue | sd_revenue | sd_share | spread_reimb |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n| V1 | Maple syrupUSDC (Category B \u2014 ERC-4626 vault) | $403,893,190.94 | $405,536,548.59 | $403,893,190.94 | $0.00 | $1,643,357.65 | $1,643,357.65 | $0.00 | 0% | $0.00 |\n",
+      "sha256": "9721a3874bc87a9dd37bcfa8cdb58794840f134ce1c22e71bbcf70bf42cbd19a",
+      "git_blob_sha": "8b5420402ad102d3531639cb6feb16ae43ff5151"
+    },
+    {
+      "path": "reports/obex/2026-10/summary.md",
+      "text": "# OBEX \u2014 2026-10\n\nPeriod: 2026-10-01 \u2192 2026-10-31 (31 days)\n\n## Headline\n\n### Prime side\n\n#### Demand-Side revenue\n\n| Field | USDS |\n|---|---:|\n| agent rate | 84,247.44 |\n| distribution rewards | 0.00 |\n| **demand-side revenue** | **84,247.44** |\n\n#### Supply-Side revenue\n\n| Field | USDS |\n|---|---:|\n| **supply-side revenue** | **395,168.02** |\n\n### Sky side\n\n| Field | USDS |\n|---|---:|\n| prime cost of funds | 1,341,558.34 |\n| sky direct exposure | 0.00 |\n| **supply-side revenue** | **1,341,558.34** |\n\n## Per-venue\n\n| Venue | Label | value_som | value_eom | tw_avg_value | period_inflow | actual_rev | revenue | sd_revenue | sd_share | spread_reimb |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n| V1 | Maple syrupUSDC (Category B \u2014 ERC-4626 vault) | $405,536,548.59 | $407,273,274.95 | $406,437,126.89 | $0.00 | $1,736,726.36 | $1,736,726.36 | $0.00 | 0% | $0.00 |\n\n## MSC settlement instructions \u2014 October 2026\n\nThese payment instructions include the approved adjustments once; the operating revenue above remains October-earned revenue.\n\n| Component | USDS |\n|---|---:|\n| Ordinary Sky revenue | 1,341,558.34 |\n| Ordinary demand-side revenue | 84,247.44 |\n| Ordinary supply-side share | 395,168.02 |\n| Sky adjustment (historical plus approved ordinary) | 0.00 |\n| Supply adjustment (historical plus approved ordinary) | -273,508.90 |\n| Demand adjustment | 0.00 |\n| Send-only credit | 0.00 |\n| Mint USDS (whole tokens) | 1,463,217.00 |\n| Send USDS (whole tokens) | 205,907.00 |\n\nIndependent daily asset checks: **skipped**. ALM transfer review retained. No payment executed.\n",
+      "sha256": "324a3a6fe446e0190924227eb906a248c835923976ff302b2bc615ef84b2d706",
+      "git_blob_sha": "d178da290eb8c0c391230e74b0c8dac540af8b9d"
+    }
+  ]
+}
