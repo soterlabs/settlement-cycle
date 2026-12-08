@@ -408,3 +408,20 @@ def test_legacy_accumulation_is_exposed_in_kicks_and_history():
     assert total['sky_for_accumulation'] == float(k['sky_for_accumulation'])
     assert total['usds_buyback_unattributed'] == total['usds_for_accumulation']
     assert total['sky_for_rewards'] == total['sky_for_burn'] == 0
+
+
+def test_filtered_kicks_and_history_use_the_same_closed_historical_rule():
+    from dataclasses import replace
+    from settle.compute.tmf_history import LEGACY_REWARDS_START, EXTRA_BURN_START
+    matched = replace(_kick(0, '55000'), ts=LEGACY_REWARDS_START, burn=D(1), lot=D(6000), pay=D(0))
+    exceptional = replace(_kick(1, '100000'), ts=EXTRA_BURN_START+1, burn=D('0.9081'), lot=D('5448.6'), pay=D('551.4'))
+    reader = _MemReader([matched, exceptional], [], [], [{'run_id': 1}])
+    with TestClient(create_app(reader=reader)) as client:
+        history = client.get('/v1/tmf/history').json()
+        filtered = client.get('/v1/tmf/kicks?from=2025-10-01&to=2025-10-31&limit=1').json()['kicks'][0]
+        latest = client.get('/v1/tmf/kicks?limit=1').json()['kicks'][0]
+    october = next(r for r in history['periods']['monthly'] if r['period']=='2025-10')
+    assert D(filtered['usds_for_sky_rewards']) == D(october['usds_for_sky_rewards']) == D(6000)
+    assert D(filtered['usds_for_accumulation']) == 0
+    assert D(latest['usds_for_burn']) == D(str(history['latest_kick']['usds_for_burn'])) == D('4897.2')
+    assert history['totals']['usds_total'] == 12000
