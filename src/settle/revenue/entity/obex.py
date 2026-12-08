@@ -12,6 +12,21 @@ def rows(base, cutoff, config):
     month = str(cutoff)[:7]
     result = demand_rows(base, cutoff, config)[:2]
     subtotal(result, "statement.demand", "Demand-side revenue", [(r["id"], 1) for r in result])
+    # These are absent by this explicitly approved allocation-system scope,
+    # not unobserved operating-company revenue or principal gains.
+    for key, label in [
+        ("revenue.curator_fees", "Curator fees"),
+        ("revenue.other_rewards", "Other incentives and rewards received"),
+        ("statement.gains", "Net gains on non-stable assets"),
+        ("funding.savings", "Savings vaults liability"),
+    ]:
+        result.append(
+            row(
+                key,
+                label,
+                known("0", refs=["configuration:Obex D-267 allocation-system-only scope"]),
+            )
+        )
     subtotal(
         result, "statement.noninterest_income", "Noninterest revenue", [("statement.demand", 1)]
     )
