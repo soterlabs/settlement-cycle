@@ -350,7 +350,7 @@ def test_document_publishes_the_split_the_boundary_and_the_kinds(tmp_path: Path)
     ds = HistoryDataset(tmf_effective_from=CAST, from_block=1, to_block=2, to_ts=T_2026_08,
                         kicks=[], burns=burns)
     doc = build_history_dataset(ds)
-    assert doc["schema_version"] == "1.4.0"
+    assert doc["schema_version"] == "1.5.0"
     assert doc["source"]["tmf_effective_from"] == "2026-08-17T14:02:23Z"
     assert doc["totals"]["sky_burn_engine"] == 2860943.76
     assert doc["totals"]["sky_burn_supply_correction"] == 426292860.23
@@ -409,12 +409,11 @@ def test_purchase_attribution_uses_historical_kick_share_and_preserves_legacy():
         assert a['usds_buyback_unattributed'] == k.lot
         assert a['sky_unattributed'] == k.bought
         assert a['sky_for_burn'] == 0
-    # A changed reward split is derived per kick, not forced to 45/55.
+    # Unknown policy changes must not be interpreted as a known burn purpose.
     a = kick_attribution(_kick(1, CAST + 1, '0.7', '70000'), CAST)
-    assert a['usds_for_burn'] == D(600)
-    assert a['usds_for_sky_rewards'] == D(3600)
-    assert a['sky_for_burn'] == D(10000)
-    assert a['sky_for_rewards'] == D(60000)
+    assert a['usds_buyback_unattributed'] == D(4200)
+    assert a['sky_unattributed'] == D(70000)
+    assert a['usds_for_burn'] == a['usds_for_sky_rewards'] == 0
     with pytest.raises(ValueError):
         kick_attribution(_kick(0, CAST, '0.55', '1'), 0)
 
@@ -440,3 +439,45 @@ def test_accumulation_is_a_subset_of_legacy_totals_not_an_extra_spend():
         assert sum([row['usds_for_sky_rewards'], row['usds_for_burn'], row['usds_for_accumulation'], unknown, row['usds_to_stakers']]) == row['usds_total']
         assert row['sky_for_accumulation'] == 120000
         assert row['sky_burn_engine'] == 0
+
+
+def test_legacy_matching_uses_actual_next_month_farm_transfers():
+    import importlib.util
+    from settle.compute.tmf_history import LEGACY_REWARDS_START, LEGACY_REWARDS_END, kick_attribution
+    path = Path(__file__).resolve().parents[2] / 'scripts/verify_tmf_legacy_rewards.py'
+    spec = importlib.util.spec_from_file_location('legacy', path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    rewards = mod.reward_months(json.loads(mod.EVIDENCE.read_text()))
+    buys = {}
+    with (mod.ROOT / 'settlements/tmf/data/sbe_kicks.csv').open() as f:
+        for r in csv.DictReader(f):
+            if r['ts'] < '2026-08-17T14:02:23Z':
+                month = r['ts'][:7]
+                buys[month] = buys.get(month, D(0)) + D(r['sky_bought'])
+    for month, bought in buys.items():
+        y, m = map(int, month.split('-'))
+        paid = rewards[f'{y + (m == 12):04d}-{m % 12 + 1:02d}']
+        assert min(bought, paid) == (bought if '2025-10' <= month <= '2026-07' else 0)
+    for ts, matched in [(LEGACY_REWARDS_START-1, False), (LEGACY_REWARDS_START, True),
+                        (LEGACY_REWARDS_END-1, True), (LEGACY_REWARDS_END, False)]:
+        k = _kick(0, ts, '1', '123456')
+        a = kick_attribution(k, CAST)
+        assert a['sky_for_rewards'] == (k.bought if matched else 0)
+        assert a['sky_for_rewards'] + a['sky_unattributed'] == k.bought
+
+
+def test_november_exception_preserves_staking_budget_and_attributes_extra_to_burn():
+    from settle.compute.tmf_history import EXTRA_BURN_START, EXTRA_BURN_END, kick_attribution
+    k = _kick(0, EXTRA_BURN_START + 1, '0.9081', '100000')
+    a = kick_attribution(k, CAST)
+    assert a['usds_for_sky_rewards'] == D('551.4')
+    assert a['usds_for_burn'] == D('4897.2')
+    assert a['sky_for_rewards'] + a['sky_for_burn'] == k.bought
+    assert a['usds_for_sky_rewards'] + a['usds_for_burn'] + k.pay == k.tot
+    for ts in [EXTRA_BURN_START - 1, EXTRA_BURN_END]:
+        assert kick_attribution(_kick(0, ts, '0.9081', '100000'), CAST)['sky_unattributed'] == D('100000')
+    # The reset to normal can occur within the same timestamp as the last old kick.
+    normal = kick_attribution(_kick(0, EXTRA_BURN_END, '0.55', '100000'), CAST)
+    assert normal['usds_for_sky_rewards'] == D(2700)
+    assert normal['usds_for_burn'] == D(600)
