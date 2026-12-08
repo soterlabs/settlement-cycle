@@ -272,6 +272,9 @@ def replay(wallet_inputs=None):
     # PR309: Osero Base ALM and venue O4 both start 2026-11-27, after October;
     # this replay re-derives October and checks its instructions are unchanged.
     reporting_sources['config/osero.yaml'] = '15040d8d14cf0f44b9bd5a9b88c38c9ed91f882328fb4c9a1bad6a4fa9a8a346'
+    # Spark S62 adds V4 position 530412, minted 2026-11-28 (after October);
+    # this replay re-derives October and checks its instructions are unchanged.
+    reporting_sources['config/spark.yaml'] = 'de63932ba08bd26dde4bec52ba0937751b55336bfd789ff43ca98d0f54ebb999'
     # Skybase reporting GAR continues outside MSC; settlement rules stay unchanged.
     reporting_sources.update({
         'src/settle/revenue/entity/README.md': '57d7a99b127ab60afe65c7a962fab796016770b1873a13c2d03c87a03ac71979',

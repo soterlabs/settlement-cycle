@@ -902,7 +902,9 @@ venues:
       fee: 5                # 0.0005% (hundredths of a bip)
       tick_spacing: 1
       hooks: '0x0000000000000000000000000000000000000000'
-    univ4_token_ids: [161345, 161346, 161347, 161348, 293902, 293903, 293904, 293905, 293906, 485852, 489097]
+    # 530412: minted to the ALM 2026-11-28 (tx 0x8245ebe4…5608f, block 26486659);
+    # 16,698,993.36 USDS (all-USDS, ticks 276309-276314) at the Nov EOM pin 26531541.
+    univ4_token_ids: [161345, 161346, 161347, 161348, 293902, 293903, 293904, 293905, 293906, 485852, 489097, 530412]
     curve_idle_usds:
       coin: '0xdc035d45d973e3ec169d2276ddab16f1e407384f'      # USDS — idle, par $1
       sde_coin: '0xdac17f958d2ee523a2206206994597c13d831ec7'  # USDT — SDE asset value, par $1
@@ -943,7 +945,7 @@ venues:
   # extract.uniswap_v3.discover_pool_token_ids) cannot apply. The list is
   # provably complete for this pool: every v4 NFT ever transferred to the Spark
   # ALM in 2026 is accounted for — 161205/161283-285/324004-005 (S61),
-  # 161345-348/293902-906 (S62), and these two. New positions are detectable
+  # 161345-348/293902-906/485852/489097/530412 (S62), and these two. New positions are detectable
   # only by scanning ERC-721 Transfers from the PositionManager to the ALM;
   # an ERC-20-only audit will never see them (which is how these were missed).
   - id: S66
