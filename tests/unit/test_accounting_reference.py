@@ -1,0 +1,117 @@
+"""Approved source windows, three-statement ties and honest evidence boundaries."""
+
+from copy import deepcopy
+from datetime import date
+from decimal import Decimal
+
+import pytest
+
+from settle.revenue.cash_flow.model import amount
+from settle.revenue.entity.config import expenses, load
+from settle.revenue.entity.reference import document, eligible, expense_input, frame
+from settle.revenue.reporting_expenses import snapshot
+
+
+def metric(doc, kind, key):
+    return next(r["metric"] for r in doc[kind] if r["id"] == key)
+
+
+def test_skybase_reference_changes_actual_items_not_just_top_level_totals():
+    c = load("skybase")
+    doc = document(c, date(2026, 9, 30))
+    assert amount(metric(doc, "income", "expenses.marketing")) == 0
+    assert amount(metric(doc, "income", "expenses.stablecoin")) == 250000
+    assert amount(metric(doc, "income", "statement.gains")) == Decimal("2405.32")
+    assert amount(metric(doc, "cash", "measured-cash")) == Decimal("16041842.52")
+    assert amount(metric(doc, "balance", "equity.capital")) == 15000000
+    assert amount(metric(doc, "cash", "reconciliation-gap")) == Decimal("9.32")
+    assert amount(metric(doc, "balance", "balance-gap")) == Decimal("106.58")
+    assert metric(doc, "income", "expenses.compensation")["quality"] == "estimate"
+    assert doc["coverage"]["chain_coverage_rechecked"] is False
+    assert doc["cash_evidence"]["source_kind"] == "approved_accounting_reference"
+
+
+def test_current_earned_gar_override_ties_all_three_statements_without_changing_cash_gap():
+    c = load("skybase")
+    changed = document(c, date(2026, 9, 30))
+    c["accounting_reference"].pop("gar_recognition")
+    reference = document(c, date(2026, 9, 30))
+    delta = Decimal("146359.47") - Decimal("157453")
+    assert (
+        amount(metric(changed, "income", "statement.net_income"))
+        - amount(metric(reference, "income", "statement.net_income"))
+        == delta
+    )
+    assert (
+        amount(metric(changed, "cash", "earned-not-received"))
+        - amount(metric(reference, "cash", "earned-not-received"))
+        == -delta
+    )
+    for kind, key in [
+        ("cash", "net-cash-change"),
+        ("cash", "reconciliation-gap"),
+        ("balance", "balance-gap"),
+    ]:
+        assert amount(metric(changed, kind, key)) == amount(metric(reference, kind, key))
+    earned_less_receipts = Decimal("157452.96") + delta
+    assert (
+        amount(metric(changed, "balance", "assets.receivables"))
+        - amount(metric(reference, "balance", "assets.receivables"))
+        == earned_less_receipts
+    )
+    assert (
+        amount(metric(changed, "balance", "equity.retained"))
+        - amount(metric(reference, "balance", "equity.retained"))
+        == earned_less_receipts
+    )
+
+
+def test_reference_does_not_replace_mtd_or_extrapolate_october_and_supports_offline_2025():
+    c = load("skybase")
+    assert eligible(c, date(2026, 9, 30))
+    assert not eligible(c, date(2026, 9, 15))
+    assert not eligible(c, date(2026, 10, 31))
+    rows = frame(c, date(2025, 12, 31), "balance")
+    assert next(r["metric"]["value"] for r in rows if r["id"] == "equity.retained") is not None
+    with pytest.raises(ValueError, match="year"):
+        document(c, date(2025, 12, 31))
+
+
+def test_shared_expense_endpoint_matches_statements_and_preserves_old_selected_snapshot():
+    c = load("skybase")
+    old = expenses("skybase")
+    new = expense_input(c, old)
+    lookup = {r["id"]: r for r in new["lines"]}
+    assert lookup["expenses.total"]["values"]["2026-09"] == "393717.00"
+    assert lookup["expenses.marketing"]["values"]["2026-09"] == "0.00"
+    assert lookup["expenses.compensation.engineering"]["values"]["2026-09"] is None
+    assert (
+        lookup["expenses.total"]["values"]["2026-10"]
+        == next(r for r in old["lines"] if r["id"] == "expenses.total")["values"]["2026-10"]
+    )
+    import hashlib
+    import json
+
+    old_ref = hashlib.sha256(
+        json.dumps(old, separators=(",", ":"), ensure_ascii=False).encode()
+    ).hexdigest()
+    assert snapshot("skybase", 2026, old_ref)["snapshot"] == old
+    assert snapshot("skybase", 2026)["snapshot"] == new
+
+
+def test_artifact_tampering_is_rejected_before_publication():
+    c = deepcopy(load("skybase"))
+    c["accounting_reference"]["sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="hash"):
+        document(c, date(2026, 9, 30))
+
+
+def test_reference_job_does_not_claim_to_collect_new_chain_events(monkeypatch):
+    from settle.revenue.entity import job
+
+    monkeypatch.setattr(
+        job.collector, "collect", lambda *a, **k: pytest.fail("Unexpected chain scan")
+    )
+    revision, doc = job.refresh(None, "skybase", date(2026, 9, 30), "test", "/unused", dry_run=True)
+    assert revision is None and doc["events"] == []
+    assert doc["accounting_reference"]["commit"] == "6f937d8fb343de3b0f2a91d00c6f7c8af0d4ebb7"

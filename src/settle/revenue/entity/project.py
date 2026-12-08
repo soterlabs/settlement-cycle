@@ -205,9 +205,17 @@ def annual(prime, year, as_of, rows, kind, selection=None):
                 evidence_hash=item["document"].get("capture_hash")
                 or digest(item["document"]["cash_evidence"]),
             )
+            if item["document"].get("accounting_reference"):
+                manifest[item["revision_id"]]["accounting_reference"] = item["document"]["accounting_reference"]
     definitions = {}
     for item in chosen:
         if item:
+            for row in item["document"][kind]:
+                definitions[row["id"]] = {k: v for k, v in row.items() if k != "metric"}
+    # One layout for the whole table, even when later event publications still
+    # use older captions/depths. Values continue to come from their own month.
+    for item in chosen:
+        if item and item["document"].get("accounting_reference"):
             for row in item["document"][kind]:
                 definitions[row["id"]] = {k: v for k, v in row.items() if k != "metric"}
     # Even cold/empty stores have no invented numeric rows. The caller can
@@ -240,7 +248,10 @@ def annual(prime, year, as_of, rows, kind, selection=None):
                 else None
             )
             cell = (
-                deepcopy(row["metric"]) if row else known(reason="Entity month/row not published")
+                deepcopy(row["metric"]) if row else
+                inactive("Not part of this approved reference statement")
+                if item and item["document"].get("accounting_reference")
+                else known(reason="Entity month/row not published")
             )
             if p["state"] == "future":
                 cell = {**known(reason="future_period"), "status": "future"}
@@ -319,6 +330,10 @@ def annual(prime, year, as_of, rows, kind, selection=None):
         source_note="Cash uses actual transfer dates. Revenue and expenses retain their disclosed accrual/receipt/estimate basis.",
     )
     if kind == "income":
+        layouts = [item["document"]["statement_rows"] for item in chosen
+                   if item and item["document"].get("statement_rows")]
+        if layouts:
+            result["statement_rows"] = layouts[-1]
         if expense_source_present:
             result["totals_through"] = totals_through
         for p in periods:

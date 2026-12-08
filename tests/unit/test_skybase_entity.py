@@ -40,8 +40,8 @@ def test_skybase_closed_income_uses_published_demand_only_and_disjoint_expense_l
     )
     assert abs(Decimal(cost["value"]) - Decimal("195892")) < Decimal(".01")
     january, _ = income_rows(base(), date(2026, 1, 31), c, expenses("skybase"))
-    assert find(january, "demand.gar")["value"] == "92187.14"
-    assert abs(Decimal(find(january, "expenses.total")["value"]) - Decimal("240132")) < Decimal(
+    assert find(january, "demand.gar")["value"] == "94201.65"
+    assert abs(Decimal(find(january, "expenses.total")["value"]) - Decimal("185513")) < Decimal(
         ".01"
     )
 

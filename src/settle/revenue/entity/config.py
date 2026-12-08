@@ -22,6 +22,10 @@ def load(prime):
     )
     raw["venue_configuration_hash"] = digest(venue_config)
     raw["venues"] = venue_config.get("venues", [])
+    if raw.get("accounting_reference"):
+        from .reference import load as reference_source
+
+        reference_source(raw)
     if raw.get("business_model") == "demand_only":
         if raw["venues"] or venue_config.get("ilk_bytes32") or venue_config.get("extra_ilks"):
             raise ValueError("Demand-only reporting cannot suppress allocator venues/debt")

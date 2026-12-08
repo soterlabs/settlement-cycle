@@ -95,6 +95,12 @@ def debt(config, evidence):
 
 def refresh(conn, prime, cutoff, code, cache_dir, progress=None, evidence=None, dry_run=False):
     config = load(prime)
+    from .reference import document as reference_document, eligible as reference_eligible
+
+    if reference_eligible(config, cutoff):
+        document = reference_document(config, cutoff)
+        revision = None if dry_run else store.publish(conn, document, code)
+        return revision, document
     capture = capture_config(config)
     if evidence is None:
         evidence = collector.collect(cutoff, config=capture, cache_dir=cache_dir, progress=progress)

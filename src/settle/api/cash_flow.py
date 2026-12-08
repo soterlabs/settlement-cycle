@@ -109,6 +109,8 @@ def register(app, get_reader, document_response):
         scope(prime, int(month[:4]))
         try:
             result = r.entity_evidence(prime,month,revision,balances=True) if prime in ENTITY_PRIMES else r.cash_flow_balances(prime, month, revision)
+        except HTTPException:
+            raise
         except LookupError as exc:
             raise HTTPException(404, str(exc)) from None
         except Exception:
@@ -137,6 +139,8 @@ def register(app, get_reader, document_response):
             raise HTTPException(404, "Unknown cash-flow line")
         try:
             result = r.entity_evidence(prime,month,revision,line,offset,limit) if prime in ENTITY_PRIMES else r.cash_flow_events(prime, month, revision, line, offset, limit)
+        except HTTPException:
+            raise
         except LookupError as exc:
             raise HTTPException(404, str(exc)) from None
         except Exception:

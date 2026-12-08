@@ -25,11 +25,11 @@ from tests.unit.test_skybase_entity import base
 def test_gar_earned_months_full_year_and_ytd_do_not_follow_receipt_dates():
     c = load("skybase")
     expected = [
-        "92187.14",
-        "331414.43",
-        "218409.05",
-        "124885.03",
-        "140660.93",
+        "94201.65",
+        "323413.20",
+        "189691.75",
+        "110770.74",
+        "139989.00",
         "148750.75",
         "105174.26",
         "157452.96",
@@ -44,7 +44,7 @@ def test_gar_earned_months_full_year_and_ytd_do_not_follow_receipt_dates():
         rows, _ = income_rows(base(), cutoff, c, expenses("skybase"))
         assert find(rows, "demand.gar")["value"] == value
         total += Decimal(value)
-    assert total == Decimal("1651298.14")
+    assert total == Decimal("1601807.90")
     for cutoff in (date(2026, 11, 30), date(2026, 12, 7)):
         rows, _ = income_rows(base(), cutoff, c, expenses("skybase"))
         cell = find(rows, "demand.gar")

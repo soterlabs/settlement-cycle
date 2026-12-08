@@ -38,6 +38,11 @@ class EntityReaderMixin:
         doc = item["document"]
         if digest(doc) != item["document_hash"]:
             raise ValueError("Stored entity evidence changed")
+        if doc.get("accounting_reference"):
+            raise HTTPException(409, detail={
+                "message": "Approved reference-backed revision; raw chain evidence is not published by this revision",
+                "source": doc["accounting_reference"],
+            })
         if balances:
             return dict(
                 schema_version="cash-flow-balances.v1",
