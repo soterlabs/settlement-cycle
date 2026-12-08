@@ -272,6 +272,16 @@ def replay(wallet_inputs=None):
     # PR309: Osero Base ALM and venue O4 both start 2026-11-27, after October;
     # this replay re-derives October and checks its instructions are unchanged.
     reporting_sources['config/osero.yaml'] = '15040d8d14cf0f44b9bd5a9b88c38c9ed91f882328fb4c9a1bad6a4fa9a8a346'
+    # Skybase reporting GAR continues outside MSC; settlement rules stay unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/entity/README.md': '57d7a99b127ab60afe65c7a962fab796016770b1873a13c2d03c87a03ac71979',
+        'src/settle/revenue/entity/build.py': '08528a39ae6dd1da1ad459b57de6ba76c1452aebc7d732b0c45d8b71f0bed94d',
+        'src/settle/revenue/entity/config.py': 'dd74bf3939269f225c8c0cd1bbc7d9520f1fff16c2164cf97d8be0c6f5443dca',
+        'src/settle/revenue/entity/demand.py': 'dc05e596baebb021ac1c6ae9b0aef5a048fdaf7988d11e64cf978b78a79107d4',
+        'src/settle/revenue/entity/gar.py': 'd56b3a489273603c29c83d05df8f594793120e39cb1a5b397504183c4cf44b72',
+        'src/settle/revenue/entity/skybase-payments.json': 'b1b2c480050b3ec2acfc4139d104cae92cb4da010451aa08e2c5d1f9679f0975',
+        'src/settle/revenue/entity/skybase.json': '1f925008e5e03e69ed1ac3aeb5818b7c4902c708333b05f49ee59a7a66ec2b75',
+    })
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)

@@ -169,6 +169,8 @@ def income_rows(base, cutoff, config, expense, income_sources=None):
 
 
 def cash_rows(evidence, income, config, payments):
+    from .gar import receipt_period
+
     capture = capture_config(config)
     validate_evidence(evidence, capture)
     events = []
@@ -223,6 +225,7 @@ def cash_rows(evidence, income, config, payments):
             recipient = "0x" + event["topic2"][-40:]
             token = config["tokens"][ch][event["address"]]
             payment = None
+            gar_month = receipt_period(event, config)
             inside_from = sender in wallets
             inside_to = recipient in wallets
             if inside_from == inside_to:
@@ -242,6 +245,8 @@ def cash_rows(evidence, income, config, payments):
                 if value == 0:
                     # Retain raw spam evidence, without inventing a missing cash flow.
                     line = "internal-routing"
+                elif inside_to and gar_month:
+                    line = "sky-demand-receipts"
                 elif (
                     payment
                     and recipient == payment["Receiving wallet"].lower()
@@ -322,6 +327,9 @@ def cash_rows(evidence, income, config, payments):
                     else None,
                 )
             )
+            if gar_month and line == "sky-demand-receipts":
+                events[-1]["earned_period"] = gar_month
+                events[-1]["reason"] = "Core Council GAR receipt; income belongs to " + gar_month
     # Cost-basis reconstruction follows share transfers since inception and
     # independently reconciles closing share balances. No spot-price guess.
     used_splits = set()
@@ -833,4 +841,6 @@ def build(
         result["business_model"] = config["business_model"]
     if config.get("monthly_income_revision"):
         result["sources"]["monthly_income_revision"] = config["monthly_income_revision"]
+    if config.get("direct_gar"):
+        result["sources"]["gar_sources"] = config["gar_sources"]
     return validate_month(result)

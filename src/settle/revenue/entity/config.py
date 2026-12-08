@@ -31,6 +31,12 @@ def load(prime):
         parsed = monthly_source(source, prime)
         raw["monthly_income"] = {r["month"]: r for r in parsed}
         raw["monthly_income_revision"] = digest(source)
+    if raw.get("direct_gar"):
+        from .gar import sources
+
+        if prime != "skybase" or raw["direct_gar"]["from"] != raw["gar_rules"].get("until"):
+            raise ValueError("Direct GAR must begin where Skybase MSC GAR ends")
+        raw["gar_sources"] = sources(raw)
     if raw.get("services_income_snapshot"):
         from .osero import services_source
 

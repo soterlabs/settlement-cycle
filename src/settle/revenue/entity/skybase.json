@@ -18,6 +18,14 @@
   "business_model": "demand_only",
   "expense_snapshot": "skybase-expenses-2026.v1.json",
   "monthly_income_snapshot": "skybase-monthly-income-2026.v1.json",
+  "direct_gar": {
+    "from": "2026-08",
+    "share": "0.01",
+    "chain": "ethereum",
+    "payer": "0x210cfcf53d1f9648c1c4dcaee677f0cb06914364",
+    "recipient": "0x08978e3700859e476201c1d7438b3427e3c81140",
+    "token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+  },
   "wallets": {
     "ethereum": {
       "0x08978e3700859e476201c1d7438b3427e3c81140": {

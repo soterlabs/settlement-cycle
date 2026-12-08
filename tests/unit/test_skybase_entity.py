@@ -29,13 +29,13 @@ def base():
 def test_skybase_closed_income_uses_published_demand_only_and_disjoint_expense_leaves():
     c = load("skybase")
     rows, _ = income_rows(base(), date(2026, 10, 31), c, expenses("skybase"))
-    assert find(rows, "statement.net_revenue")["value"] == "145438.86"
+    assert find(rows, "statement.net_revenue")["value"] == "331442.98"
     assert find(rows, "demand.distribution_rewards")["value"] == "102991.76"
-    assert find(rows, "demand.gar")["applicability"] == "not_applicable"
+    assert find(rows, "demand.gar")["value"] == "186004.12"
     assert not any(r["id"].startswith(("investment.", "funding.")) for r in rows)
     cost = find(rows, "expenses.total")
     assert cost["quality"] == "estimate"
-    assert Decimal(find(rows, "statement.net_income")["value"]) == Decimal("145438.86") - Decimal(
+    assert Decimal(find(rows, "statement.net_income")["value"]) == Decimal("331442.98") - Decimal(
         cost["value"]
     )
     assert abs(Decimal(cost["value"]) - Decimal("195892")) < Decimal(".01")
