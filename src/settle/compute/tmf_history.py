@@ -43,7 +43,7 @@ __all__ = [
     "write_history_dataset",
 ]
 
-SCHEMA_VERSION = "1.4.0"   # 1.4: accumulation subset; schema-1.3 totals unchanged
+SCHEMA_VERSION = "1.5.0"   # Historical rewards matching and dated exceptional burn attribution
                            # 1.2: burns carry `kind`; engine vs supply correction
                            # 1.1: parameter_changes rows carry `address`; values are `_dec`-formatted
 ZERO = Decimal(0)
@@ -113,10 +113,16 @@ def period_key(ts: int, granularity: str) -> str:
     raise ValueError(f"unknown granularity {granularity!r}")
 
 
-# Historical rule from activation of the TMF rewards/burn split: 10% of engine USDS is for burning.
-# Splitter.burn records each kick's combined buying share, not the burn-only share.
-# If governance changes the 10% policy, add a dated rule here; do not rewrite history.
-TMF_BURN_SHARE = Decimal("0.10")
+# Closed historical attribution, independently checked against actual distributor
+# -> SKY farm Transfers with legacy vest ids 8..15. See verify_tmf_legacy_rewards.py.
+# Each next month's eligible transfers exceed the previous month's purchases
+# for Oct 2025-Jul 2026: min(bought, paid) therefore matches 100% in those months.
+# This is a reporting convention, not token-level tracing through the treasury.
+LEGACY_REWARDS_START = 1759276800  # 2025-10-01 UTC
+LEGACY_REWARDS_END = 1785542400    # 2026-08-01 UTC, exclusive
+# Executed parameter changes: forum.skyeco.com/t/28439 (not proposal dates).
+EXTRA_BURN_START = 1795118615      # 2026-11-19 20:03:35 UTC
+EXTRA_BURN_END = 1795771835        # 2026-11-27 09:30:35 UTC, exclusive
 ATTRIBUTION_FIELDS = (
     "usds_for_sky_rewards", "usds_for_burn", "usds_buyback_unattributed",
     "sky_for_rewards", "sky_for_burn", "sky_unattributed",
@@ -124,30 +130,36 @@ ATTRIBUTION_FIELDS = (
 )
 
 
-def _split_purchase(amount: Decimal, buy_share: Decimal) -> tuple[Decimal, Decimal]:
-    # Same attribution as monthly TMF: burn share / that kick's buying share.
-    # Multiply first to avoid intermediate rounding; preserve sealed monthly code.
-    to_burn = amount * TMF_BURN_SHARE / buy_share
-    return amount - to_burn, to_burn
-
-
 def kick_attribution(kick: SbeKick, tmf_effective_from: int) -> dict[str, Decimal]:
-    """Intended use of purchases, never evidence of a reward payout or burn."""
+    """Purchase purposes; actual distributions and burns are separate flows.
+
+    Accumulation fields remain compatibility aliases for unallocated purchases,
+    and remain subsets of the old unattributed fields (never add them twice).
+    """
     if tmf_effective_from <= 0:
         raise ValueError("TMF attribution requires a positive effective timestamp")
     result = dict.fromkeys(ATTRIBUTION_FIELDS, ZERO)
     legacy = kick.ts < tmf_effective_from or (kick.ts == tmf_effective_from and kick.burn >= 1)
-    if legacy or not TMF_BURN_SHARE <= kick.burn <= 1:
-        # Preserve the schema-1.3 totals; accumulation is a named subset, not extra spending.
-        if legacy:
-            result.update(usds_for_accumulation=kick.lot, sky_for_accumulation=kick.bought)
-        # Unsupported later regimes remain unknown, not historical accumulation.
+    if legacy:
+        if LEGACY_REWARDS_START <= kick.ts < LEGACY_REWARDS_END:
+            result.update(usds_for_sky_rewards=kick.lot, sky_for_rewards=kick.bought)
+        else:
+            result.update(usds_for_accumulation=kick.lot, sky_for_accumulation=kick.bought,
+                          usds_buyback_unattributed=kick.lot, sky_unattributed=kick.bought)
+        return result
+    standard = kick.burn == Decimal("0.55")
+    exceptional = EXTRA_BURN_START <= kick.ts < EXTRA_BURN_END and kick.burn == Decimal("0.9081")
+    if not (standard or exceptional) or kick.lot <= 0 or kick.pay < 0 or kick.pay > kick.lot:
         result.update(usds_buyback_unattributed=kick.lot, sky_unattributed=kick.bought)
         return result
     with localcontext() as ctx:
         ctx.prec = 60
-        result["usds_for_sky_rewards"], result["usds_for_burn"] = _split_purchase(kick.lot, kick.burn)
-        result["sky_for_rewards"], result["sky_for_burn"] = _split_purchase(kick.bought, kick.burn)
+        # Ordinary rewards have equal USDS and SKY-purchase budgets. During the
+        # dated November exception, all buying above that SKY budget is for burn.
+        rewards = kick.pay
+        result.update(usds_for_sky_rewards=rewards, usds_for_burn=kick.lot - rewards,
+                      sky_for_rewards=kick.bought * rewards / kick.lot,
+                      sky_for_burn=kick.bought * (kick.lot - rewards) / kick.lot)
     return result
 
 
@@ -336,12 +348,12 @@ def build_history_dataset(
             },
         },
         "definitions": {
-            "usds_for_accumulation": "USDS spent accumulating SKY before the rewards/burn split was activated; included in usds_buyback_unattributed, not additional spending",
-            "sky_for_accumulation": "SKY purchased for accumulation before the rewards/burn split was activated; included in sky_unattributed, not proof of a later transfer or burn",
+            "usds_for_accumulation": "Unallocated historical SKY purchase spending after matching next-month legacy rewards; included in usds_buyback_unattributed, not additional spending",
+            "sky_for_accumulation": "Unallocated historical SKY after matching next-month legacy rewards; included in sky_unattributed, not proof of a later transfer or burn",
             "usds_for_sky_rewards": "USDS spent buying SKY allocated to staking rewards; not an additional spend or proof of distribution",
             "usds_for_burn": "USDS spent buying SKY allocated for burning; distinct from executed burns",
             "usds_buyback_unattributed": "Compatibility total: historical accumulation plus unsupported buyback attribution; subtract usds_for_accumulation to obtain unknown spending",
-            "sky_for_rewards": "Purchased SKY attributed to staking rewards using the kick's Splitter share and the historical 10% burn-budget rule; not actual rewards paid",
+            "sky_for_rewards": "Purchased SKY matched to next-month legacy farm transfers before August 2026; thereafter equal USDS/SKY rewards budgets under the dated policy; not actual rewards paid",
             "sky_for_burn": "Purchased SKY attributed for burning; not SKY already burned",
             "sky_unattributed": "Compatibility total: historical accumulation plus unsupported attribution; subtract sky_for_accumulation to obtain unknown SKY",
             "usds_buyback": "USDS the Splitter sent to the Flapper to buy SKY (Kick.lot)",
@@ -362,7 +374,10 @@ def build_history_dataset(
                                  "sky_burn_engine for anything about buyback policy",
             "sky_burn_other": "SKY sent to 0x…dEaD by a third party (kind = third_party)",
         },
-        "notes": ds.notes,
+        "notes": ds.notes + [
+            "Historical attribution: purchases in month M are matched to actual SKY farm funding in M+1 from legacy streams 8-15. All purchases Oct 2025-Jul 2026 match; other pre-August-split purchases are unallocated. Treasury inventory funding is not added as purchase spending.",
+            "November 19-27 2026 exceptional buybacks are allocated for burning. Ordinary SKY rewards purchase spending equals the USDS rewards leg; additional buying is for burning. Actual burns are reported separately.",
+        ],
         "totals": ds.totals.as_json(),
         "latest_kick": None if last is None else {
             **{name: _num(value) for name, value in kick_attribution(last, ds.tmf_effective_from).items()},

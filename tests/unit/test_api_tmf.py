@@ -99,7 +99,7 @@ def test_history_document_is_the_dataset_contract_with_etag(client):
     assert doc["totals"]["sky_burn_engine"] == 2860943.76           # after the cast
     assert doc["totals"]["sky_burn_supply_correction"] == 426292860.23   # before it
     assert doc["totals"]["sky_burn_protocol"] == 429153803.99
-    assert doc["schema_version"] == "1.4.0"
+    assert doc["schema_version"] == "1.5.0"
     assert doc["run"]["run_id"] == 7
     assert r.headers["Cache-Control"] == "public, max-age=300"
     etag = r.headers["ETag"]
