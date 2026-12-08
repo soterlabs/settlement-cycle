@@ -148,7 +148,29 @@ the same three annual endpoints, expenses endpoint and retained evidence reads.
 Its root configuration has no allocator ilk or allocation venues; incompatible
 future configuration fails rather than suppressing real allocation revenue.
 The income statement contains AR, DR and historically eligible GAR, expenses
-and net income. GAR is applicable January–July 2026; later months are N/A.
+and net income. GAR was included in MSC January–July 2026. From August it
+continues as a separate Core Council Buffer → Skybase SubProxy payment; the MSC
+cutoff is not an entitlement cutoff. Do not remove the MSC cutoff from
+`config/skybase.yaml`, because historical MSC calculations must stay unchanged.
+
+`direct_gar` supplies the reporting-only rule: 1% of the same earned month's
+positive consolidated Sky net revenue (zero when negative). Monthly
+`settlements/sky_total/YYYY-MM/summary.md` files supply the source, with their
+byte hashes retained in each publication. Include new monthly summaries in the
+deployment; the hourly publisher picks them up without more receipt mappings.
+Full-month sources cannot supply MTD GAR, and missing summaries remain TBD.
+Income is rounded to cents consistently with January–July; the matching cash
+payments are rounded to whole USDS. Never replace accrued GAR with cash amounts.
+
+Verified direct receipts are August GAR paid September 18 (157,453 USDS),
+September GAR paid October 14 (146,359), and October GAR paid December 3
+(186,004). Future receipts require the exact Ethereum USDS token, Core Council
+payer and SubProxy recipient, and a unique whole-token amount match against a
+completed service month. Ambiguous/unmatched transfers stay unclassified unless
+separately reviewed. Cash belongs to its actual receipt month, with the matched
+`earned_period` retained as evidence; it never creates another income entry.
+January–October earned GAR totals 1,651,298.14 USDS; the August–October cash
+payments total 489,816, with a 0.55 rounding difference versus their accruals.
 
 `skybase-monthly-income-2026.v1.json` retains exact January–October published
 settlement summary bytes, Git commit/blob and SHA256 hashes. Only Skybase is

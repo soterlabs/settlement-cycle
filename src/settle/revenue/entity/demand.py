@@ -16,6 +16,7 @@ def rows(base, cutoff, config):
     gar_active = (not rules.get("from") or month >= rules["from"]) and (
         not rules.get("until") or month < rules["until"]
     )
+    direct_gar = config.get("direct_gar") and month >= config["direct_gar"]["from"]
     definitions = [
         ("demand.agent_rate", "Agent rate (AR)"),
         ("demand.distribution_rewards", "Distribution rewards (DR)"),
@@ -47,7 +48,12 @@ def rows(base, cutoff, config):
                 "Distribution rewards ended; treasury agent-rate runoff remains separate"
             )
         if key == "demand.gar" and not gar_active:
-            cell = inactive("GAR ended before this service month under config/skybase.yaml")
+            if direct_gar:
+                from .gar import earned
+
+                cell = earned(cutoff, config)
+            else:
+                cell = inactive("GAR is outside the configured service months")
         result.append(
             dict(
                 id=key,
@@ -72,6 +78,10 @@ def rows(base, cutoff, config):
                 period_start=month + "-01",
                 period_end=monthly["cutoff"],
             )
+        if direct_gar:
+            # The MSC demand total excludes direct GAR. Preserve its cent-rounding
+            # bridge, then add GAR exactly once, in its earned month.
+            total = combine([total, next(r["metric"] for r in result if r["id"] == "demand.gar")])
     else:
         total = combine(
             [r["metric"] for r in result if r["metric"].get("applicability") != "not_applicable"]
