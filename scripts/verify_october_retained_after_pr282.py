@@ -269,6 +269,9 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/balance_sheet.py': '6a94e96897afc5898b20c71c8a87ef67e502538febf597a84b566dd6bb1d8992',
         'src/settle/revenue/spark_opening_equity.py': 'f90b71841f81140f4bf6163744e2fa50b03617194c288141f263e615f5ecb910',
     })
+    # PR309: Osero Base ALM and venue O4 both start 2026-11-27, after October;
+    # this replay re-derives October and checks its instructions are unchanged.
+    reporting_sources['config/osero.yaml'] = '15040d8d14cf0f44b9bd5a9b88c38c9ed91f882328fb4c9a1bad6a4fa9a8a346'
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)
