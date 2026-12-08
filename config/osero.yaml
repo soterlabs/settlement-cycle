@@ -44,7 +44,13 @@ addresses:
     subproxy: '0x24fdcd3bFA5C2553e05B2f9AD0365EBC296278D3'   # PRYSM_SUBPROXY — holds the 10M USDS treasury
     alm:      '0x6d370e359e9cbd0Fd35Bb38fAF705D84238CB884'   # Diamond PAU ALMProxy
     # No PSM tracking: mainnet LitePSM is non-custodial (ALMProxy kissed on
-    # MCD_LITE_PSM_USDC_A at the 2026-07-16 spell; swaps are atomic). No L2s.
+    # MCD_LITE_PSM_USDC_A at the 2026-07-16 spell; swaps are atomic).
+  base:
+    # Base PAU ALMProxy — OSERO_ALM_PROXY in osero-io/osero-address-registry
+    # src/Base.sol (commit 572f151968). Funded from the Ethereum ALM by CCTP v2
+    # burns (27 Nov, 28 Nov, 1 Dec 2026; 25.05M USDC in total).
+    alm: '0x61ee4c5157ac876d1f5132dc6832ac4896f533c9'
+    start_date: '2026-11-27'   # first CCTP v2 mint into the Base ALM
 
 venues:
   # Identified by the complete October ALM transfer review. October deposits
@@ -109,6 +115,27 @@ venues:
       address: '0xdc035d45d973e3ec169d2276ddab16f1e407384f'
       symbol: 'USDS'
       decimals: 18
+
+  # Osero x Gauntlet USDC Prime on Base — the Base counterpart of O3. The Base
+  # ALM deposited all bridged USDC (25.05M, from 2026-11-27). The vault's
+  # asset() is Base native USDC and its shares have 18 decimals (verified via
+  # Base RPC 2026-12-08: 24.97M shares ≈ 25.08M USDC).
+  - id: O4
+    settlement: {enabled: true, method: existing}
+    reporting: {enabled: true, method: existing}
+    start_date: '2026-11-27'
+    event_source: hypersync
+    chain: base
+    label: 'Osero x Gauntlet USDC Prime (Base, ERC-4626)'
+    pricing_category: B
+    token:
+      address: '0x8c1e205c408b90a0dddbd53594049a379557c651'
+      symbol: 'ogUSDCb'
+      decimals: 18
+    underlying:
+      address: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'
+      symbol: 'USDC'
+      decimals: 6
 
 sources:
   block_resolver: hypersync

@@ -170,6 +170,7 @@ def test_report_reuses_revenue_but_withholds_savings_cost(monkeypatch, savings):
         sky_direct=False,
         curve_idle_usds=None,
         lending_idle_usds=False,
+        start_date=None,
     )
     monkeypatch.setattr(module, "load_prime_by_id", lambda _: SimpleNamespace(venues=[cfg]))
     history = CapitalHistory((batch(1, [("a", 0, 100, 0)], savings=savings),), {"A": "a"}, {})
@@ -192,6 +193,27 @@ def test_report_reuses_revenue_but_withholds_savings_cost(monkeypatch, savings):
         assert D(row["cost_of_funds"]) == 1
         assert D(row["net_pnl"]) == 6
 
+
+
+def test_report_omits_venues_starting_after_period_end(monkeypatch):
+    """A venue enters the report on its start_date (inclusive). A later venue
+    stays out even when history lists it as analytics-only."""
+    def venue(vid, start):
+        return SimpleNamespace(id=vid, label=vid, cof_excluded=False, sky_direct=False,
+                               curve_idle_usds=None, lending_idle_usds=False, start_date=start)
+    monkeypatch.setattr(module, "load_prime_by_id", lambda _: SimpleNamespace(venues=[
+        venue("A", None), venue("B", date(2026, 8, 1)), venue("C", date(2026, 8, 2))]))
+    history = CapitalHistory((batch(1, [("a", 0, 100, 0)]),), {"A": "a"}, {},
+                             analytics_only_venues=("C",))
+    control = {
+        "prime_id": "spark",
+        "period": {"start": "2026-08-01", "end": "2026-08-01"},
+        "sky_revenue_daily": [{"date": "2026-08-01", "daily_sky_rev": "1", "utilized": "100"}],
+        "venue_breakdown": [],
+    }
+    rows = module.report("spark", history, control, {"daily": {}},
+                         date(2026, 8, 1), date(2026, 8, 1))["allocations"]
+    assert [r["venue"] for r in rows] == ["A", "B"]
 
 @pytest.mark.parametrize("venue", list(module.GROVE_EXTRA_LABELS))
 def test_grove_tracking_account_needs_no_revenue_row_to_compute_cost(monkeypatch, venue):
