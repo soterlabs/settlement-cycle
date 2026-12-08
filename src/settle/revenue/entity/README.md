@@ -30,6 +30,15 @@ rule is not silently reinstated. Historical GAR true-up corrections in the
 reference change January–May; with this exception, January–October GAR is
 1,601,807.90 USDS (the earlier snapshot's 1,651,298.14 is superseded).
 
+Skybase's newer accrual-only income instruction also overrides D-150 for the
+1,680,846.40 direct DR payment of March 4. The pinned source's monthly earned
+split moves 215,996.55 to January 2026 and 1,464,849.85 to pre-2026 opening
+receivables/retained earnings; it removes the receipt from March revenue.
+The monthly split remains estimated. Cash receipts, net cash flow and both gaps
+are unchanged; balance sheet receivables clear on receipt. Stablecoin incentive
+expense periods remain a disclosed receipt-basis gap pending campaign dates:
+never change the metadata alone to claim these are accrued expenses.
+
 The publisher never extrapolates the reference beyond September or into MTD.
 October onward retain the existing observed publications and explicit gaps.
 Raw chain evidence is not fabricated for imported historical figures: their
