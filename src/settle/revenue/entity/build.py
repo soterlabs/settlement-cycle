@@ -35,7 +35,8 @@ def subtotal(rows, key, label, terms, **meta):
 
 
 def income_rows(base, cutoff, config, expense, income_sources=None):
-    from .reference import eligible as reference_eligible, frame as reference_frame
+    from .reference import eligible as reference_eligible
+    from .reference import frame as reference_frame
 
     if reference_eligible(config, cutoff):
         return reference_frame(config, cutoff, "income"), config["accounting_reference"]["sha256"]

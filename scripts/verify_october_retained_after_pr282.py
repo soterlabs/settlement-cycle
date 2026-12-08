@@ -306,7 +306,7 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/reference_data/osero-6f937d8.json': '4d5a39b25ce488fe47f6fec2db4408c32564405ca8d3e3e1317e45071cfb585e',
         'src/settle/revenue/entity/reference_data/osero-workbook-check.json': 'a57559126ee3896cfb240b5423eec43a5be4caf585100a79c6e6b0e0cd32ca5b',
         'src/settle/revenue/entity/README.md': '36bbd3d51719fad47d013d62d28640c865bee63db19fcbca7fd53833dbcf5def',
-        'src/settle/revenue/entity/build.py': 'cdb2a4b9675d23254fc68407fbdfef51dc462e6cbd303723409441bfec37c0a8',
+        'src/settle/revenue/entity/build.py': 'd3bd6e6347c0774f77ffd1728e3e5330d1aa25908e50482b79a5aa55857af77d',
         'src/settle/revenue/entity/osero-capital-receipts.v1.json': '2e11b84a788c1cbe7bc1a3e5204684af065094f8bd9652a98e7964198e20c016',
         'src/settle/revenue/entity/osero-payments.json': '78e4d04cd9fdb7ffb9c6b07833c05e97932f7b8070dceef88a86a1de0b1b9e79',
         'src/settle/revenue/entity/osero.json': '38dcb5631957e4a09cffa1a44d34ce297653ebb799efe7dfa08e2c3b88cdfe0c',

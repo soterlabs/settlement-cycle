@@ -42,6 +42,7 @@ def test_confirmed_capital_excludes_unconfirmed_angels_and_covers_all_sff_grants
 
 def test_future_base_venue_does_not_trigger_a_historical_stock_read(monkeypatch):
     from types import SimpleNamespace
+
     from settle.revenue.entity import stocks
 
     venue = SimpleNamespace(
