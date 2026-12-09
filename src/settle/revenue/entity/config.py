@@ -22,6 +22,14 @@ def load(prime):
     )
     raw["venue_configuration_hash"] = digest(venue_config)
     raw["venues"] = venue_config.get("venues", []) + raw.get("extra_reporting_venues", [])
+    if prime == "grove":
+        from .chronicle import SOURCE_PATH
+        from .grove_demand import sources as grove_demand_sources
+
+        original = json.loads(SOURCE_PATH.read_text())
+        raw["chronicle_source_hash"] = digest(original)
+        raw["chronicle_paid"] = original["cp"]["subproxy"]
+        raw["posted_demand"] = grove_demand_sources()
     if raw.get("business_model") == "demand_only":
         if raw["venues"] or venue_config.get("ilk_bytes32") or venue_config.get("extra_ilks"):
             raise ValueError("Demand-only reporting cannot suppress allocator venues/debt")

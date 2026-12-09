@@ -295,5 +295,9 @@
   },
   "indexed_supply_methods": {
     "E3": "aave_floor_block_mutations"
-  }
+  },
+  "monthly_income_snapshot": "grove-monthly-income-2026.v1.json",
+  "funding_scope": [
+    "sky"
+  ]
 }

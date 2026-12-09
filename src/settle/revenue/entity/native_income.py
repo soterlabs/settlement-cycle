@@ -34,6 +34,10 @@ def apply(rows, native, cutoff, config):
         or native.get("configuration_revision") != config["revision"]
     ):
         raise ValueError("Native income period/prime differs")
+    if config["prime"] == "grove":
+        from .grove_demand import apply as grove_demand
+
+        rows = grove_demand(rows, native, cutoff, config)
     rows = deepcopy(rows)
     mapping = venue_ids(config)
     groups = {}
@@ -112,7 +116,10 @@ def apply(rows, native, cutoff, config):
     )
     if "funding.sky.net" in lookup:
         costs = [("funding.sky.net", 1)]
-        if "funding.savings" in lookup:
+        if config.get("funding_scope") == ["sky"]:
+            if "funding.savings" in lookup:
+                lookup["funding.savings"]["metric"] = known("0", refs=[config["revision"]])
+        elif "funding.savings" in lookup:
             costs.append(("funding.savings", 1))
         elif config["prime"] not in {"obex", "osero"}:
             rows.append(

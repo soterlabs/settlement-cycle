@@ -206,6 +206,19 @@ def refresh(
                 native_months[key] = native_positions(
                     config, end, evidence if end == cutoff else {"chains": {}}, progress
                 )
+    if prime == "grove":
+        from .chronicle import collect as chronicle
+
+        chronicle_fact = next(
+            (v["chronicle"] for v in native_months.values() if "chronicle" in v), None
+        )
+        if chronicle_fact is None:
+            try:
+                chronicle_fact = chronicle()
+            except Exception as exc:
+                chronicle_fact = dict(status="unavailable", error_type=type(exc).__name__)
+        for value in native_months.values():
+            value["chronicle"] = chronicle_fact
     facts = native_months.get(str(cutoff)[:7], {}).get("positions", {})
     stocks = {key: value["closing"] for key, value in facts.items()}
     income = income_source(conn, prime, cutoff)
