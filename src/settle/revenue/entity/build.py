@@ -501,6 +501,18 @@ def cash_rows(evidence, income, config, payments, native=None):
                     line_id=fact["line"],
                     reason="Native treasury cash leg; receipt-basis incentives already in net income",
                 )
+    from .share_sale_cash import classifications as share_sale_classifications
+
+    matched_sales = share_sale_classifications(native)
+    for event in events:
+        sale = matched_sales.get(event["id"])
+        if sale:
+            if event["token"] != sale["token"] or Decimal(event["amount_usd"]) != sale["amount"]:
+                raise ValueError("Share-sale cash differs from captured statement cash")
+            event.update(
+                line_id="allocation-changes",
+                reason="Actual cash proceeds of matched share sale; revenue is only the stock/capital difference",
+            )
     events.sort(key=lambda e: (e["chain"], e["block"], e["log_index"], e["id"]))
     unknown = [
         e for e in events if e["line_id"] == "unclassified" and Decimal(e["amount_usd"]) != 0

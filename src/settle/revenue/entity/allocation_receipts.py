@@ -1,6 +1,6 @@
-"""Known issuer rewards received in a token that remains an allocation.
+"""Provisional identified-source receipts in a token that remains an allocation.
 
-Remove the exact observed reward from raw-token capital, so closing less
+Remove the exact observed receipt from raw-token capital, so closing less
 opening less capital recognizes it once. These receipts are not ALM cash and
 do not establish an accrued receivable or an issuer earning-rate forecast.
 """
@@ -46,6 +46,8 @@ def correct(source, venue, flows, config):
             or not rule.get("source")
             or rule["payer"] in payers
             or rule["payer"] in config["wallets"][chain]
+            or rule.get("classification") != "unmatched_allocation_token_receipt"
+            or rule.get("quality") != "estimate"
         ):
             raise ValueError("Issuer reward source scope/identity differs")
         payers.add(rule["payer"])
@@ -89,7 +91,8 @@ def correct(source, venue, flows, config):
     )
     result["cum_inflow"] = result["daily_inflow"].cumsum()
     return result, dict(
-        basis="actual_issuer_allocation_token_receipts_removed_from_capital_once",
+        basis="provisional_unmatched_allocation_token_receipts_removed_from_capital_once",
+        quality="estimate",
         sources=rules,
         receipts=canonical(rows),
         amount=str(sum(receipts.values(), Decimal(0))),

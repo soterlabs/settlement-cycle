@@ -366,7 +366,9 @@
         "token": "0x8292bb45bf1ee4d140127049757c2e0ff06317ed",
         "owner": "0x491edfb0b8b608044e227225c715981a30f3a44e",
         "payer": "0xf9a7fb2887ad9d1b167a25832451b06df63b9f8d",
-        "source": "RLUSD distributions, independently observed at Ethereum txs 0xa4057fcff8a89336cfa43f5aa20e0b5b6fd462f237be5fdc895f7f4a7a0dd61f and 0xaa14ae8b1efeffe57ca8ec7682cd8d3bd7217f1144d7e50f55b3cc3a4c83b070; receipt basis, no earning-period entitlement inferred"
+        "source": "Onchain RLUSD receipts, txs 0xa4057fcff8a89336cfa43f5aa20e0b5b6fd462f237be5fdc895f7f4a7a0dd61f and 0xaa14ae8b1efeffe57ca8ec7682cd8d3bd7217f1144d7e50f55b3cc3a4c83b070. Reference D-277 treats coins without matched cash as provisional allocation return. Payer unidentified; possible conversion adjustment, not a confirmed issuer reward or earning-rate entitlement.",
+        "classification": "unmatched_allocation_token_receipt",
+        "quality": "estimate"
       }
     ]
   },
@@ -378,5 +380,20 @@
   ],
   "actual_deposit_cash_venues": [
     "E37"
-  ]
+  ],
+  "matched_share_sales": {
+    "E37": [
+      {
+        "date": "2026-07-20",
+        "chain": "ethereum",
+        "share_token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+        "owner": "0x491edfb0b8b608044e227225c715981a30f3a44e",
+        "counterparty": "0x1601843c5e9bc251a3272907010afa41fa18347e",
+        "share_tx": "0xfafb7edda92afb685a8ea0cfb8b26648220cc533219d3f4a7059e7171046f464",
+        "cash_tx": "0xafa23f703044c5296f42ff5202429b0dd16558ddbf677042d2cc9ea036b87667",
+        "cash_token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "source": "Reviewed inter-prime Maple sale, cash from Spark 12 blocks before Grove delivered its shares; match exact transaction identities, not event-NAV or statement targets."
+      }
+    ]
+  }
 }

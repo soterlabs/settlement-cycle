@@ -102,11 +102,20 @@ Grove's reporting-only port now also includes:
   actual deposit cash even though its queue still uses the older configuration
   format. Other queued withdrawal assumptions remain estimated. No canonical
   settlement venue flags are changed by either opt-in.
-- Identified RLUSD issuer receipts to the ALM are excluded from raw-token
+- Identified-source RLUSD receipts to the ALM are excluded from raw-token
   capital, so the stock/flow calculation recognizes them once as revenue.
   RLUSD remains an allocation, not measured cash. Independent May transfer reads
-  reproduce 49,596; the payer registry supplies identity and purpose, not amounts.
-  This does not assert an earning-rate formula or an accrued issuer receivable.
+  reproduce 49,596; the payer registry supplies classification scope, not amounts.
+  The counterparty is unidentified and the reference notes a possible
+  conversion adjustment: recognition follows D-277 provisionally, at estimated
+  quality. These are not confirmed issuer rewards. Matching future principal or
+  cash consideration can change this treatment. No earning-rate formula or
+  accrued issuer receivable is asserted.
+- Grove's July Maple sale to Spark uses actual USDS consideration from the
+  explicitly linked payment and share-delivery transactions, twelve blocks
+  apart. It does not assume a redemption, match the nearest payment, or substitute
+  event/day NAV for sale consideration. The same independently captured payment
+  is investing cash proceeds, not another operating-income receipt.
 
 Keel's initial retained-equity measurement follows the reviewed commencement
 policy once, at 28 February: independently measured cash less actual legacy
@@ -149,6 +158,11 @@ than hiding them behind unmapped rows. In particular, verify conversion/mint
 consideration for issuer coins, queued redemption timing, and March JTRSY
 ownership (a 25m difference against the current external stock control) before
 claiming parity. The fixed-SDE policy is not silently overridden to hit a target.
+January JAAA's independently captured gross return matches the posted settlement,
+but today's pending-inclusive daily Sky split differs from its posted split;
+this needs a source/method reconciliation, not a copied target. November also
+contains a cancelled redemption and two share-return legs whose protocol basis
+has not yet been proved by the collection adapter. Those inputs stay unavailable.
 
 ## Replay and compare
 

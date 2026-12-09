@@ -266,13 +266,16 @@ def collect(config, cutoff, evidence, progress=None):
                                 resolver,
                                 price,
                             )
+                        from .share_sale_cash import correct as share_sale_cash
+
+                        flow, sale_proof = share_sale_cash(source, v, flow, resolver, price, config)
+                        if sale_proof is not None:
+                            proof["share_sale_cash"] = sale_proof
                 elif category == "E":
                     if v.centrifuge_vault is not None:
                         from .centrifuge_cash import collect as centrifuge_cash
 
-                        flow, proof["centrifuge_cash"] = centrifuge_cash(
-                            source, v, position_source
-                        )
+                        flow, proof["centrifuge_cash"] = centrifuge_cash(source, v, position_source)
                     else:
                         flow = positions._rwa_inflow_timeseries(
                             held_prime,
@@ -311,6 +314,7 @@ def collect(config, cutoff, evidence, progress=None):
                         if receipt_proof is not None:
                             proof["allocation_receipts"] = receipt_proof
                             receipt_basis = True
+                            quality = receipt_proof["quality"]
                     else:
                         from ...compute.monthly_pnl import _build_paired_principal_caps
 
