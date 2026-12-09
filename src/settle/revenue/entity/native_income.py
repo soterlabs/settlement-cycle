@@ -159,6 +159,21 @@ def apply_demand(rows, native, cutoff, config):
         if str(cutoff)[:7] > "2026-01"
         else known(reason="Native referral catch-up evidence unavailable")
     )
+    correction = native.get("dr_correction")
+    month = str(cutoff)[:7]
+    if "2026-02" <= month <= "2026-06":
+        from calendar import monthrange
+
+        corrected = (
+            known(
+                correction["by_month"][month],
+                quality="estimate",
+                refs=[correction["evidence_hash"]],
+            )
+            if correction and cutoff.day == monthrange(cutoff.year, cutoff.month)[1]
+            else known(reason="Earned-month DR correction evidence unavailable")
+        )
+        extra = combine([extra, corrected])
     cells["demand.distribution_rewards"]["metric"] = combine(
         [cells["demand.distribution_rewards"]["metric"], extra]
     )
@@ -179,4 +194,71 @@ def apply_demand(rows, native, cutoff, config):
     rows.append(row("statement.gains", "Net gains on non-stable assets", gain))
     for key in ("statement.noninterest_income", "statement.net_revenue"):
         cells[key]["metric"] = combine([cells[key]["metric"], gain])
+    return rows
+
+
+def apply_expenses(rows, native, cutoff, config):
+    """Apply primary expense awards and the DSM cash-incentive rule once."""
+    if config["prime"] != "skybase" or native is None:
+        return rows
+    import json
+    from decimal import Decimal
+    from importlib.resources import files
+
+    from ..verification import digest
+    from .build import row, subtotal
+
+    rows = deepcopy(rows)
+    cells = {r["id"]: r for r in rows}
+    awards = json.loads(
+        files(__package__).joinpath("inputs", "skybase-bounty-awards.json").read_text()
+    )
+    if awards["prime"] != "skybase" or awards["schema_version"] != "authored-bounty-awards.v1":
+        raise ValueError("Award scope differs")
+    value = sum(
+        (
+            Decimal(str(r["amount"]))
+            for r in awards["records"]
+            if r["confirmed"][:7] == str(cutoff)[:7]
+        ),
+        Decimal(0),
+    )
+    bounty = known(value, quality="estimate", refs=[digest(awards)])
+    rows.append(
+        row(
+            "expenses.bounties",
+            "Bug bounties",
+            bounty,
+            parent="expenses.operating",
+            depth=2,
+            source_aggregation="leaf",
+        )
+    )
+    operating = combine([cells["expenses.operating"]["metric"], bounty])
+    cells["expenses.operating"]["metric"] = operating
+    cell = deepcopy(
+        native.get("treasury", {}).get("stablecoin_incentives")
+        or known(reason="Native DSM incentive evidence unavailable")
+    )
+    cells["expenses.stablecoin"]["metric"] = cell
+    subtotal(
+        rows,
+        "expenses.incentives",
+        "Incentives expense",
+        [("expenses.prime_token", 1), ("expenses.stablecoin", 1)],
+    )
+    subtotal(
+        rows,
+        "expenses.total",
+        "Total noninterest expense",
+        [
+            (key, 1)
+            for key in [
+                "expenses.operating",
+                "expenses.incentives",
+                "expenses.distribution",
+                "expenses.other",
+            ]
+        ],
+    )
     return rows

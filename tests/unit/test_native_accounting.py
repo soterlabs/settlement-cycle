@@ -200,3 +200,88 @@ def test_referral_receipt_must_be_verified(bad):
         r["logs"].append(deepcopy(r["logs"][0]))
     with pytest.raises(ValueError):
         calculate(r)
+
+
+def test_cash_equivalent_balances_and_transfers_use_underlying_claim(monkeypatch):
+    from settle.revenue.entity import cash_valuations
+    from settle.revenue.entity.build import cash_rows
+    from tests.unit.test_entity_reporting import OWNER, TOKEN, config, evidence, income
+
+    c = config()
+    asset = "0x" + "8" * 40
+    c["tokens"]["ethereum"][TOKEN].update(cash_vault=True, underlying_decimals=0)
+    c["tokens"]["ethereum"][asset] = dict(symbol="USDS", decimals=0, cash=True)
+    e = evidence(c)
+    e["chains"]["ethereum"]["balances"].append(
+        dict(token=asset, owner=OWNER, opening="0", closing="0")
+    )
+    monkeypatch.setattr(cash_valuations.rpc, "eth_call", lambda *a: "0x" + asset[2:].zfill(64))
+    monkeypatch.setattr(
+        cash_valuations.rpc, "convert_to_assets", lambda chain, token, shares, block: shares * 2
+    )
+    enriched = cash_valuations.enrich(e, c)
+    rows, _, _ = cash_rows(enriched, income(), c, {"records": []})
+    assert next(r["metric"]["value"] for r in rows if r["id"] == "measured-cash") == "230"
+    assert next(r["metric"]["value"] for r in rows if r["id"] == "opening-cash") == "200"
+    assert e.get("cash_valuations") is None  # The raw capture is immutable.
+    enriched["cash_valuations"]["balances"]["ethereum:" + TOKEN + ":" + OWNER + ":closing"] = (
+        "99999"
+    )
+    with pytest.raises(ValueError, match="evidence changed"):
+        cash_rows(enriched, income(), c, {"records": []})
+
+
+def test_recomputed_subtotal_keeps_its_layout_metadata():
+    from settle.revenue.entity.build import row, subtotal
+
+    rows = [
+        row("leaf", "Leaf", known("3")),
+        row("parent", "Parent", known("1"), parent="root", depth=2, source_aggregation="subtotal"),
+    ]
+    subtotal(rows, "parent", "Parent", [("leaf", 1)])
+    assert rows[-1]["metric"]["value"] == "3"
+    assert rows[-1]["parent"] == "root" and rows[-1]["depth"] == 2
+
+
+def test_receivable_and_payable_rollforwards_never_use_the_balance_residual():
+    from settle.revenue.entity.build import balance_rows, row
+    from settle.revenue.entity.native_ledger import skybase_balance
+
+    c = load("skybase")
+    c["historical_gar"] = {"2025-12": dict(value="10", source_refs=["primary-gar"])}
+    month = "2026-01"
+    facts = {
+        month: dict(
+            direct_dr=dict(opening_2026="50", evidence_hash="primary-referral"),
+            cash_ledger=dict(received=known("20"), operating_paid=known("-5")),
+            treasury=dict(closing=known("2")),
+        )
+    }
+    income = {
+        month: [
+            row("statement.demand", "Demand", known("30")),
+            row("expenses.operating", "Operating", known("25")),
+        ]
+    }
+
+    def build(cash):
+        base = balance_rows(
+            None,
+            {},
+            date(2026, 1, 31),
+            [row("measured-cash", "Cash", known(cash))],
+            c,
+            known("0"),
+            known("10"),
+            {},
+            known("0"),
+        )
+        result = skybase_balance(base, income, facts, date(2026, 1, 31), c)
+        return {r["id"]: r["metric"] for r in result}
+
+    for cash in ("0", "999"):
+        result = build(cash)
+        assert D(result["assets.sky_receivable"]["value"]) == 70
+        assert D(result["liabilities.other"]["value"]) == 20
+        assert D(result["equity.retained"]["value"]) == 60
+    assert D(build("999")["balance-gap"]["value"]) - D(build("0")["balance-gap"]["value"]) == 999

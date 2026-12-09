@@ -4,6 +4,7 @@ from copy import deepcopy
 from datetime import date
 
 import psycopg
+import pytest
 from fastapi.testclient import TestClient
 from psycopg_pool import ConnectionPool
 
@@ -102,3 +103,75 @@ def test_frozen_entity_reports_idempotent_prime_scoped_and_immutable(database, m
                 ).status_code
                 == 404
             )
+
+
+def native_fixture(prime, legacy=False):
+    """Small synthetic protocol facts, independent of any workbook or export."""
+    from settle.revenue.entity.build import row
+    from settle.revenue.verification import digest
+
+    doc = dict(
+        schema_version="entity-month.v1",
+        prime=prime,
+        cutoff="2026-09-30",
+        policy_version=prime + "-entity.events.v1",
+        configuration_revision="b" * 64,
+        income=[row("statement.net_income", "Net income", known("3"))],
+        cash=[row("net-cash-change", "Net increase in cash and stablecoin balances", known("2"))],
+        balance=[row("assets.total", "Total assets", known("4"))],
+        source_cutoffs={k: "2026-09-30" for k in ["income", "cash", "balance"]},
+        events=[],
+        event_digest=digest([]),
+        cash_evidence={"chains": {}},
+        coverage={},
+    )
+    if prime in ("skybase", "keel"):
+        doc["business_model"] = "demand_only"
+    if legacy:
+        # Old immutable DB revisions need only their retained metadata and cells.
+        doc["accounting_reference"] = {
+            "commit": "a" * 40,
+            "source_kind": "approved_accounting_reference",
+        }
+    return doc
+
+
+@pytest.mark.parametrize("prime", ["grove", "skybase", "keel", "osero", "obex"])
+@pytest.mark.parametrize("legacy", [False, True])
+def test_native_and_retained_legacy_selections_need_no_source_files(
+    database,  # noqa:F811
+    monkeypatch,
+    prime,
+    legacy,
+):
+    monkeypatch.setattr("settle.api.revenue.today", lambda: date(2026, 10, 2))
+    with psycopg.connect(database, autocommit=True) as conn:
+        conn.execute(store.DDL)
+        import calendar
+
+        for month in range(1, 10):
+            doc = native_fixture(prime, legacy)
+            cutoff = f"2026-{month:02}-{calendar.monthrange(2026, month)[1]:02}"
+            doc["cutoff"] = cutoff
+            doc["source_cutoffs"] = {key: cutoff for key in ["income", "cash", "balance"]}
+            ref = store.publish(conn, doc, "protocol-test")
+    monkeypatch.setattr(
+        "requests.Session.send",
+        lambda *a, **k: (_ for _ in ()).throw(
+            AssertionError("HTTP projection must not read providers")
+        ),
+    )
+    with ConnectionPool(database, min_size=1, max_size=2) as pool:
+        with TestClient(create_app(reader=PostgresReader(pool, {}, [], 0))) as client:
+            for path in ["statements", "cash-flow", "balance-sheet"]:
+                response = client.get(
+                    f"/v3/reporting/{path}?prime={prime}&year=2026&cutoff=2026-09-30"
+                )
+                assert response.status_code == 200, response.text
+                selected = response.json()
+                assert ("accounting_reference" in selected["source_manifest"][ref]) == legacy
+                assert selected["periods"][8]["revision"] == ref
+            response = client.get(
+                f"/v3/reporting/cash-flow/events?prime={prime}&month=2026-09&revision={ref}"
+            )
+            assert response.status_code == (409 if legacy else 200), response.text

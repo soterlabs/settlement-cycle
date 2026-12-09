@@ -26,11 +26,27 @@ def load(prime):
         if raw["venues"] or venue_config.get("ilk_bytes32") or venue_config.get("extra_ilks"):
             raise ValueError("Demand-only reporting cannot suppress allocator venues/debt")
         raw["gar_rules"] = venue_config.get("gar", {})
+        if prime == "skybase":
+            from .gar import historical_sources
+
+            raw["historical_gar"] = historical_sources()
     if raw.get("monthly_income_snapshot"):
         source = json.loads(files(__package__).joinpath(raw["monthly_income_snapshot"]).read_text())
         parsed = monthly_source(source, prime)
         raw["monthly_income"] = {r["month"]: r for r in parsed}
         raw["monthly_income_revision"] = digest(source)
+    if prime == "skybase":
+        from .posted_demand import skybase as posted_skybase
+
+        raw["posted_income"] = posted_skybase(raw.get("monthly_income", {}), raw["historical_gar"])
+    if prime == "keel":
+        from .official_sources import own_demand
+
+        raw["posted_demand"] = {
+            month: fact
+            for m in range(1, 13)
+            if (month := f"2026-{m:02}") and (fact := own_demand(prime, month))
+        }
     if raw.get("direct_gar"):
         from .gar import sources
 

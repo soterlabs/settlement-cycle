@@ -1,0 +1,33 @@
+{
+  "schema_version": "official-settlement-post.v1",
+  "url": "https://forum.skyeco.com/t/27633",
+  "topic_id": 27633,
+  "title": "MSC #4 - Settlement Summary (November & December 2025) - Obex",
+  "posts": [
+    {
+      "post_number": 1,
+      "created_at": "2026-01-20T02:16:49.627Z",
+      "updated_at": "2026-03-18T08:49:37.110Z",
+      "cooked": "<p>In the capacity of the Operational Executor Agent, and in accordance with the Atlas\u2019s <a href=\"https://sky-atlas.io/#A.2.5\">Monthly Settlement Cycle (MSC)</a>, Soter Labs on behalf of Ozone is publishing the initial calculations for the <strong>Obex Prime Agent</strong>.</p>\n<p>As defined by <a href=\"https://sky-atlas.io/#A.2.5.1.2.1.6.4\">A.2.5.1.2.1.6.4</a>, MSC <span class=\"hashtag-raw\">#4</span> is conducted for the full months of November and December 2025. The Obex Prime Agent <a href=\"https://www.forbes.com/sites/lawrencewintermeyer/2025/11/18/obex-set-to-be-the-y-combinator-for-stablecoin-startups-with-25-billion-mandate/\">launched on November 18th</a>, and is completing their first settlement cycle during MSC <span class=\"hashtag-raw\">#4</span>.</p>\n<h2><a name=\"p-105459-obex-configuration-1\" class=\"anchor\" href=\"#p-105459-obex-configuration-1\" aria-label=\"Heading link\"></a><strong>Obex Configuration</strong></h2>\n<p><strong>Demand Side Primitives</strong> - Incentives to Prime Agents and their partners to drive USDS user adoption.</p>\n<ul>\n<li>\n<p>No demand side primitive instances were active during this period.</p>\n</li>\n<li>\n<p>Includes SSR earned against agent\u2019s subproxy treasury holdings.</p>\n</li>\n</ul>\n<p><strong>Supply Side Primitives</strong> - Borrowing USDS collateral at the Base Rate from Sky to generate risk-adjusted returns, under the restrictions of the Asset Liability Management framework.</p>\n<ul>\n<li>Allocation System Primitive: 1 active Ethereum Mainnet instance</li>\n</ul>\n<h3><a name=\"p-105459-settlement-figures-for-november-2025-2\" class=\"anchor\" href=\"#p-105459-settlement-figures-for-november-2025-2\" aria-label=\"Heading link\"></a>Settlement Figures for November 2025</h3>\n<p><strong>Demand Side</strong></p>\n<ul>\n<li>38,396 USDS</li>\n</ul>\n<p><strong>Supply Side</strong><br>\n<em>November Total Realized Revenue</em></p>\n<ul>\n<li>\n<p><strong>Sky Share:</strong> 192,592 USDS</p>\n</li>\n<li>\n<p><strong>Obex Share:</strong> 42,689 USDS</p>\n</li>\n</ul>\n<h3><a name=\"p-105459-settlement-figures-for-december-2025-3\" class=\"anchor\" href=\"#p-105459-settlement-figures-for-december-2025-3\" aria-label=\"Heading link\"></a>Settlement Figures for December 2025</h3>\n<p><strong>Demand Side</strong></p>\n<ul>\n<li>82,684 USDS</li>\n</ul>\n<p><strong>Supply Side</strong><br>\n<em>December Total Realized Revenue</em></p>\n<ul>\n<li>\n<p><strong>Sky Share:</strong> 1,254,980 USDS</p>\n</li>\n<li>\n<p><strong>Obex Share:</strong> 278,558 USDS</p>\n</li>\n</ul>\n<h2><a name=\"p-105459-msc-4-totals-4\" class=\"anchor\" href=\"#p-105459-msc-4-totals-4\" aria-label=\"Heading link\"></a>MSC <span class=\"hashtag-raw\">#4</span> Totals</h2>\n<p><strong>Net Sky Revenue:</strong> 1,447,572 USDS</p>\n<p><strong>Net Owed to Obex:</strong> 442,327 USDS</p>\n<h3><a name=\"p-105459-obex-settlement-5\" class=\"anchor\" href=\"#p-105459-obex-settlement-5\" aria-label=\"Heading link\"></a><strong>Obex Settlement</strong></h3>\n<ul>\n<li>\n<p>Mint <code>1,768,819</code> USDS debt in <code>ALLOCATOR-OBEX-A</code> and transfer the amount to the surplus buffer.</p>\n</li>\n<li>\n<p>Send <code>442,327</code> USDS from the surplus buffer to the Obex Subproxy (<a href=\"https://etherscan.io/address/0x8be042581f581e3620e29f213ea8b94afa1c8071\"><code>0x8be042581f581e3620e29f213ea8b94afa1c8071</code></a>)</p>\n</li>\n</ul>"
+    },
+    {
+      "post_number": 2,
+      "created_at": "2026-01-20T10:32:18.448Z",
+      "updated_at": "2026-01-20T10:32:18.448Z",
+      "cooked": "<h1><a name=\"p-105462-monthly-settlement-cycle-4-november-and-december-2025-independent-calculations-1\" class=\"anchor\" href=\"#p-105462-monthly-settlement-cycle-4-november-and-december-2025-independent-calculations-1\" aria-label=\"Heading link\"></a>Monthly Settlement Cycle <span class=\"hashtag-raw\">#4</span> (November and December 2025) - Independent Calculations</h1>\n<h2><a name=\"p-105462-soter-labs-initial-calculations-for-the-monthly-settlement-cycle-msc-covering-november-and-december-2\" class=\"anchor\" href=\"#p-105462-soter-labs-initial-calculations-for-the-monthly-settlement-cycle-msc-covering-november-and-december-2\" aria-label=\"Heading link\"></a>Soter Labs\u2019 Initial Calculations for the Monthly Settlement Cycle (MSC) Covering November and December</h2>\n<p>BA Labs has reviewed Soter Labs\u2019 calculations and confirm that we believe they are correct and represent an accurate picture of the November and December time period.</p>"
+    },
+    {
+      "post_number": 3,
+      "created_at": "2026-03-18T08:47:59.154Z",
+      "updated_at": "2026-03-18T08:47:59.154Z",
+      "cooked": ""
+    },
+    {
+      "post_number": 4,
+      "created_at": "2026-03-18T08:49:37.148Z",
+      "updated_at": "2026-03-18T08:49:37.148Z",
+      "cooked": ""
+    }
+  ],
+  "content_sha256": "cef23d6cbf28948344a8b11382bd459e62990464121266298466bee28e109ed3"
+}

@@ -22,11 +22,13 @@ INCENTIVE_PAYEES = {
     "0x477fba4f877feb7b21467a5a1e6e5290ba7cb742",
 }
 REIMBURSEMENT = "0xd6891d1dffda6b0b1af3524018a1ee2e608785f7"
+CASH_ROUTES = {ROUTER, SUSDS, MARKET, "0x9008d19f58aabd9ed0d60971565aa8510560ab41", "0x" + "0" * 40}
 
 
-def collect(cutoff, evidence):
+def collect(cutoff, evidence, config):
     from ..cash_flow.collector import TRANSFER
     from ..spark_reconciliation import unique
+    from .cash_valuations import verified
 
     prime = load_prime_by_id("skybase")
     chain = evidence["chains"].get("ethereum", {})
@@ -37,7 +39,8 @@ def collect(cutoff, evidence):
         Month(cutoff.year, cutoff.month), {Chain.ETHEREUM: pins["closing"]["block"]}, as_of=cutoff
     )
     source = Source(prime, period, {Chain.ETHEREUM: pins["opening"]["block"]})
-    holder = int(DSM, 16)
+    owners = set(config["wallets"]["ethereum"])
+    cash_values = verified(evidence)
     with localcontext() as ctx:
         ctx.prec = 100
 
@@ -47,56 +50,90 @@ def collect(cutoff, evidence):
                 (MARKET, "getLpToAssetRate(address,uint32)"),
                 (YT, "getYtToAssetRate(address,uint32)"),
             ]:
-                balance = (
-                    source.number("ethereum", token, "balanceOf(address)", block, holder)
+                balances = {
+                    owner: source.number(
+                        "ethereum", token, "balanceOf(address)", block, int(owner, 16)
+                    )
                     if source.code("ethereum", token, block) != "0x"
                     else 0
-                )
+                    for owner in sorted(owners)
+                }
                 rate = (
                     source.number("ethereum", ORACLE, fn, block, int(MARKET, 16), 900)
-                    if balance
+                    if any(balances.values())
                     else 0
                 )
-                parts.append(
-                    dict(token=token, shares_raw=str(balance), rate_raw=str(rate), block=block)
+                parts.extend(
+                    dict(
+                        token=token,
+                        owner=owner,
+                        shares_raw=str(units),
+                        rate_raw=str(rate),
+                        block=block,
+                    )
+                    for owner, units in balances.items()
                 )
-            total = sum(
+            return sum(
                 (Decimal(p["shares_raw"]) * Decimal(p["rate_raw"]) / 10**36 for p in parts),
                 Decimal(0),
-            )
-            return total, parts
+            ), parts
 
         opening, op = value(pins["opening"]["block"])
         closing, cl = value(pins["closing"]["block"])
-        share_events = unique(
+        transfers = unique(
             source.logs(
                 "ethereum",
                 [
-                    {"address": [SUSDS], "topics": [[TRANSFER], [topic(DSM)]]},
-                    {"address": [SUSDS], "topics": [[TRANSFER], [], [topic(DSM)]]},
+                    {
+                        "address": [MARKET, YT],
+                        "topics": [[TRANSFER], [topic(a) for a in sorted(owners)]],
+                    },
+                    {
+                        "address": [MARKET, YT],
+                        "topics": [[TRANSFER], [], [topic(a) for a in sorted(owners)]],
+                    },
                 ],
             )
         )
-        purchase_txs = {
-            r.transaction_hash
-            for r in share_events
-            if "0x" + r.topic1[-40:] == DSM and "0x" + r.topic2[-40:] == ROUTER
-        }
-        purchases = []
-        for tx in sorted(purchase_txs):
-            # The actual USDS deposit funding this atomic purchase, not the LP NAV.
-            matches = [
-                r
-                for r in chain.get("events", [])
-                if r["tx_hash"] == tx
-                and r["address"] == USDS
-                and "0x" + r["topic1"][-40:] == DSM
-                and "0x" + r["topic2"][-40:] == SUSDS
-            ]
-            if not matches:
-                raise ValueError("Pendle outlay has no actual underlying cash leg")
-            purchases.extend(matches)
-        paid = sum((Decimal(int(r["data"], 16)) / 10**18 for r in purchases), Decimal(0))
+        deltas = {(token, owner): 0 for token in (MARKET, YT) for owner in owners}
+        capital_txs = set()
+        for r in transfers:
+            sender, receiver = "0x" + r.topic1[-40:], "0x" + r.topic2[-40:]
+            units = int(r.data, 16)
+            if sender in owners:
+                deltas[r.address, sender] -= units
+            if receiver in owners:
+                deltas[r.address, receiver] += units
+            if (sender in owners) != (receiver in owners) and units:
+                capital_txs.add(r.transaction_hash)
+        starts = {(p["token"], p["owner"]): int(p["shares_raw"]) for p in op}
+        ends = {(p["token"], p["owner"]): int(p["shares_raw"]) for p in cl}
+        if any(ends[k] - starts[k] != delta for k, delta in deltas.items()):
+            raise ValueError("Pendle transfers do not reconcile owned inventory")
+        capital = []
+        for tx in sorted(capital_txs):
+            legs = []
+            for r in chain.get("events", []):
+                if r["tx_hash"] != tx or not config["tokens"]["ethereum"][r["address"]]["cash"]:
+                    continue
+                sender, receiver = "0x" + r["topic1"][-40:], "0x" + r["topic2"][-40:]
+                if (sender in owners) == (receiver in owners):
+                    continue
+                peer = receiver if sender in owners else sender
+                if peer not in CASH_ROUTES:
+                    raise ValueError("Composite Pendle transaction needs reviewed cash-leg scope")
+                meta = config["tokens"]["ethereum"][r["address"]]
+                identity = f"ethereum:{r['tx_hash']}:{r['log_index']}"
+                usd = (
+                    Decimal(cash_values["events"][identity])
+                    if meta.get("cash_vault")
+                    else Decimal(int(r["data"], 16)) / 10 ** meta["decimals"]
+                )
+                legs.append(dict(event=r, amount_usd=str(usd * (-1 if sender in owners else 1))))
+            if not legs:
+                raise ValueError("Pendle inventory movement has no proved cash consideration")
+            capital.extend(legs)
+        paid = -sum((Decimal(p["amount_usd"]) for p in capital), Decimal(0))
         incentives = Decimal(0)
         incentive_events = []
         for r in chain.get("events", []):
@@ -114,7 +151,13 @@ def collect(cutoff, evidence):
                 incentives += sign * Decimal(int(r["data"], 16)) / 10**18
                 incentive_events.append(r)
         proof = canonical(
-            dict(opening=op, closing=cl, purchases=purchases, incentive_events=incentive_events)
+            dict(
+                opening=op,
+                closing=cl,
+                position_events=transfers,
+                capital_cash_events=capital,
+                incentive_events=incentive_events,
+            )
         )
         ref = digest(proof)
         return dict(
@@ -126,8 +169,35 @@ def collect(cutoff, evidence):
                 quality="estimate",
                 refs=[ref],
             ),
-            purchases=known(paid, recognition="principal", refs=[ref]),
+            capital=known(paid, recognition="principal", refs=[ref]),
             stablecoin_incentives=known(incentives, recognition="receipt", refs=[ref]),
             evidence=proof,
             evidence_hash=ref,
         )
+
+
+def cash_classifications(fact):
+    if not fact or not fact.get("evidence"):
+        return {}
+    if digest(fact["evidence"]) != fact["evidence_hash"]:
+        raise ValueError("Treasury cash evidence changed")
+    result = {}
+    for entry in fact["evidence"]["capital_cash_events"]:
+        r = entry["event"]
+        identity = f"ethereum:{r['tx_hash']}:{r['log_index']}"
+        if identity in result:
+            raise ValueError("Treasury cash leg booked twice")
+        result[identity] = dict(
+            line="investments", amount=Decimal(entry["amount_usd"]), token=r["address"]
+        )
+    for r in fact["evidence"]["incentive_events"]:
+        identity = f"ethereum:{r['tx_hash']}:{r['log_index']}"
+        if identity in result:
+            raise ValueError("Treasury cash leg booked twice")
+        sign = -1 if "0x" + r["topic1"][-40:] == DSM else 1
+        result[identity] = dict(
+            line="incentives-in-net-income",
+            amount=sign * Decimal(int(r["data"], 16)) / 10**18,
+            token=r["address"],
+        )
+    return result

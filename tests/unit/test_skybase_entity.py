@@ -30,7 +30,7 @@ def test_skybase_closed_income_uses_published_demand_only_and_disjoint_expense_l
     c = load("skybase")
     rows, _ = income_rows(base(), date(2026, 10, 31), c, expenses("skybase"))
     assert find(rows, "statement.net_revenue")["known_value"] == "331442.98"
-    assert find(rows, "demand.distribution_rewards")["value"] == "102991.76"
+    assert find(rows, "demand.distribution_rewards")["value"] == "102991.75"
     assert find(rows, "demand.gar")["value"] == "186004.12"
     assert not any(r["id"].startswith(("investment.", "funding.")) for r in rows)
     cost = find(rows, "expenses.total")
@@ -40,11 +40,10 @@ def test_skybase_closed_income_uses_published_demand_only_and_disjoint_expense_l
     ) - Decimal(cost["value"])
     assert abs(Decimal(cost["value"]) - Decimal("195892")) < Decimal(".01")
     january, _ = income_rows(base(), date(2026, 1, 31), c, expenses("skybase"))
-    assert (
-        find(january, "demand.gar")["value"]
-        == c["monthly_income"]["2026-01"]["metrics"]["demand.gar"]["value"]
+    assert find(january, "demand.gar")["value"] == "94201.65"
+    assert abs(Decimal(find(january, "expenses.total")["value"]) - Decimal("185513")) < Decimal(
+        ".50"
     )
-    assert abs(Decimal(find(january, "expenses.total")["value"]) - Decimal("185513")) < Decimal(".50")
 
 
 def test_mtd_does_not_import_full_month_revenue_or_expenses():

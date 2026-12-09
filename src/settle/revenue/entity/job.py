@@ -108,6 +108,9 @@ def refresh(
     capture = capture_config(config)
     if evidence is None:
         evidence = collector.collect(cutoff, config=capture, cache_dir=cache_dir, progress=progress)
+    from .cash_valuations import enrich as value_cash_equivalents
+
+    evidence = value_cash_equivalents(evidence, config)
     from ..cash_flow.accuracy import collect as allocation_history
 
     evidence["accuracy"] = allocation_history(evidence, capture, cache_dir, progress)
@@ -136,23 +139,65 @@ def refresh(
             catchup = None
             if progress:
                 progress("ethereum", "direct-dr-unavailable:" + type(exc).__name__)
+        from .dr_correction import collect as dr_correction
+
+        try:
+            correction = dr_correction()
+        except Exception as exc:
+            correction = None
+            if progress:
+                progress("ethereum", "dr-correction-unavailable:" + type(exc).__name__)
         for end in month_dates(date(2026, 1, 1), cutoff):
             key = str(end)[:7]
             if key not in native_months or native_months[key]["cutoff"] != str(end):
                 native_months[key] = dict(
-                    prime=prime, cutoff=str(end), positions={}, direct_dr=catchup
+                    prime=prime,
+                    cutoff=str(end),
+                    positions={},
+                    direct_dr=catchup,
+                    dr_correction=correction,
                 )
-            if end == cutoff:
+            if "treasury" not in native_months[key]:
                 from .skybase_treasury import collect as treasury
 
                 try:
-                    native_months[key]["treasury"] = treasury(cutoff, evidence)
+                    past = (
+                        evidence
+                        if end == cutoff
+                        else collector.collect(
+                            end, config=capture, cache_dir=cache_dir, progress=progress
+                        )
+                    )
+                    native_months[key]["treasury"] = treasury(
+                        end, value_cash_equivalents(past, config), config
+                    )
                 except Exception as exc:
                     native_months[key]["treasury"] = {
                         "gains": known(
                             reason="Native treasury evidence unavailable: " + type(exc).__name__
                         )
                     }
+        from .native_ledger import cash_facts
+
+        for end in month_dates(date(2026, 1, 1), cutoff):
+            key = str(end)[:7]
+            if "cash_ledger" not in native_months[key]:
+                past = (
+                    evidence
+                    if end == cutoff
+                    else value_cash_equivalents(
+                        collector.collect(
+                            end, config=capture, cache_dir=cache_dir, progress=progress
+                        ),
+                        config,
+                    )
+                )
+                payments = json.loads(
+                    Path(__file__).with_name(prime + "-payments.json").read_text()
+                )
+                native_months[key]["cash_ledger"] = cash_facts(
+                    config, past, native_months[key], payments
+                )
     if config.get("business_model") != "demand_only":
         for end in month_dates(date(2026, 1, 1), cutoff):
             key = str(end)[:7]
@@ -224,6 +269,13 @@ def main():
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--cache-dir", default="/tmp/settle-entity-reporting")
     a = p.parse_args()
+    if a.output_dir:
+        output = Path(a.output_dir)
+        if output.exists() and any(output.iterdir()):
+            p.error(
+                "Use an empty output directory for each replay; old files must not mask failed months"
+            )
+        output.mkdir(parents=True, exist_ok=True)
     load_dotenv(a.env_file)
     import signal
 

@@ -1,0 +1,6490 @@
+{
+  "schema_version": "authored-prior-expenses.v1",
+  "source": {
+    "file": "prime_expenses.xlsx",
+    "sha256": "e6a3260653dceca893645fd03fd49b254ed98f4ec41a2f402972fa7dc5f656f6"
+  },
+  "quality": "estimate",
+  "primes": {
+    "spark": [
+      {
+        "month": "2025-06",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "800000",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "800000",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "800000",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "800000",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "1214650",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "1100000",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "1200000",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "321276.3598",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "321276.3598",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "321276.3598",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "321276.3598",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "441754.9947",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "441754.9947",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "481914.5396",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": "89374.59546",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": "89374.59546",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": "89374.59546",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": "89374.59546",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": "122890.0688",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": "122890.0688",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": "134061.8932",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": "44391.07055",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": "44391.07055",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": "44391.07055",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": "44391.07055",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": "61037.722",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": "61037.722",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": "66586.60582",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": "0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": "0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": "0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": "0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": "0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": "0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": "0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": "63929.45913",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": "63929.45913",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": "63929.45913",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": "63929.45913",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": "87903.0063",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": "87903.0063",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": "95894.18869",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": "123581.2346",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": "123581.2346",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": "123581.2346",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": "123581.2346",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": "169924.1976",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": "169924.1976",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": "185371.8519",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "226422.3647",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "226422.3647",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "226422.3647",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "226422.3647",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "425980.7515",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "311330.7515",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "339633.5471",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": "64082.45422",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": "64082.45422",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": "64082.45422",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": "64082.45422",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": "202763.3746",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": "88113.37456",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": "96123.68134",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": "162339.9105",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": "162339.9105",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": "162339.9105",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": "162339.9105",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": "223217.3769",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": "223217.3769",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": "243509.8657",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": "87506.02851",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": "87506.02851",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": "87506.02851",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": "87506.02851",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": "120320.7892",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": "120320.7892",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": "131259.0428",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": "85848.78758",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": "85848.78758",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": "85848.78758",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": "85848.78758",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": "118042.0829",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": "118042.0829",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": "128773.1814",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": "78946.45944",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": "78946.45944",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": "78946.45944",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": "78946.45944",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": "108551.3817",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": "108551.3817",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": "118419.6892",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "2649189.962",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "8978054.946",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "13829739.28",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "222554.1538",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "229972.6306",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "222554.1538",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "432263.1081",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "2649189.962",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "8978054.946",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "13829739.28",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "222554.1538",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "229972.6306",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "222554.1538",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "432263.1081",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "12800811",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "53463",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "53463",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "-556884",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "19411.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "53463.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "53463.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "43116.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "12781400",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "-600000",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "16250000.96",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "9831517.946",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "14683202.28",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "465670.1538",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "1444622.631",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "1322554.154",
+        "operating_basis": "Est.: grant run-rate x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "1632263.108",
+        "operating_basis": "Est.: grant run-rate x mix"
+      }
+    ],
+    "grove": [
+      {
+        "month": "2025-06",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "192717.69",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "223228.71",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "361559.67",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "306157.82",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "656416.83",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "649616",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "93256.82658",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "108021.2257",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "174960.1059",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "148150.939",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "317642.6123",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "314351.6646",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": "31698.51405",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": "36717.01544",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": "59469.9131",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": "50357.32816",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": "107968.4906",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": "106849.8792",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": "12325.76142",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": "14277.17311",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": "23124.48967",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": "19581.12017",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": "41982.84672",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": "41547.88194",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": "8109.006593",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": "9392.822637",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": "15213.39192",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": "12882.24128",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": "27620.1339",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": "27333.97452",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": "15216.17522",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": "17625.19655",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": "28547.22516",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": "24172.92898",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": "51827.90173",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": "51290.93691",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": "25907.36931",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": "30009.01801",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": "48605.08601",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": "41157.32038",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": "88243.23929",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": "87328.99206",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "51362.23968",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "59493.89755",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "96361.23403",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "81595.78568",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "174945.2194",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "173132.6932",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": "11708.77827",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": "13562.50933",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": "21966.96114",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": "18600.95993",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": "39881.33686",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": "39468.14484",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": "39653.46141",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": "45931.38823",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": "74394.27289",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": "62994.82575",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": "135063.8825",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": "133664.5483",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": "13387.43689",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": "15506.9328",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": "25116.3101",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": "21267.73362",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": "45599.02563",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": "45126.5953",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": "13774.93422",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": "15955.77861",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": "25843.29788",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": "21883.32493",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": "46918.8825",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": "46432.77774",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": "20936.25263",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": "24250.87529",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": "39278.72211",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": "33260.03681",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": "71311.09024",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": "70572.26915",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "192717.69",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "223228.71",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "361559.67",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "306157.82",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "656416.83",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "649616",
+        "operating_basis": "Est.: Sky reimb. (paid next mo.) x mix"
+      }
+    ],
+    "skybase": [
+      {
+        "month": "2025-06",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      }
+    ],
+    "osero": [
+      {
+        "month": "2025-06",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "159451",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "113708.077",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": "33205.25041",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": "8072.157002",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": "0",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": "53058.75276",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": "19371.91684",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "16725.6465",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": "2799.565724",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": "13926.08078",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": "3907.632367",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": "4140.375361",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": "20969.26876",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "0.0",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "0.0",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "0.0",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0.0",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "159451",
+        "operating_basis": "Est.: cash paid to DevCo x mix"
+      }
+    ],
+    "keel": [
+      {
+        "month": "2025-06",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "198603",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "198603",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "198603",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "198603",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "198603",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "198603",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "198603",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "198603",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "198603",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "198603",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "198603",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "198603",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "198603",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": "198603",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "7435.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "23760.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "84485.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "69000.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "60250.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "74500.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0.0",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "198603",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "206038",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "222363",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "283088",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "267603",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "258853",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "273103",
+        "operating_basis": "Est.: Sky funding (Matariki era), spread"
+      }
+    ],
+    "obex": [
+      {
+        "month": "2025-06",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.operating",
+        "source_row": 6,
+        "amount": "0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation",
+        "source_row": 7,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.engineering",
+        "source_row": 8,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.operations",
+        "source_row": 9,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.credit_risk",
+        "source_row": 10,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.growth",
+        "source_row": 11,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.compensation.leadership",
+        "source_row": 12,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.external_services",
+        "source_row": 13,
+        "amount": "0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.external_services.engineering",
+        "source_row": 14,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.external_services.legal",
+        "source_row": 15,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.technology",
+        "source_row": 16,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.marketing",
+        "source_row": 17,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.other_operating",
+        "source_row": 18,
+        "amount": null,
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.incentives",
+        "source_row": 19,
+        "amount": "0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "0.0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.prime_token",
+        "source_row": 20,
+        "amount": "0.0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.stablecoin",
+        "source_row": 21,
+        "amount": "0.0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "0.0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.distribution",
+        "source_row": 22,
+        "amount": "0.0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.other",
+        "source_row": 23,
+        "amount": "0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "0.0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.licence",
+        "source_row": 24,
+        "amount": "0.0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.custody",
+        "source_row": 25,
+        "amount": "0.0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": null,
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0.0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.liquidity",
+        "source_row": 26,
+        "amount": "0.0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-06",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-07",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-08",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-09",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-10",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "Not yet a Prime"
+      },
+      {
+        "month": "2025-11",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "No data (sponsor-funded)"
+      },
+      {
+        "month": "2025-12",
+        "line": "expenses.total",
+        "source_row": 27,
+        "amount": "0",
+        "operating_basis": "No data (sponsor-funded)"
+      }
+    ]
+  }
+}

@@ -94,5 +94,6 @@
     "treasury_runoff_continues": true,
     "post_retirement_dr_rounding_limit_usd": "1"
   },
-  "operating_costs_scope": "sky-funded-excluded"
+  "operating_costs_scope": "sky-funded-excluded",
+  "opening_cutoff": "2026-02-28"
 }

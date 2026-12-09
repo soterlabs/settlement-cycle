@@ -175,28 +175,105 @@ def collect(config, cutoff, evidence, progress=None):
                         )
                         quality = "estimate"  # Existing daily NAV clock, disclosed explicitly.
                 elif category == "E":
-                    flow = positions._rwa_inflow_timeseries(
-                        held_prime,
-                        v,
-                        period,
-                        balance_source=balance_source,
-                        block_resolver=resolver,
-                        nav_at_block=price,
-                    )
+                    if v.centrifuge_vault is not None:
+                        # Actual USDC assets in Deposit/Withdraw events, not
+                        # redemption shares times an end-of-day NAV estimate.
+                        event_venue = replace(v, event_source="hypersync")
+                        flow = positions._erc4626_event_inflow_timeseries(
+                            held_prime,
+                            event_venue,
+                            period,
+                            block_resolver=resolver,
+                        )
+                        holder = (v.holder_override or held_prime.alm[v.chain]).value
+                        old = position_source.balance_at(chain, v.token.address.value, holder, lo)
+                        new = position_source.balance_at(chain, v.token.address.value, holder, hi)
+                        changes = sum(
+                            (
+                                Decimal(str(r["daily_net_shares_raw"]))
+                                for r in flow.to_dict("records")
+                                if period.start <= r["block_date"] <= period.end
+                            ),
+                            Decimal(0),
+                        )
+                        if Decimal(new - old) != changes:
+                            raise ValueError("Centrifuge cash events do not reconcile owned shares")
+                        proof["share_delta_raw"] = str(changes)
+                    else:
+                        flow = positions._rwa_inflow_timeseries(
+                            held_prime,
+                            v,
+                            period,
+                            balance_source=balance_source,
+                            block_resolver=resolver,
+                            nav_at_block=price,
+                        )
                 elif category == "A":
-                    flow = positions._cat_a_capital_inflow_timeseries(
+                    # Prove capture without the settlement path's synthetic
+                    # residual. An idle stablecoin is not itself a yield source.
+                    all_flows = positions._cat_a_all_capital_inflow_timeseries(
                         held_prime,
                         v,
                         period,
                         balance_source=balance_source,
-                        external_sources=prime.external_alm_sources.get(v.chain, set()),
-                        principal_return_overrides=prime.principal_return_overrides.get(
-                            v.chain, {}
-                        ),
-                        yield_reversal_overrides=getattr(prime, "yield_reversal_overrides", {}).get(
-                            v.chain, {}
-                        ),
                     )
+                    observed = sum(
+                        (
+                            Decimal(str(r["daily_inflow"]))
+                            for r in all_flows.to_dict("records")
+                            if period.start <= r["block_date"] <= period.end
+                        ),
+                        Decimal(0),
+                    )
+                    if abs(observed - (end - start)) > Decimal(1) / 10**v.token.decimals:
+                        raise ValueError(
+                            "Stablecoin transfer history differs from boundary balances"
+                        )
+                    paired = any(x.paired_with == v.id and not x.skip for x in prime.venues)
+                    if not v.external_yield_source and not paired:
+                        flow = all_flows
+                    else:
+                        from ...compute.monthly_pnl import _build_paired_principal_caps
+
+                        external = {
+                            a.value
+                            for a in prime.external_alm_sources.get(v.chain, [])
+                            if period.start
+                            >= prime.external_alm_source_start_dates.get(v.chain, {}).get(
+                                a, prime.start_date
+                            )
+                        }
+                        overrides = {
+                            a.value: [
+                                (x.date, x.amount, x.capital_amount)
+                                for x in items
+                                if not x.token or x.token == v.token.symbol
+                            ]
+                            for a, items in prime.principal_return_overrides.get(
+                                v.chain, {}
+                            ).items()
+                        }
+                        reversals = {
+                            a.value: [(x.date, x.amount) for x in items]
+                            for a, items in prime.yield_reversal_overrides.get(v.chain, {}).items()
+                        }
+                        ledger_entries = []
+                        flow = positions._cat_a_capital_inflow_timeseries(
+                            held_prime,
+                            v,
+                            period,
+                            balance_source=balance_source,
+                            external_sources=external,
+                            principal_return_overrides=overrides,
+                            yield_reversal_overrides=reversals,
+                            paired_principal_caps=_build_paired_principal_caps(
+                                held_prime, v, period, balance_source
+                            )
+                            or None,
+                            income_ledger=ledger_entries,
+                        )
+                        proof["income_ledger"] = canonical(ledger_entries)
+                        quality = "estimate"  # Receipt basis until a supported earning-period adapter applies.
                 else:
                     raise ValueError(
                         "Venue requires an explicit reporting ownership/capital adapter"
@@ -272,7 +349,14 @@ def collect(config, cutoff, evidence, progress=None):
                 opening=known(start, recognition="closing_balance", refs=refs),
                 closing=known(end, recognition="closing_balance", refs=refs),
                 capital=known(capital, recognition="principal", quality=quality, refs=refs),
-                income=known(income, recognition="investment_return", quality=quality, refs=refs),
+                income=known(
+                    income,
+                    recognition="receipt"
+                    if category == "A" and (v.external_yield_source or paired)
+                    else "investment_return",
+                    quality=quality,
+                    refs=refs,
+                ),
                 evidence=dict(
                     opening_block=lo, closing_block=hi, flows=flows, reconstruction=proof
                 ),
@@ -291,7 +375,10 @@ def collect(config, cutoff, evidence, progress=None):
             )
         result["evidence_hash"] = digest(result)
         if progress:
-            progress(str(v.chain), "native-position:" + v.id + ":" + result["income"]["status"])
+            progress(
+                str(v.chain),
+                "native-position:" + str(cutoff) + ":" + v.id + ":" + result["income"]["status"],
+            )
         return v.id, result
 
     with ThreadPoolExecutor(max_workers=3) as pool:
