@@ -452,6 +452,9 @@ def replay(wallet_inputs=None):
     reporting_sources['src/settle/normalize/usds_bridge_transit.py'] = '8aca47ba4e7f7eda27843709e6b7e672e701f70d938c8bf0288552ce08c98b5d'
     # MSC #15 November SOFR snapshot; read only by run_november_close.py.
     reporting_sources['config/november_2026_official_reference_rates.json'] = 'd1ceb8e54a75ab8bb492343fe114d1e0b606f9ad99341a4a0e7041bb44bbd7f9'
+    # MSC #15 rebased onto the v4 fee / pool-price changes: these sources carry
+    # both sets of edits (October replay unchanged by either).
+    reporting_sources['src/settle/load/summary.py'] = '0df38504f98f835b6c35b94391d9cf0fb852f826cb3a59ed683e87615792e9b6'
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)
