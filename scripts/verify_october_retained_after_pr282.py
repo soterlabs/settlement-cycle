@@ -410,6 +410,32 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/spark_reporting_job.py': 'd81e2b5851744fdc024344e1d4452004fa299068d973b1e943c733c3f08336b3',
         'src/settle/revenue/spark_reporting_store.py': '307e97360edf991258b810379369aebb54481935a848080c2846997d5e1f5878',
     })
+    # Native accounting port: exact reporting-only sources and explicit artifact removals.
+    reporting_sources.update({
+        'src/settle/revenue/NATIVE_ACCOUNTING_PORT.md': 'a373c265282261901e7e8aa9af1c9f07d4a84cfe1eb9283d1f579640db92b911',
+        'src/settle/revenue/entity/README.md': 'ed2c8c625de614ba343fdf8b96446eaa83797e5b0a23f7975a52a8eb7959038b',
+        'src/settle/revenue/entity/build.py': '2424aa4b74fd44707820235ff00691366f80e2631f282433baa0766b768d0787',
+        'src/settle/revenue/entity/config.py': '1a6237ab3ef0e66761f7dd2ca17e75f8e5b0dccdc65b9da3c2266909e356cc21',
+        'src/settle/revenue/entity/direct_dr.py': '4aa6640afaa787587b708de6ed3fe51e871d832349deba2d926a50552c2c6cbf',
+        'src/settle/revenue/entity/grove.json': '8e56fbc89cd2a4263b978b1539c2e7c97de3f4bf26ce09ec8f46569e576f170b',
+        'src/settle/revenue/entity/inputs/skybase-referral-payouts.csv': '2ff1c69d0c9dde8e709ce149492ca734e45285b52e97a28d978c84994c3fde3d',
+        'src/settle/revenue/entity/inputs/skybase-referral-payouts.source.json': '52e96ff052c098ba363480c3b9ce84f4422fac4fea3b24a618fd1da8162679f2',
+        'src/settle/revenue/entity/job.py': 'cb95dbb267d55f424dae3519fd6e9fdc645caa49a01d88ae1aee4251dc89c850',
+        'src/settle/revenue/entity/keel.json': 'c92f28359ada735936f61e72fba559a554fae721fcc1ffaef9f62797e02099ee',
+        'src/settle/revenue/entity/native_income.py': '83fa9dc4b41ecde6bc55c2890b0815711702a1c223c142f50c359c2ef092181d',
+        'src/settle/revenue/entity/native_positions.py': '1e7a885b0ea8b92e5bcd205f05143db294e6103b573dd62b39f6f7ee72744be9',
+        'src/settle/revenue/entity/obex.json': 'e735a3f6545ab29b7fc521280513de74c4d9774249be6d2b54341e63f8b8d1d6',
+        'src/settle/revenue/entity/osero.json': '9ce9206d93c285dbe707b82aa2e35779d6cc85f7c810aaddc7cc4f2803bc92b7',
+        'src/settle/revenue/entity/skybase.json': 'afcdec31b631fe70aff05d8ad8f3e070bed7f31c8d34ef548d7476ed54b2b9e5',
+        'src/settle/revenue/entity/skybase_treasury.py': '05da0ab9905bc99805d7e09574199fdf1e9258b8f7fcfaa5e35a54ce1ebbf4aa',
+        'src/settle/revenue/reporting_expenses.py': '8dc376b448a4560cc93446030f6b5d3390133ed142d06f30af87589f9f7c6df1',
+    })
+    removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
+    for path in removed_accounting_artifacts:
+        check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
+        reporting_sources.pop(path, None)
+        if path in changed:
+            allowed.add(path)
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)

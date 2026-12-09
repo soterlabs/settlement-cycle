@@ -174,14 +174,5 @@
     ]
   },
   "capital_receipts": "grove-genesis-receipt.v1.json",
-  "scope_allocation_fee_proofs": true,
-  "accounting_reference": {
-    "repository": "soterlabs/accounting-reference",
-    "commit": "0fa4450dfabfe816147c463e9105f7be079f7765",
-    "artifact": "Build/raw/grove/statements_by_month.json",
-    "file": "reference_data/grove-0fa4450.json",
-    "sha256": "aac6f728fcd13d0d20934d98059b8ceff9327f865211abfa4b6aad0df9620f1e",
-    "first_month": "2025-07",
-    "through": "2026-09"
-  }
+  "scope_allocation_fee_proofs": true
 }

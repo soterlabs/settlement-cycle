@@ -158,15 +158,5 @@
         "source": "config/osero.yaml PR309; Base ALM/vault start"
       }
     }
-  ],
-  "accounting_reference": {
-    "repository": "soterlabs/accounting-reference",
-    "commit": "6f937d8fb343de3b0f2a91d00c6f7c8af0d4ebb7",
-    "artifact": "Build/raw/osero/statements_by_month.json",
-    "file": "reference_data/osero-6f937d8.json",
-    "sha256": "4d5a39b25ce488fe47f6fec2db4408c32564405ca8d3e3e1317e45071cfb585e",
-    "workbook_sha256": "9dc9d6c7f06a27ed67ea461febe760ebc2a9db423bcb97be1037a8e9e81a80ee",
-    "through": "2026-09",
-    "first_month": "2026-07"
-  }
+  ]
 }

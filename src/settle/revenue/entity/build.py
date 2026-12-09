@@ -34,12 +34,7 @@ def subtotal(rows, key, label, terms, **meta):
     return result
 
 
-def income_rows(base, cutoff, config, expense, income_sources=None):
-    from .reference import eligible as reference_eligible
-    from .reference import frame as reference_frame
-
-    if reference_eligible(config, cutoff):
-        return reference_frame(config, cutoff, "income"), config["accounting_reference"]["sha256"]
+def income_rows(base, cutoff, config, expense, income_sources=None, native_months=None):
     month = str(cutoff)[:7]
     rows = []
     for r in base["lines"]:
@@ -65,6 +60,9 @@ def income_rows(base, cutoff, config, expense, income_sources=None):
         from .demand import rows as demand_rows
 
         rows = demand_rows(base, cutoff, config)
+        from .native_income import apply_demand
+
+        rows = apply_demand(rows, (native_months or {}).get(month), cutoff, config)
     if config["prime"] == "osero":
         from .osero import rows as osero_rows
 
@@ -183,9 +181,11 @@ def income_rows(base, cutoff, config, expense, income_sources=None):
         # Before launch, no summed components imply a financial zero.
         for r in rows:
             r.pop("components", None)
-    from .reference import uncovered_income
+    from .native_income import apply
 
-    return uncovered_income(rows, config, cutoff), source_ref
+    if config.get("business_model") != "demand_only":
+        rows = apply(rows, (native_months or {}).get(month), cutoff, config)
+    return rows, source_ref
 
 
 def cash_rows(evidence, income, config, payments):
@@ -765,9 +765,8 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
         kind="subtotal",
     )
     rows.append(row("equity", "Equity", kind="section", aggregation="last"))
-    from .reference import opening_retained
-
-    retained = opening_retained(config)
+    # Opening earnings require an independent historical roll-forward, never a sheet.
+    retained = None
     for key, label in [
         ("capital", "Contributed capital"),
         ("retained", "Opening retained earnings"),
@@ -824,6 +823,7 @@ def build(
     stocks=None,
     capital=None,
     income_sources=None,
+    native_months=None,
 ):
     if (
         base.get("prime") != config["prime"]
@@ -835,7 +835,7 @@ def build(
         raw.get("prime_id") != config["prime"] or raw.get("period", {}).get("end") != str(cutoff)
     ):
         raise ValueError("Raw closing source prime/cutoff differs")
-    income, expense_ref = income_rows(base, cutoff, config, expense, income_sources)
+    income, expense_ref = income_rows(base, cutoff, config, expense, income_sources, native_months)
     payments = json.loads(
         files(__package__).joinpath(config["prime"] + "-payments.json").read_text()
     )
@@ -845,7 +845,7 @@ def build(
 
     for m in range(1, cutoff.month + 1):
         end = min(date(cutoff.year, m, calendar.monthrange(cutoff.year, m)[1]), cutoff)
-        older, _ = income_rows(base, end, config, expense, income_sources)
+        older, _ = income_rows(base, end, config, expense, income_sources, native_months)
         cell = next(r["metric"] for r in older if r["id"] == "statement.net_income")
         if cell.get("applicability") != "not_applicable":
             cumulative.append(cell)
@@ -880,12 +880,14 @@ def build(
         cash_evidence=evidence,
         source_cutoffs=dict(income=income_cutoff, cash=str(cutoff), balance=str(cutoff)),
         closing_positions=stocks or {},
+        native_positions=(native_months or {}).get(str(cutoff)[:7]),
         sources=dict(
             income_selection=base["selection"],
             income_hash=base["report_hash"],
             raw_revision=(raw or {}).get("_revision_id"),
             raw_income_revisions={k: v["_revision_id"] for k, v in (income_sources or {}).items()},
             expense_revision=expense_ref,
+            native_position_revisions={k: digest(v) for k, v in (native_months or {}).items()},
             payment_registry=digest(payments),
         ),
         limitations=config["limitations"],

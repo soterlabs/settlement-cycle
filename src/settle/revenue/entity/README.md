@@ -1,57 +1,22 @@
 # Prime entity reporting
 
-## Approved accounting-reference publications
+## Native calculations and external controls
 
-Skybase's completed January–September 2026 statements use the approved workbook
-`input/Prime Financial Reporting Standard - Framework Proposal.xlsx` and
-`soterlabs/accounting-reference` commit
-`6f937d8fb343de3b0f2a91d00c6f7c8af0d4ebb7`. The original generated JSON is retained
-under `reference_data/`, hashed in the per-prime configuration. The workbook hash
-and checked-cell counts are retained alongside it; reproduce the comparison with
-`scripts/check_accounting_reference_workbook.py --prime skybase --workbook PATH`.
-It checks all three tabs without executing workbook formulas or macros.
+Every new publication uses native chain/normalized position inputs and original
+settlement and expense records. Generated accounting-reference statements are
+not production inputs. See [the port requirements](../NATIVE_ACCOUNTING_PORT.md).
+Historical imported database revisions remain immutable and readable, but new
+jobs cannot create more of them. Missing evidence remains missing.
 
-The reference corrects historical demand true-ups, excludes Sky-funded costs,
-includes the Demand Subsidies Multisig's incentive spending and Pendle holdings,
-and supplies inception-based receivables, payables and equity. The same cluster
-adds the DSM wallet to later chain captures, and the separately verified 5m USDS
-genesis mint brings supported contributed capital to 15m (not another revenue
-entry). Later balance sheets use the sourced 2025 opening retained earnings.
-Formula totals are
-recomputed from the reference's published inputs; source estimate flags and
-non-zero reconciliation gaps are retained. The API remains 2026-only; the same
-offline `reference.frame` function can reproduce the artifact's 2025 months.
+Run the entity job with `--dry-run --output-dir PATH` first, then compare those
+outputs using `scripts/check_accounting_reference_workbook.py --prime PRIME
+--native-dir PATH --workbook PATH`. The comparison reports missing sources and
+unmapped rows as well as numerical differences; it never fills a statement.
 
-One newer user decision overrides the source: direct GAR belongs to its earned
-month. `gar_recognition: earned` explicitly applies this to income, the cash-flow
-receivable adjustment, and receivables/retained earnings together. Actual cash and
-both reconciliation gaps are unchanged. The source's older D-150 receipt-month
-rule is not silently reinstated. Historical GAR true-up corrections in the
-reference change January–May; with this exception, January–October GAR is
-1,601,807.90 USDS (the earlier snapshot's 1,651,298.14 is superseded).
-
-Skybase's newer accrual-only income instruction also overrides D-150 for the
-1,680,846.40 direct DR payment of March 4. The pinned source's monthly earned
-split moves 215,996.55 to January 2026 and 1,464,849.85 to pre-2026 opening
-receivables/retained earnings; it removes the receipt from March revenue.
-The monthly split remains estimated. Cash receipts, net cash flow and both gaps
-are unchanged; balance sheet receivables clear on receipt. Stablecoin incentive
-expense periods remain a disclosed receipt-basis gap pending campaign dates:
-never change the metadata alone to claim these are accrued expenses.
-
-The publisher never extrapolates the reference beyond September or into MTD.
-October onward retain the existing observed publications and explicit gaps.
-Raw chain evidence is not fabricated for imported historical figures: their
-source manifest names the pinned artifact, and event/balance-evidence requests
-return an explicit reference-backed response instead of claiming no transfers.
-Old immutable report selections and expense-source revisions remain readable.
-The dashboard uses the API-owned row hierarchy with its existing typography,
-category rows, two-level expenses and estimate markers; no source colours or
-2025 columns are imported into the UI.
-
-This publisher adds frozen Grove income, approved provisional expenses, cash
-flow, closing assets/debt and cash reconciliation. It never writes MSC results
-or invokes monthly settlement calculation. Spark keeps its existing policies.
+Authored `prime_expenses.xlsx` inputs are retained as provisional source records,
+not replaced by aggregate expense cells copied from the accounting statements.
+Skybase's direct DR allocation uses original referral-code payout records and
+the actual Ethereum receipt. The source-weighted split is estimated.
 
 ## Reading
 

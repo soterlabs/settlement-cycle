@@ -89,15 +89,5 @@
     "soterlabs/accounting-reference 6f937d8 D-267"
   ],
   "capital_receipts": "obex-capital-receipts.v1.json",
-  "accounting_reference": {
-    "repository": "soterlabs/accounting-reference",
-    "commit": "6f937d8fb343de3b0f2a91d00c6f7c8af0d4ebb7",
-    "artifact": "Build/raw/obex/statements_by_month.json",
-    "file": "reference_data/obex-6f937d8.json",
-    "sha256": "ba013dc5d7f14e3e036602e42a84ed74dbabef5a7627eef90d89a27c58824eb9",
-    "workbook_sha256": "9dc9d6c7f06a27ed67ea461febe760ebc2a9db423bcb97be1037a8e9e81a80ee",
-    "through": "2026-09",
-    "first_month": "2025-11"
-  },
   "monthly_income_snapshot": "obex-monthly-income-2026.v1.json"
 }

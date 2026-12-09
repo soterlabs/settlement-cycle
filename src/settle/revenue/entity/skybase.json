@@ -147,20 +147,5 @@
         "quality": "estimate"
       }
     }
-  },
-  "accounting_reference": {
-    "repository": "soterlabs/accounting-reference",
-    "commit": "6f937d8fb343de3b0f2a91d00c6f7c8af0d4ebb7",
-    "artifact": "Build/raw/skybase/statements_by_month.json",
-    "file": "reference_data/skybase-6f937d8.json",
-    "sha256": "eafb6e9f9f121694b99ef701e5ff59afeee75af60d6b0ce84da4955b2dd97753",
-    "workbook_sha256": "9dc9d6c7f06a27ed67ea461febe760ebc2a9db423bcb97be1037a8e9e81a80ee",
-    "through": "2026-09",
-    "first_month": "2025-05",
-    "gar_recognition": "earned",
-    "direct_dr_accrual": {
-      "file": "skybase-dr-earned.v1.json",
-      "sha256": "fb6634d398afbd57ce8a93ded40d89e230f14980e5239ffd1a86273128485f3b"
-    }
   }
 }

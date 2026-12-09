@@ -93,14 +93,18 @@ def debt(config, evidence):
         )
 
 
-def refresh(conn, prime, cutoff, code, cache_dir, progress=None, evidence=None, dry_run=False):
+def refresh(
+    conn,
+    prime,
+    cutoff,
+    code,
+    cache_dir,
+    progress=None,
+    evidence=None,
+    dry_run=False,
+    native_months=None,
+):
     config = load(prime)
-    from .reference import document as reference_document, eligible as reference_eligible
-
-    if reference_eligible(config, cutoff):
-        document = reference_document(config, cutoff)
-        revision = None if dry_run else store.publish(conn, document, code)
-        return revision, document
     capture = capture_config(config)
     if evidence is None:
         evidence = collector.collect(cutoff, config=capture, cache_dir=cache_dir, progress=progress)
@@ -118,9 +122,46 @@ def refresh(conn, prime, cutoff, code, cache_dir, progress=None, evidence=None, 
     if raw and digest(raw["result"]) != raw["result_hash"]:
         raise ValueError("Retained closing source hash differs")
     result = canonical(raw["result"]) | {"_revision_id": raw["revision_id"]} if raw else None
-    from .stocks import collect as closing_positions
+    from .native_positions import collect as native_positions
 
-    stocks = closing_positions(config, cutoff, result, evidence, progress)
+    # Native monthly facts feed both current income and cumulative retained
+    # earnings. A shared replay dict avoids recollecting prior months per cutoff.
+    native_months = native_months if native_months is not None else {}
+    if prime == "skybase":
+        from .direct_dr import collect as direct_dr
+
+        try:
+            catchup = direct_dr()
+        except Exception as exc:
+            catchup = None
+            if progress:
+                progress("ethereum", "direct-dr-unavailable:" + type(exc).__name__)
+        for end in month_dates(date(2026, 1, 1), cutoff):
+            key = str(end)[:7]
+            if key not in native_months or native_months[key]["cutoff"] != str(end):
+                native_months[key] = dict(
+                    prime=prime, cutoff=str(end), positions={}, direct_dr=catchup
+                )
+            if end == cutoff:
+                from .skybase_treasury import collect as treasury
+
+                try:
+                    native_months[key]["treasury"] = treasury(cutoff, evidence)
+                except Exception as exc:
+                    native_months[key]["treasury"] = {
+                        "gains": known(
+                            reason="Native treasury evidence unavailable: " + type(exc).__name__
+                        )
+                    }
+    if config.get("business_model") != "demand_only":
+        for end in month_dates(date(2026, 1, 1), cutoff):
+            key = str(end)[:7]
+            if key not in native_months or native_months[key]["cutoff"] != str(end):
+                native_months[key] = native_positions(
+                    config, end, evidence if end == cutoff else {"chains": {}}, progress
+                )
+    facts = native_months.get(str(cutoff)[:7], {}).get("positions", {})
+    stocks = {key: value["closing"] for key, value in facts.items()}
     income = income_source(conn, prime, cutoff)
     from .capital import collect as capital_receipts
 
@@ -135,6 +176,7 @@ def refresh(conn, prime, cutoff, code, cache_dir, progress=None, evidence=None, 
         stocks=stocks,
         capital=capital_receipts(config, cutoff),
         income_sources=monthly_income_sources(conn, prime, cutoff),
+        native_months=native_months,
     )
     revision = None if dry_run else store.publish(conn, document, code)
     return revision, document
@@ -205,6 +247,7 @@ def main():
         ).fetchone()[0]:
             print(json.dumps(dict(prime=a.prime, status="already_running")), flush=True)
             return
+        native_months = {}
         for cutoff in month_dates(start, a.end):
             try:
                 if not a.dry_run:
@@ -220,6 +263,7 @@ def main():
                     code,
                     a.cache_dir,
                     dry_run=a.dry_run,
+                    native_months=native_months,
                     progress=lambda chain, stage, cutoff=cutoff: print(
                         json.dumps(
                             dict(prime=a.prime, cutoff=str(cutoff), chain=chain, stage=stage)

@@ -94,15 +94,5 @@
     "treasury_runoff_continues": true,
     "post_retirement_dr_rounding_limit_usd": "1"
   },
-  "accounting_reference": {
-    "repository": "soterlabs/accounting-reference",
-    "commit": "6f937d8fb343de3b0f2a91d00c6f7c8af0d4ebb7",
-    "artifact": "Build/raw/keel/statements_by_month.json",
-    "file": "reference_data/keel-6f937d8.json",
-    "sha256": "b2d19370f303c5c558c64f671641400cfc14a9835fba369910e4b2498a57cd5d",
-    "workbook_sha256": "9dc9d6c7f06a27ed67ea461febe760ebc2a9db423bcb97be1037a8e9e81a80ee",
-    "first_month": "2026-03",
-    "through": "2026-09"
-  },
   "operating_costs_scope": "sky-funded-excluded"
 }

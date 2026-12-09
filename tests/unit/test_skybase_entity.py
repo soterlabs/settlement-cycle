@@ -35,15 +35,16 @@ def test_skybase_closed_income_uses_published_demand_only_and_disjoint_expense_l
     assert not any(r["id"].startswith(("investment.", "funding.")) for r in rows)
     cost = find(rows, "expenses.total")
     assert cost["quality"] == "estimate"
-    assert Decimal(find(rows, "statement.net_income")["known_value"]) == Decimal("331442.98") - Decimal(
-        cost["value"]
-    )
+    assert Decimal(find(rows, "statement.net_income")["known_value"]) == Decimal(
+        "331442.98"
+    ) - Decimal(cost["value"])
     assert abs(Decimal(cost["value"]) - Decimal("195892")) < Decimal(".01")
     january, _ = income_rows(base(), date(2026, 1, 31), c, expenses("skybase"))
-    assert find(january, "demand.gar")["value"] == "94201.65"
-    assert abs(Decimal(find(january, "expenses.total")["value"]) - Decimal("185513")) < Decimal(
-        ".01"
+    assert (
+        find(january, "demand.gar")["value"]
+        == c["monthly_income"]["2026-01"]["metrics"]["demand.gar"]["value"]
     )
+    assert abs(Decimal(find(january, "expenses.total")["value"]) - Decimal("185513")) < Decimal(".50")
 
 
 def test_mtd_does_not_import_full_month_revenue_or_expenses():

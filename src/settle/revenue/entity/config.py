@@ -22,10 +22,6 @@ def load(prime):
     )
     raw["venue_configuration_hash"] = digest(venue_config)
     raw["venues"] = venue_config.get("venues", [])
-    if raw.get("accounting_reference"):
-        from .reference import load as reference_source
-
-        reference_source(raw)
     if raw.get("business_model") == "demand_only":
         if raw["venues"] or venue_config.get("ilk_bytes32") or venue_config.get("extra_ilks"):
             raise ValueError("Demand-only reporting cannot suppress allocator venues/debt")
@@ -79,7 +75,32 @@ def expenses(prime):
     if not name:
         return None
     result = json.loads(files(__package__).joinpath(name).read_text())
-    return validate_expenses(result, prime)
+    validate_expenses(result, prime)
+    if prime == "skybase":
+        # Sky Frontier-funded marketing is outside the entity's expense scope.
+        lookup = {r["id"]: r for r in result["lines"]}
+        for month in sorted(lookup["expenses.marketing"]["values"]):
+            if month <= "2026-09":
+                lookup["expenses.marketing"]["values"][month] = "0"
+            for key in ("expenses.operating", "expenses.total"):
+                children = (
+                    [
+                        "expenses.operating",
+                        "expenses.incentives",
+                        "expenses.distribution",
+                        "expenses.other",
+                    ]
+                    if key == "expenses.total"
+                    else [r["id"] for r in result["lines"] if r["parent"] == key]
+                )
+                values = [lookup[k]["values"][month] for k in children]
+                lookup[key]["values"][month] = (
+                    str(sum((Decimal(v) for v in values), Decimal(0)))
+                    if all(v is not None for v in values)
+                    else None
+                )
+        result["accounting_policy"] = "skybase-sky-funded-marketing-excluded-through-2026-09.v1"
+    return result
 
 
 def monthly_source(source, prime):

@@ -1,0 +1,356 @@
+"""Reporting valuation/capital from the existing normalized chain sources.
+
+This path never calls compute_monthly_pnl, writes settlement artifacts, or
+accepts a reference statement as an input. An unavailable source is a gap.
+"""
+
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+from datetime import timedelta
+from decimal import Decimal, getcontext
+
+from ...domain.config import load_prime_by_id
+from ...domain.period import Month, Period
+from ...domain.sde import load_sde_table
+from ...extract import rpc
+from ...normalize import positions
+from ...normalize.async_vaults import async_capital_inflow_timeseries
+from ...normalize.prices import get_unit_price
+from ...normalize.redemption_settlements import redemption_settlements, restore_redemption_capital
+from ...normalize.registry import (
+    get_balance_source,
+    get_block_resolver,
+    get_position_balance_source,
+)
+from ...normalize.sources.hypersync_lp import HyperSyncV3PositionSource, HyperSyncV4PositionSource
+from ..spark_onchain import Source, certified_boundary
+from ..spark_reconciliation import aave_supply
+from ..verification import canonical, digest
+from .project import known
+
+
+def collect(config, cutoff, evidence, progress=None):
+    prime = load_prime_by_id(config["prime"])
+    balance_source = get_balance_source("hypersync")
+    resolver = get_block_resolver("hypersync")
+    position_source = get_position_balance_source("rpc")
+    pins = {}
+    pin_errors = {}
+    sde = load_sde_table()
+
+    def pin(chain):
+        saved = evidence["chains"].get(chain, {}).get("pins", {})
+        return chain, {
+            name: saved.get(name, {}).get("block")
+            if saved.get(name)
+            else certified_boundary(chain, day, 64)
+            for name, day in [
+                ("opening", cutoff.replace(day=1) - timedelta(days=1)),
+                ("closing", cutoff),
+            ]
+        }
+
+    venues = [
+        v
+        for v in prime.venues
+        if v.reporting_view.enabled
+        and v.id not in config.get("cash_venue_ids", [])
+        and v.id not in config.get("noncash_venues", [])
+        and (v.start_date is None or v.start_date <= cutoff)
+    ]
+    chains = {str(v.chain) for v in venues}
+
+    def safe_pin(chain):
+        try:
+            return pin(chain)
+        except Exception as exc:
+            pin_errors[chain] = type(exc).__name__
+            return chain, None
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        pins.update((ch, bounds) for ch, bounds in pool.map(safe_pin, sorted(chains)) if bounds)
+    from ...domain.primes import Chain
+
+    opening = {Chain(ch): values["opening"] for ch, values in pins.items()}
+    closing = {Chain(ch): values["closing"] for ch, values in pins.items()}
+    period = Period.from_month(Month(cutoff.year, cutoff.month), closing, as_of=cutoff)
+
+    def one(v):
+        getcontext().prec = 100
+        start = end = None
+        try:
+            chain = str(v.chain)
+            lo, hi = pins[chain]["opening"], pins[chain]["closing"]
+            owner = v.holder_override or prime.alm[v.chain]
+            held_prime = replace(prime, alm={**prime.alm, v.chain: owner})
+            source = Source(held_prime, period, opening)
+
+            def price(block):
+                return get_unit_price(v, block, block_resolver=resolver)
+
+            def value(block):
+                return positions.get_position_value(
+                    held_prime,
+                    v,
+                    block,
+                    balance_source=position_source,
+                    flow_source=balance_source,
+                    v3_position_source=HyperSyncV3PositionSource(),
+                    v4_position_source=HyperSyncV4PositionSource(),
+                    block_resolver=resolver,
+                )
+
+            start, end = value(lo), value(hi)
+            if any(not x.is_finite() or x < 0 for x in (start, end)):
+                raise ValueError("Invalid native position valuation")
+            category = str(v.pricing_category)
+            quality = "supported"
+            if category in {"C", "D"}:
+                proof = aave_supply(source, v)
+                if proof.get("status") != "available":
+                    raise ValueError("Incomplete indexed supply reconstruction")
+                income = Decimal(proof["value"])
+                capital = end - start - income
+                flows = []
+            else:
+                proof = {}
+                if v.lp_kind == "uniswap_v4":
+                    flow = positions._uniswap_v4_inflow_timeseries(
+                        held_prime,
+                        v,
+                        lo,
+                        hi,
+                        source=HyperSyncV4PositionSource(),
+                        block_to_date=lambda b: resolver.block_to_date(chain, b),
+                    )
+                elif v.lp_kind == "uniswap_v3":
+                    flow = positions._uniswap_v3_inflow_timeseries(
+                        held_prime,
+                        v,
+                        lo,
+                        hi,
+                        source=HyperSyncV3PositionSource(),
+                        block_to_date=lambda b: resolver.block_to_date(chain, b),
+                    )
+                elif v.lp_kind == "curve_stableswap":
+                    from ...domain.primes import Address
+                    from ...normalize.sources.curve_pool import CurvePoolSource
+
+                    flow = positions._curve_lp_index_weighted_inflow(
+                        held_prime,
+                        v,
+                        lo,
+                        hi,
+                        period_end_date=cutoff,
+                        pool_source=CurvePoolSource(),
+                        lp_balance_at=lambda c, t, h, b: rpc.balance_of(
+                            Chain(c), Address(t), Address(h), b
+                        ),
+                    )
+                    quality = "estimate"
+                elif category == "B":
+                    if v.erc4626_cash_flows:
+                        from ...normalize.erc4626_cash import cash_inflow_timeseries
+
+                        flow = cash_inflow_timeseries(
+                            held_prime,
+                            v,
+                            period,
+                            opening_block=lo,
+                            balance_at=position_source.balance_at,
+                        )
+                    else:
+                        proof = strict_share_inventory(source, v, position_source)
+                        flow = positions._shares_to_usd_inflow_timeseries(
+                            held_prime,
+                            v,
+                            period,
+                            balance_source=balance_source,
+                            block_resolver=resolver,
+                            price_at_block=price,
+                            som_block=lo,
+                            # Independently checked below; never synthesize missing capital.
+                            balance_at=None,
+                            period_only=True,
+                        )
+                        quality = "estimate"  # Existing daily NAV clock, disclosed explicitly.
+                elif category == "E":
+                    flow = positions._rwa_inflow_timeseries(
+                        held_prime,
+                        v,
+                        period,
+                        balance_source=balance_source,
+                        block_resolver=resolver,
+                        nav_at_block=price,
+                    )
+                elif category == "A":
+                    flow = positions._cat_a_capital_inflow_timeseries(
+                        held_prime,
+                        v,
+                        period,
+                        balance_source=balance_source,
+                        external_sources=prime.external_alm_sources.get(v.chain, set()),
+                        principal_return_overrides=prime.principal_return_overrides.get(
+                            v.chain, {}
+                        ),
+                        yield_reversal_overrides=getattr(prime, "yield_reversal_overrides", {}).get(
+                            v.chain, {}
+                        ),
+                    )
+                else:
+                    raise ValueError(
+                        "Venue requires an explicit reporting ownership/capital adapter"
+                    )
+                ledger = redemption_settlements(held_prime, v, period, track_pending=True)
+                flow = restore_redemption_capital(flow, ledger)
+                if v.async_allocation is not None or hasattr(ledger, "pending_daily"):
+                    import pandas as pd
+
+                    flow = async_capital_inflow_timeseries(
+                        held_prime,
+                        v,
+                        period,
+                        flow,
+                        opening_block=lo,
+                        block_resolver=resolver,
+                        pending_redemptions=pd.DataFrame(ledger.pending_daily)
+                        if hasattr(ledger, "pending_daily")
+                        else None,
+                        nav_at_block=price,
+                    )
+                flows = canonical(
+                    [
+                        r
+                        for r in flow.to_dict("records")
+                        if period.start <= r["block_date"] <= period.end
+                    ]
+                )
+                capital = sum((Decimal(str(r["daily_inflow"])) for r in flows), Decimal(0))
+                income = end - start - capital
+            gross_income = income
+            sky_income = Decimal(0)
+            entry = sde.overlaps_venue(prime.id, v.id, period.start, period.end)
+            if entry is not None:
+                if entry.kind == "fixed":
+                    # No LP-leg guess: those need the separate pool attribution adapter.
+                    if v.lp_kind is not None:
+                        raise ValueError("LP SDE requires explicit leg attribution")
+                    sky_income = income
+                else:
+                    from ...compute.monthly_pnl import _sde_asset_value_timeseries
+                    from ...compute.prime_agent_revenue import _capped_sd_revenue_daily_resolved
+
+                    daily = _sde_asset_value_timeseries(
+                        held_prime,
+                        v,
+                        period,
+                        balance_source=balance_source,
+                        block_resolver=resolver,
+                        nav_at_block=price,
+                        cap_usd=entry.cap_usd,
+                        start_date=entry.start_date,
+                        burn_date=entry.burn_date,
+                        usdc_settlement_date=entry.usdc_settlement_date,
+                        end_date=entry.end_date,
+                        in_flight_redemptions=entry.in_flight_redemptions,
+                    )
+                    sky_income, share = _capped_sd_revenue_daily_resolved(
+                        daily, income, entry, period, end
+                    )
+                    proof["sky_daily_values"] = canonical(daily.to_dict("records"))
+                    proof["sky_share"] = str(share)
+                income -= sky_income
+            proof["gross_income_usd"] = str(gross_income)
+            proof["sky_income_usd"] = str(sky_income)
+            refs = [f"{chain}:{lo}:{hi}:{v.id}"]
+            result = dict(
+                venue=v.id,
+                label=v.label,
+                chain=chain,
+                holder=owner.hex,
+                category=category,
+                opening=known(start, recognition="closing_balance", refs=refs),
+                closing=known(end, recognition="closing_balance", refs=refs),
+                capital=known(capital, recognition="principal", quality=quality, refs=refs),
+                income=known(income, recognition="investment_return", quality=quality, refs=refs),
+                evidence=dict(
+                    opening_block=lo, closing_block=hi, flows=flows, reconstruction=proof
+                ),
+            )
+        except Exception as exc:
+            cell = known(reason="Native position/capital input unavailable: " + type(exc).__name__)
+            result = dict(
+                venue=v.id,
+                label=v.label,
+                chain=str(v.chain),
+                category=str(v.pricing_category),
+                opening=known(start, recognition="closing_balance"),
+                closing=known(end, recognition="closing_balance"),
+                capital=cell,
+                income=cell,
+            )
+        result["evidence_hash"] = digest(result)
+        if progress:
+            progress(str(v.chain), "native-position:" + v.id + ":" + result["income"]["status"])
+        return v.id, result
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        result = dict(pool.map(one, venues))
+    return dict(
+        schema_version="native-reporting-positions.v1",
+        prime=prime.id,
+        cutoff=str(cutoff),
+        positions=result,
+        missing_chains=pin_errors,
+    )
+
+
+def strict_share_inventory(source, venue, position_source):
+    """Prove all holder share movements; reject missing logs and unknown transfers.
+
+    This is deliberately separate from the settlement normalizer's historical
+    synthetic-flow guard. Reporting must never invent a capital event to close
+    a provider capture gap. Queue transfers are custody movements, not yield.
+    """
+    from ...extract.transfer_logs import TRANSFER_TOPIC0
+    from ...normalize.sources.hypersync_balances import _addr_topic
+    from ..spark_reconciliation import unique
+
+    chain, token = str(venue.chain), venue.token.address
+    owner = venue.holder_override or source.prime.alm[venue.chain]
+    who = _addr_topic(owner.value)
+    zero = "0x" + "0" * 64
+    queues = {_addr_topic(q.value) for q in venue.share_burn_destinations}
+    rows = unique(
+        source.logs(
+            chain,
+            [
+                {"address": [token.hex], "topics": [[TRANSFER_TOPIC0], [who]]},
+                {"address": [token.hex], "topics": [[TRANSFER_TOPIC0], [], [who]]},
+            ],
+        )
+    )
+    delta = 0
+    for r in rows:
+        if r.topic1 == r.topic2 == who:
+            continue
+        if r.topic2 == who and r.topic1 in {zero, *queues}:
+            delta += int(r.data, 16)
+        elif r.topic1 == who and r.topic2 in {zero, *queues}:
+            delta -= int(r.data, 16)
+        else:
+            raise ValueError("Share transfer requires reviewed capital classification")
+
+    def balance(block):
+        return position_source.balance_at(chain, token.value, owner.value, block)
+
+    opening = balance(source.opening_pins[chain])
+    closing = balance(source.closing_pins[chain])
+    if closing - opening != delta:
+        raise ValueError("Share events do not reconcile boundary balances")
+    return {
+        "opening_shares_raw": str(opening),
+        "closing_shares_raw": str(closing),
+        "share_delta_raw": str(delta),
+        "event_digest": digest(canonical(rows)),
+    }
