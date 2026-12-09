@@ -25,6 +25,36 @@ REIMBURSEMENT = "0xd6891d1dffda6b0b1af3524018a1ee2e608785f7"
 CASH_ROUTES = {ROUTER, SUSDS, MARKET, "0x9008d19f58aabd9ed0d60971565aa8510560ab41", "0x" + "0" * 40}
 
 
+def incentive_flows(chain, config):
+    """All reviewed dollar cash tokens; campaign fees and returned funds included."""
+    from ..cash_flow.collector import TRANSFER
+
+    amount = Decimal(0)
+    legs = []
+    for event in chain.get("events", []):
+        meta = config["tokens"]["ethereum"][event["address"]]
+        if (
+            event["topic0"] != TRANSFER
+            or not meta["cash"]
+            or meta["symbol"] not in {"USDS", "USDC", "USDT", "DAI"}
+            or meta.get("cash_vault")
+        ):
+            continue
+        sender, receiver = "0x" + event["topic1"][-40:], "0x" + event["topic2"][-40:]
+        sign = (
+            1
+            if sender == DSM and receiver in INCENTIVE_PAYEES
+            else -1
+            if receiver == DSM and sender in INCENTIVE_PAYEES | {REIMBURSEMENT}
+            else 0
+        )
+        if sign:
+            value = sign * Decimal(int(event["data"], 16)) / 10 ** meta["decimals"]
+            amount += value
+            legs.append(dict(event=event, expense_usd=str(value)))
+    return amount, legs
+
+
 def collect(cutoff, evidence, config):
     from ..cash_flow.collector import TRANSFER
     from ..spark_reconciliation import unique
@@ -134,22 +164,7 @@ def collect(cutoff, evidence, config):
                 raise ValueError("Pendle inventory movement has no proved cash consideration")
             capital.extend(legs)
         paid = -sum((Decimal(p["amount_usd"]) for p in capital), Decimal(0))
-        incentives = Decimal(0)
-        incentive_events = []
-        for r in chain.get("events", []):
-            if r["address"] != USDS:
-                continue
-            sender, receiver = "0x" + r["topic1"][-40:], "0x" + r["topic2"][-40:]
-            sign = (
-                1
-                if sender == DSM and receiver in INCENTIVE_PAYEES
-                else -1
-                if receiver == DSM and sender in INCENTIVE_PAYEES | {REIMBURSEMENT}
-                else 0
-            )
-            if sign:
-                incentives += sign * Decimal(int(r["data"], 16)) / 10**18
-                incentive_events.append(r)
+        incentives, incentive_events = incentive_flows(chain, config)
         proof = canonical(
             dict(
                 opening=op,
@@ -190,14 +205,14 @@ def cash_classifications(fact):
         result[identity] = dict(
             line="investments", amount=Decimal(entry["amount_usd"]), token=r["address"]
         )
-    for r in fact["evidence"]["incentive_events"]:
+    for entry in fact["evidence"]["incentive_events"]:
+        r = entry["event"]
         identity = f"ethereum:{r['tx_hash']}:{r['log_index']}"
         if identity in result:
             raise ValueError("Treasury cash leg booked twice")
-        sign = -1 if "0x" + r["topic1"][-40:] == DSM else 1
         result[identity] = dict(
             line="incentives-in-net-income",
-            amount=sign * Decimal(int(r["data"], 16)) / 10**18,
+            amount=-Decimal(entry["expense_usd"]),
             token=r["address"],
         )
     return result

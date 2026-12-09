@@ -32,6 +32,33 @@ ALIASES = {
     "cash and stablecoin balances at the end of the month": "cash and cash equivalents",
 }
 
+# Semantic row mappings only. No expected amounts or inferred zeroes belong
+# here; an absent native row remains an unmapped comparison control.
+ROW_IDS = {
+    "income": {
+        "demand-side revenue": "statement.demand",
+        "total noninterest expense": "statement.noninterest_expense",
+    },
+    "cash": {
+        "expenses paid": "expenses-paid",
+        "cash at the start of the month (measured)": "opening-cash",
+        "cash at the end of the month (measured)": "measured-cash",
+        "gap: measured change less the statement's net increase": "reconciliation-gap",
+        "net change in usds drawn": "usds-drawn",
+        "contributions from sky": "sky-contributions",
+        "purchases of (proceeds from) investments": "investments",
+        "cash received from external parties": "external-receipts",
+    },
+    "balance": {
+        "cash": "assets.cash",
+        "allocations": "assets.allocations",
+        "receivable from sky": "assets.sky_receivable",
+        "contributions from sky": "equity.capital",
+        "debt to sky": "liabilities.sky",
+        "total assets less total liabilities and equity": "balance-gap",
+    },
+}
+
 
 def label(value):
     value = " ".join(value.strip().lower().split())
@@ -58,6 +85,14 @@ def documents(root, prime):
     return result
 
 
+def matching_rows(rows, kind, expected_label):
+    """Use a reviewed row identity to disambiguate duplicated presentation labels."""
+    key = label(expected_label)
+    wanted = ROW_IDS.get(kind, {}).get(key)
+    by_id = [r for r in rows if r["id"] == wanted] if wanted else []
+    return by_id or [r for r in rows if label(r["label"]) == key]
+
+
 def check(prime, workbook, native_dir, tolerance=Decimal(".50")):
     if not tolerance.is_finite() or tolerance < 0:
         raise ValueError("Invalid comparison tolerance")
@@ -82,9 +117,6 @@ def check(prime, workbook, native_dir, tolerance=Decimal(".50")):
             for col, period in columns.items():
                 month = period.strftime("%Y-%m")
                 doc = native.get(month)
-                lookup = {}
-                for r in (doc or {}).get(kind, []):
-                    lookup.setdefault(label(r["label"]), []).append(r)
                 for number, row in enumerate(rows[2:], start=3):
                     if (
                         len(row) <= col
@@ -96,7 +128,7 @@ def check(prime, workbook, native_dir, tolerance=Decimal(".50")):
                     expected = Decimal(str(row[col]))
                     if not expected.is_finite():
                         raise ValueError("Nonfinite benchmark cell")
-                    matches = lookup.get(label(row[1]), [])
+                    matches = matching_rows((doc or {}).get(kind, []), kind, row[1])
                     metric = matches[0]["metric"] if len(matches) == 1 else {}
                     actual = metric.get("value")
                     end = period.replace(

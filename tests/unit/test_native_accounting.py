@@ -25,6 +25,52 @@ from settle.revenue.entity.project import known
 from settle.revenue.verification import digest
 
 
+def test_skybase_incentives_include_usdt_usdc_and_net_returns_without_swaps():
+    from settle.revenue.cash_flow.collector import TRANSFER
+    from settle.revenue.entity.skybase_treasury import (
+        DSM,
+        INCENTIVE_PAYEES,
+        REIMBURSEMENT,
+        cash_classifications,
+        incentive_flows,
+    )
+
+    c = load("skybase")
+    payee = sorted(INCENTIVE_PAYEES)[0]
+    usds = "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+    usdc = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+    usdt = "0xdac17f958d2ee523a2206206994597c13d831ec7"
+
+    def event(n, token, sender, recipient, units):
+        return dict(
+            address=token,
+            topic0=TRANSFER,
+            topic1="0x" + sender[2:].zfill(64),
+            topic2="0x" + recipient[2:].zfill(64),
+            data=hex(units),
+            tx_hash="0x" + "a" * 64,
+            log_index=n,
+        )
+
+    chain = dict(
+        events=[
+            event(1, usds, DSM, payee, 100 * 10**18),
+            event(2, usdt, DSM, payee, 80 * 10**6),
+            event(3, usdc, DSM, payee, 20 * 10**6),
+            event(4, usdt, payee, DSM, 5 * 10**6),
+            event(5, usds, REIMBURSEMENT, DSM, 10 * 10**18),
+            event(6, usdt, DSM, "0x" + "1" * 40, 1000 * 10**6),
+        ]
+    )
+    amount, legs = incentive_flows(chain, c)
+    assert amount == 185
+    assert len(legs) == 5
+    proof = dict(capital_cash_events=[], incentive_events=legs)
+    classified = cash_classifications(dict(evidence=proof, evidence_hash=digest(proof)))
+    assert sum((x["amount"] for x in classified.values()), D(0)) == -185
+    assert classified["ethereum:" + "0x" + "a" * 64 + ":2"]["amount"] == -80
+
+
 def fixture(monkeypatch, *, broken=False):
     p = load_prime_by_id("obex")
     monkeypatch.setattr(module, "load_prime_by_id", lambda prime: p)

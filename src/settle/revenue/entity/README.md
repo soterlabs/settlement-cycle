@@ -12,11 +12,21 @@ Run the entity job with `--dry-run --output-dir PATH` first, then compare those
 outputs using `scripts/check_accounting_reference_workbook.py --prime PRIME
 --native-dir PATH --workbook PATH`. The comparison reports missing sources and
 unmapped rows as well as numerical differences; it never fills a statement.
+For a newer external generated control, use
+`scripts/compare_native_accounting_json.py --prime PRIME --reference-json PATH
+--source-commit FULL_SHA --native-dir PATH --output PATH`. This offline command
+evaluates only the benchmark's sum/signed-reference formulas. It does not import
+the reference repository or make benchmark cells available to a publisher.
+Keep the source commit/hash with the comparison: the supplied workbook and a
+later reference build can embody different policies and expense versions.
 
 Authored `prime_expenses.xlsx` inputs are retained as provisional source records,
 not replaced by aggregate expense cells copied from the accounting statements.
 Skybase's direct DR allocation uses original referral-code payout records and
 the actual Ethereum receipt. The source-weighted split is estimated.
+Skybase's campaign spending includes all reviewed dollar cash tokens (USDS,
+USDT and USDC), net of campaign returns and documented Sky reimbursement. A
+token swap is not campaign expense; only the campaign-facing transfer is.
 
 ## Reading
 
