@@ -11,9 +11,9 @@ Period: 2026-11-01 → 2026-11-30 (30 days)
 | Field | USDS |
 |---|---:|
 | agent rate | 89,238.27 |
-| distribution rewards | TBD |
+| distribution rewards | 18,516.16 |
 | chronicle points | 8,716.79 |
-| **demand-side revenue** | **TBD** (pending DR) |
+| **demand-side revenue** | **116,471.21** |
 
 #### Supply-Side revenue
 
@@ -80,6 +80,23 @@ Cash is capital. Only cash minus the claim's carrying value enters venue revenue
 
 Both transaction legs and outstanding claims are retained in provenance.json.
 
+## DR per ref code
+
+| ref_code | DR (USD) | notes |
+|---|---:|---|
+| 2001 | $2,778.36 | farms / ethereum / USDS-GROVE |
+| 2009 | $840.80 | farms / ethereum / USDS-GROVE |
+| 2000 | $0.00 | susds_susdc / ethereum / sUSDS |
+| 2001 | $43.25 | susds_susdc / ethereum / sUSDS |
+| 2002 | $0.00 | susds_susdc / ethereum / sUSDS |
+| 2003 | $0.00 | susds_susdc / ethereum / sUSDS |
+| 2005 | $5,791.63 | susds_susdc / ethereum / sUSDS |
+| 2008 | $7,411.48 | susds_susdc / ethereum / sUSDS |
+| 2012 | $1,650.63 | susds_susdc / ethereum / sUSDS |
+| 2222 | $0.00 | susds_susdc / ethereum / sUSDS |
+| 2002 | $0.00 | stusds / ethereum / stUSDS |
+| **Total** | **$18,516.16** | |
+
 ## Capital exceptions
 
 Outflows to a venue's principal counterparty that are not principal of that venue. They are excluded from the venue's capital (notional) and change no figure above: the USDS minted to fund them stays in utilized debt and pays the base rate.
@@ -100,3 +117,4 @@ Reported income below is excluded from MSC settlement totals. Negative accrued b
 | E34 | AUSD raw (Monad, alt holder idle) | $0.00 | $0.00 | $0.00 | $0.00 |
 | E35 | USDC raw (Monad, alt holder idle) | $0.00 | $0.00 | $0.00 | $0.00 |
 | E36 | OOB principal via 0xd94f (relay to Monad ALM EOA → AUSD acquisition) | -$119,746.47 | -$119,746.47 | $0.00 | $0.00 |
+

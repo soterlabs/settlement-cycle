@@ -11,8 +11,8 @@ Period: 2026-11-01 → 2026-11-30 (30 days)
 | Field | USDS |
 |---|---:|
 | agent rate | 161,305.04 |
-| distribution rewards | TBD |
-| **demand-side revenue** | **TBD** (pending DR) |
+| distribution rewards | 414,083.64 |
+| **demand-side revenue** | **575,388.68** |
 
 #### Supply-Side revenue
 
@@ -103,6 +103,103 @@ Period: 2026-11-01 → 2026-11-30 (30 days)
 
 > Anchorage interest received at the ALM is attributed to S23 and removed from S26 once. S23 balance columns show escrow cash, not outstanding loan principal. S26 retains other ALM USDC balances and any other income. Borrowing-cost allocation and aggregate settlement amounts are unchanged.
 
+## DR per ref code
+
+| ref_code | DR (USD) | notes |
+|---|---:|---|
+| 127 | $170.70 | susds_susdc / arbitrum / sUSDC |
+| 128 | $53,299.01 | susds_susdc / arbitrum / sUSDC |
+| 182 | $0.00 | susds_susdc / arbitrum / sUSDC |
+| 190 | $0.00 | susds_susdc / arbitrum / sUSDC |
+| 194 | $1.49 | susds_susdc / arbitrum / sUSDC |
+| 196 | $0.06 | susds_susdc / arbitrum / sUSDC |
+| 200 | $0.00 | susds_susdc / arbitrum / sUSDC |
+| 204 | $0.00 | susds_susdc / arbitrum / sUSDC |
+| 555 | $0.00 | susds_susdc / arbitrum / sUSDC |
+| 2 | $0.00 | psm3 / arbitrum / sUSDS |
+| 128 | $2,461.85 | psm3 / arbitrum / sUSDS |
+| 171 | $0.00 | psm3 / arbitrum / sUSDS |
+| 184 | $0.00 | psm3 / arbitrum / sUSDS |
+| 204 | $0.00 | psm3 / arbitrum / sUSDS |
+| 127 | $13.00 | susds_susdc / base / sUSDC |
+| 128 | $746.36 | susds_susdc / base / sUSDC |
+| 129 | $30.07 | susds_susdc / base / sUSDC |
+| 182 | $0.01 | susds_susdc / base / sUSDC |
+| 200 | $0.00 | susds_susdc / base / sUSDC |
+| 204 | $0.03 | susds_susdc / base / sUSDC |
+| 206 | $0.00 | susds_susdc / base / sUSDC |
+| 2 | $0.00 | psm3 / base / sUSDS |
+| 128 | $268.94 | psm3 / base / sUSDS |
+| 129 | $0.04 | psm3 / base / sUSDS |
+| 170 | $0.00 | psm3 / base / sUSDS |
+| 171 | $0.00 | psm3 / base / sUSDS |
+| 184 | $0.00 | psm3 / base / sUSDS |
+| 200 | $0.00 | psm3 / base / sUSDS |
+| 204 | $0.02 | psm3 / base / sUSDS |
+| 9001 | $736.64 | usds_aave / ethereum / USDS |
+| 128 | $484.00 | farms / ethereum / USDS-CLE |
+| 128 | $38.68 | farms / ethereum / USDS-SKY |
+| 128 | $45,856.46 | farms / ethereum / USDS-SPK |
+| 224 | $13.77 | farms / ethereum / USDS-SPK |
+| 127 | $9,207.60 | susds_susdc / ethereum / sUSDC |
+| 128 | $9,725.64 | susds_susdc / ethereum / sUSDC |
+| 186 | $81.36 | susds_susdc / ethereum / sUSDC |
+| 188 | $9.39 | susds_susdc / ethereum / sUSDC |
+| 190 | $0.00 | susds_susdc / ethereum / sUSDC |
+| 191 | $498.58 | susds_susdc / ethereum / sUSDC |
+| 192 | $849.56 | susds_susdc / ethereum / sUSDC |
+| 194 | $0.07 | susds_susdc / ethereum / sUSDC |
+| 195 | $321.69 | susds_susdc / ethereum / sUSDC |
+| 204 | $0.00 | susds_susdc / ethereum / sUSDC |
+| 216 | $159.85 | susds_susdc / ethereum / sUSDC |
+| 100 | $0.00 | susds_susdc / ethereum / sUSDS |
+| 128 | $181,351.36 | susds_susdc / ethereum / sUSDS |
+| 183 | $4,463.89 | susds_susdc / ethereum / sUSDS |
+| 186 | $0.00 | susds_susdc / ethereum / sUSDS |
+| 188 | $48.50 | susds_susdc / ethereum / sUSDS |
+| 200 | $454.73 | susds_susdc / ethereum / sUSDS |
+| 204 | $0.00 | susds_susdc / ethereum / sUSDS |
+| 224 | $227.33 | susds_susdc / ethereum / sUSDS |
+| 303 | $0.00 | susds_susdc / ethereum / sUSDS |
+| 128 | $5.36 | sp / ethereum / spPYUSD |
+| 132 | $0.00 | sp / ethereum / spPYUSD |
+| 128 | $33,531.44 | sp / ethereum / spUSDC |
+| 131 | $3,293.32 | sp / ethereum / spUSDC |
+| 184 | $0.00 | sp / ethereum / spUSDC |
+| 186 | $631.16 | sp / ethereum / spUSDC |
+| 190 | $127.12 | sp / ethereum / spUSDC |
+| 198 | $0.00 | sp / ethereum / spUSDC |
+| 200 | $0.01 | sp / ethereum / spUSDC |
+| 202 | $4.74 | sp / ethereum / spUSDC |
+| 204 | $0.00 | sp / ethereum / spUSDC |
+| 205 | $0.20 | sp / ethereum / spUSDC |
+| 214 | $55.02 | sp / ethereum / spUSDC |
+| 217 | $863.91 | sp / ethereum / spUSDC |
+| 223 | $0.00 | sp / ethereum / spUSDC |
+| 128 | $30,135.47 | sp / ethereum / spUSDT |
+| 130 | $3,202.09 | sp / ethereum / spUSDT |
+| 186 | $114.26 | sp / ethereum / spUSDT |
+| 188 | $2,790.33 | sp / ethereum / spUSDT |
+| 190 | $43.06 | sp / ethereum / spUSDT |
+| 191 | $15,730.94 | sp / ethereum / spUSDT |
+| 198 | $0.00 | sp / ethereum / spUSDT |
+| 200 | $29.63 | sp / ethereum / spUSDT |
+| 202 | $16.53 | sp / ethereum / spUSDT |
+| 214 | $31.98 | sp / ethereum / spUSDT |
+| 217 | $2,129.23 | sp / ethereum / spUSDT |
+| 223 | $0.00 | sp / ethereum / spUSDT |
+| 999 | $0.00 | sp / ethereum / spUSDT |
+| 197 | $9,422.68 | stusds / ethereum / stUSDS |
+| 127 | $10.27 | susds_susdc / optimism / sUSDC |
+| 128 | $308.50 | susds_susdc / optimism / sUSDC |
+| 200 | $0.00 | susds_susdc / optimism / sUSDC |
+| 204 | $0.02 | susds_susdc / optimism / sUSDC |
+| 128 | $70.86 | psm3 / optimism / sUSDS |
+| 127 | $0.46 | susds_susdc / unichain / sUSDC |
+| 128 | $14.25 | susds_susdc / unichain / sUSDC |
+| 128 | $0.12 | psm3 / unichain / sUSDS |
+| **Total** | **$414,083.64** | |
+
 ## Reporting-only holdings
 
 Reported income below is excluded from MSC settlement totals. Negative accrued balances mean prepaid rewards.
@@ -119,3 +216,4 @@ Reported income below is excluded from MSC settlement totals. Negative accrued b
 | S68 | PYUSD issuer incentives — accrued / prepaid | -$3,073,484.08 | -$3,048,935.16 | $1,260,162.92 | $1,235,614.00 |
 | S69 | USDG issuer incentives — receipts (8-hour payments) | $0.00 | $0.00 | $24,346.79 | $24,346.79 |
 | S71 | Spark USDG (SparkLend spToken — reporting only) | $0.00 | $0.00 | $0.00 | $0.00 |
+
