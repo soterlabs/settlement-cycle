@@ -398,5 +398,8 @@
   },
   "sde_income_allocation_basis": {
     "E8": "original_msc_daily_wallet_D276"
+  },
+  "coin_cash_conversions": {
+    "E13": "native_reviewed_ripple_and_atomic_rlusd_cash_v1"
   }
 }

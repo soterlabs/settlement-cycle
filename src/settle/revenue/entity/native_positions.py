@@ -315,6 +315,11 @@ def collect(config, cutoff, evidence, progress=None):
                             proof["allocation_receipts"] = receipt_proof
                             receipt_basis = True
                             quality = receipt_proof["quality"]
+                        from .coin_cash import correct as coin_cash
+
+                        flow, conversion_proof = coin_cash(source, v, flow, config)
+                        if conversion_proof is not None:
+                            proof["coin_cash_conversions"] = conversion_proof
                     else:
                         from ...compute.monthly_pnl import _build_paired_principal_caps
 

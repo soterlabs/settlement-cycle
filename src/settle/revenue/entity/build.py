@@ -504,14 +504,22 @@ def cash_rows(evidence, income, config, payments, native=None):
     from .share_sale_cash import classifications as share_sale_classifications
 
     matched_sales = share_sale_classifications(native)
+    from .coin_cash import classifications as coin_cash_classifications
+
+    conversions = coin_cash_classifications(native)
+    if matched_sales.keys() & conversions.keys():
+        raise ValueError("Cash cannot be both a share sale and a coin conversion")
+    matched_sales.update(conversions)
     for event in events:
         sale = matched_sales.get(event["id"])
         if sale:
             if event["token"] != sale["token"] or Decimal(event["amount_usd"]) != sale["amount"]:
-                raise ValueError("Share-sale cash differs from captured statement cash")
+                raise ValueError("Matched allocation cash differs from captured statement cash")
             event.update(
                 line_id="allocation-changes",
-                reason="Actual cash proceeds of matched share sale; revenue is only the stock/capital difference",
+                reason="Actual cash leg of allocation conversion; revenue is only the stock/capital difference"
+                if event["id"] in conversions
+                else "Actual cash proceeds of matched share sale; revenue is only the stock/capital difference",
             )
     events.sort(key=lambda e: (e["chain"], e["block"], e["log_index"], e["id"]))
     unknown = [

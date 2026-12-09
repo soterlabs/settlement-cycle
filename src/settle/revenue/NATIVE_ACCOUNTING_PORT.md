@@ -123,6 +123,14 @@ Grove's reporting-only port now also includes:
   independent March JTRSY manager read supplies the missing 25m subscription
   asset; the fixed-SDE rule itself does not change. Missing deposit-cash reads
   remain unknown even if issued-share ownership is known to be zero.
+- RLUSD acquisition/redemption results use actual owned USDC and RLUSD
+  transfers. Atomic swaps require opposite cash/coin directions with the
+  registered converter. Cross-transaction Ripple conversions reuse this repo's
+  reviewed transaction groups, validating their identities and quantities
+  against captured logs; no monthly profit input is used. Missing or unfinished
+  groups are unavailable, including incomplete MTD cutoffs. The matched cash
+  is investing flow, not a second operating receipt. All nine January–September
+  RLUSD controls reproduce independently, including conversion costs.
 
 Keel's initial retained-equity measurement follows the reviewed commencement
 policy once, at 28 February: independently measured cash less actual legacy
@@ -161,8 +169,8 @@ captions with identical names distinct. Whole Aave venue controls include the
 separately exposed external rewards; the raw AUSD control includes Agora rewards.
 Those combinations exist only in the offline comparator and never alter API
 rows or totals. More detailed coverage exposes additional differences rather
-than hiding them behind unmapped rows. In particular, verify conversion/mint
-consideration for issuer coins and queued redemption timing before claiming
+than hiding them behind unmapped rows. In particular, verify AUSD/USDG
+conversion/mint consideration and queued redemption timing before claiming
 parity. The fixed-SDE policy is not silently overridden to hit a target.
 January JAAA's independently captured gross return and the D-276 contractual
 daily-wallet split reproduce the posted settlement. The pending-inclusive daily
