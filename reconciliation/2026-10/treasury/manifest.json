@@ -3,7 +3,7 @@
   "sha256": {
     "config/non_msc.yaml": "d3d58a0ab7266b58babfa6f87d88aa2eb0acc836d0e25491df394e03eb93b6a3",
     "config/sky_total.yaml": "3982cf1e020c7af29da2b80548eb5c8b56bbcce0253b62c7cf19b867737291e6",
-    "config/tmf.yaml": "342dac6b6ae23e560f137d3e51b5e6f72fcba4232a3b83275c4436910358b173",
+    "config/tmf.yaml": "2196e15fc6cbecca8e0ec47b51e6583a082873ab9f1ccfade08bd9b3408170f4",
     "reconciliation/2026-10/prime_msc_preview.json": "cb816696092310eb6c8f49beca54d958fa9720e3c11cfd28d1e16a525dc1b053",
     "reconciliation/2026-10/partner_rebates.json": "24b236d9c75ee19d194fb2a602fd2c8f84b314f0ca101fdce7c181dd7c4aa088",
     "reconciliation/2026-01_to_2026-09/data.json": "6708981f2f4b1f0a96bd3d7b04ab37e1f4078df65ed97aa76bda40cf4d5a31b0",
@@ -12,7 +12,7 @@
     "reconciliation/2026-10/treasury/rwa-jar-receipt.json": "f136a36db76e06a9d5699bef8f26d3d29d2a725a717d61a5c778c7280d4a5cab",
     "src/settle/compute/non_msc.py": "f2147d227d2b043fc488a77e87e0f9848069ee930512880ee07532a3d5748f5a",
     "src/settle/compute/sky_total_accrual.py": "d0ca19ab4e93a44e11038de5195717e7eb3ec57f25d1da4b29a5d9ee7c65ba2d",
-    "src/settle/compute/tmf.py": "dbc7b661875b60474b8369e1e8fdde361940469b95ef6fd57fbc9fe990fd5cc8",
+    "src/settle/compute/tmf.py": "a36e37265a8529bd1d3f8013d5b96aa642a876e82117b2437616bdb05237ab10",
     "src/settle/extract/tmf_state.py": "8f1ddc93b1f2b620397009c0855b351f4c005e733bc678232f6b8d26c764fe62",
     "src/settle/normalize/sources/hypersync_non_msc.py": "a8904e99fcd7dabb67fdc0e13eb9689ce4228b7424004aa08a9851ef554095d0",
     "src/settle/normalize/sources/hypersync_sbe.py": "3f8c7d25429e0aa9757695c1eafea575b1dbfbaa307947b9f5edafc40d3eb9b3",

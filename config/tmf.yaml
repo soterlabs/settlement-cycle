@@ -213,3 +213,36 @@ months:
     spell:
       title: 'October 2026 close — calculated TMF parameters for MSC #14'
       status: 'calculated proposal; no November execution is assumed'
+
+  '2026-11':
+    msc: 'MSC#15'
+    # November close: SNR from the consolidated report (settlements/sky_total/2026-11).
+    sky_twap: '0.054107541250611760'
+    sky_reserves: '97418401.519129433553528118'
+    sources:
+      sky_twap: 'BA monthly SKY TWAP, 30 days: https://observatory.data.blockanalitica.com/sky/twap/monthly/?year=2026&month=11 (retrieved 2026-12-09)'
+      sky_reserves: 'BA historical aggregate_backstop_capital, 2026-11-30: https://sky.data.blockanalitica.com/internal/risk/info/historic/?days_ago=15 (retrieved 2026-12-09)'
+    spell:
+      title: 'November 2026 close — calculated TMF parameters for MSC #15'
+      status: 'calculated proposal; no December execution is assumed'
+    # 2026-11-19 20:03 UTC → 2026-11-27 09:30 UTC the engine ran at
+    # splitter.burn 90.81% / hop 550 s (tx 0xebb6efef…, reverted by 0xe4ce56e3…,
+    # which also filed October's TMF parameters) to support the SKY price.
+    # Agreed (Slack #C0BFUMQ84Q4, 2026-12-08, Ketcher / Adam Fraser): an
+    # allocation modification under Atlas A.2.3.1.5 — October's Step 2
+    # retention reduced and Step 3 raised by the extra spend; Sky Net Revenue
+    # unchanged; the SKY it bought is burned in full on top of the normal 10/55
+    # burn (operator decision 2026-12-09). Planned buyback per kick = the farm
+    # USDS × 55/45 (the USDS staker leg kept its rate); published_extra_*
+    # are Ketcher's figures, reproduced exactly.
+    allocation_modification:
+      from_block: 26451400
+      to_block: 26505656
+      planned_burn: '0.55'
+      restates_month: '2026-10'
+      published_step2_retained: '7440164.80'
+      published_step3_capital: '7440164.80'
+      published_extra_usds: '5309429'
+      published_extra_sky: '124052671'
+      authority: 'Core Council allocation modification (Sky Atlas A.2.3.1.5), agreed 2026-12-08.'
+      note: 'Window: 2026-11-19 20:03 UTC (tx `0xebb6efef…`: burn 55% → 90.81%, hop 2,693 s → 550 s) to 2026-11-27 09:30 UTC (tx `0xe4ce56e3…`: burn back to 55%, hop 2,119 s — October''s TMF parameters). The extra spend ran before October''s TMF parameters were cast; it is booked against October''s waterfall by agreement.'

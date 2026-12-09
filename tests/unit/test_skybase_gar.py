@@ -45,11 +45,14 @@ def test_gar_earned_months_full_year_and_ytd_do_not_follow_receipt_dates():
         assert find(rows, "demand.gar")["value"] == value
         total += Decimal(value)
     assert total == Decimal("1601807.90")
-    for cutoff in (date(2026, 11, 30), date(2026, 12, 7)):
-        rows, _ = income_rows(base(), cutoff, c, expenses("skybase"))
-        cell = find(rows, "demand.gar")
-        assert cell["status"] == "unavailable" and "applicability" not in cell
-        assert find(rows, "statement.net_revenue")["status"] == "partial"
+    # November's Sky total (MSC #15) is shipped: 1% x 20,276,624.63.
+    rows, _ = income_rows(base(), date(2026, 11, 30), c, expenses("skybase"))
+    assert find(rows, "demand.gar")["value"] == "202766.25"
+    # December has no Sky total yet: missing, never "programme ended".
+    rows, _ = income_rows(base(), date(2026, 12, 7), c, expenses("skybase"))
+    cell = find(rows, "demand.gar")
+    assert cell["status"] == "unavailable" and "applicability" not in cell
+    assert find(rows, "statement.net_revenue")["status"] == "partial"
 
 
 def test_gar_adds_to_the_published_demand_total_once_and_preserves_rounding_bridge():

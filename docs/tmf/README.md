@@ -84,6 +84,29 @@ finalized blocks are persisted, so a re-run fetches the increment since the
 last one. The store now carries `transaction_hash` for streams that ask for it
 (the Exec→Kick join needs it).
 
+## Allocation modifications (Atlas A.2.3.1.5)
+
+The Core Council may lower Step 1 / Step 2 below their specified levels and
+re-split Step 3. When the engine executes such a change on-chain, the month's
+config carries an `allocation_modification` block (`config/tmf.yaml`,
+first used 2026-11):
+
+- `from_block` / `to_block` bound the window; kicks in it running above
+  `planned_burn` carry an **extra buyback**. Per kick the planned buyback is
+  the farm USDS × `planned_burn / (1 − planned_burn)` (the USDS staker leg
+  keeps its rate); the rest of `lot` is extra, and the SKY it bought (pro rata
+  to the kick's `bought`) is **burned in full**. The remaining buy is split
+  10/55, as in any other kick.
+- The extra USDS is a reallocation from the `restates_month` Step 2
+  retention into Step 3, so Sky Net Revenue does not change. The report shows
+  that month's published Step 2 / Step 3 next to the restated figures, and the
+  published month's own report is left as published.
+
+November 2026: 19 Nov 20:03 → 27 Nov 09:30 UTC, `splitter.burn` 90.81% /
+`hop` 550 s. Extra buyback 5,309,429.33 USDS → 124,052,671.41 SKY, restating
+October (agreed 2026-12-08); November burn = 10/55 of the other buys +
+124,052,671.41 SKY.
+
 ## Adding a month
 
 1. Add `months['YYYY-MM']` to `config/tmf.yaml`: `snr` (MSC post), `sky_twap`

@@ -88,7 +88,9 @@ def replay(wallet_inputs=None):
                'src/settle/api/allocations.py'}
     # Treasury-only changes do not enter prime revenue/borrowing formulas.
     # Accept only the exact sources used in the independently replayed TMF close.
-    treasury_sources = {'config/tmf.yaml': '342dac6b6ae23e560f137d3e51b5e6f72fcba4232a3b83275c4436910358b173', 'src/settle/compute/tmf.py': 'dbc7b661875b60474b8369e1e8fdde361940469b95ef6fd57fbc9fe990fd5cc8'}
+    # MSC #15 adds November's allocation_modification (Atlas A.2.3.1.5); the
+    # October TMF regenerates byte-identical under these sources.
+    treasury_sources = {'config/tmf.yaml': '2196e15fc6cbecca8e0ec47b51e6583a082873ab9f1ccfade08bd9b3408170f4', 'src/settle/compute/tmf.py': 'a36e37265a8529bd1d3f8013d5b96aa642a876e82117b2437616bdb05237ab10'}
     for path, sha in treasury_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed treasury source change: ' + path)

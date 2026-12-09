@@ -8,6 +8,7 @@ Calculator sheet; every figure below is the published one.
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
 
@@ -15,12 +16,14 @@ import pytest
 import yaml
 
 from settle.compute.tmf import (
+    AllocationModification,
     SbeActivity,
     SbeKick,
     TmfInputs,
     TmfPolicy,
     attribute_burn,
     burn_attribution,
+    extra_buys,
     compute_tmf_monthly,
     compute_waterfall,
     read_sky_total_snr,
@@ -459,3 +462,70 @@ def test_september_reprocessed_stream_matches_operator_calculator(policy):
         assert getattr(result, key) == (value if isinstance(value, bool) else D(str(value))), key
     assert saved['pins']['partial'] is False
     assert saved['results']['sky_to_stakers_from_buys'] == saved['inputs']['sky_rewards_from_buys']
+
+
+# ── allocation modification (A.2.3.1.5): November 2026 extra buyback ────────
+
+def _mod(**kw) -> AllocationModification:
+    base = dict(from_block=110, to_block=120, planned_burn=D("0.55"), restates_month="2026-10",
+                published_step2_retained=D("7440164.80"), published_step3_capital=D("7440164.80"))
+    base.update(kw)
+    return AllocationModification(**base)
+
+
+def test_extra_buys_scale_the_farm_leg_by_the_planned_ratio():
+    # 90.81% kick: lot 5,448.6, pay 551.4 → planned 551.4 × 55/45 = 673.93…
+    k = _kick(12, 1_800_000_000, "0.9081", 550, "130000")
+    (extra_usds, extra_sky), = extra_buys([k], _mod()).values()
+    planned = D("551.4") * D("0.55") / D("0.45")
+    assert extra_usds == D("5448.6") - planned
+    assert extra_sky == D(130000) * extra_usds / D("5448.6")
+
+
+def test_extra_buys_ignore_planned_regime_and_out_of_window_kicks():
+    ks = [_kick(5, 1, "0.9081", 550, "1"),          # block 105: before the window
+          _kick(11, 2, "0.55", 2693, "1"),          # in the window, still 55%
+          _kick(12, 3, "0.9081", 550, "1"),         # the only extra kick
+          _kick(25, 4, "0.9081", 550, "1")]         # block 125: after the window
+    assert list(extra_buys(ks, _mod())) == [(112, 1)]
+
+
+def test_extra_buys_refuse_an_empty_window():
+    with pytest.raises(ValueError, match="no kick"):
+        extra_buys([_kick(11, 2, "0.55", 2693, "1")], _mod())
+
+
+def test_extra_buyback_is_burned_in_full_and_the_rest_at_ten_fifty_fifths(policy: TmfPolicy):
+    t = policy.tmf_effective_from + 10
+    ks = [_kick(1, t, "0.55", 2693, "55000"), _kick(12, t + 1, "0.9081", 550, "100000")]
+    extra = extra_buys(ks, _mod())
+    _, stakers, burn = attribute_burn(ks, policy, extra)
+    ex_sky = next(iter(extra.values()))[1]
+    normal = D(155000) - ex_sky
+    assert burn == ex_sky + normal * D(10) / D(55)
+    assert stakers + burn == D(155000)
+    # without the modification the elevated kick is attributed at 10/90.81
+    _, _, burn_plain = attribute_burn(ks, policy)
+    assert burn_plain == D(55000) * D(10) / D(55) + D(100000) * D("0.10") / D("0.9081")
+
+
+def test_november_config_restates_october_and_reports_the_burn(cfg: dict, policy: TmfPolicy, tmp_path: Path):
+    am = cfg["months"]["2026-11"]["allocation_modification"]
+    t = policy.tmf_effective_from + 10
+    ks = [replace(_kick(i, t + i, "0.9081", 550, "127305"), block=26451400 + i) for i in range(3)]
+    act = SbeActivity(month="2026-11", from_block=26316189, to_block=26531541,
+                      from_ts=t, to_ts=t + 10, kicks=ks)
+    _seed_sky_total(tmp_path, "2026-11", "20276624.63", provenance=False)
+    mcfg = {k: v for k, v in cfg["months"]["2026-11"].items()}
+    mcfg["allocation_modification"] = {k: v for k, v in am.items()
+                                       if not k.startswith("published_extra")}
+    r = compute_tmf_monthly("2026-11", mcfg, policy, activity=act,
+                            state={"block": 1, "usds_total_supply": D("3105391004")},
+                            repo_root=tmp_path)
+    assert r.extra_kicks == 3
+    assert r.sky_to_burn == r.extra_sky + (r.sky_bought_month - r.extra_sky) * D(10) / D(55)
+    md = render_summary(r)
+    assert "October 2026 TMF, published vs restated" in md
+    assert f"{r.extra_usds:,.2f}" in md
+    restated = D("7440164.80") - r.extra_usds
+    assert f"{restated:,.2f}" in md
