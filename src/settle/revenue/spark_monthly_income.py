@@ -1,7 +1,8 @@
-"""Monthly reporting income from existing issuer rules and attributed cash.
+"""Reporting-only issuer earning periods and attributed loan cash.
 
-Only the requested month's earnings are calculated. No cumulative entitlement
-or historical receivable is inferred from these monthly flows.
+PYUSD/RLUSD use observed payment intervals, with contractual formulas retained
+as controls. USDG uses receipts; Anchorage excludes registered principal.
+These inputs never enter MSC settlement calculations.
 """
 
 from collections import defaultdict

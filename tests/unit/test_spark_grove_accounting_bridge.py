@@ -117,9 +117,9 @@ def test_issuer_only_completion_preserves_other_sources_without_recursive_histor
 
 
 def test_spark_duplicate_charge_is_a_single_earned_month_cost_only_on_new_sources():
-    from tests.unit.test_spark_review_november import statement
-    from settle.revenue.financial_spark_review import prepare
     from settle.revenue.financial import metric as income_metric
+    from settle.revenue.financial_spark_review import prepare
+    from tests.unit.test_spark_review_november import statement
     s=statement()
     for r in s["lines"]:
         r["values"]={"2026-05":r["values"]["2026-01"]}
@@ -131,3 +131,26 @@ def test_spark_duplicate_charge_is_a_single_earned_month_cost_only_on_new_source
     funding=next(r for r in s["lines"] if r["id"]=="funding.sky.net")
     assert D(funding["values"]["2026-05"]["value"]) == 220937
     assert [c["id"] for c in funding["components"]].count("funding.sky.duplicate_settlement_charge") == 1
+
+
+def test_daily_worker_revisits_unfinalized_month_ends_not_obsolete_mtd_cuts(monkeypatch):
+    from settle.revenue import spark_reporting_job as job
+    def record(cutoff,order,status):
+        return dict(cutoff=cutoff,publication_order=order,document=dict(issuer_income={"pyusd":dict(status=status,basis="issuer_observed_payment_period_daily_accrual.v1")}))
+    rows=[record("2026-01-31",1,"partial"),record("2026-02-28",2,"partial"),record("2026-02-28",3,"available"),record("2026-01-15",4,"partial")]
+    monkeypatch.setattr(job.spark_reporting_store,"year_rows",lambda *a:rows)
+    assert job.pending_issuer_dates(None,date(2026,3,8)) == {date(2026,1,31)}
+
+
+def test_cash_worker_republishes_prior_month_when_issuer_dependency_changed():
+    from settle.revenue.cash_flow.job import pending_issuer_replays
+    class Result:
+        def __init__(self,rows): self.rows=rows
+        def fetchall(self): return self.rows
+    class Conn:
+        def execute(self,sql,args):
+            if "reporting_spark_components" in sql:
+                return Result([(date(2026,1,31),"new",{"pyusd":{"basis":"issuer_observed_payment_period_daily_accrual.v1"}}),
+                               (date(2026,2,28),"same",{"pyusd":{"basis":"issuer_observed_payment_period_daily_accrual.v1"}})])
+            return Result([(date(2026,1,31),"old"),(date(2026,2,28),"same")])
+    assert pending_issuer_replays(Conn(),date(2026,3,8),"spark-cash-flow.events.v2") == {date(2026,1,31)}

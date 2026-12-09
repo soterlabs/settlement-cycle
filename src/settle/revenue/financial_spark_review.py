@@ -58,7 +58,7 @@ def prepare(statement, supplements=()):
         if proof['through'] != expected:
             proof['status'] = 'partial'
             proof.setdefault('errors', {})['cutoff'] = 'Retained principal source stops before the selected cutoff'
-    issuer_periods = [dict(month=p["key"], through=saved["cutoff"], source_ref=saved["revision_id"], programs=deepcopy(saved["document"].get("issuer_income", {})))
+    issuer_periods = [dict(month=p["key"], through=saved["cutoff"], source_ref=saved["revision_id"], programs={key: {field: raw[field] for field in ("status", "basis", "opening_receivable_usd", "closing_receivable_usd", "payment_digest") if field in raw} for key, raw in saved["document"].get("issuer_income", {}).items()})
         for p, saved in zip(statement["periods"], supplements, strict=True) if saved]
     if any(raw.get("basis") == "issuer_observed_payment_period_daily_accrual.v1"
            for p in issuer_periods for raw in p["programs"].values()):

@@ -303,6 +303,7 @@ def build(evidence, income, *, config=None):
         "cash_event_count": len(entries),
         "dependencies": {
             "income_report_hash": income["report_hash"],
+            **({"issuer_period_revision": next((p["source_ref"] for p in income.get("issuer_periods", []) if p["month"] == month and p["through"] == str(cutoff)), None)} if income.get("issuer_periods") else {}),
             "accuracy_source_hash": digest(evidence.get("accuracy")),
             "income_selection": income["selection"],
             "expense_revision": expense_revision,

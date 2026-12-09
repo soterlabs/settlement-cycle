@@ -274,6 +274,20 @@ def refresh_issuer_periods(conn, cutoff):
     return result
 
 
+def pending_issuer_dates(conn, end):
+    """Finalize older month ends when the next issuer payment arrives."""
+    latest = {}
+    for r in spark_reporting_store.year_rows(conn, end.year):
+        cutoff = date.fromisoformat(r["cutoff"])
+        if cutoff > end or cutoff.day != calendar.monthrange(cutoff.year, cutoff.month)[1]:
+            continue
+        if cutoff not in latest or r["publication_order"] > latest[cutoff]["publication_order"]:
+            latest[cutoff] = r
+    return {cutoff for cutoff, r in latest.items() if any(
+        p.get("basis") == "issuer_observed_payment_period_daily_accrual.v1" and p.get("status") == "partial"
+        for p in r["document"].get("issuer_income", {}).values())}
+
+
 def main():
     from dotenv import load_dotenv
 
@@ -311,9 +325,12 @@ def main():
         store.apply_schema(conn)
         if args.schema_only:
             return
-        for cutoff in reversed(month_dates(start, args.end)):
+        requested = set(month_dates(start, args.end))
+        pending = pending_issuer_dates(conn, args.end) - requested if args.start is None else set()
+        for cutoff in sorted(requested | pending, reverse=True):
             try:
-                document = refresh_issuer_periods(conn, cutoff) if args.issuer_periods_only else (
+                issuer_only = args.issuer_periods_only or cutoff in pending
+                document = refresh_issuer_periods(conn, cutoff) if issuer_only else (
                     complete_month(conn, cutoff, accounting_only=args.accounting_only, sde_cash_only=args.sde_cash_only, review_inputs=args.review_inputs)
                     if args.complete_only or args.accounting_only or args.sde_cash_only or args.review_inputs
                     else calculate(cutoff, daily_pins=saved_daily_pins(conn, cutoff),
@@ -325,7 +342,7 @@ def main():
                     code_version=versions.code,
                     configuration_version=versions.configuration,
                 )
-                if os.environ.get("SPARK_BALANCE_SHEET_ENABLED") == "1" and not args.issuer_periods_only:
+                if os.environ.get("SPARK_BALANCE_SHEET_ENABLED") == "1" and not issuer_only:
                     from .balance_sheet_job import refresh
 
                     closing_revision, closing = refresh(conn, cutoff, versions.code)
