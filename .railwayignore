@@ -1,4 +1,4 @@
-# Upload size: tests/ and reconciliation evidence are not runtime inputs
+# Keep uploads small by excluding tests and unrelated reconciliation evidence
 # (.dockerignore already drops tests/). Keep only the files runtime readers use.
 tests/
 reconciliation/*
