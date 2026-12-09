@@ -71,6 +71,23 @@ def test_skybase_incentives_include_usdt_usdc_and_net_returns_without_swaps():
     assert classified["ethereum:" + "0x" + "a" * 64 + ":2"]["amount"] == -80
 
 
+def test_grove_robinhood_extension_cannot_change_canonical_settlement_scope():
+    from settle.revenue.entity.config import reporting_prime
+
+    c = load("grove")
+    original = load_prime_by_id("grove")
+    reporting = reporting_prime(original, c)
+    assert reporting.venues[:-1] == original.venues
+    vault = reporting.venues[-1]
+    assert vault.id == "E39" and not vault.settles and vault.reporting_view.enabled
+    assert vault.holder_override.hex == "0x29626c2d8ca49a51e4deceec5499e52983c42bd5"
+    assert vault.erc4626_cash_flows
+    assert not any(v.id == "E39" for v in load_prime_by_id("grove").venues)
+    c["extra_reporting_venues"][0]["settlement"]["enabled"] = True
+    with pytest.raises(ValueError, match="reporting-only"):
+        reporting_prime(original, c)
+
+
 def fixture(monkeypatch, *, broken=False):
     p = load_prime_by_id("obex")
     monkeypatch.setattr(module, "load_prime_by_id", lambda prime: p)
@@ -90,6 +107,9 @@ def fixture(monkeypatch, *, broken=False):
     monkeypatch.setattr(
         module, "strict_share_inventory", lambda *a: {"proof": "independent shares"}
     )
+    from settle.revenue.entity import deposit_cash
+
+    monkeypatch.setattr(deposit_cash, "correct", lambda s, v, f, *a: (f, {}))
 
     def flows(*a, **k):
         assert k["balance_at"] is None  # The synthetic capital guard is disabled.

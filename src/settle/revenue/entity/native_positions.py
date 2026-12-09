@@ -30,7 +30,9 @@ from .project import known
 
 
 def collect(config, cutoff, evidence, progress=None):
-    prime = load_prime_by_id(config["prime"])
+    from .config import reporting_prime
+
+    prime = reporting_prime(load_prime_by_id(config["prime"]), config)
     balance_source = get_balance_source("hypersync")
     resolver = get_block_resolver("hypersync")
     position_source = get_position_balance_source("rpc")
@@ -84,6 +86,18 @@ def collect(config, cutoff, evidence, progress=None):
             owner = v.holder_override or prime.alm[v.chain]
             held_prime = replace(prime, alm={**prime.alm, v.chain: owner})
             source = Source(held_prime, period, opening)
+            scope_reads = []
+            if any(x["id"] == v.id for x in config.get("extra_reporting_venues", [])):
+                for block in (lo, hi):
+                    if source.code(chain, v.token.address.hex, block) == "0x":
+                        continue
+                    asset = source.number(chain, v.token.address.hex, "asset()", block)
+                    decimals = source.number(chain, v.token.address.hex, "decimals()", block)
+                    if asset != int(v.underlying.address.hex, 16) or decimals != v.token.decimals:
+                        raise ValueError("Reporting vault underlying/decimals differ from chain")
+                    scope_reads.append(
+                        dict(block=block, asset=f"0x{asset:040x}", decimals=decimals)
+                    )
 
             def price(block):
                 return get_unit_price(v, block, block_resolver=resolver)
@@ -174,6 +188,16 @@ def collect(config, cutoff, evidence, progress=None):
                             period_only=True,
                         )
                         quality = "estimate"  # Existing daily NAV clock, disclosed explicitly.
+                        if v.async_allocation is not None and v.async_allocation.kind == "maple":
+                            from .deposit_cash import correct as actual_deposit_cash
+
+                            flow, proof["actual_deposit_cash"] = actual_deposit_cash(
+                                source,
+                                v,
+                                flow,
+                                resolver,
+                                price,
+                            )
                 elif category == "E":
                     if v.centrifuge_vault is not None:
                         # Actual USDC assets in Deposit/Withdraw events, not
@@ -358,7 +382,11 @@ def collect(config, cutoff, evidence, progress=None):
                     refs=refs,
                 ),
                 evidence=dict(
-                    opening_block=lo, closing_block=hi, flows=flows, reconstruction=proof
+                    opening_block=lo,
+                    closing_block=hi,
+                    flows=flows,
+                    reconstruction=proof,
+                    reporting_extension_scope=scope_reads,
                 ),
             )
         except Exception as exc:

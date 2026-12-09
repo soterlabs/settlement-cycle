@@ -8,6 +8,41 @@ from .official_sources import own_demand, tables
 from .project import known
 
 
+def keel():
+    """Place both posted reconciliation deltas in their original earning months."""
+    from ..verification import digest
+
+    corrections = {}
+    for topic, predicate in [
+        (28037, lambda t: t["prime"] == "keel" and t["rows"] and t["rows"][0][-1] == "Δ"),
+        (28150, lambda t: t["heading"] == "Keel"),
+    ]:
+        rows, ref = source_tables(topic, predicate)
+        for r in rows[1:]:
+            found = re.search(r"2026-\d\d", r[0]) if r else None
+            if found:
+                corrections.setdefault(found[0], []).append(
+                    dict(
+                        value=str(number(r[-1])),
+                        source_hash=ref,
+                        source_topic=topic,
+                    )
+                )
+    result = {}
+    for m in range(1, 13):
+        month = f"2026-{m:02}"
+        official = own_demand("keel", month)
+        if official:
+            parts = [official, *corrections.get(month, [])]
+            result[month] = {
+                **official,
+                "value": str(sum((number(r["value"]) for r in parts), Decimal(0))),
+                "source_hash": digest(parts),
+                "components": parts,
+            }
+    return result
+
+
 def number(value):
     value = value.replace(",", "").replace("\N{MINUS SIGN}", "-").replace("USDS", "").strip()
     if not re.fullmatch(r"[+-]?\d+(?:\.\d+)?", value):

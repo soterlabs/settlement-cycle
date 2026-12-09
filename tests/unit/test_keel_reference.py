@@ -19,3 +19,15 @@ def test_keel_demand_scope_excludes_sky_funded_expenses_and_preserves_runoff():
         assert not any(r["id"].startswith(("investment.", "funding.")) for r in rows)
     assert c["operating_costs_scope"] == "sky-funded-excluded"
     assert len(c["wallets"]["ethereum"]) == 2
+
+
+def test_keel_posted_corrections_are_earned_in_original_month_not_payment_month():
+    c = load("keel")
+    for month in ["2026-03", "2026-04", "2026-05", "2026-06"]:
+        result = c["posted_demand"][month]
+        parts = result["components"]
+        assert any(p.get("source_topic") == 28150 for p in parts)
+        if month != "2026-06":
+            assert any(p.get("source_topic") == 28037 for p in parts)
+        assert Decimal(result["value"]) == sum(Decimal(p["value"]) for p in parts)
+    assert len(c["posted_demand"]["2026-07"]["components"]) == 1

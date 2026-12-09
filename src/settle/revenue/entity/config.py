@@ -21,7 +21,7 @@ def load(prime):
         (Path(__file__).resolve().parents[4] / "config" / (prime + ".yaml")).read_text()
     )
     raw["venue_configuration_hash"] = digest(venue_config)
-    raw["venues"] = venue_config.get("venues", [])
+    raw["venues"] = venue_config.get("venues", []) + raw.get("extra_reporting_venues", [])
     if raw.get("business_model") == "demand_only":
         if raw["venues"] or venue_config.get("ilk_bytes32") or venue_config.get("extra_ilks"):
             raise ValueError("Demand-only reporting cannot suppress allocator venues/debt")
@@ -40,13 +40,9 @@ def load(prime):
 
         raw["posted_income"] = posted_skybase(raw.get("monthly_income", {}), raw["historical_gar"])
     if prime == "keel":
-        from .official_sources import own_demand
+        from .posted_demand import keel as posted_keel
 
-        raw["posted_demand"] = {
-            month: fact
-            for m in range(1, 13)
-            if (month := f"2026-{m:02}") and (fact := own_demand(prime, month))
-        }
+        raw["posted_demand"] = posted_keel()
     if raw.get("direct_gar"):
         from .gar import sources
 
@@ -78,6 +74,47 @@ def load(prime):
     # Wallets and token roles are explicitly reviewed, not guessed from labels.
     raw["revision"] = digest(raw)
     return raw
+
+
+def reporting_prime(prime, config):
+    """Typed reporting extensions, without changing canonical MSC configuration."""
+    from dataclasses import replace
+
+    from ...domain.pricing import PricingCategory
+    from ...domain.primes import Address, Chain, Token, Venue
+    from ...domain.venue_views import VenueView
+
+    extra = []
+    seen = {v.id for v in prime.venues}
+    for spec in config.get("extra_reporting_venues", []):
+        chain = spec["chain"]
+        if (
+            spec["id"] in seen
+            or spec.get("settlement") != {"enabled": False, "method": "existing"}
+            or spec.get("reporting") != {"enabled": True, "method": "existing"}
+            or spec["pricing_category"] != "B"
+            or spec.get("holder_override") not in config["wallets"].get(chain, {})
+            or spec.get("erc4626_cash_flows") is not True
+            or spec.get("event_source") != "hypersync"
+        ):
+            raise ValueError("Unreviewed reporting-only vault extension")
+        seen.add(spec["id"])
+        extra.append(
+            Venue(
+                id=spec["id"],
+                chain=Chain(chain),
+                label=spec["label"],
+                token=Token.from_dict(Chain(chain), spec["token"]),
+                underlying=Token.from_dict(Chain(chain), spec["underlying"]),
+                pricing_category=PricingCategory(spec["pricing_category"]),
+                event_source="hypersync",
+                erc4626_cash_flows=True,
+                holder_override=Address.from_str(spec["holder_override"]),
+                settlement_enabled=False,
+                settlement_view=VenueView(enabled=False),
+            )
+        )
+    return replace(prime, venues=[*prime.venues, *extra]) if extra else prime
 
 
 def capture_config(config):

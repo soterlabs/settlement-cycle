@@ -68,6 +68,12 @@
         "label": "Grove alm",
         "role": "wallet"
       }
+    },
+    "robinhood": {
+      "0x29626c2d8ca49a51e4deceec5499e52983c42bd5": {
+        "role": "wallet",
+        "label": "Grove Robinhood ALM"
+      }
     }
   },
   "tokens": {
@@ -158,6 +164,13 @@
         "decimals": 6,
         "cash": true
       }
+    },
+    "robinhood": {
+      "0x5fc5360d0400a0fd4f2af552add042d716f1d168": {
+        "symbol": "USDG",
+        "decimals": 6,
+        "cash": false
+      }
     }
   },
   "savings": [],
@@ -237,5 +250,34 @@
   "scope_allocation_fee_proofs": true,
   "cash_equivalent_venue_ids": [
     "E18"
+  ],
+  "extra_reporting_venues": [
+    {
+      "id": "E39",
+      "chain": "robinhood",
+      "label": "Grove x Steakhouse USDG (Robinhood)",
+      "pricing_category": "B",
+      "event_source": "hypersync",
+      "erc4626_cash_flows": true,
+      "holder_override": "0x29626c2d8ca49a51e4deceec5499e52983c42bd5",
+      "settlement": {
+        "enabled": false,
+        "method": "existing"
+      },
+      "reporting": {
+        "enabled": true,
+        "method": "existing"
+      },
+      "token": {
+        "address": "0xbeeff039907422219fb367e525954ddc092854d9",
+        "symbol": "grUSDG",
+        "decimals": 18
+      },
+      "underlying": {
+        "address": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+        "symbol": "USDG",
+        "decimals": 6
+      }
+    }
   ]
 }
