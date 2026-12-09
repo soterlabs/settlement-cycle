@@ -23,6 +23,26 @@
       "0x94b398acb2fce988871218221ea6a4a2b26cccbc": {
         "role": "wallet",
         "label": "Grove alternative holder; config E30/E31/E32"
+      },
+      "0xe3ec4cc359e68c9dce15bf667b1ad37df54a5a42": {
+        "label": "Grove Foundation",
+        "role": "wallet"
+      },
+      "0xf3cfafb096ab666210c3ee62672d8fef237d24d2": {
+        "label": "Grove DevCo",
+        "role": "wallet"
+      },
+      "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e": {
+        "label": "Grove Reimbursements Safe",
+        "role": "wallet"
+      },
+      "0x1ebc4425b16fd76f01f9260d8bffe0c2c6ecce70": {
+        "label": "Grove Team and Contributors",
+        "role": "wallet"
+      },
+      "0x22f443740aa13e9d9a1fb3dadfbeafd3d43099ff": {
+        "label": "Grove Genesis Supply Account",
+        "role": "wallet"
       }
     },
     "base": {
@@ -71,6 +91,20 @@
         "symbol": "USDT",
         "decimals": 6,
         "cash": true
+      },
+      "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd": {
+        "symbol": "sUSDS",
+        "decimals": 18,
+        "cash": true,
+        "cash_vault": true,
+        "underlying_decimals": 18
+      },
+      "0xbc65ad17c5c0a2a4d159fa5a503f4992c7b545fe": {
+        "symbol": "sUSDC",
+        "decimals": 18,
+        "cash": true,
+        "cash_vault": true,
+        "underlying_decimals": 6
       }
     },
     "base": {
@@ -83,6 +117,20 @@
         "symbol": "USDS",
         "decimals": 18,
         "cash": true
+      },
+      "0x5875eee11cf8398102fdad704c9e96607675467a": {
+        "symbol": "sUSDS",
+        "decimals": 18,
+        "cash": true,
+        "cash_vault": true,
+        "underlying_decimals": 18
+      },
+      "0x3128a0f7f0ea68e7b7c9b00afa7e41045828e858": {
+        "symbol": "sUSDC",
+        "decimals": 18,
+        "cash": true,
+        "cash_vault": true,
+        "underlying_decimals": 6
       }
     },
     "avalanche_c": {
@@ -90,9 +138,20 @@
         "symbol": "USDC",
         "decimals": 6,
         "cash": true
+      },
+      "0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7": {
+        "symbol": "USDT",
+        "decimals": 6,
+        "cash": true
       }
     },
-    "plume": {},
+    "plume": {
+      "0x222365ef19f7947e5484218551b56bb3965aa7af": {
+        "symbol": "USDC",
+        "decimals": 6,
+        "cash": true
+      }
+    },
     "monad": {
       "0x754704bc059f8c67012fed69bc8a327a5aafb603": {
         "symbol": "USDC",
@@ -114,7 +173,8 @@
     "E17",
     "E27",
     "E40",
-    "E32"
+    "E32",
+    "E35"
   ],
   "ownership_pending": [
     "E7",
@@ -124,18 +184,18 @@
     "E41"
   ],
   "limitations": [
-    "Operational ALM/SubProxy perimeter; additional Foundation/DevCo wallets require ownership evidence",
     "Native-token and noncash treasury-token holdings are not yet inventoried",
     "Unmatched external transfers remain unclassified; absence of a known invoice is not zero expense",
     "Bridge-in-transit and offchain opening receivables/payables require independent evidence",
-    "Completed months through September use the approved full-entity accounting reference; later native captures retain their explicitly narrower perimeter and unknown treasury streams."
+    "Grove operating wallet scope follows the reviewed address registry; payment purpose still requires transaction evidence, not wallet ownership alone."
   ],
   "sources": [
     "config/grove.yaml",
     "docs/grove/PRD.md",
     "docs/api-grove-archive-income.md",
     "docs/grove/PRD.md#contract-stack",
-    "config/grove.yaml#E30-E32"
+    "config/grove.yaml#E30-E32",
+    "https://github.com/soterlabs/accounting-reference/blob/0fa4450dfabfe816147c463e9105f7be079f7765/Build/scripts/grove_pull.py"
   ],
   "routing_contracts": {
     "ethereum": [
@@ -174,5 +234,8 @@
     ]
   },
   "capital_receipts": "grove-genesis-receipt.v1.json",
-  "scope_allocation_fee_proofs": true
+  "scope_allocation_fee_proofs": true,
+  "cash_equivalent_venue_ids": [
+    "E18"
+  ]
 }

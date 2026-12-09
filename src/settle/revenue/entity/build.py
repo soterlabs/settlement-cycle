@@ -238,6 +238,8 @@ def cash_rows(evidence, income, config, payments, native=None):
     for ch, source in evidence["chains"].items():
         for b in source.get("balances", []):
             token = config["tokens"][ch][b["token"]]
+            if not token["cash"]:
+                continue
             for name, values in [("opening", opening), ("closing", closing)]:
                 values.append(
                     known(
@@ -287,7 +289,12 @@ def cash_rows(evidence, income, config, payments, native=None):
             gar_month = receipt_period(event, config)
             inside_from = sender in wallets
             inside_to = recipient in wallets
-            if inside_from == inside_to:
+            if not token["cash"]:
+                # Capturing an issuer token for allocation/reward accounting
+                # does not make it cash. Retain the log without a cash amount.
+                line = "noncash-holding"
+                value = Decimal(0)
+            elif inside_from == inside_to:
                 line = "internal-routing"
                 value = Decimal(0)
             else:
@@ -398,6 +405,8 @@ def cash_rows(evidence, income, config, payments, native=None):
                     if line == "sky-demand-receipts"
                     else "Unresolved external cash purpose/principal split"
                     if line == "unclassified"
+                    else "Allocation token transfer; excluded from cash balances and flows"
+                    if line == "noncash-holding"
                     else None,
                 )
             )
@@ -699,6 +708,7 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
         if (
             not spec.get("reporting", {}).get("enabled", True)
             or vid in config["cash_venue_ids"]
+            or vid in config.get("cash_equivalent_venue_ids", [])
             or vid in config["noncash_venues"]
         ):
             continue
@@ -715,10 +725,15 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
             )
             continue
         item = views.get(vid, {})
-        value = item.get("position_value_usd") if item.get("status") == "available" else None
         fallback = stocks.get(vid)
-        if value is None and fallback and fallback["status"] == "available":
-            value = fallback["value"]
+        # A freshly reconstructed reporting stock supersedes a retained MSC
+        # view. If its read failed, keep the gap instead of silently restoring
+        # an older stock with different pending-claim/ownership assumptions.
+        value = (
+            (fallback["value"] if fallback.get("status") == "available" else None)
+            if fallback is not None
+            else (item.get("position_value_usd") if item.get("status") == "available" else None)
+        )
         if vid in config["ownership_pending"] and value is not None and Decimal(value) != 0:
             value = None
         cell = known(

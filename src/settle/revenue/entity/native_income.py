@@ -28,7 +28,11 @@ def apply(rows, native, cutoff, config):
 
     if native is None:
         return rows
-    if native["prime"] != config["prime"] or native["cutoff"] != str(cutoff):
+    if (
+        native["prime"] != config["prime"]
+        or native["cutoff"] != str(cutoff)
+        or native.get("configuration_revision") != config["revision"]
+    ):
         raise ValueError("Native income period/prime differs")
     rows = deepcopy(rows)
     mapping = venue_ids(config)
@@ -147,6 +151,12 @@ def apply_demand(rows, native, cutoff, config):
     if config["prime"] != "skybase":
         return rows
     native = native or {}
+    if native and (
+        native.get("prime") != config["prime"]
+        or native.get("cutoff") != str(cutoff)
+        or native.get("configuration_revision") != config["revision"]
+    ):
+        raise ValueError("Native demand scope/period/configuration differs")
     from .direct_dr import earned
 
     rows = deepcopy(rows)

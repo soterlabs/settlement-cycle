@@ -43,10 +43,15 @@ Cash evidence endpoints accept the selected month revision:
 ## Inputs and agreed boundaries
 
 `grove.json` names the legacy ALM, SubProxy, Diamond PAU and configured alternate
-holder, plus Base, Avalanche, Plume and Monad ALMs. Token roles are explicit:
+holder, the reviewed Foundation, DevCo, reimbursement, contributor and genesis
+wallets, plus Base, Avalanche, Plume and Monad ALMs. Token roles are explicit:
 configured USDS, USDC, DAI and USDT are cash; earning AUSD/PYUSD/RLUSD/USDG and
 receipt tokens are allocations. A token's symbol alone does not establish cash.
-Cash-position aliases are excluded from allocation assets. Relay E36 and the
+Cash-position aliases are excluded from allocation assets. Yield-bearing cash
+equivalents are valued by pinned `asset()` and `convertToAssets` reads. Their
+yield remains revenue, while their stock appears only in cash. Captured issuer
+allocation-token transfers remain evidence but never enter cash totals.
+Relay E36 and the
 synthetic issuer-reward E38 do not create an additional closing asset.
 
 The income source preserves the already reviewed RWA, offchain and archive
@@ -85,10 +90,10 @@ not used as an operating expense or balancing plug.
 ## Known source limitations
 
 This is operational management reporting, not a certified consolidated entity
-balance sheet. Unknown Foundation/DevCo wallets, native/noncash treasury token
-inventory, transit balances, initial equity and expense opening payables remain
-explicit. The Plume cash-token registry is not established by the current
-configuration. SDE assets with unresolved closing ownership remain unavailable;
+balance sheet. Native/noncash treasury token inventory, Robinhood allocation
+coverage, transit balances, initial equity and expense opening payables remain
+explicit. The Plume USDC registry is configured; provider failures remain
+missing evidence. SDE assets with unresolved closing ownership remain unavailable;
 the actual gross Vat debt is independently read without guessing an offset.
 Historical NFT inventories require separate evidence where no retained position
 publication exists. Offchain schedules must actually cover the closing date;

@@ -71,6 +71,58 @@ def test_native_income_excludes_principal_and_retains_proof(monkeypatch):
     assert fact["evidence_hash"] == digest({k: v for k, v in fact.items() if k != "evidence_hash"})
 
 
+def test_cash_equivalent_still_earns_revenue_without_duplicate_allocation_asset(monkeypatch):
+    c = fixture(monkeypatch)
+    c["cash_equivalent_venue_ids"] = ["V1"]
+    native = module.collect(c, date(2026, 1, 31), {"chains": {}})
+    assert D(native["positions"]["V1"]["income"]["value"]) == 100
+
+    from settle.revenue.entity.build import balance_rows, row
+
+    rows = balance_rows(
+        None,
+        {},
+        date(2026, 1, 31),
+        [row("measured-cash", "Cash", known("1500100"))],
+        c,
+        known("0"),
+        known("0"),
+        {"V1": native["positions"]["V1"]["closing"]},
+    )
+    assert not any(r["id"] == "assets.venue.V1" for r in rows)
+    assert next(r for r in rows if r["id"] == "assets.cash")["metric"]["value"] == "1500100"
+
+
+def test_native_stock_supersedes_legacy_stock_and_does_not_hide_failed_reads(monkeypatch):
+    from settle.revenue.entity.build import balance_rows, row
+
+    c = fixture(monkeypatch)
+    raw = {
+        "venue_views": {
+            "reporting": [
+                dict(
+                    venue_id="V1",
+                    enabled=True,
+                    status="available",
+                    position_value_usd="999999",
+                )
+            ]
+        }
+    }
+    for stock, expected in [(known("123"), "123"), (known(reason="Unavailable"), None)]:
+        rows = balance_rows(
+            raw,
+            {},
+            date(2026, 1, 31),
+            [row("measured-cash", "Cash", known("0"))],
+            c,
+            known("0"),
+            known("0"),
+            {"V1": stock},
+        )
+        assert next(r for r in rows if r["id"] == "assets.venue.V1")["metric"]["value"] == expected
+
+
 def test_missing_capital_keeps_closing_stock_but_never_manufactures_revenue(monkeypatch):
     c = fixture(monkeypatch, broken=True)
     fact = module.collect(c, date(2026, 1, 31), {"chains": {}})["positions"]["V1"]

@@ -387,6 +387,8 @@ def collect(config, cutoff, evidence, progress=None):
         schema_version="native-reporting-positions.v1",
         prime=prime.id,
         cutoff=str(cutoff),
+        configuration_revision=config["revision"],
+        ownership_configuration_revision=digest(canonical(sde)),
         positions=result,
         missing_chains=pin_errors,
     )

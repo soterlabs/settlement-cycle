@@ -154,6 +154,7 @@ def refresh(
                     prime=prime,
                     cutoff=str(end),
                     positions={},
+                    configuration_revision=config["revision"],
                     direct_dr=catchup,
                     dr_correction=correction,
                 )
@@ -295,7 +296,8 @@ def main():
         else:
             os.environ["CASH_FLOW_CAPTURE_PERSIST"] = "0"
         if not conn.execute(
-            "SELECT pg_try_advisory_lock(hashtext(%s))", ("entity-reporting:" + a.prime,)
+            "SELECT pg_try_advisory_lock(hashtext(%s))",
+            (("entity-reporting-preview:" if a.dry_run else "entity-reporting:") + a.prime,),
         ).fetchone()[0]:
             print(json.dumps(dict(prime=a.prime, status="already_running")), flush=True)
             return
