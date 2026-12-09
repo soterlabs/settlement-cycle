@@ -111,6 +111,11 @@
         "cash": true,
         "cash_vault": true,
         "underlying_decimals": 6
+      },
+      "0x8292bb45bf1ee4d140127049757c2e0ff06317ed": {
+        "symbol": "RLUSD",
+        "decimals": 18,
+        "cash": false
       }
     },
     "base": {
@@ -353,5 +358,16 @@
     "E8",
     "E9",
     "E10"
-  ]
+  ],
+  "allocation_receipt_sources": {
+    "E13": [
+      {
+        "chain": "ethereum",
+        "token": "0x8292bb45bf1ee4d140127049757c2e0ff06317ed",
+        "owner": "0x491edfb0b8b608044e227225c715981a30f3a44e",
+        "payer": "0xf9a7fb2887ad9d1b167a25832451b06df63b9f8d",
+        "source": "RLUSD distributions, independently observed at Ethereum txs 0xa4057fcff8a89336cfa43f5aa20e0b5b6fd462f237be5fdc895f7f4a7a0dd61f and 0xaa14ae8b1efeffe57ca8ec7682cd8d3bd7217f1144d7e50f55b3cc3a4c83b070; receipt basis, no earning-period entitlement inferred"
+      }
+    ]
+  }
 }

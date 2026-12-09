@@ -412,11 +412,12 @@ def replay(wallet_inputs=None):
     })
     # Native accounting port: exact reporting-only sources and explicit artifact removals.
     reporting_sources.update({
-        'src/settle/revenue/NATIVE_ACCOUNTING_PORT.md': '69c6fd253628587594ce35269b8de427ef8400b297366e1dd1a226b972043de2',
+        'src/settle/revenue/NATIVE_ACCOUNTING_PORT.md': 'f97e0ed4126907cc8e6e1fa0e0b5560f207ca7b3134f8a54b4159af81820ed4e',
         'src/settle/revenue/balance_sheet.py': '4aac4473aad61b2d2e627eb65ab23fa0666685a542ca3b63ca391a330a728003',
         'src/settle/revenue/balance_sheet_store.py': '49cec39b88e8748f1106b42089cd2a6eab69c8cd3e73f27a19b177cd86a1044f',
         'src/settle/revenue/contributor_compensation.json': 'b09ef8ad529c1a1e8d53b1a130ea1900caaf3c39527f37fe7b54ae359e4f7dc8',
         'src/settle/revenue/entity/README.md': '33725426424c6fd9c6b7e7a31c671b8306ebfa72f1fd9666c03f402185caab30',
+        'src/settle/revenue/entity/allocation_receipts.py': '8585e4107868c3a743c6d2d02c9da37b8f4609ac7a0f31e842e764422a318d5e',
         'src/settle/revenue/entity/build.py': '619e1624699f81239c56ae93fc629f3edeedd56cab3cacde3aa54812e2165cb7',
         'src/settle/revenue/entity/capital.py': 'f8518b1d17f2216d7031cdc32563452a5fd31cba38ec3661973ad66143fa6bfe',
         'src/settle/revenue/entity/cash_valuations.py': '112f21d40bf7afce73ebaa54b1009c21837aa1a6b0ddacfa6537717d5a0318d1',
@@ -432,7 +433,7 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/gar.py': 'e9a4152ae395c5b54d299f410dc595f32103b407863078dc2b767568e549bf86',
         'src/settle/revenue/entity/grants.py': '225a373012feac8ebfba6a65d31c59ec838f987c4d0282c8ffb286cd2794d8ba',
         'src/settle/revenue/entity/grove-monthly-income-2026.v1.json': '0ed856d76d36379dcd517a3bde2d6dd1f0bb9177078c5f800db43b3360ccc97a',
-        'src/settle/revenue/entity/grove.json': '2a1821d55711cf11e83c16b22bea8962bbaa6f5e7deb9a8e7bead90c9c7b32e5',
+        'src/settle/revenue/entity/grove.json': '499745528bd1fd928f0b069cada1659eb3c0a6129325f4c52271ee4e35d6c7ad',
         'src/settle/revenue/entity/grove_demand.py': '98c707b1e60339eacd14106a34dd27dae76d16d28cf3971bf0678ed69b81d862',
         'src/settle/revenue/entity/grove_penalty.py': '47e0a0dccdec1fd6c258495caab131df5e2b7aed475e433dc0ee764140b04e49',
         'src/settle/revenue/entity/indexed_supply.py': 'c6f6da9f169bd27b7930b7f54b2be0f2bec137c74aa647da22c6b97f1be6ce0f',
@@ -469,7 +470,7 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/measured_debt.py': '8d2730d136f7ee9031aca6f42bf605ad02b604090c26d6a4a347cc30dbfcf5b8',
         'src/settle/revenue/entity/native_income.py': 'c32ca4a9508bd0d496922b70095d171f708a765a2ca443d70fed834982f1e558',
         'src/settle/revenue/entity/native_ledger.py': '67d2553bb9462ce9586aee69ca0f0d664e24a247a4faaf282be89f92f555ce95',
-        'src/settle/revenue/entity/native_positions.py': 'a85a90c1e6dc68f78654d3e3590adb0fbfcfb90a15a2e606fcc8a937aa6cb053',
+        'src/settle/revenue/entity/native_positions.py': 'df3c0c19573e98b61fbd6a7da1b57879b45c9b1ec1d49be3f4132cd2c011cc78',
         'src/settle/revenue/entity/obex.json': 'e735a3f6545ab29b7fc521280513de74c4d9774249be6d2b54341e63f8b8d1d6',
         'src/settle/revenue/entity/obex.py': '3aec026180901bb0f8c1be6f2d6e3a36e3daa75727fc3654c98e74938d4d546c',
         'src/settle/revenue/entity/official_sources.py': '0c50bf979c4f13a501bc3c8d1f0e3ca829c427a07bdfa56a664c8719878c93c6',

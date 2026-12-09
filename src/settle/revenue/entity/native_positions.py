@@ -90,6 +90,7 @@ def collect(config, cutoff, evidence, progress=None):
     def one(v):
         getcontext().prec = 100
         start = end = None
+        receipt_basis = False
         try:
             chain = str(v.chain)
             lo, hi = pins[chain]["opening"], pins[chain]["closing"]
@@ -302,7 +303,12 @@ def collect(config, cutoff, evidence, progress=None):
                         )
                     paired = any(x.paired_with == v.id and not x.skip for x in prime.venues)
                     if not v.external_yield_source and not paired:
-                        flow = all_flows
+                        from .allocation_receipts import correct as allocation_receipts
+
+                        flow, receipt_proof = allocation_receipts(source, v, all_flows, config)
+                        if receipt_proof is not None:
+                            proof["allocation_receipts"] = receipt_proof
+                            receipt_basis = True
                     else:
                         from ...compute.monthly_pnl import _build_paired_principal_caps
 
@@ -427,7 +433,7 @@ def collect(config, cutoff, evidence, progress=None):
                 income=known(
                     income,
                     recognition="receipt"
-                    if category == "A" and (v.external_yield_source or paired)
+                    if category == "A" and (v.external_yield_source or paired or receipt_basis)
                     else "investment_return",
                     quality=quality,
                     refs=refs,
