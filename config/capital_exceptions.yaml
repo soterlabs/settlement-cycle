@@ -1,0 +1,25 @@
+# Operator-recorded capital exceptions: ALM outflows to a venue's principal
+# counterparty that are NOT principal of that venue. They are excluded from the
+# venue's capital (its notional schedule) and listed in the settlement report.
+# They change no MSC number: the USDS minted to fund them stays in debt and
+# pays the base rate (no deduction applies), and the outflow is a cash
+# movement out of the ALM, not venue revenue.
+#
+# Keyed by settlement month, then prime. Each entry: id, venue, date (UTC),
+# amount (USD), counterparty, txs, reason, approved_by, approved_on.
+2026-11:
+  grove:
+    - id: grove-e42-galaxy-payment-2026-11-28
+      venue: E42
+      date: '2026-11-28'
+      amount: '5250000'
+      counterparty: '0x3e23311f9ff660e3c3d87e4b7c207b3c3d7e04f0'
+      txs:
+        - '0x6ecf94efa3a651bc4ff9e6c78a9e117ee7a39eb1417c4853bd54d6487bc8e333'   # 25 USDC
+        - '0xcbe6dd5645883538fc5be0d1ae801e8d5a66f7c493f2a727a73befb33dbb10e7'   # 5,249,975 USDC
+      reason: >-
+        USDC sent from the Grove Ethereum ALM to the Galaxy principal relay to
+        pay something other than Galaxy Warehouse principal. Not added to the
+        E42 notional; Grove still pays the base rate on the USDS minted and sent.
+      approved_by: operator
+      approved_on: '2026-12-09'

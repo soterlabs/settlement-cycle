@@ -39,6 +39,7 @@ from ..controls.assets import require_asset_controls
 from ..domain.monthly_pnl import MonthlyPnL
 from .dr_rewards import enrich_with_dr, load_dr
 from .provenance import write_provenance
+from .capital_exceptions import apply_capital_exceptions
 from .settlement_adjustments import apply_settlement_adjustments
 from .summary import write_summary
 
@@ -182,6 +183,7 @@ def _write_settlement_artifacts(
     if reference_rates is not None:
         payload["close_reference_rate_provenance"] = reference_rates
     apply_settlement_adjustments(payload)
+    apply_capital_exceptions(payload)
     prov_path.write_text(json.dumps(payload, indent=2))
     written: dict[str, Path] = {
         "provenance": prov_path,
@@ -317,6 +319,7 @@ def refresh_dr_only(
         ]
         prov.pop("distribution_rewards_status", None)
         apply_settlement_adjustments(prov)
+        apply_capital_exceptions(prov)
         with prov_path.open("w") as f:
             json.dump(prov, f, indent=2)
         out_dir = prov_path.parent

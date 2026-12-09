@@ -80,6 +80,14 @@ Cash is capital. Only cash minus the claim's carrying value enters venue revenue
 
 Both transaction legs and outstanding claims are retained in provenance.json.
 
+## Capital exceptions
+
+Outflows to a venue's principal counterparty that are not principal of that venue. They are excluded from the venue's capital (notional) and change no figure above: the USDS minted to fund them stays in utilized debt and pays the base rate.
+
+| Venue | Date | Amount (USD) | Counterparty | Transactions | Reason |
+|---|---|---:|---|---|---|
+| E42 | 2026-11-28 | $5,250,000.00 | `0x3e23311f9ff660e3c3d87e4b7c207b3c3d7e04f0` | `0x6ecf94efa3…`, `0xcbe6dd5645…` | USDC sent from the Grove Ethereum ALM to the Galaxy principal relay to pay something other than Galaxy Warehouse principal. Not added to the E42 notional; Grove still pays the base rate on the USDS minted and sent. |
+
 ## Reporting-only holdings
 
 Reported income below is excluded from MSC settlement totals. Negative accrued balances mean prepaid rewards.

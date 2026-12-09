@@ -481,6 +481,20 @@ def render_summary(prov: dict) -> str:
                       "", f"September net revenue: {_D(bridge['period_net_revenue']):,.6f} USDS.",
                       f"**Settlement including true-ups: {_D(bridge['total']):,.6f} USDS.**", ""])
 
+    exceptions = prov.get("capital_exceptions") or []
+    if exceptions:
+        lines.extend(["## Capital exceptions", "",
+                      "Outflows to a venue's principal counterparty that are not principal of that venue. "
+                      "They are excluded from the venue's capital (notional) and change no figure above: "
+                      "the USDS minted to fund them stays in utilized debt and pays the base rate.", "",
+                      "| Venue | Date | Amount (USD) | Counterparty | Transactions | Reason |",
+                      "|---|---|---:|---|---|---|"])
+        for e in exceptions:
+            reason = " ".join(str(e["reason"]).split()).replace("|", "／")
+            txs = ", ".join(f"`{tx[:12]}…`" for tx in e["txs"])
+            lines.append(f"| {e['venue']} | {e['date']} | {_usd(e['amount'])} | `{e['counterparty']}` | {txs} | {reason} |")
+        lines.append("")
+
     # ── Reporting-only holdings ─────────────────────────────────
     reporting_only = sorted(
         prov.get("reporting_only_breakdown") or prov.get("display_only_breakdown") or [],

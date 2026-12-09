@@ -119,7 +119,14 @@ def replay(wallet_inputs=None):
     # Human-readable Anchorage receipt attribution only; retained MSC inputs unchanged.
     reporting_sources['src/settle/load/loan_income_display.py'] = '7f43c1dc88a75541ef71a6ac18ac8a9cdaef266f0401c673c3ec1bce8f06c24c'
     # MSC #15 renders a pending DR as TBD; presentation only, no formula change.
-    reporting_sources['src/settle/load/summary.py'] = '9ecff8777b1e1f07392a468ff9f411eff9f43eb3db5f58249b0088d7be488738'
+    # MSC #15 also lists operator-recorded capital exceptions; presentation only.
+    reporting_sources['src/settle/load/summary.py'] = 'a10183a83e961669e6f3c9b9ced40a2125ee2f099e990e4446fd25f9d5ab83d1'
+    # Capital exceptions (Grove E42 Nov 2026) are display records: no MSC formula
+    # reads them. The E42 notional step is November-dated and notional is
+    # display-only, so the October replay is unchanged.
+    reporting_sources['config/capital_exceptions.yaml'] = 'b9aed8aa833277d02dd534f4731b855f7d784f6547e264af86905d2c3d2f666d'
+    reporting_sources['src/settle/load/capital_exceptions.py'] = '1eb1c0f214a456a3d6c8c830a587b41e821897ee5917e9ae56c2f8e714c8b2e9'
+    reporting_sources['config/grove.yaml'] = '01fd516cd138a5067eb716cb7ec0e42b589ff2cc8b81f125f6d977cea7e17a6f'
     # PR291 stops synthesizing Grove's tracing-only E12_PAU capital account when
     # configured venue E44 already holds that Diamond PAU NFT. The module is only
     # reached through compute_monthly_pnl(include_allocation_financing=True),

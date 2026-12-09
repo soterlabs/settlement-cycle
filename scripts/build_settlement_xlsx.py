@@ -260,6 +260,16 @@ def _write_summary(ws, prov: dict, sheet_rows: list[dict]) -> None:
         ws.append(["Historical corrections are excluded from current-period revenue."])
         ws.append([])
 
+    exceptions = prov.get("capital_exceptions") or []
+    if exceptions:
+        ws.append(["Capital exceptions (not venue principal; no MSC figure changes)"])
+        ws.cell(ws.max_row, 1).font = Font(bold=True)
+        for e in exceptions:
+            ws.append([f"{e['venue']} {e['date']} — {' '.join(str(e['reason']).split())}", _D(e['amount'])])
+            ws.cell(ws.max_row, 2).number_format = '#,##0.00'
+        ws.append(["Base rate is still charged on the USDS minted for these outflows."])
+        ws.append([])
+
     # Period info
     ws.append(["Period",     f"{prov['period']['start']} → {prov['period']['end']} "
                               f"({prov['period']['n_days']} days)"])

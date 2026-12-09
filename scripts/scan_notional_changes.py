@@ -41,6 +41,7 @@ _REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_REPO / "src"))
 
 from settle.domain.config import load_prime  # noqa: E402
+from settle.load.capital_exceptions import load_capital_exceptions  # noqa: E402
 from settle.domain.primes import Chain, Prime, Venue  # noqa: E402
 from settle.normalize.sources.dune_balances import DuneBalanceSource  # noqa: E402
 from settle.normalize.sources.rpc_block_resolver import RPCBlockResolver  # noqa: E402
@@ -157,6 +158,13 @@ def _scan_venue(
         )
         return []
     eom_anchor = datetime.combine(period_end, time.max, tzinfo=timezone.utc)
+    # Operator-recorded non-principal outflows (config/capital_exceptions.yaml)
+    # offset the same-day flow to that counterparty before matching.
+    excepted: dict[tuple[date, str], Decimal] = {}
+    for e in load_capital_exceptions(period_start.strftime("%Y-%m"), prime.id):
+        if e["venue"] == venue.id:
+            key = (date.fromisoformat(e["date"]), e["counterparty"])
+            excepted[key] = excepted.get(key, Decimal(0)) + Decimal(e["amount"])
     findings: list[dict] = []
     for chain, info in chains_to_cps.items():
         holder = prime.alm.get(chain)
@@ -189,6 +197,8 @@ def _scan_venue(
             if cp not in payer_set:
                 continue
             amt = row["signed_amount"]
+            exception = excepted.get((row["block_date"], "0x" + cp.hex()), Decimal(0))
+            amt = amt + exception  # an exception is an outflow (negative signed amount)
             if abs(amt) < threshold:
                 continue
             findings.append({
