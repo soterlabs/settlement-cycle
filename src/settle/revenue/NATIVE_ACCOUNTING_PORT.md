@@ -96,6 +96,17 @@ Grove's reporting-only port now also includes:
   a fulfilment event are retained as evidence, not used to invent a share
   adjustment. Existing issued/uncollected capital and ownership bridges remain
   necessary; this adapter alone does not establish full statement parity.
+- Synchronous Grove Morpho vaults E4/E5/E6/E25 opt into exact cash capital in
+  reporting only. Gross mint/burn events must match underlying cash and pinned
+  wallet inventories. The legacy Grove Maple E37 path now independently verifies
+  actual deposit cash even though its queue still uses the older configuration
+  format. Other queued withdrawal assumptions remain estimated. No canonical
+  settlement venue flags are changed by either opt-in.
+- Identified RLUSD issuer receipts to the ALM are excluded from raw-token
+  capital, so the stock/flow calculation recognizes them once as revenue.
+  RLUSD remains an allocation, not measured cash. Independent May transfer reads
+  reproduce 49,596; the payer registry supplies identity and purpose, not amounts.
+  This does not assert an earning-rate formula or an accrued issuer receivable.
 
 Keel's initial retained-equity measurement follows the reviewed commencement
 policy once, at 28 February: independently measured cash less actual legacy
@@ -127,6 +138,17 @@ for issuer-coin conversions. The original authored expense inputs also differ
 from the latest external control by about one dollar in Grove's January and
 February operating-cost totals; do not silently adjust the input to force a
 match. Missing historical sources remain unavailable rather than becoming zero.
+
+Headline agreement alone is insufficient. The comparison command now also maps
+Grove's generated control venue IDs to native leaves and stocks, keeping pool
+captions with identical names distinct. Whole Aave venue controls include the
+separately exposed external rewards; the raw AUSD control includes Agora rewards.
+Those combinations exist only in the offline comparator and never alter API
+rows or totals. More detailed coverage exposes additional differences rather
+than hiding them behind unmapped rows. In particular, verify conversion/mint
+consideration for issuer coins, queued redemption timing, and March JTRSY
+ownership (a 25m difference against the current external stock control) before
+claiming parity. The fixed-SDE policy is not silently overridden to hit a target.
 
 ## Replay and compare
 
