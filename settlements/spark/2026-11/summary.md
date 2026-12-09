@@ -18,7 +18,7 @@ Period: 2026-11-01 → 2026-11-30 (30 days)
 
 | Field | USDS |
 |---|---:|
-| **supply-side revenue** | **1,442,901.68** |
+| **supply-side revenue** | **1,467,196.61** |
 
 ##### Non-venue sUSDS credits
 
@@ -34,9 +34,9 @@ Period: 2026-11-01 → 2026-11-30 (30 days)
 
 | Field | USDS |
 |---|---:|
-| prime cost of funds | 9,816,179.40 |
-| sky direct exposure | -1,127.17 |
-| **supply-side revenue** | **9,815,052.23** |
+| prime cost of funds | 9,816,340.44 |
+| sky direct exposure | 17,501.92 |
+| **supply-side revenue** | **9,833,842.36** |
 
 ## Per-venue
 
@@ -93,13 +93,15 @@ Period: 2026-11-01 → 2026-11-30 (30 days)
 | S53 | USDC raw (Unichain — ALM idle) | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | 0% | $0.00 |
 | S54 | Aave Avalanche USDC (aAvaUSDC) | $0.16 | $0.16 | $0.16 | $0.00 | $0.00 | $0.00 | $0.00 | 0% | $0.00 |
 | S55 | USDC raw (Avalanche-C — ALM idle) | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | 0% | $0.00 |
-| S61 | Spark.fi PYUSD Reserve Uniswap V4 (PYUSD/USDS) | $100,118,960.35 | $100,119,446.04 | $100,118,960.35 | $0.00 | $485.68 | $485.68 | $0.00 | 0% | $0.00 |
-| S62 | Spark.fi USDT Reserve Uniswap V4 (USDT/USDS) | $54,999,314.73 | $49,998,945.03 | $54,333,838.65 | -$4,999,242.53 | -$1,127.17 | $0.00 | -$1,127.17 | 100.00% | $0.00 |
+| S61 | Spark.fi PYUSD Reserve Uniswap V4 (PYUSD/USDS) | $100,124,876.53 | $100,139,824.23 | $100,124,876.53 | $0.00 | $14,947.70 | $14,947.70 | $0.00 | 0% | $0.00 |
+| S62 | Spark.fi USDT Reserve Uniswap V4 (USDT/USDS) | $54,952,988.06 | $49,966,237.58 | $54,278,344.12 | -$5,004,252.40 | $17,501.92 | $0.00 | $17,501.92 | 100.00% | $0.00 |
 | S64 | RLUSD raw (ALM idle — $251.7M as of 2026-08) | $30,788,493.12 | $43,862,824.07 | $112,679,827.14 | $10,868,282.95 | $2,206,048.00 | $2,206,048.00 | $0.00 | 0% | $0.00 |
 | S65 | Spark Blue Chip USDT Vault (Morpho — 2026-06 redeployment) | $36,077,539.19 | $65,386,962.32 | $41,886,618.42 | $29,212,736.24 | $96,686.89 | $96,686.89 | $0.00 | 0% | $0.00 |
-| S66 | Spark.fi RLUSD Reserve Uniswap V4 (RLUSD/USDS) | $0.00 | $50,000,364.87 | $43,652,078.96 | $50,000,046.19 | $318.68 | $318.68 | $0.00 | 0% | $0.00 |
+| S66 | Spark.fi RLUSD Reserve Uniswap V4 (RLUSD/USDS) | $0.00 | $50,011,770.52 | $43,653,393.69 | $50,001,457.89 | $10,312.63 | $10,312.63 | $0.00 | 0% | $0.00 |
 | S70 | Spark RLUSD (SparkLend spToken) | $30,000,056.88 | $15,000,655.47 | $27,975,056.84 | -$15,045,111.63 | $45,710.23 | $50,401.39 | $0.00 | 0% | $0.00 |
 | S72 | Sentora RLUSD vault (Morpho) | $499,999,831.31 | $500,001,597.07 | $499,972,108.77 | -$55,168.92 | $56,934.68 | $56,934.68 | $0.00 | 0% | $0.00 |
+
+> Uniswap v4 venues (S61, S62, S66): revenue includes the LP fees earned — fees still pending in the position value, and fees paid at each liquidity change as outflows.
 
 > Anchorage interest received at the ALM is attributed to S23 and removed from S26 once. S23 balance columns show escrow cash, not outstanding loan principal. S26 retains other ALM USDC balances and any other income. Borrowing-cost allocation and aggregate settlement amounts are unchanged.
 
@@ -216,4 +218,3 @@ Reported income below is excluded from MSC settlement totals. Negative accrued b
 | S68 | PYUSD issuer incentives — accrued / prepaid | -$3,073,484.08 | -$3,048,935.16 | $1,260,162.92 | $1,235,614.00 |
 | S69 | USDG issuer incentives — receipts (8-hour payments) | $0.00 | $0.00 | $24,346.79 | $24,346.79 |
 | S71 | Spark USDG (SparkLend spToken — reporting only) | $0.00 | $0.00 | $0.00 | $0.00 |
-
