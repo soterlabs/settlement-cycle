@@ -95,5 +95,18 @@
     "post_retirement_dr_rounding_limit_usd": "1"
   },
   "operating_costs_scope": "sky-funded-excluded",
-  "opening_cutoff": "2026-02-28"
+  "opening_cutoff": "2026-02-28",
+  "debt_measurement": {
+    "method": "vat_urn_art_times_ilk_rate",
+    "vat": "0x35d1b3f3d7966a1dfe207aa4514c12a259a0492b",
+    "ilk_bytes32": "0x414c4c4f4341544f522d4e4f56412d4100000000000000000000000000000000",
+    "vault": "0xe4470dd3158f7a905cdea07260551f72d4bb0e77",
+    "source": "https://github.com/soterlabs/accounting-reference/blob/0fa4450dfabfe816147c463e9105f7be079f7765/Build/scripts/keel_bs_at.py"
+  },
+  "opening_measurement": {
+    "method": "prelaunch_cash_less_measured_debt",
+    "cutoff": "2026-02-28",
+    "policy": "D-221: measure the initial net assets once; roll forward subsequent earnings independently. Not a closing equity residual.",
+    "quality": "estimate"
+  }
 }

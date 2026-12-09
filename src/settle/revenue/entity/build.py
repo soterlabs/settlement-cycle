@@ -972,6 +972,10 @@ def build(
         from .native_ledger import skybase_balance
 
         balance = skybase_balance(balance, income_by_month, native_months, cutoff, config)
+    if config["prime"] == "keel" and native_months:
+        from .keel_ledger import balance as keel_balance
+
+        balance = keel_balance(balance, income_by_month, native_months, cutoff, config)
     income_period = next((p for p in base.get("periods", []) if p["key"] == str(cutoff)[:7]), {})
     income_cutoff = income_period.get("actual_cutoff")
     monthly = config.get("monthly_income", {}).get(str(cutoff)[:7])

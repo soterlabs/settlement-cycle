@@ -46,6 +46,16 @@ def income_source(conn, prime, cutoff):
 
 
 def debt(config, evidence):
+    if config.get("debt_measurement"):
+        from .measured_debt import collect as measured_debt
+
+        try:
+            return measured_debt(config, evidence)
+        except Exception as exc:
+            return known(
+                reason="Pinned reporting debt unavailable: " + type(exc).__name__,
+                recognition="closing_balance",
+            )
     import yaml
 
     path = Path(__file__).resolve().parents[4] / "config" / (config["prime"] + ".yaml")
@@ -200,6 +210,38 @@ def refresh(
                 native_months[key]["cash_ledger"] = cash_facts(
                     config, past, native_months[key], payments
                 )
+    if prime == "keel":
+        from .keel_ledger import opening as opening_equity
+        from .native_ledger import cash_facts
+
+        for end in month_dates(date(2026, 1, 1), cutoff):
+            key = str(end)[:7]
+            fact = native_months.setdefault(
+                key,
+                dict(
+                    prime=prime,
+                    cutoff=str(end),
+                    positions={},
+                    configuration_revision=config["revision"],
+                ),
+            )
+            if "cash_ledger" not in fact:
+                past = (
+                    evidence
+                    if end == cutoff
+                    else value_cash_equivalents(
+                        collector.collect(
+                            end, config=capture, cache_dir=cache_dir, progress=progress
+                        ),
+                        config,
+                    )
+                )
+                payments = json.loads(
+                    Path(__file__).with_name(prime + "-payments.json").read_text()
+                )
+                fact["cash_ledger"] = cash_facts(config, past, fact, payments)
+                if str(end) == config["opening_cutoff"]:
+                    fact["opening_equity"] = opening_equity(config, past, debt(config, past))
     if config.get("business_model") != "demand_only":
         for end in month_dates(date(2026, 1, 1), cutoff):
             key = str(end)[:7]
