@@ -116,6 +116,13 @@ Grove's reporting-only port now also includes:
   apart. It does not assume a redemption, match the nearest payment, or substitute
   event/day NAV for sale consideration. The same independently captured payment
   is investing cash proceeds, not another operating-income receipt.
+- Unissued and cancelled Centrifuge subscription cash is a separate owned
+  asset at cost, using the deployed manager's raw investment-state fields.
+  Asset/share/manager identities and decimals are verified onchain. It is not
+  included again in NAV yield or deducted as issued-share Sky exposure. The
+  independent March JTRSY manager read supplies the missing 25m subscription
+  asset; the fixed-SDE rule itself does not change. Missing deposit-cash reads
+  remain unknown even if issued-share ownership is known to be zero.
 
 Keel's initial retained-equity measurement follows the reviewed commencement
 policy once, at 28 February: independently measured cash less actual legacy
@@ -155,9 +162,8 @@ separately exposed external rewards; the raw AUSD control includes Agora rewards
 Those combinations exist only in the offline comparator and never alter API
 rows or totals. More detailed coverage exposes additional differences rather
 than hiding them behind unmapped rows. In particular, verify conversion/mint
-consideration for issuer coins, queued redemption timing, and March JTRSY
-ownership (a 25m difference against the current external stock control) before
-claiming parity. The fixed-SDE policy is not silently overridden to hit a target.
+consideration for issuer coins and queued redemption timing before claiming
+parity. The fixed-SDE policy is not silently overridden to hit a target.
 January JAAA's independently captured gross return matches the posted settlement,
 but today's pending-inclusive daily Sky split differs from its posted split;
 this needs a source/method reconciliation, not a copied target. November also

@@ -477,6 +477,18 @@ def collect(config, cutoff, evidence, progress=None):
                 capital=cell,
                 income=owned_income,
             )
+        if v.centrifuge_vault is not None:
+            from .subscription_cash import collect as subscription_cash
+
+            try:
+                result["subscription_cash"] = subscription_cash(
+                    source, v, pins[str(v.chain)]["closing"]
+                )
+            except Exception as exc:
+                result["subscription_cash"] = known(
+                    reason="Subscription cash input unavailable: " + type(exc).__name__,
+                    recognition="closing_balance",
+                )
         if v.id in config.get("distribution_income_venues", []):
             from .distributions import collect as distributions
 

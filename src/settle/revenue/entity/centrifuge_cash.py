@@ -73,6 +73,8 @@ def collect(source, venue, position_source):
             ):
                 raise ValueError("Centrifuge collection cash is not owned by the share holder")
             cash, shares = uint_words(row.data, 2)
+            if cash == shares == 0:
+                continue  # Protocol no-op claim; no cash or owned shares moved.
             if cash <= 0 or shares <= 0:
                 raise ValueError("Centrifuge collection must have positive gross cash and shares")
             declared_cash[tx, direction] += cash

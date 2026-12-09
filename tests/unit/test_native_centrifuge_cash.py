@@ -124,6 +124,13 @@ def test_empty_capture_needs_zero_inventory_change():
     assert flow.empty and proof["collections"] == []
 
 
+def test_zero_asset_zero_share_noop_claim_does_not_invalidate_real_collections():
+    source, venue, balances, rows, _ = fixture()
+    rows.append(replace(rows[0], log_index=9, data="0x" + "0" * 128))
+    flow, _ = collect(source, venue, balances)
+    assert flow.iloc[-1]["cum_inflow"] == -108
+
+
 def test_batched_other_venue_cash_and_redeployment_are_not_netted_into_collection():
     source, venue, balances, rows, _ = fixture()
     rows.extend(

@@ -15,6 +15,8 @@ def validate_table(config, table):
 
 
 def closing(config, native, cutoff):
+    from .subscription_cash import attach
+
     table = load_sde_table()
     validate_table(config, table)
     revision = digest(canonical(table))
@@ -26,7 +28,7 @@ def closing(config, native, cutoff):
         gross = deepcopy(fact["closing"])
         entry = table.overlaps_venue(config["prime"], vid, cutoff, cutoff)
         if entry is None:
-            stocks[vid] = gross
+            stocks[vid] = attach(gross, fact, specs[vid])
             continue
         rule = canonical(entry)
         if specs[vid].get("lp_kind"):
@@ -48,7 +50,7 @@ def closing(config, native, cutoff):
             deduction = known(reason="Sky capped asset value unavailable")
         owned["recognition"] = deduction["recognition"] = "closing_balance"
         owned["closing_evidence"] = dict(gross=gross, sde_rule=rule, ownership_revision=revision)
-        stocks[vid] = owned
+        stocks[vid] = attach(owned, fact, specs[vid])
         sky.append(deduction)
     for entry in table.entries:
         if (
