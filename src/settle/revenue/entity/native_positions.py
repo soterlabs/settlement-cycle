@@ -282,7 +282,9 @@ def collect(config, cutoff, evidence, progress=None):
                     if v.centrifuge_vault is not None:
                         from .centrifuge_cash import collect as centrifuge_cash
 
-                        flow, proof["centrifuge_cash"] = centrifuge_cash(source, v, position_source)
+                        flow, proof["centrifuge_cash"] = centrifuge_cash(
+                            source, v, position_source, config
+                        )
                     else:
                         flow = positions._rwa_inflow_timeseries(
                             held_prime,

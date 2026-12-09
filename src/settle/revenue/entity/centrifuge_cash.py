@@ -22,7 +22,7 @@ from ..spark_reconciliation import unique
 from ..verification import canonical, digest
 
 
-def collect(source, venue, position_source):
+def collect(source, venue, position_source, config=None):
     chain = str(venue.chain)
     if venue.centrifuge_vault is None or venue.underlying is None:
         raise ValueError("Centrifuge cash requires an explicit vault and underlying")
@@ -113,11 +113,16 @@ def collect(source, venue, position_source):
             # ALM batches may redeem this vault, collect another venue and
             # redeploy cash in one tx. Do not net those legs or guess a subset.
             raise ValueError("Centrifuge event cash has no unambiguous underlying transfer match")
+    from .centrifuge_migrations import collect as custody_migrations
+
+    migrated, migration_proof = custody_migrations(
+        source, venue, rows, actual_shares, actual_cash, requests, config
+    )
     for key, quantity in actual_shares.items():
         if key in requests:
             if quantity != requests[key]:
                 raise ValueError("Centrifuge custody transfer differs from requested shares")
-        elif key not in declared_shares:
+        elif key not in declared_shares and key not in migrated:
             raise ValueError("Centrifuge owned share transfers lack matching collection events")
     if any(actual_shares[key] != quantity for key, quantity in requests.items()):
         raise ValueError("Centrifuge redemption request lacks its owned share transfer")
@@ -149,6 +154,7 @@ def collect(source, venue, position_source):
     flow["cum_inflow"] = flow["daily_inflow"].cumsum()
     flow["cum_net_shares_raw"] = flow["daily_net_shares_raw"].cumsum()
     proof = dict(
+        custody_migrations=migration_proof,
         events_hash=digest(canonical(rows)),
         opening_shares_raw=str(opening),
         closing_shares_raw=str(closing),

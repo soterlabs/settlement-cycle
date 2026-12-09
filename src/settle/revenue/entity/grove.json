@@ -404,5 +404,16 @@
   },
   "exact_curve_capital_venues": [
     "E11"
-  ]
+  ],
+  "centrifuge_custody_migrations": {
+    "E8": [{
+      "basis": "old_pending_redemption_to_same_token_v3_issuance",
+      "request_transaction": "0xaac14e95c77213b84c0729af7bfed13adad887ae67566e48f75578a4ce675591",
+      "issue_transactions": [
+        "0xbae3171923059bc1b187be0564e6a4fefd0661c01bd07f9668185d20e753a56e",
+        "0x2f674a4a28eba2e50daf908d337b55293f1ffa93134479d4a3d4d60457eddb63"
+      ],
+      "balance_sheet": "0x12a110ce5f0fc871cc72bc7ecaf35cf39dd0f43e"
+    }]
+  }
 }

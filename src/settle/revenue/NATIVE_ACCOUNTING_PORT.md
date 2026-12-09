@@ -96,6 +96,17 @@ Grove's reporting-only port now also includes:
   a fulfilment event are retained as evidence, not used to invent a share
   adjustment. Existing issued/uncollected capital and ownership bridges remain
   necessary; this adapter alone does not establish full statement parity.
+- November JAAA's two remints are a separately proved custody migration, not
+  a rounded collection or token-award income. Reviewed request/issuance
+  transaction identities contain no configured quantity. Actual V3 BalanceSheet
+  `Issue` events must match the owned share mints; the onchain Spoke registry
+  must identify that same token. The old manager's state must show the exact
+  requested claim created, present before issuance, and fully released after
+  the last issuance, with no overlapping subscription/cash claims. There must
+  be no underlying cash in the issuance transactions. Missing legs, registry
+  mismatches and partial MTD migrations remain unavailable. A live November
+  replay gives 553,145.433986617458 of JAAA return with this proof; this is a
+  source result, not a supplied amount or a November benchmark match.
 - Synchronous Grove Morpho vaults E4/E5/E6/E25 opt into exact cash capital in
   reporting only. Gross mint/burn events must match underlying cash and pinned
   wallet inventories. The legacy Grove Maple E37 path now independently verifies
@@ -208,8 +219,10 @@ January JAAA's independently captured gross return and the D-276 contractual
 daily-wallet split reproduce the posted settlement. The pending-inclusive daily
 series remains in evidence for asset valuation; it must not replace the original
 MSC wallet denominator for this income allocation. No venue profit is read as a
-yield fallback. November contains a cancelled redemption and two share-return legs whose protocol basis
-has not yet been proved by the collection adapter. Those inputs stay unavailable.
+yield fallback. Newly observed share returns must be supported by collection or
+migration evidence; the November JAAA proof is a scoped exception, not permission
+to classify arbitrary token mints as principal or to infer migration from a
+matching quantity alone.
 
 ## Replay and compare
 
