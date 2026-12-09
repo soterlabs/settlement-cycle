@@ -110,11 +110,15 @@ def matching_rows(rows, kind, expected_label, *, prime=None, control_id=None):
                 else mapping.get(venue, "investment.venue." + venue)
             )
             components = [r for r in rows if r["id"] == wanted]
-            if kind == "income" and venue in {"E1", "E2", "E3"}:
-                reward = "rewards.lending." + wanted.removeprefix("investment.")
+            if kind == "income" and venue in {"E1", "E2", "E3", "E14"}:
+                reward = (
+                    "rewards.issuer.agora"
+                    if venue == "E14"
+                    else "rewards.lending." + wanted.removeprefix("investment.")
+                )
                 components += [r for r in rows if r["id"] == reward]
                 if len(components) != 2:
-                    return []  # Whole-venue control includes external aToken distributions.
+                    return []  # Whole-venue controls also include the separately exposed rewards.
                 return [
                     dict(
                         id="comparison:" + "+".join(r["id"] for r in components),
