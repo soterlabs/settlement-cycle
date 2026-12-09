@@ -30,6 +30,27 @@ def month_dates(start, end):
     return sorted(result, reverse=True)
 
 
+def pending_issuer_replays(conn, end, policy):
+    """Refresh old cash bridges after later payments finalize old income."""
+    from psycopg.errors import UndefinedTable
+    try:
+        components = conn.execute("""SELECT DISTINCT ON(cutoff) cutoff,revision_id,document->'issuer_income'
+            FROM reporting_spark_components WHERE cutoff BETWEEN %s AND %s
+            AND cutoff=(date_trunc('month',cutoff)+interval '1 month - 1 day')::date
+            ORDER BY cutoff,publication_order DESC""", (date(end.year,1,1),end)).fetchall()
+    except UndefinedTable:
+        return set()
+    cash = conn.execute("""SELECT DISTINCT ON(cutoff) cutoff,document->'dependencies'->>'issuer_period_revision'
+        FROM reporting_cash_flow_publications WHERE prime='spark' AND policy_version=%s
+        AND cutoff BETWEEN %s AND %s ORDER BY cutoff,publication_order DESC""",
+        (policy,date(end.year,1,1),end)).fetchall()
+    previous = dict(cash)
+    return {cutoff for cutoff,revision,programs in components
+            if previous.get(cutoff) != revision and any(
+                p.get("basis") == "issuer_observed_payment_period_daily_accrual.v1"
+                for p in (programs or {}).values())}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--from", dest="start", type=date.fromisoformat)
@@ -75,7 +96,10 @@ def main():
             ).fetchone()[0]:
                 raise SystemExit("Another cash-flow publisher is running")
         failed = False
-        for cutoff in month_dates(start, args.end):
+        dates = set(month_dates(start, args.end))
+        if args.review and args.start is None:
+            dates |= pending_issuer_replays(conn, args.end, config["policy"])
+        for cutoff in sorted(dates, reverse=True):
             try:
                 path = Path(args.evidence_dir) / f"{cutoff}.json.gz" if args.evidence_dir else None
                 if path and path.exists():

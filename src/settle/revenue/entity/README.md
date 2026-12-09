@@ -306,3 +306,10 @@ The independent hourly :55 `settle-reporting-obex` service publishes all 2026
 month ends/current MTD, independently of MSC. API-owned layout and shared UI
 components give Obex the same income, cash-flow, balance-sheet and reconciliation
 tabs and formatting as other primes.
+
+Grove's completed months through September 2026 now use the explicitly pinned
+`0fa4450` full-entity reference (`reference_data/grove-0fa4450.json`). It includes
+operating-wallet pass-throughs, accrued expenses, JAAA's daily settlement split,
+conversion returns and the June duplicate-charge correction. Publish with the
+existing entity job; later months continue to use native captures and disclose
+their narrower scope. Do not copy September amounts into later periods.

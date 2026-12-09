@@ -127,8 +127,8 @@ def extend(statement, monthly, supplements):
             ).get("cutoff", "")
             if (
                 source
-                and source.get("status") == "available"
-                and (current.get("value") is None or saved["cutoff"] > current_end)
+                and source.get("status") in ("available", "partial")
+                and (current.get("value") is None or saved["cutoff"] > current_end or source.get("basis") == "issuer_observed_payment_period_daily_accrual.v1")
             ):
                 lookup[key]["values"][month] = saved_component(
                     source,

@@ -55,6 +55,19 @@ INCOME_IDS = {
     "L7.O1": "investment.sparklend.usds",
     "L7.V1": "investment.maple_syrup_usdc",
 }
+# Stable identities let the historical full-entity reference and later native
+# sources populate one economic row, without duplicate venue/family totals.
+INCOME_IDS.update({
+    "L7.E1": "investment.aave.horizon_rlusd", "L7.E2": "investment.aave.horizon_usdc",
+    "L7.E3": "investment.aave.eth_rlusd", "L7.E4": "investment.morpho.grove_usdc",
+    "L7.E5": "investment.morpho.grove_usdc_high_yield", "L7.E6": "investment.morpho.grove_ausd",
+    "L7.E7": "investment.rwa.stac", "L7.E8": "investment.rwa.jaaa",
+    "L7.E19": "investment.morpho.grove_base_usdc_high_yield",
+    "L7.E23": "investment.morpho.grove_base_prime_usdc", "L7.E24": "investment.morpho.grove_pyusd",
+    "L7.E25": "investment.morpho.grove_monad_ausd", "L7.E37": "investment.maple_syrup_usdc",
+    "L7.E21": "investment.offchain.gaclo", "L7.E42": "investment.offchain.warehouse",
+})
+
 CASH_IDS = dict(
     zip(
         [
@@ -128,6 +141,8 @@ CASH_IDS = dict(
         strict=True,
     )
 )
+CASH_IDS.update({"r9a": "allocation-yield-kept", "r18a": "sky-settlement-noncash", "r14a": "partner-share-receivable"})
+
 BALANCE_IDS = {
     "A": "assets",
     "cash": "assets.cash",
@@ -251,9 +266,14 @@ def recognition(config, family, key, month):
     if family == "balance":
         return "closing_balance"
     if family == "cash":
-        return "accrual" if key in {"r11", "r16"} else "remeasurement" if key == "r7" else "receipt"
+        return "accrual" if key in {"r9a", "r11", "r16", "r18a"} else "remeasurement" if key == "r7" else "receipt"
     if key == "L5":
         return "remeasurement"
+    if config["prime"] == "grove" and family == "income":
+        if key in {"L7.E21", "L7.E42"}:
+            return "receipt"
+        if key.startswith("L7.E"):
+            return "investment_return"
     if key == "L13b":
         return "receipt"
     if (
@@ -407,10 +427,10 @@ def frame(config, cutoff, kind):
     for spec in model[KINDS[kind]]["rows"]:
         key = spec.get("id")
         typ = spec["kind"]
-        if not key or typ in {"blank", "memo"} or spec.get("percent"):
+        if not key or typ in {"blank", "memo", "flag"} or spec.get("percent"):
             continue
         if kind == "income" and key == "L1c" and config["prime"] != "skybase":
-            if any(v not in (0, None) for v in spec.get("values", {}).values()):
+            if any(v not in (0, None) for v in (spec.get("values") or {}).values()):
                 raise ValueError("Only Skybase may earn GAR")
             continue
         check = typ == "check"
@@ -589,9 +609,9 @@ def expense_input(config, original):
             cell = lookup.get(r["id"])
             r["values"][period] = str(amount(cell)) if cell and amount(cell) is not None else None
     result["source"] = {
-        "file": "Prime Financial Reporting Standard - Framework Proposal.xlsx",
+        "file": "Prime Financial Reporting Standard - Framework Proposal.xlsx" if config["accounting_reference"].get("workbook_sha256") else config["accounting_reference"]["artifact"],
         "sheet": config["prime"].capitalize(),
-        "sha256": config["accounting_reference"]["workbook_sha256"],
+        "sha256": config["accounting_reference"].get("workbook_sha256", config["accounting_reference"]["sha256"]),
         "accounting_reference": config["accounting_reference"],
     }
     return result
@@ -622,7 +642,7 @@ def uncovered_income(rows, config, cutoff):
         if ident != "statement.gains" and not ident.startswith("revenue."):
             continue
         if ident in by_id or not any(
-            isinstance(v, (int, float, Decimal)) and v != 0 for v in spec.get("values", {}).values()
+            isinstance(v, (int, float, Decimal)) and v != 0 for v in (spec.get("values") or {}).values()
         ):
             continue
         gaps.append(ident)
@@ -646,6 +666,8 @@ def uncovered_income(rows, config, cutoff):
     from ..cash_flow.model import amount
 
     for key in ["statement.noninterest_income", "statement.net_revenue"]:
+        if key not in by_id:
+            continue
         cell = by_id[key]["metric"]
         value = amount(cell)
         if value is not None:

@@ -241,3 +241,51 @@ are supported, disclose that provisional receipt basis rather than invent accrua
 terms. Exact capital proofs must match token, amount, receiver, date and log, and
 fundraising stays in financing/equity. Zero-value token spam remains evidence but
 does not create an unclassified financial flow or missing-coverage penalty.
+
+## December 9 reference alignment: Spark and Grove
+
+Source: `soterlabs/accounting-reference` at
+`0fa4450dfabfe816147c463e9105f7be079f7765` (the exact pinned commit in
+`entity/grove.json` is authoritative). Decisions D-091/093/095, D-258,
+D-272, D-276 and D-277 apply to reporting, not MSC calculation.
+
+- **Cash versus retained yield:** distinguish cash received from yield that
+  remains in allocation tokens, spTokens, fee shares or LP fee claims. Reverse
+  retained yield once in `allocation-yield-kept`. Reverse only the change in
+  issuer rewards receivable separately. A reward received in an allocation
+  token is not cash just because a Transfer event occurred.
+- **Noncash Sky obligations:** `sky-settlement-noncash` adds back obligations
+  created in the earning month. Moving an already recognized payable into
+  allocator debt at a spell is not another expense, receipt or cash movement.
+  Exclude Sky-direct income and debt minted for positions received in kind.
+- **Cash interest:** Anchorage, Maple or Galaxy cash interest already included
+  in net income must not be added again when retained yield is reversed.
+  Preserve independently evidenced treasury/staking cash bridges.
+- **Issuer earning periods:** PYUSD/RLUSD payments cover UTC dates from first
+  holding/previous payment inclusive to payment day exclusive. Group same-day
+  transfers. The receipt-period allocation is an estimate of daily earnings;
+  the contractual EOD formula is a validation control. A missing next payment
+  makes the unfinished period/closing claim unavailable, not zero or prepaid.
+  USDG continues to use its eight-hour receipts. Later payments can finalize
+  earlier reports through new immutable publications.
+- **Capped JAAA:** use the settlement's daily-resolved Sky revenue, not a
+  month-end ownership ratio. Grove receives the remaining revenue. Keep fixed
+  Sky-direct legs' own effective dates and methodology.
+- **Conversion results:** cash paid is principal for allocation-token purchases.
+  Mint/redemption/swap differences are that token's allocation return; they
+  are not principal or cash-to-cash routing. Net venue-to-venue movements and
+  apply the retained-yield reversal once.
+- **Actual duplicate settlement charges:** June 2026 Grove funding includes
+  397,306 withheld while its full Sky share was minted. Lower the receivable,
+  not debt a second time. A later refund must reverse the charge explicitly;
+  never add a balancing plug. Spark's existing 220,837 correction stays once.
+- **Steakhouse pass-through:** the March 13 Grove DevCo receipt of 191,283.16
+  from Safe `0x57280b25cc90c9c52bd0fe11d53580dcb5654c10` passes through for
+  Steakhouse. Net it from operating payments; it is not Grove income. Its
+  effect on accrued expenses must roll forward consistently.
+
+Grove's pinned full-entity reference supplies completed July 2025–September
+2026 statements (only 2026 is published). Later native captures retain their
+narrower documented wallet scope and unknown treasury streams; no reference
+amount is extrapolated. Before-genesis equity percentage flags are not useful
+accuracy scores. Preserve measured monetary gaps and source evidence.

@@ -166,3 +166,18 @@ See [the Grove entity reporting contract](entity/README.md) for frozen cross-sta
 shared provisional expenses, month-end stock collection, lifetime vault redemption
 cost-basis proof, explicit missing ownership/treasury inputs and recurring replay.
 Use the per-prime perimeter and policy; never reuse Spark opening balances or token terms.
+
+## December 2026 Spark/Grove alignment
+
+Follow [the December 9 accounting rules](ACCOUNTING_RULES.md#december-9-reference-alignment-spark-and-grove) for retained allocation yield, noncash Sky obligations, issuer payment periods, capped JAAA, conversion results and pass-through payments. Keep principal out of income; net self-curator fees into allocation return, preserve the matched Savings ETH principal-FX elimination, and add own-token compensation back exactly once. Historical source coverage never authorizes extrapolating later months. Rebuild dependent reporting publications together; never recalculate MSC as a reporting side effect.
+
+For Spark, `spark_reporting_job --issuer-periods-only --from 2026-01-01 --to
+<latest completed day>` refreshes only issuer accrual evidence, preserving
+native yield, fee and ownership inputs. The ordinary daily worker also revisits
+unfinalized older month ends after later payments arrive. Follow completion
+with `cash_flow.job --review` to publish dependent cash-flow revisions; the
+balance-sheet API uses the selected new issuer components automatically.
+The ordinary cash-flow worker also compares the issuer component revision for
+each completed month with its retained cash bridge. If a later issuer payment
+changes that month's source, the next cash-flow run republishes that month too;
+this avoids leaving an old cash reconciliation after income has finalized.

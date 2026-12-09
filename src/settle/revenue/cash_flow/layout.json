@@ -81,6 +81,15 @@
     "aggregation": "sum"
   },
   {
+    "id": "allocation-yield-kept",
+    "label": "Allocation yield kept in positions",
+    "parent": "non-cash",
+    "depth": 2,
+    "kind": null,
+    "check": false,
+    "aggregation": "sum"
+  },
+  {
     "id": "receivables",
     "label": "Change in receivables",
     "parent": null,
@@ -155,6 +164,15 @@
   {
     "id": "savings-interest-paid",
     "label": "Savings interest paid to depositors",
+    "parent": "payables",
+    "depth": 2,
+    "kind": null,
+    "check": false,
+    "aggregation": "sum"
+  },
+  {
+    "id": "sky-settlement-noncash",
+    "label": "Settlement amounts owed to Sky",
     "parent": "payables",
     "depth": 2,
     "kind": null,

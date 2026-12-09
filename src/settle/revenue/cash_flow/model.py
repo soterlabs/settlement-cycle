@@ -60,14 +60,14 @@ def total(terms, *, reason="Missing cash-flow inputs"):
 
 
 CHILDREN = {
-    "non-cash": ["issuer-rewards-noncash", "token-incentives", "contributor-spk", "non-stable-gains", "non-stable-transfers", "other-non-cash"],
+    "non-cash": ["issuer-rewards-noncash", "token-incentives", "contributor-spk", "non-stable-gains", "non-stable-transfers", "other-non-cash", "allocation-yield-kept"],
     "receivables": [
         "earned-not-received",
         "sky-allocation-receipts",
         "sky-demand-receipts",
         "external-receipts",
     ],
-    "payables": ["expenses-booked", "expenses-paid", "savings-interest-paid"],
+    "payables": ["expenses-booked", "expenses-paid", "savings-interest-paid", "sky-settlement-noncash"],
     "net-operating": ["net-income", "non-cash", "receivables", "payables"],
     "net-investing": ["allocation-changes", "investments", "sky-direct-deployments", "treasury-disposals"],
     "net-financing": ["usds-drawn", "deposits", "sky-contributions", "buybacks"],
@@ -75,7 +75,7 @@ CHILDREN = {
 }
 
 
-OPTIONAL_ACCOUNTING_LINES = {"issuer-rewards-noncash", "contributor-spk", "savings-interest-paid", "sky-direct-deployments", "treasury-disposals"}
+OPTIONAL_ACCOUNTING_LINES = {"allocation-yield-kept", "sky-settlement-noncash", "issuer-rewards-noncash", "contributor-spk", "savings-interest-paid", "sky-direct-deployments", "treasury-disposals"}
 
 
 def subtotals(metrics):
