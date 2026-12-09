@@ -39,8 +39,12 @@ def test_unsourced_solana_is_partial_coverage_even_with_available_ethereum():
 
 
 def test_keel_initial_funding_is_capital_not_income():
-    assert capital(load("keel"), date(2026, 2, 28))["known_value"] is None
-    assert capital(load("keel"), date(2026, 3, 31))["known_value"] == "10000000"
+    before = capital(load("keel"), date(2026, 2, 28))
+    after = capital(load("keel"), date(2026, 3, 31))
+    # Reviewed D-218/D-221 now establish the complete formal-capital scope;
+    # prelaunch test balances are separately measured in retained earnings.
+    assert before["status"] == "available" and before["value"] == "0"
+    assert after["status"] == "available" and after["value"] == "10000000"
 
 
 @pytest.mark.parametrize("field", ["value", "known_value"])
