@@ -265,29 +265,11 @@ def collect(config, cutoff, evidence, progress=None):
                             )
                 elif category == "E":
                     if v.centrifuge_vault is not None:
-                        # Actual USDC assets in Deposit/Withdraw events, not
-                        # redemption shares times an end-of-day NAV estimate.
-                        event_venue = replace(v, event_source="hypersync")
-                        flow = positions._erc4626_event_inflow_timeseries(
-                            held_prime,
-                            event_venue,
-                            period,
-                            block_resolver=resolver,
+                        from .centrifuge_cash import collect as centrifuge_cash
+
+                        flow, proof["centrifuge_cash"] = centrifuge_cash(
+                            source, v, position_source
                         )
-                        holder = (v.holder_override or held_prime.alm[v.chain]).value
-                        old = position_source.balance_at(chain, v.token.address.value, holder, lo)
-                        new = position_source.balance_at(chain, v.token.address.value, holder, hi)
-                        changes = sum(
-                            (
-                                Decimal(str(r["daily_net_shares_raw"]))
-                                for r in flow.to_dict("records")
-                                if period.start <= r["block_date"] <= period.end
-                            ),
-                            Decimal(0),
-                        )
-                        if Decimal(new - old) != changes:
-                            raise ValueError("Centrifuge cash events do not reconcile owned shares")
-                        proof["share_delta_raw"] = str(changes)
                     else:
                         flow = positions._rwa_inflow_timeseries(
                             held_prime,
