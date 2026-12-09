@@ -50,6 +50,20 @@ def closing(config, native, cutoff):
         owned["closing_evidence"] = dict(gross=gross, sde_rule=rule, ownership_revision=revision)
         stocks[vid] = owned
         sky.append(deduction)
+    for entry in table.entries:
+        if (
+            entry.prime_id == config["prime"]
+            and entry.venue_id in config.get("expected_sde_venues", [])
+            and entry.is_active_on(cutoff)
+            and entry.venue_id not in native.get("positions", {})
+        ):
+            sky.append(
+                known(
+                    reason="Active Sky-owned stock was not captured: " + entry.venue_id,
+                    recognition="closing_balance",
+                    refs=[revision],
+                )
+            )
     deduction = combine(sky) if sky else known("0", recognition="closing_balance", refs=[revision])
     deduction["recognition"] = "closing_balance"
     return stocks, deduction

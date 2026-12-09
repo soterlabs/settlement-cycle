@@ -97,3 +97,10 @@ def test_missing_cap_gross_stock_is_not_a_zero_slice_or_msc_fallback(monkeypatch
     native["ownership_configuration_revision"] = "changed"
     with pytest.raises(ValueError, match="configuration differs"):
         ownership.closing(c, native, date(2026, 1, 31))
+
+
+def test_an_absent_active_sky_position_cannot_produce_a_zero_debt_deduction(monkeypatch):
+    c, native = fixture(monkeypatch)
+    native["positions"].pop("F")
+    _, sky = ownership.closing(c, native, date(2026, 1, 31))
+    assert sky["value"] is None and sky["status"] == "partial"

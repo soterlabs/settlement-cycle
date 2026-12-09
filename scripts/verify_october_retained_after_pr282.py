@@ -472,7 +472,7 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/obex.py': '3aec026180901bb0f8c1be6f2d6e3a36e3daa75727fc3654c98e74938d4d546c',
         'src/settle/revenue/entity/official_sources.py': '0c50bf979c4f13a501bc3c8d1f0e3ca829c427a07bdfa56a664c8719878c93c6',
         'src/settle/revenue/entity/osero.json': '0529ecd2dc6dcd0da716f497bdbfd1cf2035ef3fae3b22191626704a152a05b2',
-        'src/settle/revenue/entity/ownership.py': '2acfeda67bb01e7c5ed89178b09c7228865211c881e4e795a8d173c542a59d88',
+        'src/settle/revenue/entity/ownership.py': '75bfc9d95ef21f80049d8cf941352231065741f875eeb8ac06363ea94fbec229',
         'src/settle/revenue/entity/posted_demand.py': 'a9c31f6c38f203b925e60f9ea51b5f4b716c3cb411b8e43dad21b85ca67f07a5',
         'src/settle/revenue/entity/prior_expenses.py': 'fa9ef41e31f3f26c1b196dd65111fb1a7e4fc65d60307cb158422f71050bc2d4',
         'src/settle/revenue/entity/required_source.py': '1c1b91ee0f366acd3c7720316f318751adfd309e768fc9ffa0b63e3cf6838068',
