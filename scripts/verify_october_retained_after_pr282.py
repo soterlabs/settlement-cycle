@@ -275,6 +275,10 @@ def replay(wallet_inputs=None):
     # Spark S62 adds V4 position 530412, minted 2026-11-28 (after October);
     # this replay re-derives October and checks its instructions are unchanged.
     reporting_sources['config/spark.yaml'] = 'de63932ba08bd26dde4bec52ba0937751b55336bfd789ff43ca98d0f54ebb999'
+    # November 2026 DR code mapping (3011/3016/3019 Osero, 1021 Skybase, 2014/2018
+    # Grove): none of these codes carries a non-zero October DR row in the
+    # settle-dr-dune workbook, so October attribution and instructions are unchanged.
+    reporting_sources['config/dr_ref_codes.yaml'] = '6704f16873117ed99e332dc7fe3b3248fab2405869bca13428412a9cbeeece72'
     # Skybase reporting GAR continues outside MSC; settlement rules stay unchanged.
     reporting_sources.update({
         'src/settle/revenue/entity/README.md': '57d7a99b127ab60afe65c7a962fab796016770b1873a13c2d03c87a03ac71979',
