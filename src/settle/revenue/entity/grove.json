@@ -189,10 +189,6 @@
     "E35"
   ],
   "ownership_pending": [
-    "E7",
-    "E8",
-    "E9",
-    "E10",
     "E41"
   ],
   "limitations": [
@@ -351,5 +347,11 @@
       "key": "usdg_held",
       "row_id": "rewards.issuer.usdg"
     }
+  ],
+  "net_sky_direct_closing_stocks": true,
+  "expected_sde_venues": [
+    "E8",
+    "E9",
+    "E10"
   ]
 }

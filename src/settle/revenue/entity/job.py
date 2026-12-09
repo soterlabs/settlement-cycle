@@ -264,6 +264,13 @@ def refresh(
             value["chronicle"] = chronicle_fact
     facts = native_months.get(str(cutoff)[:7], {}).get("positions", {})
     stocks = {key: value["closing"] for key, value in facts.items()}
+    sky_direct_assets = None
+    if config.get("net_sky_direct_closing_stocks"):
+        from .ownership import closing as closing_ownership
+
+        stocks, sky_direct_assets = closing_ownership(
+            config, native_months[str(cutoff)[:7]], cutoff
+        )
     income = income_source(conn, prime, cutoff)
     from .capital import collect as capital_receipts
 
@@ -279,6 +286,7 @@ def refresh(
         capital=capital_receipts(config, cutoff),
         income_sources=monthly_income_sources(conn, prime, cutoff),
         native_months=native_months,
+        sky_direct_assets=sky_direct_assets,
     )
     revision = None if dry_run else store.publish(conn, document, code)
     return revision, document

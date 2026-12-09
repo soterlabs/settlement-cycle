@@ -41,6 +41,9 @@ def collect(config, cutoff, evidence, progress=None):
     pins = {}
     pin_errors = {}
     sde = load_sde_table()
+    from .ownership import validate_table
+
+    validate_table(config, sde)
 
     def pin(chain):
         saved = evidence["chains"].get(chain, {}).get("pins", {})

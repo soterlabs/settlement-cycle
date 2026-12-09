@@ -693,7 +693,18 @@ def cash_rows(evidence, income, config, payments, native=None):
     return rows, events, coverage
 
 
-def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stocks, capital=None):
+def balance_rows(
+    raw,
+    base,
+    cutoff,
+    cash,
+    config,
+    debt,
+    cumulative_income,
+    stocks,
+    capital=None,
+    sky_direct_assets=None,
+):
     rows = [row("assets", "Assets", kind="section", aggregation="last")]
     cash_value = next(r["metric"] for r in cash if r["id"] == "measured-cash")
     rows.append(
@@ -834,6 +845,38 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
     )
     rows.append(row("liabilities", "Liabilities", kind="section", aggregation="last"))
     rows.append(row("liabilities.sky", "Gross Sky debt", debt, aggregation="last", depth=1))
+    if config.get("net_sky_direct_closing_stocks"):
+        deduction = sky_direct_assets or known(
+            reason="Closing Sky ownership deduction unavailable", recognition="closing_balance"
+        )
+        rows.append(
+            row(
+                "liabilities.sky.gross",
+                "Gross Sky debt",
+                deepcopy(debt),
+                parent="liabilities.sky",
+                depth=2,
+                aggregation="last",
+            )
+        )
+        rows.append(
+            row(
+                "liabilities.sky.direct_assets",
+                "Sky direct assets, deducted",
+                deepcopy(deduction),
+                parent="liabilities.sky",
+                depth=2,
+                aggregation="last",
+            )
+        )
+        subtotal(
+            rows,
+            "liabilities.sky",
+            "Debt to Sky, net of Sky direct exposure",
+            [("liabilities.sky.gross", 1), ("liabilities.sky.direct_assets", -1)],
+            depth=1,
+            aggregation="last",
+        )
     rows.append(
         row(
             "liabilities.other",
@@ -936,6 +979,7 @@ def build(
     capital=None,
     income_sources=None,
     native_months=None,
+    sky_direct_assets=None,
 ):
     if (
         base.get("prime") != config["prime"]
@@ -966,7 +1010,16 @@ def build(
         if cell.get("applicability") != "not_applicable":
             cumulative.append(cell)
     balance = balance_rows(
-        raw, base, cutoff, cash, config, debt, combine(cumulative), stocks or {}, capital
+        raw,
+        base,
+        cutoff,
+        cash,
+        config,
+        debt,
+        combine(cumulative),
+        stocks or {},
+        capital,
+        sky_direct_assets,
     )
     if config["prime"] == "skybase" and native_months:
         from .native_ledger import skybase_balance
