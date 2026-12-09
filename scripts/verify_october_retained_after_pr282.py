@@ -377,7 +377,7 @@ def replay(wallet_inputs=None):
         'src/settle/normalize/positions.py': '7f1570387e8e35a7ff7fc505b7b25094982bdb5c5aea49a94757953d83cfb0ed',
         'src/settle/normalize/protocols.py': 'fa650b527260ecfd18861ddc7f244216e167d1879e3d326e2f1222885b136ddd',
         'src/settle/normalize/sources/hypersync_lp.py': 'acfe2176198813e4e16afb1dbac50e425b836d3e2b194958d9ca847412ce0f51',
-        'src/settle/normalize/sources/uniswap_v4.py': '307269673cdff4d60087ffd320a6835198650452ad8b2f5fd5cfe82e00e45d8d',
+        'src/settle/normalize/sources/uniswap_v4.py': 'bd610360ad8e28f5d74d48a70822f2f599a726b515b9facb575674c331a720a0',
         'src/settle/revenue/financial_amms.py': 'bb3e1eeabbef98075d5e82ba9ce9231dd36231645eb7e0da54c4a5469eed53c0',
         'src/settle/revenue/financial_spark_statement.py': 'afff88f58c5f5bf4d08ca4b58061ef1ac67e6f7c864d4fea92edd324d1a813a6',
         'src/settle/revenue/financial_store.py': '4eca9d508da063508e90dce39a8bd670a180c2ba2dee21b1949df57995006794',

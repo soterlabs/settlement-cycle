@@ -145,6 +145,10 @@ def test_fee_collection_is_prior_liquidity_times_checkpoint_move(monkeypatch):
 
 def test_mint_pays_no_fee_and_other_token_ids_are_ignored(monkeypatch):
     _patch_states(monkeypatch, {(7, 99): (0, 0, 0), (7, 100): (5, 9 * Q128, 9 * Q128)})
+
+    def not_minted(*a):
+        raise AssertionError("ownerOf reverts NOT_MINTED before a mint; must not be read")
+    monkeypatch.setattr(v4, "owner_of", not_minted)
     out = _EventSource([_event(100, 7, 5), _event(100, 8, 5, 1)]).fee_collections_in_pool(
         "ethereum", ALM_RAW, [7], _key(), 1, 200,
     )

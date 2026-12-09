@@ -253,9 +253,6 @@ class RPCUniswapV4PositionSource:
         out: list[V4LiquidityFlow] = []
         owner_a = Address(owner)
         for (block, tid), evs in sorted(groups.items()):
-            holder = v4.owner_of(chain_e, pm, tid, block - 1)
-            if holder is None or holder.value != owner_a.value:
-                continue
             ticks = {(ev.tick_lower, ev.tick_upper) for ev in evs}
             if len(ticks) != 1:
                 raise ValueError(f"V4 position {tid}: tick range changed within block {block}")
@@ -275,6 +272,11 @@ class RPCUniswapV4PositionSource:
                     f"V4 position {tid}: liquidity checkpoint mismatch at block "
                     f"{block} ({before.liquidity} + {delta} != {after.liquidity})"
                 )
+            if before.liquidity == 0:
+                continue  # nothing was earning: a mint (the NFT may not exist at block - 1)
+            holder = v4.owner_of(chain_e, pm, tid, block - 1)
+            if holder is None or holder.value != owner_a.value:
+                continue
             fee0 = v4.fees_owed(before.liquidity, before.fee_growth_inside_0_last_x128,
                                 after.fee_growth_inside_0_last_x128)
             fee1 = v4.fees_owed(before.liquidity, before.fee_growth_inside_1_last_x128,
