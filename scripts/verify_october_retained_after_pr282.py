@@ -412,6 +412,7 @@ def replay(wallet_inputs=None):
     })
     # Native accounting port: exact reporting-only sources and explicit artifact removals.
     reporting_sources.update({
+        '.railwayignore': 'f0b681db0a705c855674a27f15f5761459a2108bde0821178643063e03c24be9',
         'src/settle/revenue/NATIVE_ACCOUNTING_PORT.md': 'a48f5711b1871578121cc95eb326df886b146bb6a22c56a95ce56d1a941bc435',
         'src/settle/revenue/balance_sheet.py': '4aac4473aad61b2d2e627eb65ab23fa0666685a542ca3b63ca391a330a728003',
         'src/settle/revenue/balance_sheet_store.py': '49cec39b88e8748f1106b42089cd2a6eab69c8cd3e73f27a19b177cd86a1044f',
