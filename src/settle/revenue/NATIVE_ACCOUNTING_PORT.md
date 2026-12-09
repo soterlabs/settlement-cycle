@@ -85,6 +85,34 @@ Grove's reporting-only port now also includes:
 - Robinhood vault shares and direct USDG holdings, both reporting-only. Direct
   USDG payer receipts replace the archive issuer-reward row; they are not
   additional income beside that row. USDG remains an allocation, not cash.
+- Configured custom NFT managers are passed to both LP valuation and capital
+  readers. A canonical Uniswap manager cannot stand in for Monad's deployed
+  manager. Failed LP source reads remain missing, never empty capital/phantom yield.
+- Centrifuge collection cash is matched to actual underlying transfers in the
+  same transaction. Batched receipts from other venues and immediate
+  redeployments are not netted into that collection. Actual share transfers
+  reconcile the owned wallet inventory; asynchronous redemption requests prove
+  custody exits separately from later collections. Rounded shares declared in
+  a fulfilment event are retained as evidence, not used to invent a share
+  adjustment. Existing issued/uncollected capital and ownership bridges remain
+  necessary; this adapter alone does not establish full statement parity.
+
+Keel's initial retained-equity measurement follows the reviewed commencement
+policy once, at 28 February: independently measured cash less actual legacy
+allocator debt. It is not a recurring assets-minus-liabilities plug. Confirmed
+genesis receipts form capital; short-paid settlement claims remain receivable
+until a write-off is supported. The actual July payment is one dollar below the
+reference's instruction-based control, so the native receivable differs by that
+dollar in July–September. Do not copy the instructed amount into the cash ledger.
+
+Spark contributor compensation now derives from award 1 on the actual
+contributor DssVest, `0x6bad07722818ceff1deacc33280dbbfda4939a09`, including its
+beneficiary, token, amount and service timestamps. The grant-price proxy is
+recomputed from original Binance launch-minute quote/base volumes, with explicit
+six-decimal policy. No monthly expense schedule is supplied as an input. All
+nine available January–September compensation controls independently match.
+Claims are equity/custody movements, not a second compensation expense. The
+earlier flat-month input remains archived solely for immutable old selections.
 
 Direct Warehouse receipt probes independently reproduce July–October:
 0.25, 474,488.89, 1,658,948.54 and 1,894,876.53. These are observed receipts,
