@@ -74,6 +74,9 @@ def decode_provenance(prov):
             ]
         elif f.name == "allocation_financing":
             values[f.name] = prov.get(f.name)
+        elif f.name == "v4_lp_fees_in_revenue":
+            # Saved October provenance predates the marker: principal-only v4.
+            values[f.name] = prov.get(f.name, False)
         elif f.name in prov:
             values[f.name] = prov[f.name]
         elif f.name in prov["results"]:

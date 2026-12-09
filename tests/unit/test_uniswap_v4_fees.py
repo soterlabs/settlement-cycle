@@ -115,8 +115,13 @@ class _EventSource(RPCUniswapV4PositionSource):
         return [e for e in self.events if keep_zero or e.liquidity_delta]
 
 
-def _patch_states(monkeypatch, states):
-    """``states[(token_id, block)] = (liquidity, last0, last1)``."""
+ALM_RAW = b"\x16" * 20
+
+
+def _patch_states(monkeypatch, states, owner=ALM_RAW):
+    """``states[(token_id, block)] = (liquidity, last0, last1)``; every NFT is
+    held by ``owner``."""
+    monkeypatch.setattr(v4, "owner_of", lambda *a: Address(owner))
     def fake(chain, pool_manager, pool_id, position_manager, token_id, lo, hi, block):
         return v4.V4PositionFeeState(*states[(token_id, block)])
     monkeypatch.setattr(v4, "read_position_fee_state", fake)
@@ -133,7 +138,7 @@ def test_fee_collection_is_prior_liquidity_times_checkpoint_move(monkeypatch):
         (7, 100): (L + 5, 3 * Q128, 4 * Q128),
     })
     out = _EventSource([_event(100, 7, 5)]).fee_collections_in_pool(
-        "ethereum", [7], _key(), 1, 200,
+        "ethereum", ALM_RAW, [7], _key(), 1, 200,
     )
     assert out == [V4LiquidityFlow(block_number=100, token_id=7, amount0=3 * L, amount1=4 * L)]
 
@@ -141,7 +146,7 @@ def test_fee_collection_is_prior_liquidity_times_checkpoint_move(monkeypatch):
 def test_mint_pays_no_fee_and_other_token_ids_are_ignored(monkeypatch):
     _patch_states(monkeypatch, {(7, 99): (0, 0, 0), (7, 100): (5, 9 * Q128, 9 * Q128)})
     out = _EventSource([_event(100, 7, 5), _event(100, 8, 5, 1)]).fee_collections_in_pool(
-        "ethereum", [7], _key(), 1, 200,
+        "ethereum", ALM_RAW, [7], _key(), 1, 200,
     )
     assert out == []
 
@@ -151,7 +156,7 @@ def test_modifications_in_one_block_settle_once_at_opening_liquidity(monkeypatch
     the liquidity held before it (exact when no swap lands in between)."""
     _patch_states(monkeypatch, {(7, 99): (5, 0, 0), (7, 100): (8, 2 * Q128, Q128)})
     src = _EventSource([_event(100, 7, -5), _event(100, 7, 8, 1)])
-    assert src.fee_collections_in_pool("ethereum", [7], _key(), 1, 200) == [
+    assert src.fee_collections_in_pool("ethereum", ALM_RAW, [7], _key(), 1, 200) == [
         V4LiquidityFlow(block_number=100, token_id=7, amount0=10, amount1=5),
     ]
 
@@ -160,7 +165,7 @@ def test_zero_delta_collect_pays_fees(monkeypatch):
     """A plain collect is a zero-delta ModifyLiquidity; it still pays fees."""
     _patch_states(monkeypatch, {(7, 99): (4, 0, 0), (7, 100): (4, Q128, 3 * Q128)})
     src = _EventSource([_event(100, 7, 0)])
-    assert src.fee_collections_in_pool("ethereum", [7], _key(), 1, 200) == [
+    assert src.fee_collections_in_pool("ethereum", ALM_RAW, [7], _key(), 1, 200) == [
         V4LiquidityFlow(block_number=100, token_id=7, amount0=4, amount1=12),
     ]
     assert src.liquidity_flows_in_pool("ethereum", [7], _key(), 1, 200) == []
@@ -177,7 +182,7 @@ def test_liquidity_checkpoint_mismatch_refuses(monkeypatch):
     _patch_states(monkeypatch, {(7, 99): (5, 0, 0), (7, 100): (7, 0, 0)})
     with pytest.raises(ValueError, match="checkpoint mismatch"):
         _EventSource([_event(100, 7, 1)]).fee_collections_in_pool(
-            "ethereum", [7], _key(), 1, 200,
+            "ethereum", ALM_RAW, [7], _key(), 1, 200,
         )
 
 
@@ -224,7 +229,7 @@ class _FeeSource:
     def liquidity_flows_in_pool(self, chain, token_ids, pool_key, from_block, to_block):
         return self.flows
 
-    def fee_collections_in_pool(self, chain, token_ids, pool_key, from_block, to_block):
+    def fee_collections_in_pool(self, chain, owner, token_ids, pool_key, from_block, to_block):
         return self.collections
 
 
@@ -263,23 +268,16 @@ def test_sources_without_fee_reads_value_principal_only():
     assert _uniswap_v4_value(_prime(), venue, block=1, source=_Old()) == Decimal("1")
 
 
-def test_statement_knows_when_msc_already_carries_v4_fees():
-    """Saved results say so themselves; rounded published summaries fall back
-    to the first period written by fee-aware code."""
+def test_saved_results_declare_their_v4_fee_basis():
+    """Saved results carry the marker; compute sets it from the sources it
+    used, and results saved before the field existed decode as False."""
+    import dataclasses
+    from settle.domain.monthly_pnl import MonthlyPnL
     from settle.revenue.financial_amms import v4_fees_in_msc
-    assert v4_fees_in_msc({"spark_v4_fees_in_msc": True, "cutoff": "2026-10-31"}, False)
-    assert not v4_fees_in_msc({"cutoff": "2026-12-31"}, False)
-    assert not v4_fees_in_msc({"cutoff": "2026-10-31"}, True)
-    assert v4_fees_in_msc({"cutoff": "2026-11-30"}, True)
-
-
-def test_results_declare_v4_fee_basis():
-    """Both serializations the statement can read carry the marker."""
-    import inspect
-    from settle.load import provenance
-    from settle.revenue import store
-    assert '"v4_lp_fees_in_revenue": True' in inspect.getsource(provenance.render_provenance)
-    assert "payload['v4_lp_fees_in_revenue'] = True" in inspect.getsource(store.publish)
+    assert v4_fees_in_msc({"spark_v4_fees_in_msc": True}, False, "S62")
+    assert not v4_fees_in_msc({}, False, "S62")
+    field = {f.name: f for f in dataclasses.fields(MonthlyPnL)}["v4_lp_fees_in_revenue"]
+    assert field.default is False
 
 
 def test_half_fee_capable_source_is_refused():
@@ -294,3 +292,26 @@ def test_half_fee_capable_source_is_refused():
     venue = _v4_venue(currency0=USDT, currency1=USDS)
     with pytest.raises(UnsupportedPricingError, match="both or neither"):
         _uniswap_v4_value(_prime(), venue, block=1, source=_Half())
+
+
+def test_payouts_while_another_address_held_the_nft_are_ignored(monkeypatch):
+    _patch_states(monkeypatch, {(7, 99): (5, 0, 0), (7, 100): (5, Q128, Q128)}, owner=b"\x99" * 20)
+    assert _EventSource([_event(100, 7, 0)]).fee_collections_in_pool(
+        "ethereum", ALM_RAW, [7], _key(), 1, 200,
+    ) == []
+
+
+def test_published_summary_note_marks_fee_inclusive_venues():
+    from settle.load.summary import V4_FEES_NOTE
+    from settle.revenue.financial_amms import v4_fees_in_msc
+    text = "## Per-venue\n\n|...|\n\n" + V4_FEES_NOTE.format(venues="S61, S62") + "\n"
+    assert v4_fees_in_msc({"raw_summary": text}, True, "S62")
+    assert not v4_fees_in_msc({"raw_summary": text}, True, "S66")
+    assert not v4_fees_in_msc({"raw_summary": "## Per-venue\n", "cutoff": "2026-11-30"}, True, "S62")
+
+
+def test_summary_names_only_fee_inclusive_v4_venues_shown():
+    from settle.load.summary import _v4_fee_venues
+    rows = [{"venue_id": v} for v in ("S1", "S62", "S61")]
+    assert _v4_fee_venues({"prime_id": "spark", "v4_lp_fees_in_revenue": True}, rows) == ["S61", "S62"]
+    assert _v4_fee_venues({"prime_id": "spark"}, rows) == []

@@ -491,6 +491,7 @@ def _uniswap_v4_inflow_timeseries(
         if _v4_fee_capable(source):
             fee_collections = source.fee_collections_in_pool(
                 chain=venue.chain.value,
+                owner=(venue.holder_override or prime.alm[venue.chain]).value,
                 token_ids=list(venue.univ4_token_ids),
                 pool_key=pool_key,
                 from_block=from_block,

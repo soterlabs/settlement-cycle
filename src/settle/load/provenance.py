@@ -29,9 +29,8 @@ def render_provenance(
             for vid, row in pnl.basin_cash_reporting.items()
         },
         "settle_version": __version__,
-        # Uniswap v4 actual_revenue carries LP fees (pending fees in value,
-        # payouts as outflows); see revenue.store.publish for the same marker.
-        "v4_lp_fees_in_revenue": True,
+        # See MonthlyPnL.v4_lp_fees_in_revenue.
+        "v4_lp_fees_in_revenue": pnl.v4_lp_fees_in_revenue,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "prime_id": pnl.prime_id,
         "month": str(pnl.month),

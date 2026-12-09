@@ -315,6 +315,7 @@ class IV4PositionSource(Protocol):
     def fee_collections_in_pool(
         self,
         chain: str,
+        owner: bytes,
         token_ids: list[int],
         pool_key,
         from_block: int,

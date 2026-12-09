@@ -4401,7 +4401,14 @@ def compute_monthly_pnl(
         for _, row in sky_rev_daily.iterrows()
     ]
 
+    from ..normalize.positions import _v4_fee_capable
+    v4_lp_fees_in_revenue = all(
+        _v4_fee_capable(for_venue(sources, v).v4_position or _univ4_default_source(v))
+        for v in prime.venues if v.lp_kind == "uniswap_v4"
+    )
+
     result = MonthlyPnL(
+        v4_lp_fees_in_revenue=v4_lp_fees_in_revenue,
         prime_id=prime.id,
         month=month,
         period=period,

@@ -220,6 +220,7 @@ class RPCUniswapV4PositionSource:
     def fee_collections_in_pool(
         self,
         chain: str,
+        owner: bytes,
         token_ids: list[int],
         pool_key: v4.V4PoolKey,
         from_block: int,
@@ -234,7 +235,9 @@ class RPCUniswapV4PositionSource:
         ``block − 1`` and ``block``. Zero-delta modifications (a plain fee
         collect) are included: they pay fees too. Several modifications of one
         position in a block are settled together; that is exact unless a swap
-        lands between them inside the block, so it is logged."""
+        lands between them inside the block, so it is logged. Payouts are
+        counted only while ``owner`` held the NFT (at ``block − 1``, so a
+        withdrawal that also burns the NFT still counts)."""
         import logging
         chain_e = Chain(chain)
         pm = self._position_manager(chain_e)
@@ -248,7 +251,11 @@ class RPCUniswapV4PositionSource:
             if ev.token_id in token_id_set:
                 groups.setdefault((ev.block_number, ev.token_id), []).append(ev)
         out: list[V4LiquidityFlow] = []
+        owner_a = Address(owner)
         for (block, tid), evs in sorted(groups.items()):
+            holder = v4.owner_of(chain_e, pm, tid, block - 1)
+            if holder is None or holder.value != owner_a.value:
+                continue
             ticks = {(ev.tick_lower, ev.tick_upper) for ev in evs}
             if len(ticks) != 1:
                 raise ValueError(f"V4 position {tid}: tick range changed within block {block}")

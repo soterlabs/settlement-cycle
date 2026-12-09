@@ -84,10 +84,6 @@ def publish(conn, pnl, versions: Versions, *, input_provenance=None):
                     configuration_version=versions.configuration, input_revision=versions.inputs)
     revision = digest(identity)
     payload = canonical(pnl)
-    # Methodology marker: Uniswap v4 actual_revenue from this code carries LP
-    # fees, so the Spark statement must not add its separately measured v4
-    # fees again. Results saved by earlier code lack the key (read as false).
-    payload['v4_lp_fees_in_revenue'] = True
     result_hash = digest(payload)
     with conn.cursor() as cur:
         cur.execute('''INSERT INTO revenue_results

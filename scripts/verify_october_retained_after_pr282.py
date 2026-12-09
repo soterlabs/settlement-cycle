@@ -363,21 +363,25 @@ def replay(wallet_inputs=None):
     })
     # Uniswap v4 LP fees enter v4 actual_revenue from the November 2026 close
     # (pending fees in value, each ModifyLiquidity payout as an outflow), and
-    # results declare it (v4_lp_fees_in_revenue) so the Spark statement stops
-    # adding its separately measured fees. October is sealed and not re-run:
-    # its saved results lack the marker, so its statement is unchanged.
+    # results declare it (MonthlyPnL.v4_lp_fees_in_revenue, the summary note)
+    # so the Spark statement stops adding its separately measured fees.
+    # October is sealed and not re-run: its saved results lack the marker
+    # (decoded as False), so its instructions and statement are unchanged.
     reporting_sources.update({
+        'scripts/replay_october_grove_pr280.py': '5e06c94784a70fa9eff07400a34d78fe5ee0a55ff7a6b04a47a74c6a226e71d3',
+        'src/settle/compute/monthly_pnl.py': '7c08de27ba94cf9e23f3e7ea71c20525977b9679621dfe00541e40f96ff88676',
+        'src/settle/domain/monthly_pnl.py': 'd8c316c5ab736fbdc16c90d980beb25dfcb2b918080d67eadc8e8be73b6fcbef',
         'src/settle/extract/uniswap_v4.py': '31f8d0f8f0ff9dcc043adb0a5f6d74cf98cfccec7235c16cd79fe4c9aec94a5f',
-        'src/settle/load/provenance.py': '29d7864a3430ee8a9466a37018991bdf6cdc3119f412bdae51c414442c41b34a',
-        'src/settle/normalize/positions.py': '4a16f289b1469a74972abea82c0a7457497890baba709adad7d6600a29025dce',
-        'src/settle/normalize/protocols.py': '530dbfe077653944c12597c3929d4bd5f887d834116b7245673925cbc73d551b',
+        'src/settle/load/provenance.py': 'cba70b2bd5c8acf2a3ba142895243829267b25a9f22034e5e546adc63ef730fa',
+        'src/settle/load/summary.py': 'b27b513cb58136df154387879ef23258c77b3ead4f78cead1b49c6d6e3488b36',
+        'src/settle/normalize/positions.py': '7f1570387e8e35a7ff7fc505b7b25094982bdb5c5aea49a94757953d83cfb0ed',
+        'src/settle/normalize/protocols.py': 'fa650b527260ecfd18861ddc7f244216e167d1879e3d326e2f1222885b136ddd',
         'src/settle/normalize/sources/hypersync_lp.py': 'acfe2176198813e4e16afb1dbac50e425b836d3e2b194958d9ca847412ce0f51',
-        'src/settle/normalize/sources/uniswap_v4.py': '72734f36390971e6a4f7b936daa66f0259181d5de48a5a378103e917b8e65654',
-        'src/settle/revenue/financial_amms.py': 'a2b65b2f5b44fe657cb83ea9f8800d4c40701d2b01a987858557ad2ff34009b1',
-        'src/settle/revenue/financial_spark_statement.py': '86772e2785e63209ba6abd884f56fe23cf73054feea18702206822dc3c41717c',
+        'src/settle/normalize/sources/uniswap_v4.py': '307269673cdff4d60087ffd320a6835198650452ad8b2f5fd5cfe82e00e45d8d',
+        'src/settle/revenue/financial_amms.py': 'bb3e1eeabbef98075d5e82ba9ce9231dd36231645eb7e0da54c4a5469eed53c0',
+        'src/settle/revenue/financial_spark_statement.py': 'afff88f58c5f5bf4d08ca4b58061ef1ac67e6f7c864d4fea92edd324d1a813a6',
         'src/settle/revenue/financial_store.py': '4eca9d508da063508e90dce39a8bd670a180c2ba2dee21b1949df57995006794',
-        'src/settle/revenue/store.py': '393ad830075b59810aa3e4d215319a2bfce826f29b6f5905c17c6caac8d567ed',
-        'src/settle/revenue/monthly.py': 'a7c349cb8fcf6ccbccbd58099e5ee65a21df6f8cecc72944d3da3fc22a980338',
+        'src/settle/revenue/monthly.py': '2d4611562b616241c1e0c213f3ad35c516a88e7cd6db583a1148be8c560fe541',
     })
     for path, sha in reporting_sources.items():
         if path in changed:

@@ -119,6 +119,28 @@ def _venue_sort_key(venue_id: str):
     return (1, venue_id)
 
 
+# Read back by ``revenue.financial_amms`` from published summaries, which
+# carry no other methodology marker: keep the wording in step with its regex.
+V4_FEES_NOTE = (
+    "> Uniswap v4 venues ({venues}): revenue includes the LP fees earned — "
+    "fees still pending in the position value, and fees paid at each "
+    "liquidity change as outflows."
+)
+
+
+def _v4_fee_venues(prov: dict, rows: list[dict]) -> list[str]:
+    """Uniswap v4 venues in the table whose revenue carries LP fees."""
+    if not prov.get("v4_lp_fees_in_revenue"):
+        return []
+    try:
+        from ..domain.config import load_prime_by_id
+        v4 = {v.id for v in load_prime_by_id(prov["prime_id"]).venues if v.lp_kind == "uniswap_v4"}
+    except Exception:  # noqa: BLE001 — summaries of unknown/test primes carry no note
+        return []
+    shown = {r.get("venue_id") for r in rows}
+    return sorted(v4 & shown, key=_venue_sort_key)
+
+
 def render_summary(prov: dict) -> str:
     """Build the summary.md text from a parsed provenance.json dict."""
     lines: list[str] = []
@@ -344,6 +366,9 @@ def render_summary(prov: dict) -> str:
                 f"{_usd(spread)} |"
             )
         lines.append("")
+        v4_ids = _v4_fee_venues(prov, venues)
+        if v4_ids:
+            lines.extend([V4_FEES_NOTE.format(venues=", ".join(v4_ids)), ""])
 
     if receipt_amount(prov) is not None:
         lines.extend(["> " + NOTE, ""])
