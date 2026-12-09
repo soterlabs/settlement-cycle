@@ -10,6 +10,7 @@ import calendar
 import gzip
 import hashlib
 import json
+import re
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
@@ -29,6 +30,7 @@ ALIASES = {
     "investment income from allocations": "allocation revenue",
     "income from allocations": "allocation revenue",
     "sky funding interest, net": "base rate",
+    "noninterest income": "noninterest revenue",
     "cash and stablecoin balances at the end of the month": "cash and cash equivalents",
 }
 
@@ -85,8 +87,41 @@ def documents(root, prime):
     return result
 
 
-def matching_rows(rows, kind, expected_label):
+def matching_rows(rows, kind, expected_label, *, prime=None, control_id=None):
     """Use a reviewed row identity to disambiguate duplicated presentation labels."""
+    if prime == "grove" and control_id is not None:
+        # Generated reference IDs identify the venue even where two pools have
+        # the same caption. These are semantic mappings, never amount inputs.
+        found = re.fullmatch(r"(L7|al)\.(E\d+)", control_id)
+        if found and (found[1], kind) in {("L7", "income"), ("al", "balance")}:
+            from settle.revenue.entity.project import combine
+            from settle.revenue.financial_allocations import ALLOCATIONS
+            from settle.revenue.financial_rwa import SPECS
+
+            venue = found[2]
+            mapping = {v.venue: "investment." + v.key for v in ALLOCATIONS["grove"]}
+            mapping.update({v: key for v, key, *_ in SPECS})
+            mapping.update(
+                {"E21": "investment.offchain.gaclo", "E42": "investment.offchain.warehouse"}
+            )
+            wanted = (
+                "assets.venue." + venue
+                if kind == "balance"
+                else mapping.get(venue, "investment.venue." + venue)
+            )
+            components = [r for r in rows if r["id"] == wanted]
+            if kind == "income" and venue in {"E1", "E2", "E3"}:
+                reward = "rewards.lending." + wanted.removeprefix("investment.")
+                components += [r for r in rows if r["id"] == reward]
+                if len(components) != 2:
+                    return []  # Whole-venue control includes external aToken distributions.
+                return [
+                    dict(
+                        id="comparison:" + "+".join(r["id"] for r in components),
+                        metric=combine([r["metric"] for r in components]),
+                    )
+                ]
+            return components
     key = label(expected_label)
     wanted = ROW_IDS.get(kind, {}).get(key)
     by_id = [r for r in rows if r["id"] == wanted] if wanted else []
@@ -128,7 +163,7 @@ def check(prime, workbook, native_dir, tolerance=Decimal(".50")):
                     expected = Decimal(str(row[col]))
                     if not expected.is_finite():
                         raise ValueError("Nonfinite benchmark cell")
-                    matches = matching_rows((doc or {}).get(kind, []), kind, row[1])
+                    matches = matching_rows((doc or {}).get(kind, []), kind, row[1], prime=prime)
                     metric = matches[0]["metric"] if len(matches) == 1 else {}
                     actual = metric.get("value")
                     end = period.replace(

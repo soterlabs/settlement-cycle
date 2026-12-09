@@ -59,3 +59,41 @@ def test_compare_chooses_statement_total_over_duplicate_expense_caption(monkeypa
         )
     ]
     assert matching_rows(rows, "income", "Total noninterest expense") == [rows[1]]
+
+
+def test_grove_control_venue_identity_disambiguates_pool_captions(monkeypatch):
+    module(monkeypatch)
+    from check_accounting_reference_workbook import matching_rows
+
+    rows = [dict(id="investment.venue." + v, label="AUSD / USDC") for v in ("E11", "E12")]
+    assert matching_rows(rows, "income", "AUSD / USDC", prime="grove", control_id="L7.E12") == [
+        rows[1]
+    ]
+    # No venue ID in the workbook: keep the ambiguity visible.
+    assert len(matching_rows(rows, "income", "AUSD / USDC", prime="grove")) == 2
+    assert (
+        matching_rows(
+            rows, "income", "AUSD / USDC", prime="grove", control_id="L7.E14 (Diamond PAU)"
+        )
+        == rows
+    )
+
+
+def test_grove_whole_aave_control_adds_external_rewards_only_in_comparison(monkeypatch):
+    module(monkeypatch)
+    from check_accounting_reference_workbook import matching_rows
+
+    from settle.revenue.entity.project import known
+
+    rows = [
+        dict(id="investment.aave.horizon_rlusd", label="Supply", metric=known("20")),
+        dict(id="rewards.lending.aave.horizon_rlusd", label="Rewards", metric=known("3")),
+    ]
+    result = matching_rows(rows, "income", "Aave", prime="grove", control_id="L7.E1")
+    assert result[0]["metric"]["value"] == "23"
+    assert rows[0]["metric"]["value"] == "20"
+    rows[1]["metric"] = known(reason="Missing reward source")
+    result = matching_rows(rows, "income", "Aave", prime="grove", control_id="L7.E1")
+    assert result[0]["metric"]["value"] is None
+    assert result[0]["metric"]["known_value"] == "20"
+    assert matching_rows(rows[:1], "income", "Aave", prime="grove", control_id="L7.E1") == []

@@ -106,7 +106,13 @@ def compare(prime, source_path, native_dir, source_commit, tolerance=Decimal(".5
     for control in controls(json.loads(raw)):
         kind, month = control["kind"], control["month"]
         doc = native.get(month)
-        matches = matching_rows((doc or {}).get(kind, []), kind, control["label"])
+        matches = matching_rows(
+            (doc or {}).get(kind, []),
+            kind,
+            control["label"],
+            prime=prime,
+            control_id=control["id"],
+        )
         metric = matches[0]["metric"] if len(matches) == 1 else {}
         actual = metric.get("value")
         y, m = map(int, month.split("-"))
