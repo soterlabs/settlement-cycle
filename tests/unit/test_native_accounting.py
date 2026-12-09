@@ -248,6 +248,61 @@ def test_native_revenue_feeds_signed_statement_totals_not_closing_value(monkeypa
     assert sum(r["id"] == "investment.maple_syrup_usdc" for r in rows) == 1
 
 
+@pytest.mark.parametrize("reward_failure", [False, True])
+def test_native_off_pool_reward_is_added_once_and_never_zeros_a_failed_source(
+    monkeypatch, reward_failure
+):
+    from dataclasses import replace
+
+    from settle.domain.pricing import PricingCategory
+
+    c = fixture(monkeypatch)
+    p = load_prime_by_id("obex")
+    venue = replace(
+        p.venues[0],
+        pricing_category=PricingCategory.AAVE_ATOKEN,
+        async_allocation=None,
+        share_burn_destinations=(),
+    )
+    p = replace(p, venues=[venue])
+    monkeypatch.setattr(module, "load_prime_by_id", lambda key: p)
+    monkeypatch.setattr(module, "aave_supply", lambda *a: dict(status="available", value="100"))
+
+    def rewards(*args):
+        if reward_failure:
+            raise TimeoutError("private provider configuration must not escape")
+        return D(50)
+
+    monkeypatch.setattr(module.positions, "_atoken_external_revenue_usd", rewards)
+    c["venues"][0]["pricing_category"] = "C"
+    c.pop("monthly_income")
+    c.pop("posted_demand")
+    native = module.collect(c, date(2026, 1, 31), {"chains": {}})
+    fact = native["positions"]["V1"]
+    assert fact["income"]["value"] == "100"
+    base = {
+        "lines": [
+            dict(id=k, label=k, values={"2026-01": known(v)})
+            for k, v in [
+                ("demand.agent_rate", "5"),
+                ("demand.distribution_rewards", "0"),
+                ("funding.sky.net", "80"),
+                ("investment.maple_syrup_usdc", "999999"),
+            ]
+        ]
+    }
+    rows, _ = income_rows(
+        base, date(2026, 1, 31), c, expenses("obex"), native_months={"2026-01": native}
+    )
+    net = next(r["metric"] for r in rows if r["id"] == "statement.net_income")
+    if reward_failure:
+        assert net["value"] is None and D(net["known_value"]) == 25
+        assert "private provider configuration" not in str(fact)
+    else:
+        assert net["value"] == "75"
+        assert fact["external_rewards"]["recognition"] == "receipt"
+
+
 def test_strict_share_guard_rejects_missing_transfers_and_unreviewed_capital():
     p = load_prime_by_id("obex")
     v = p.venues[0]

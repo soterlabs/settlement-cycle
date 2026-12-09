@@ -42,6 +42,7 @@ def apply(rows, native, cutoff, config):
     mapping = venue_ids(config)
     groups = {}
     labels = {}
+    reward_groups = {}
     for spec in config["venues"]:
         vid = spec["id"]
         if (
@@ -60,6 +61,13 @@ def apply(rows, native, cutoff, config):
             if fact
             else known(reason="Native venue evidence not collected")
         )
+        if spec["pricing_category"] in {"C", "D"}:
+            reward_key = "rewards.lending." + key.removeprefix("investment.")
+            reward_groups.setdefault(reward_key, []).append(
+                deepcopy(fact["external_rewards"])
+                if fact and fact.get("external_rewards")
+                else known(reason="Native external lending rewards not collected")
+            )
     lookup = {r["id"]: r for r in rows}
     for key, label in labels.items():
         cell = combine(groups[key]) if groups.get(key) else inactive("Before first allocation")
@@ -69,7 +77,29 @@ def apply(rows, native, cutoff, config):
             lookup[key]["source_aggregation"] = "leaf"
         else:
             rows.append(row(key, label, cell, source_aggregation="leaf"))
+    for key, values in reward_groups.items():
+        if key in lookup:
+            lookup[key]["metric"] = combine(values)
+            lookup[key].pop("components", None)
+            lookup[key]["source_aggregation"] = "leaf"
+        else:
+            rows.append(
+                row(
+                    key,
+                    "External lending rewards received",
+                    combine(values),
+                    family="Received lending rewards",
+                    source_aggregation="leaf",
+                )
+            )
     lookup = {r["id"]: r for r in rows}
+    if "rewards.reviewed_lending" in lookup:
+        subtotal(
+            rows,
+            "rewards.reviewed_lending",
+            "External lending rewards received",
+            [(key, 1) for key in reward_groups],
+        )
     # Official settlement documents are evidence of the funding entitlement.
     # This is not a replay of the settlement compute engine or debt principal.
     monthly = config.get("monthly_income", {}).get(str(cutoff)[:7])
@@ -77,6 +107,15 @@ def apply(rows, native, cutoff, config):
         cell = deepcopy(monthly["metrics"].get("funding.sky.net"))
         if cell:
             cell.update(quality="supported", source_paths=[monthly["revision_id"]])
+            corrections = config.get("funding_corrections", {})
+            extra = corrections.get("months", {}).get(str(cutoff)[:7])
+            if extra is not None:
+                cell = combine(
+                    [
+                        cell,
+                        known(extra, refs=[corrections["input_hash"], *corrections["source_refs"]]),
+                    ]
+                )
             lookup["funding.sky.net"]["metric"] = cell
     # Native facts can refresh both old grouped rows and newer per-venue rows.
     # Rebuild their alternative family views; never sum these with their leaves.

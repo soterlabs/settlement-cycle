@@ -422,6 +422,30 @@ def collect(config, cutoff, evidence, progress=None):
                 capital=cell,
                 income=owned_income,
             )
+        if str(v.pricing_category) in {"C", "D"}:
+            try:
+                if v.event_source != "hypersync":
+                    raise ValueError(
+                        "External reward reconstruction requires strict HyperSync evidence"
+                    )
+                reward_owner = v.holder_override or prime.alm[v.chain]
+                reward_prime = replace(prime, alm={**prime.alm, v.chain: reward_owner})
+                rewarded = positions._atoken_external_revenue_usd(reward_prime, v, period)
+                result["external_rewards"] = known(
+                    rewarded,
+                    recognition="receipt",
+                    refs=[
+                        config["revision"],
+                        f"{v.chain}:{period.start}:{period.end}:{v.id}:external-rewards",
+                    ],
+                )
+                result["external_rewards"]["basis"] = (
+                    "configured_off_pool_aToken_distributions_received_earning_period_not_reconstructed"
+                )
+            except Exception as exc:
+                result["external_rewards"] = known(
+                    reason="Native external reward evidence unavailable: " + type(exc).__name__
+                )
         result["evidence_hash"] = digest(result)
         if progress:
             progress(
