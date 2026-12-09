@@ -172,124 +172,82 @@ the narrower query does not turn an unknown mint into a cash subscription.
 
 ## Skybase
 
-Skybase is demand-side only: no allocator debt or allocation venue placeholders.
-Its approved January–September statements and current earned-month GAR/DR timing
-exceptions are described above. Later periods use retained observations and
-explicit source gaps, never carried-forward reference revenue.
+Demand-side only means no allocator business/debt; it does not exclude its own
+Pendle treasury investment. The reviewed cash perimeter includes SubProxy,
+Foundation, DevCo and Demand Subsidies Multisig. Original transaction evidence
+establishes genesis contributions; transfers inside this perimeter are internal.
 
-The current cash cluster comprises SubProxy, Foundation, DevCo and the Demand
-Subsidies Multisig. The 10m SubProxy + 5m DSM genesis receipts are capital, not
-income. The DSM's incentive spending and Pendle holdings/gains belong within
-that perimeter. Source estimates remain estimates. Legacy Sky-funded teams and
-SFF-paid marketing are excluded from Skybase's operating expenses under the
-approved reference; prior onboarding assumptions do not override it.
+GAR and DR belong to earning periods. Original settlement tables supply posted
+entitlements and dated corrections; original referral payout records and actual
+receipts supply the March catch-up. Pre-2026 earnings form an independently
+calculated opening receivable/retained balance. Pendle LP/YT inventory must bridge
+exactly; acquisitions and redemptions both require actual cash consideration.
 
-Direct GAR remains earned-month even though payments now bypass MSC. The March
-DR true-up follows its sourced earning-month split, with pre-2026 earnings in
-opening balances. Actual payments retain their transfer dates in cash flow.
-Stablecoin incentive expenses currently remain the explicitly disclosed
-receipt-basis exception awaiting campaign/service-period evidence; never relabel
-cash payments as accrued expenses. Internal grants and conserved PSM conversions
-are internal movements. Unknown remittances remain unclassified.
+DSM campaign payments in reviewed USDS/USDT/USDC, net of documented returns and
+Sky reimbursement, are the disclosed receipt-basis incentive-expense exception.
+Sky-funded teams and SFF-paid marketing remain outside this expense perimeter.
+Receivables and expense payables use independent earned/paid roll-forwards, never
+cash residuals. Unknown payments remain unresolved rather than becoming zero.
 
-The hourly :30 publisher retains all 2026 periods and current MTD. Historical
-source selections and expense-source revisions stay readable. The source
-manifest distinguishes approved historical snapshots from event-backed periods.
+## Keel
 
-## Keel: approved perimeter, start and treasury runoff
+Income and cash-flow reporting start March 2026; the independent opening balance
+sheet is February 28. January/February income periods are N/A. Treasury agent-rate
+runoff continues after wind-down, while DR eligibility follows its explicit
+retirement date. Whole-USDS settlement rounding can remain after retirement;
+new material DR must not be hidden as rounding.
 
-The approved reference starts income/cash-flow reporting in March 2026, with a
-February 28 opening balance sheet. Unposted/unpaid January–February report figures
-are not revenue; those income months are N/A. All 656 numeric workbook controls
-match exactly. The opening 2.51, 10m genesis capital and later receivables/equity
-come from the approved artifact, not balancing plugs.
+Only SubProxy and ALM are controlled cash. Sky-funded Foundation/DevCo costs and
+the open Pioneer/Solana scope are excluded under the reviewed business policy.
+Original settlement posts and Reconciliations I/II are parsed into earning
+months. Opening retained equity still requires primary historical evidence; a
+reference's opening cash or balancing amount cannot supply it.
 
-The perimeter is the SubProxy and ALM only. Sky funded the operating teams without
-charging Keel (D-099/D-101), so Foundation/DevCo payments are excluded from Keel
-expenses and cash. Pioneer and its Solana partner payments are excluded under
-D-269, an explicitly open source decision. They are not controlled cash accounts
-with missing Solana coverage. The complete configured Ethereum scope replaces
-old provisional company-wallet/processor assumptions. Existing source selections
-and expense-snapshot revisions remain readable.
+## Osero
 
-Wind-down on June 19 does not erase treasury AR, subsequent receipts or cash.
-July's DR runoff remains; August/September's 0.23/-0.19 are published whole-USDS
-rounding differences. Later published corrections below 1 USD are retained as
-estimated rounding; a new material DR amount still fails the retired-eligibility
-check. Cash uses actual spell dates. July's -1 cash gap and the -1 balance-sheet
-gap from July remain visible, as in the source.
+Income/cash activity starts July 2026; June 30 is the opening balance sheet.
+Earlier periods are N/A. Prelaunch operating costs are reconstructed from the
+authored expense records (December 2025 and January–June 2026), not a closing
+retained-earnings cell. Capital receipts require successful matching transfer
+proofs. Unconfirmed fundraising and returnable XPL are not confirmed capital.
 
-After September, the hourly :40 publisher continues event-backed treasury and
-published entitlement observations; it does not extrapolate reference values.
-Zero sUSDS/sUSDC holdings are checked; a future nonzero share balance/flow requires
-underlying valuation before publication, never one-dollar share pricing.
-The dashboard retains its shared 2026 layouts, typography and estimate markers.
+Stablewatch/SFF and confirmed Plasma funding are grants/capital, not services
+revenue. Underlying cash and SparkLend/Gauntlet allocation shares are distinct.
+O3/O4 activation dates apply; no earlier balances or yield are fabricated.
+Opening payables, Sky claims and other incomplete stocks remain source gaps.
 
-## Osero: approved opening and allocation revenue
+## Obex
 
-The approved `accounting-reference` artifact covers July–September 2026 with a
-June 30 opening balance sheet. Earlier costs and receipts enter the opening
-balances; January–June income/cash-flow periods are N/A, not zero revenue.
-The workbook checker reconciles all 324 numeric cells. Historical publications
-retain their selections; new publications use the approved artifact.
+The approved D-267 allocation-system perimeter includes only SubProxy and ALM;
+Foundation Rubicon/DevCo Treadstone operating costs are explicitly outside it.
+Its single Maple venue's income excludes principal. Direct deposit capital uses
+actual underlying cash, matched to Deposit events and gross owned share mints;
+its queue/refund/redemption cash keeps the verified async custody bridge.
+A day-end share-price estimate must not replace a proved deposit amount.
 
-The 1.095m Stablewatch/SFF receipts are grants/contributed capital, not services
-revenue. Sky capital includes the Foundation's 500,001 USDS (including its test),
-the SubProxy's 10m and these grants. Plasma's confirmed 2.5m USDT SAFT capital
-also includes its test transfer. Together these total 14,095,001 by September.
-Unconfirmed early fundraising remains in the approved opening retained earnings,
-not confirmed contributed capital. The returnable 8m XPL is not proprietary
-revenue/equity. Exact receipts retain successful transaction/log evidence.
+Original settlement entitlements and dated corrections supply the agent rate;
+no DR programme is invented from residual rounding. The independently proved
+genesis transfer is capital. Opening earnings require their own historical
+roll-forward. sUSDS/sUSDC holdings and transfers use pinned underlying valuation,
+never share units at par. Unknown receipt purposes remain unknown.
 
-USDS/USDC/DAI/USDT in the Foundation, DevCo, SubProxy and ALM perimeter are cash;
-SparkLend and Gauntlet shares are allocation assets. Raw ALM USDS is not a second
-allocation. Debt remains gross Vat Art×rate. Principal/redemptions never become
-income: September SparkLend revenue is 72,864.63, not the position's NAV.
-The approved September reconciliation gap of 3,959.60 remains visible; it is not
-plugged into income or equity.
+## Grove extensions and remaining work
 
-After September, existing event-backed collectors continue independently of the
-reference. Ethereum Gauntlet O3 starts October 12 and Base Gauntlet O4 November
-27; neither creates earlier balances or income. The Base ALM and USDC are in
-the reporting perimeter and the publisher has BASE_RPC. Unknown later expenses,
-valuation and classification remain missing/estimated rather than extrapolated.
-The hourly :50 publisher refreshes all 2026 periods. Shared statement layout,
-whole-dollar formatting and estimate markers apply unchanged.
+Native captures include reviewed operating wallets, Plume USDC and cash-equivalent
+savings shares. E18's sUSDS yield remains income, while its stock is cash only.
+E39 is a reporting-only extension for the Grove Robinhood ALM's own USDG vault
+shares. Its owner, underlying and decimals are checked independently; it does
+not change canonical MSC venues or book Spark's holdings as Grove assets.
 
-## Obex: allocation-system statements
+The contributor GROVE service expense is calculated from explicit estimated
+grant terms, not copied monthly amounts. The inferred four-year schedule is
+unconfirmed and remains estimated. Its noncash cost is added back once; the
+cash-flow expense reversal excludes that same amount. Token-award equity stays
+partial while other award history is missing.
 
-The approved D-267 perimeter includes only the SubProxy and ALM on Ethereum.
-Foundation Rubicon and DevCo Treadstone are deliberately excluded known gaps;
-zero operating-company expenses mean out of scope, not free company operations.
-The 22-row expense input encodes that scope consistently for later periods.
-The approved November 2025–September 2026 source supplies all three statements;
-2026 cached workbook controls compare 846 numeric cells (maximum cached rounding
-variance 0.05 USD). Original source precision and small genuine gaps are retained.
-The offline frame can also reproduce the source's 2025 months.
-
-Maple syrupUSDC V1 is an allocation: only yield enters income. Its historical
-and later API metric is `investment.maple_syrup_usdc`; a single venue asset row
-retains principal on the balance sheet. Later native yield/funding reuse retained
-reporting inputs, demand uses published settlement summaries where available,
-and absent amounts remain missing. No GAR row is introduced for Obex.
-The independently verified 21m genesis cash transfer is capital, not revenue;
-pre-2026 retained earnings come from the approved December opening source.
-
-Cash includes par stablecoins and savings cash equivalents at underlying value.
-Live capture explicitly checks sUSDS/sUSDC holdings and transfers. Zero balances
-prove absence; a future nonzero share balance/flow blocks live publication until
-its underlying-value evidence is implemented. Share units must never be treated
-as dollars. Approved historical snapshots already carry the correct valuation.
-Unknown receipts and asynchronous redemption splits remain visible gaps.
-
-The independent hourly :55 `settle-reporting-obex` service publishes all 2026
-month ends/current MTD, independently of MSC. API-owned layout and shared UI
-components give Obex the same income, cash-flow, balance-sheet and reconciliation
-tabs and formatting as other primes.
-
-Grove's completed months through September 2026 now use the explicitly pinned
-`0fa4450` full-entity reference (`reference_data/grove-0fa4450.json`). It includes
-operating-wallet pass-throughs, accrued expenses, JAAA's daily settlement split,
-conversion returns and the June duplicate-charge correction. Publish with the
-existing entity job; later months continue to use native captures and disclose
-their narrower scope. Do not copy September amounts into later periods.
+Grove still needs full inception equity, complete Sky claim corrections,
+Chronicle earning-month accruals, treasury/pass-through classifications,
+non-venue holdings and archive/issuer reward coverage. The offline comparison
+must report these as differences or missing inputs. No generated reference
+statement is an input for any month. Historical imported database selections
+remain readable; new jobs always use native sources.

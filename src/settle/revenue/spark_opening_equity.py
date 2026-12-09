@@ -1,38 +1,53 @@
-"""Approved provisional Dec-2025 opening; roll forward from selected cash inputs.
+"""Source-bound opening equity; legacy selections remain read-only reproducible.
 
-Never infer equity from assets less liabilities. Reference values are authored
-estimates, not on-chain proofs. Later earnings must come from our income report.
+New publications must not seed equity with generated reference statement totals.
+Missing historical evidence remains missing, never an assets-minus-debt plug.
 """
 
 from .cash_flow.model import metric, total
+from .verification import digest
+
+# Only identifies already stored historical documents. No generated financial
+# amounts are shipped or made available to a new publisher.
+LEGACY_POLICY_HASH = "fe5bb40dc3dbec2d90c9eefa9d380b73d9041333cc7f2d15ec225437bce112b9"
 
 POLICY = {
-    "version": "spark-opening-equity.2025-12.v1",
-    "reference_commit": "abce5e97ac8fee1535eb62bd20041f340d173926",
-    "source": "https://github.com/soterlabs/accounting-reference/tree/abce5e97ac8fee1535eb62bd20041f340d173926/Build/raw",
-    "opening_earnings": "-61828587.67",
-    "token_awards": "81612739.67",
-    "opening_capital": "1628504.60",
-    "opening_buybacks": "0",
-    "cash_awards": {"2026-07": "1260870.02"},
-    "basis": "User-approved provisional opening, 2026-12-05; includes pre-launch awards and their offsetting expenses",
+    "version": "spark-opening-equity.native-evidence.v2",
+    "source": "src/settle/revenue/NATIVE_ACCOUNTING_PORT.md#opening-evidence",
+    "basis": "Independent opening replay pending; no generated statement totals permitted",
+    "required_inputs": [
+        "historical_income_and_expenses",
+        "inception_contributions_and_distributions",
+        "pre_2026_token_awards_at_grant_values",
+        "pre_2026_buyback_cash_history",
+        "cash_settled_contributor_awards",
+    ],
 }
 
 
-def project(month, periods, cash_lines):
+def validate(policy):
+    if policy != POLICY and digest(policy) != LEGACY_POLICY_HASH:
+        raise ValueError("Unreviewed opening equity")
+    return policy
+
+
+def project(month, periods, cash_lines, policy=None):
+    policy = validate(POLICY if policy is None else policy)
+    native = policy["version"] == POLICY["version"]
+
     def estimate(value):
         return metric(
             value,
             recognition="closing_balance",
             quality="estimate",
-            reason=POLICY["basis"],
-            refs=[POLICY["source"]],
+            reason=policy["basis"],
+            refs=[policy["source"]],
         )
 
     if not month.startswith("2026-"):
         raise ValueError("Opening equity is defined only for the 2026 roll-forward")
-    awards = [("opening", 1, estimate(POLICY["token_awards"]))]
-    buybacks = [("opening", 1, estimate(POLICY["opening_buybacks"]))]
+    awards = [("opening", 1, estimate(policy.get("token_awards")))]
+    buybacks = [("opening", 1, estimate(policy.get("opening_buybacks")))]
     for p in periods:
         key = p["key"]
         if key > month:
@@ -47,15 +62,26 @@ def project(month, periods, cash_lines):
                     .get(key, metric(reason="Missing token award expense")),
                 )
             )
-        if key in POLICY["cash_awards"]:
+        if native:
+            awards.append(
+                (
+                    key + ":cash-awards",
+                    -1,
+                    metric(
+                        reason="Independent cash-settled award history has not been reconstructed"
+                    ),
+                )
+            )
+        elif key in policy["cash_awards"]:
             # The approved input is monthly; do not pretend its payment day is known.
             from calendar import monthrange
+
             end = f"{key}-{monthrange(int(key[:4]), int(key[5:]))[1]:02}"
             actual_cutoff = p.get("actual_cutoff", end)
             deduction = (
                 metric(reason="Cash-settled award payment day not supplied")
                 if actual_cutoff is None or actual_cutoff < end
-                else estimate(POLICY["cash_awards"][key])
+                else estimate(policy["cash_awards"][key])
             )
             awards.append((key + ":cash-awards", -1, deduction))
         buybacks.append(
@@ -68,8 +94,8 @@ def project(month, periods, cash_lines):
             )
         )
     return {
-        "opening_earnings": estimate(POLICY["opening_earnings"]),
-        "opening_capital": estimate(POLICY["opening_capital"]),
+        "opening_earnings": estimate(policy.get("opening_earnings")),
+        "opening_capital": estimate(policy.get("opening_capital")),
         "token_awards": total(awards),
         "buybacks_equity": total(buybacks),
     }

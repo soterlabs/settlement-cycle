@@ -39,10 +39,10 @@ def load(prime):
         from .posted_demand import skybase as posted_skybase
 
         raw["posted_income"] = posted_skybase(raw.get("monthly_income", {}), raw["historical_gar"])
-    if prime == "keel":
-        from .posted_demand import keel as posted_keel
+    if prime in {"keel", "obex"}:
+        from .posted_demand import corrected_demand
 
-        raw["posted_demand"] = posted_keel()
+        raw["posted_demand"] = corrected_demand(prime)
     if raw.get("direct_gar"):
         from .gar import sources
 

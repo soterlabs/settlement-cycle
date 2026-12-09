@@ -8,22 +8,33 @@ from .official_sources import own_demand, tables
 from .project import known
 
 
-def keel():
+def corrected_demand(prime):
     """Place both posted reconciliation deltas in their original earning months."""
     from ..verification import digest
 
+    if prime not in {"keel", "obex"}:
+        raise ValueError("Demand corrections require an explicit prime policy")
     corrections = {}
     for topic, predicate in [
-        (28037, lambda t: t["prime"] == "keel" and t["rows"] and t["rows"][0][-1] == "Δ"),
-        (28150, lambda t: t["heading"] == "Keel"),
+        (
+            28037,
+            lambda t: (
+                t["prime"] == prime
+                and t["rows"]
+                and t["rows"][0][1:3] == ["AR", "DR"]
+                and t["rows"][0][-1] == "Δ"
+            ),
+        ),
+        (28150, lambda t: t["heading"] == prime.capitalize()),
     ]:
         rows, ref = source_tables(topic, predicate)
+        column = rows[0].index("Δ DV") if "Δ DV" in rows[0] else len(rows[0]) - 1
         for r in rows[1:]:
             found = re.search(r"2026-\d\d", r[0]) if r else None
             if found:
                 corrections.setdefault(found[0], []).append(
                     dict(
-                        value=str(number(r[-1])),
+                        value=str(number(r[column])),
                         source_hash=ref,
                         source_topic=topic,
                     )
@@ -31,7 +42,7 @@ def keel():
     result = {}
     for m in range(1, 13):
         month = f"2026-{m:02}"
-        official = own_demand("keel", month)
+        official = own_demand(prime, month)
         if official:
             parts = [official, *corrections.get(month, [])]
             result[month] = {

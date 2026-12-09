@@ -202,6 +202,7 @@ def test_missing_capital_keeps_closing_stock_but_never_manufactures_revenue(monk
 def test_native_revenue_feeds_signed_statement_totals_not_closing_value(monkeypatch):
     c = fixture(monkeypatch)
     c.pop("monthly_income")
+    c.pop("posted_demand")
     native = module.collect(c, date(2026, 1, 31), {"chains": {}})
     base = {
         "lines": [

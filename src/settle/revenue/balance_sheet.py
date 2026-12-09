@@ -595,7 +595,9 @@ def annual(year, as_of, inputs, *, selection=None):
         selected_document = (chosen_stock or {}).get("document", {})
         if selected_document.get("opening_equity"):
             from .spark_opening_equity import project as equity_project
-            for key, cell in equity_project(month, periods, cash_lines).items():
+            for key, cell in equity_project(
+                month, periods, cash_lines, selected_document["opening_equity"]
+            ).items():
                 # The opening policy is carried by this selected stock. Its
                 # roll-forwards also depend on each selected historical cash
                 # publication, even when a missing expense leaves them partial.

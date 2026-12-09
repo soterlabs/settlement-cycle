@@ -59,11 +59,50 @@ def test_opening_equity_is_not_a_balance_sheet_plug():
         for k, v in [("token-incentives", "100"), ("contributor-spk", "200"), ("buybacks", "-10")]
     }
     result = equity("2026-07", periods, lines)
-    assert D(result["token_awards"]["value"]) == D(POLICY["token_awards"]) + 2100 - D("1260870.02")
-    assert D(result["buybacks_equity"]["value"]) == -70
+    assert result["token_awards"]["value"] is None
+    assert D(result["token_awards"]["known_value"]) == 2100
+    assert D(result["buybacks_equity"]["known_value"]) == -70
+    assert result["opening_earnings"]["value"] is None
     assert result["opening_earnings"]["quality"] == "estimate"
     del lines["contributor-spk"]["values"]["2026-03"]
     assert equity("2026-07", periods, lines)["token_awards"]["status"] == "partial"
+
+
+def test_legacy_opening_projection_uses_selected_document_instead_of_current_policy(monkeypatch):
+    from settle.revenue import spark_opening_equity as opening
+    from settle.revenue.verification import digest
+
+    # Synthetic historical document tests compatibility without shipping a
+    # financial-statement opening balance as a production input.
+    historical = dict(
+        version="spark-opening-equity.2025-12.v1",
+        basis="historical source",
+        source="stored:v1",
+        token_awards="10",
+        opening_buybacks="-2",
+        opening_earnings="5",
+        opening_capital="20",
+        cash_awards={},
+    )
+    monkeypatch.setattr(opening, "LEGACY_POLICY_HASH", digest(historical))
+    projected = opening.project("2026-01", [], {}, historical)
+    assert projected["opening_earnings"]["value"] == "5"
+    assert projected["token_awards"]["value"] == "10"
+    historical["opening_earnings"] = "999"
+    with pytest.raises(ValueError, match="Unreviewed"):
+        opening.project("2026-01", [], {}, historical)
+    assert "opening_earnings" not in POLICY
+    assert "reference_commit" not in POLICY
+
+
+def test_new_stock_publication_cannot_reuse_historical_opening_totals(monkeypatch):
+    from settle.revenue import balance_sheet_store
+
+    monkeypatch.setattr(balance_sheet_store, "validate", lambda document: document)
+    # Even a document accepted by the historical reader cannot feed a new
+    # publisher. None as connection proves rejection happens before any SQL.
+    with pytest.raises(ValueError, match="read-only"):
+        balance_sheet_store.publish(None, {"opening_equity": {"version": "historical"}}, "test")
 
 
 def test_launch_return_reduces_expense_on_receipt_without_creating_asset():

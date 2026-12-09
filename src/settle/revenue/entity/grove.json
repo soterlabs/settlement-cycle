@@ -279,5 +279,18 @@
         "decimals": 6
       }
     }
-  ]
+  ],
+  "contributor_grant": {
+    "method": "estimated_linear_grant_date_value",
+    "tokens": "977000000",
+    "grant_price_usd": "0.015011",
+    "service_start": "2025-10-09",
+    "duration_days": 1461,
+    "quality": "estimate",
+    "uncertainty": "Estimated four-year service schedule back-solved from the supplied Grove vesting disclosure; no onchain vesting contract. Subject to Grove confirmation.",
+    "source_refs": [
+      "Grove supplied data pack: Vested Tokens and Unearned Tokens at 2026-07-09",
+      "https://github.com/soterlabs/accounting-reference/blob/0fa4450dfabfe816147c463e9105f7be079f7765/Build/scripts/grove_assemble_statements.py#L271-L281"
+    ]
+  }
 }

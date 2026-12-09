@@ -21,6 +21,7 @@ BUFFER = "0x" + "5" * 40
 def config():
     c = load("grove")
     c.pop("capture_revision", None)
+    c.pop("contributor_grant", None)
     c.update(
         wallets={"ethereum": {OWNER: {"role": "wallet", "label": "Test"}}},
         tokens={"ethereum": {TOKEN: {"symbol": "USDS", "decimals": 0, "cash": True}}},

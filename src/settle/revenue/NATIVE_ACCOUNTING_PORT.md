@@ -27,3 +27,19 @@ all expense/opening overlays derived from those artifacts. Keep old immutable
 DB publications readable. Run reporting-only jobs, compare every mapped cell,
 and publish a discrepancy report that distinguishes missing sources from real
 numeric differences. Unknown values must remain unknown.
+
+## Opening evidence
+
+New Spark stock publications no longer attach copied opening earnings, opening
+capital or token-award totals. Its opening policy lists the independent inputs
+still needed: historical income and expense reconstruction, inception capital
+movements, pre-2026 grant-valued awards and buybacks, and cash-settled award
+repayments. Until that replay is complete the corresponding opening metrics
+remain unavailable; known current-year movements can only make partial totals.
+Do not publish this draft as a complete replacement for Spark's balance sheet.
+
+Already published Spark selections retain their exact opening policy inside the
+stored document, authenticated by the legacy policy hash. Reading them uses
+that selected policy, not whichever opening policy is current in code. The
+legacy hash permits reading historical reports; it is not an input for a new
+publisher and contains no financial statement amounts.

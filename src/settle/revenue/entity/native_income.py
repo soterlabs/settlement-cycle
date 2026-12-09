@@ -209,6 +209,10 @@ def apply_demand(rows, native, cutoff, config):
 
 def apply_expenses(rows, native, cutoff, config):
     """Apply primary expense awards and the DSM cash-incentive rule once."""
+    if config.get("contributor_grant"):
+        from .grants import expenses as grant_expenses
+
+        rows = grant_expenses(rows, cutoff, config)
     if config["prime"] != "skybase" or native is None:
         return rows
     import json

@@ -536,21 +536,29 @@ def cash_rows(evidence, income, config, payments, native=None):
             depth=1,
         )
     )
+    noncash_compensation = indexed.get("expenses.compensation.grv")
+    expense_reversal = [indexed["statement.noninterest_expense"]]
+    if config["prime"] == "skybase" and native:
+        expense_reversal.append(signed(indexed["expenses.stablecoin"], -1))
+    if noncash_compensation:
+        expense_reversal.append(signed(noncash_compensation, -1))
     rows.append(
         row(
             "expenses-booked",
             "Expenses booked, reversed",
-            combine(
-                [
-                    indexed["statement.noninterest_expense"],
-                    signed(indexed["expenses.stablecoin"], -1),
-                ]
-            )
-            if config["prime"] == "skybase" and native
-            else deepcopy(indexed["statement.noninterest_expense"]),
+            combine(expense_reversal),
             depth=1,
         )
     )
+    if noncash_compensation:
+        rows.append(
+            row(
+                "contributor-token-compensation",
+                "Contributor token compensation",
+                deepcopy(noncash_compensation),
+                depth=1,
+            )
+        )
     for key, label in [
         ("sky-demand-receipts", "Sky settlement receipts"),
         ("external-receipts", "External operating receipts"),
@@ -571,6 +579,7 @@ def cash_rows(evidence, income, config, payments, native=None):
                 "external-receipts",
                 "expenses-paid",
             ]
+            + (["contributor-token-compensation"] if noncash_compensation else [])
         ],
         kind="subtotal",
     )
@@ -871,11 +880,28 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
         )
         cell["recognition"] = "closing_balance"
         rows.append(row("equity." + key, label, cell, aggregation="last", depth=1))
+    equity_terms = ["equity.capital", "equity.retained", "equity.current"]
+    if config.get("contributor_grant"):
+        from .grants import accrued as grant_accrued
+
+        grant = grant_accrued(config["contributor_grant"], cutoff)
+        awards = known(
+            grant["grant_cumulative_value_usd"],
+            complete=False,
+            quality="estimate",
+            recognition="closing_balance",
+            refs=grant["source_paths"],
+            reason="Contributor service grant valued; other own-token awards are not reconstructed",
+        )
+        rows.append(
+            row("equity.token_awards", "Prime tokens awarded", awards, aggregation="last", depth=1)
+        )
+        equity_terms.append("equity.token_awards")
     subtotal(
         rows,
         "equity.total",
         "Total equity",
-        [(k, 1) for k in ["equity.capital", "equity.retained", "equity.current"]],
+        [(k, 1) for k in equity_terms],
         aggregation="last",
         kind="subtotal",
     )
