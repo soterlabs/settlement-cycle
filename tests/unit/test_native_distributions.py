@@ -60,3 +60,38 @@ def test_distribution_failure_and_unpriced_token_are_not_zero():
         collect(
             p, v, period, {"ethereum": {"closing": 123}}, NS(directed_inflow_timeseries=failure), c
         )
+
+
+def test_currency_receipts_replace_the_archive_row_without_double_counting():
+    from settle.revenue.entity.build import row
+    from settle.revenue.entity.native_income import apply
+    from settle.revenue.entity.project import known
+    from tests.unit.test_entity_reporting import find
+
+    c = dict(
+        prime="test",
+        revision="test",
+        venues=[dict(id="X", label="USDG", pricing_category="A")],
+        cash_venue_ids=[],
+        noncash_venues=[],
+        income_venues=[dict(venue="X", key="usdg", row_id="rewards.issuer.usdg")],
+    )
+    fact = dict(
+        prime="test",
+        cutoff="2026-09-30",
+        configuration_revision="test",
+        positions={"X": dict(income=known("250", recognition="receipt"))},
+    )
+    rows = [
+        row(k, k, known(v), source_aggregation="leaf")
+        for k, v in [
+            ("rewards.issuer.usdg", "99"),
+            ("statement.noninterest_income", "0"),
+            ("statement.noninterest_expense", "0"),
+            ("statement.funding", "0"),
+        ]
+    ]
+    result = apply(rows, fact, date(2026, 9, 30), c)
+    assert sum(r["id"] == "rewards.issuer.usdg" for r in result) == 1
+    assert find(result, "rewards.issuer.usdg")["value"] == "250"
+    assert find(result, "statement.interest")["value"] == "250"

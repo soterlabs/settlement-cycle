@@ -19,7 +19,7 @@ def collect(prime, venue, period, pins, balance_source, config):
             chain = spec.chain or venue.chain
             identity = str(chain), spec.payer.hex, spec.token.hex
             token = config["tokens"].get(str(chain), {}).get(spec.token.hex, {})
-            if identity in seen or token.get("symbol") not in {"USDC", "USDS", "USDT", "DAI"}:
+            if identity in seen or token.get("symbol") not in {"USDC", "USDS", "USDT", "DAI", "USDG"}:
                 raise ValueError("Duplicate or unpriced distribution source")
             seen.add(identity)
             if chain not in prime.alm or str(chain) not in pins:

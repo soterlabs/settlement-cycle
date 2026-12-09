@@ -275,7 +275,7 @@ def latest_eligible_cutoff(today=None):
     return min((today or datetime.now(UTC).date()) - timedelta(days=1), date(2026, 12, 31))
 
 
-def main():
+def _main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--prime", required=True, choices=SUPPORTED)
     p.add_argument("--from", dest="start", type=date.fromisoformat)
@@ -400,6 +400,17 @@ def main():
                 )
         if failed:
             raise SystemExit(1)
+
+
+def main():
+    previous = os.environ.get("SETTLE_REQUIRE_POSTGRES")
+    try:
+        return _main()
+    finally:
+        if previous is None:
+            os.environ.pop("SETTLE_REQUIRE_POSTGRES", None)
+        else:
+            os.environ["SETTLE_REQUIRE_POSTGRES"] = previous
 
 
 if __name__ == "__main__":

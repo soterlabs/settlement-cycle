@@ -124,13 +124,16 @@ def collect(config, cutoff, evidence, progress=None):
                 for block in (lo, hi):
                     if source.code(chain, v.token.address.hex, block) == "0x":
                         continue
-                    asset = source.number(chain, v.token.address.hex, "asset()", block)
                     decimals = source.number(chain, v.token.address.hex, "decimals()", block)
-                    if asset != int(v.underlying.address.hex, 16) or decimals != v.token.decimals:
-                        raise ValueError("Reporting vault underlying/decimals differ from chain")
-                    scope_reads.append(
-                        dict(block=block, asset=f"0x{asset:040x}", decimals=decimals)
-                    )
+                    if decimals != v.token.decimals:
+                        raise ValueError("Reporting token decimals differ from chain")
+                    scope_read = dict(block=block, decimals=decimals)
+                    if str(v.pricing_category) == "B":
+                        asset = source.number(chain, v.token.address.hex, "asset()", block)
+                        if asset != int(v.underlying.address.hex, 16):
+                            raise ValueError("Reporting vault underlying differs from chain")
+                        scope_read["asset"] = f"0x{asset:040x}"
+                    scope_reads.append(scope_read)
 
             def price(block):
                 return get_unit_price(v, block, block_resolver=resolver)
@@ -459,12 +462,17 @@ def collect(config, cutoff, evidence, progress=None):
             from .distributions import collect as distributions
 
             try:
-                distribution = distributions(prime, v, period, pins, balance_source, config)
+                distribution = distributions(held_prime, v, period, pins, balance_source, config)
             except Exception as exc:
                 distribution = known(
                     reason="Distribution evidence unavailable: " + type(exc).__name__
                 )
-            result["income"] = combine([result["income"], distribution])
+            result["income"] = (
+                distribution
+                if result["income"].get("status") == "available"
+                and Decimal(result["income"]["value"]) == 0
+                else combine([result["income"], distribution])
+            )
             result["distributions"] = distribution
         if str(v.pricing_category) in {"C", "D"}:
             try:

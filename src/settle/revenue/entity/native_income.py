@@ -13,7 +13,12 @@ def venue_ids(config):
         result.update({v: key for v, key, *_ in RWA_SPECS})
     if config["prime"] == "obex":
         result["V1"] = "investment.maple_syrup_usdc"
-    result.update({v["venue"]: "investment." + v["key"] for v in config.get("income_venues", [])})
+    result.update(
+        {
+            v["venue"]: v.get("row_id", "investment." + v["key"])
+            for v in config.get("income_venues", [])
+        }
+    )
     return result
 
 

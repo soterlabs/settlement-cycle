@@ -278,6 +278,35 @@
         "symbol": "USDG",
         "decimals": 6
       }
+    },
+    {
+      "id": "E45",
+      "chain": "robinhood",
+      "label": "USDG held (Robinhood ALM)",
+      "pricing_category": "A",
+      "token": {
+        "address": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+        "symbol": "USDG",
+        "decimals": 6
+      },
+      "holder_override": "0x29626c2d8ca49a51e4deceec5499e52983c42bd5",
+      "direct_currency_holding": true,
+      "event_source": "hypersync",
+      "settlement": {
+        "enabled": false,
+        "method": "existing"
+      },
+      "reporting": {
+        "enabled": true,
+        "method": "existing"
+      },
+      "cash_distributions": [
+        {
+          "chain": "robinhood",
+          "payer": "0x5b01773138f17b38d1987558e576fa193db71a00",
+          "token": "0x5fc5360d0400a0fd4f2af552add042d716f1d168"
+        }
+      ]
     }
   ],
   "contributor_grant": {
@@ -302,7 +331,8 @@
   ],
   "distribution_income_venues": [
     "E21",
-    "E42"
+    "E42",
+    "E45"
   ],
   "distribution_only_venues": [
     "E42"
@@ -315,6 +345,11 @@
     {
       "venue": "E42",
       "key": "offchain.warehouse"
+    },
+    {
+      "venue": "E45",
+      "key": "usdg_held",
+      "row_id": "rewards.issuer.usdg"
     }
   ]
 }

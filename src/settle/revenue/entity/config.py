@@ -93,7 +93,7 @@ def reporting_prime(prime, config):
     from dataclasses import replace
 
     from ...domain.pricing import PricingCategory
-    from ...domain.primes import Address, Chain, Token, Venue
+    from ...domain.primes import Address, CashDistributionSource, Chain, Token, Venue
     from ...domain.venue_views import VenueView
 
     extra = []
@@ -104,12 +104,30 @@ def reporting_prime(prime, config):
             spec["id"] in seen
             or spec.get("settlement") != {"enabled": False, "method": "existing"}
             or spec.get("reporting") != {"enabled": True, "method": "existing"}
-            or spec["pricing_category"] != "B"
             or spec.get("holder_override") not in config["wallets"].get(chain, {})
-            or spec.get("erc4626_cash_flows") is not True
             or spec.get("event_source") != "hypersync"
         ):
             raise ValueError("Unreviewed reporting-only vault extension")
+        category = spec["pricing_category"]
+        if category == "B":
+            if spec.get("erc4626_cash_flows") is not True or not spec.get("underlying"):
+                raise ValueError("Unreviewed reporting-only vault extension")
+        elif category == "A":
+            metadata = config["tokens"].get(chain, {}).get(spec["token"]["address"], {})
+            if (
+                spec.get("direct_currency_holding") is not True
+                or spec.get("erc4626_cash_flows")
+                or spec.get("underlying")
+                or metadata.get("symbol") != "USDG"
+                or metadata.get("cash") is not False
+                or metadata.get("decimals") != spec["token"]["decimals"]
+                or spec["token"]["symbol"] != metadata["symbol"]
+                or spec["id"] not in config.get("distribution_income_venues", [])
+                or not spec.get("cash_distributions")
+            ):
+                raise ValueError("Unreviewed reporting-only currency holding")
+        else:
+            raise ValueError("Unreviewed reporting-only pricing method")
         seen.add(spec["id"])
         extra.append(
             Venue(
@@ -117,10 +135,20 @@ def reporting_prime(prime, config):
                 chain=Chain(chain),
                 label=spec["label"],
                 token=Token.from_dict(Chain(chain), spec["token"]),
-                underlying=Token.from_dict(Chain(chain), spec["underlying"]),
+                underlying=Token.from_dict(Chain(chain), spec["underlying"])
+                if category == "B"
+                else None,
                 pricing_category=PricingCategory(spec["pricing_category"]),
                 event_source="hypersync",
-                erc4626_cash_flows=True,
+                erc4626_cash_flows=category == "B",
+                cash_distributions=[
+                    CashDistributionSource(
+                        payer=Address.from_str(d["payer"]),
+                        token=Address.from_str(d["token"]),
+                        chain=Chain(d["chain"]),
+                    )
+                    for d in spec.get("cash_distributions", [])
+                ],
                 holder_override=Address.from_str(spec["holder_override"]),
                 settlement_enabled=False,
                 settlement_view=VenueView(enabled=False),

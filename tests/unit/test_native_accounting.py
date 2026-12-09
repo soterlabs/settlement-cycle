@@ -77,12 +77,15 @@ def test_grove_robinhood_extension_cannot_change_canonical_settlement_scope():
     c = load("grove")
     original = load_prime_by_id("grove")
     reporting = reporting_prime(original, c)
-    assert reporting.venues[:-1] == original.venues
-    vault = reporting.venues[-1]
+    assert reporting.venues[: len(original.venues)] == original.venues
+    vault = next(v for v in reporting.venues if v.id == "E39")
     assert vault.id == "E39" and not vault.settles and vault.reporting_view.enabled
     assert vault.holder_override.hex == "0x29626c2d8ca49a51e4deceec5499e52983c42bd5"
     assert vault.erc4626_cash_flows
-    assert not any(v.id == "E39" for v in load_prime_by_id("grove").venues)
+    currency = next(v for v in reporting.venues if v.id == "E45")
+    assert str(currency.pricing_category) == "A" and not currency.settles
+    assert currency.cash_distributions[0].payer.hex == "0x5b01773138f17b38d1987558e576fa193db71a00"
+    assert not any(v.id in {"E39", "E45"} for v in load_prime_by_id("grove").venues)
     c["extra_reporting_venues"][0]["settlement"]["enabled"] = True
     with pytest.raises(ValueError, match="reporting-only"):
         reporting_prime(original, c)
@@ -524,3 +527,20 @@ def test_entity_refresh_uses_finalized_policy_and_rejects_swallowed_fatal_input(
     with pytest.raises(InputCacheError, match="invalid finalized evidence"):
         job.finalized_refresh(as_of=date(2026, 10, 31))
     assert current_scope() is None
+
+
+def test_entity_cli_restores_persistence_policy_after_early_exit(monkeypatch):
+    import os
+
+    from settle.revenue.entity import job
+
+    monkeypatch.delenv("SETTLE_REQUIRE_POSTGRES", raising=False)
+
+    def interrupted():
+        os.environ["SETTLE_REQUIRE_POSTGRES"] = "1"
+        raise SystemExit(1)
+
+    monkeypatch.setattr(job, "_main", interrupted)
+    with pytest.raises(SystemExit):
+        job.main()
+    assert "SETTLE_REQUIRE_POSTGRES" not in os.environ
