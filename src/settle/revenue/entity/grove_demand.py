@@ -42,6 +42,9 @@ def apply(rows, native, cutoff, config):
         or cells.get("demand.agent_rate", {}).get("metric")
         or known(reason="Treasury agent rate missing")
     )
+    # Published summary metrics predate entity quality metadata. They remain
+    # supported source amounts; normalize at this projection boundary.
+    ar.setdefault("quality", "supported")
     fact = native.get("chronicle") or {}
     if (
         fact.get("evidence")

@@ -429,7 +429,7 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/grants.py': '225a373012feac8ebfba6a65d31c59ec838f987c4d0282c8ffb286cd2794d8ba',
         'src/settle/revenue/entity/grove-monthly-income-2026.v1.json': '0ed856d76d36379dcd517a3bde2d6dd1f0bb9177078c5f800db43b3360ccc97a',
         'src/settle/revenue/entity/grove.json': '2857fa355355da9d99b1f3f64454058cd37dd140b48517dfdaa2b62584936d2b',
-        'src/settle/revenue/entity/grove_demand.py': '20e79b46f727fccefe4c65eb692f70b6aa0a97deeb84dd177a94b49c746dd3a9',
+        'src/settle/revenue/entity/grove_demand.py': '5d127665561e3544236ab6cb8612ce833a8f6c4978313e6559681a9ced0a2b05',
         'src/settle/revenue/entity/indexed_supply.py': 'c6f6da9f169bd27b7930b7f54b2be0f2bec137c74aa647da22c6b97f1be6ce0f',
         'src/settle/revenue/entity/inputs/prior-expenses.v1.json': 'b153c797492d6f4b25799d8d3bae205da0aacab2e50b1298133e6679dc29b132',
         'src/settle/revenue/entity/inputs/settlement-posts/27166.json': '5dc4968e5fbfc0fa5328478e29fc64fdbdebb1d2bc57e0011872037d59ac7909',

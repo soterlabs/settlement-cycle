@@ -8,7 +8,7 @@ import pytest
 
 from settle.revenue.entity.chronicle import calculate
 from settle.revenue.entity.grove_demand import apply
-from settle.revenue.entity.project import known
+from settle.revenue.entity.project import known, validate_metric
 
 
 def test_historical_chronicle_formula_uses_daily_closing_balances_and_dated_rates():
@@ -40,6 +40,8 @@ def test_backlog_is_in_earning_months_and_chronicle_not_counted_twice():
         chronicle_paid={"2026-04": "300"},
         chronicle_source_hash="source",
     )
+    # Original monthly summaries do not carry the newer entity quality key.
+    config["monthly_income"]["2026-04"]["metrics"]["demand.agent_rate"].pop("quality")
     native = dict(
         chronicle=dict(
             monthly={"2026-04": "20"},
@@ -60,6 +62,9 @@ def test_backlog_is_in_earning_months_and_chronicle_not_counted_twice():
     ]
     result = apply(rows, native, date(2026, 4, 30), config)
     cells = {r["id"]: r["metric"] for r in result}
+    for cell in cells.values():
+        validate_metric(cell)
+    assert cells["demand.agent_rate"]["quality"] == "supported"
     assert cells["demand.total"]["value"] == "420"
     assert cells["demand.distribution_rewards"]["value"] == "320"
     assert cells["statement.noninterest_income"]["value"] == "470"
