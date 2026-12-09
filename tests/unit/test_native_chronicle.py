@@ -72,3 +72,17 @@ def test_backlog_is_in_earning_months_and_chronicle_not_counted_twice():
     assert apply(rows, native, date(2026, 4, 15), config) == rows
     missing = apply(rows, {}, date(2026, 4, 30), config)
     assert next(r for r in missing if r["id"] == "demand.total")["metric"]["value"] is None
+
+
+def test_posted_delta_controls_over_a_rounded_diagnostic_sum():
+    from settle.revenue.entity.grove_demand import sources
+    from settle.revenue.entity.posted_demand import number, source_tables
+
+    rows, _ = source_tables(
+        28037,
+        lambda t: t["prime"] == "grove" and t["rows"] and t["rows"][0][1:4] == ["AR", "DR", "CP"],
+    )
+    may = next(r for r in rows if r[0] == "MSC#9 2026-05")
+    instruction = number(may[rows[0].index("Forum Sum")]) + number(may[rows[0].index("Δ")])
+    assert D(sources()["2026-05"]["value"]) == instruction
+    assert instruction != number(may[rows[0].index("Open-source Sum")])

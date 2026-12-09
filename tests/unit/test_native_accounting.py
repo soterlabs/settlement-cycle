@@ -248,7 +248,7 @@ def test_native_revenue_feeds_signed_statement_totals_not_closing_value(monkeypa
     assert sum(r["id"] == "investment.maple_syrup_usdc" for r in rows) == 1
 
 
-@pytest.mark.parametrize("reward_failure", [False, True])
+@pytest.mark.parametrize("reward_failure", [False, True, "fatal"])
 def test_native_off_pool_reward_is_added_once_and_never_zeros_a_failed_source(
     monkeypatch, reward_failure
 ):
@@ -269,6 +269,14 @@ def test_native_off_pool_reward_is_added_once_and_never_zeros_a_failed_source(
     monkeypatch.setattr(module, "aave_supply", lambda *a: dict(status="available", value="100"))
 
     def rewards(*args):
+        from settle.extract.input_cache import current_scope
+
+        assert current_scope() is not None
+        if reward_failure == "fatal":
+            from settle.extract.input_cache import InputCacheError, mark_fatal
+
+            mark_fatal(InputCacheError("private provider configuration must not escape"))
+            return D(50)
         if reward_failure:
             raise TimeoutError("private provider configuration must not escape")
         return D(50)
@@ -279,7 +287,8 @@ def test_native_off_pool_reward_is_added_once_and_never_zeros_a_failed_source(
     c.pop("posted_demand")
     native = module.collect(c, date(2026, 1, 31), {"chains": {}})
     fact = native["positions"]["V1"]
-    assert fact["income"]["value"] == "100"
+    if reward_failure != "fatal":
+        assert fact["income"]["value"] == "100"
     base = {
         "lines": [
             dict(id=k, label=k, values={"2026-01": known(v)})
@@ -295,7 +304,17 @@ def test_native_off_pool_reward_is_added_once_and_never_zeros_a_failed_source(
         base, date(2026, 1, 31), c, expenses("obex"), native_months={"2026-01": native}
     )
     net = next(r["metric"] for r in rows if r["id"] == "statement.net_income")
-    if reward_failure:
+    from settle.extract.input_cache import current_scope
+
+    assert current_scope() is None
+    if reward_failure == "fatal":
+        assert net["value"] is None
+        assert all(
+            fact[k]["value"] is None
+            for k in ("opening", "closing", "capital", "income", "external_rewards")
+        )
+        assert "private provider configuration" not in str(fact)
+    elif reward_failure:
         assert net["value"] is None and D(net["known_value"]) == 25
         assert "private provider configuration" not in str(fact)
     else:
@@ -483,3 +502,25 @@ def test_receivable_and_payable_rollforwards_never_use_the_balance_residual():
         assert D(result["liabilities.other"]["value"]) == 20
         assert D(result["equity.retained"]["value"]) == 60
     assert D(build("999")["balance-gap"]["value"]) - D(build("0")["balance-gap"]["value"]) == 999
+
+
+def test_entity_refresh_uses_finalized_policy_and_rejects_swallowed_fatal_input(monkeypatch):
+    from settle.extract.input_cache import InputCacheError, current_scope, mark_fatal
+    from settle.revenue.entity import job
+
+    def refresh(*args, **kwargs):
+        assert current_scope() is not None
+        return "revision", {"complete": True}
+
+    monkeypatch.setattr(job, "refresh", refresh)
+    assert job.finalized_refresh(as_of=date(2026, 10, 31)) == ("revision", {"complete": True})
+    assert current_scope() is None
+
+    def failed(*args, **kwargs):
+        mark_fatal(InputCacheError("invalid finalized evidence"))
+        return "revision", {"complete": True}
+
+    monkeypatch.setattr(job, "refresh", failed)
+    with pytest.raises(InputCacheError, match="invalid finalized evidence"):
+        job.finalized_refresh(as_of=date(2026, 10, 31))
+    assert current_scope() is None

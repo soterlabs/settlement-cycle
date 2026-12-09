@@ -15,6 +15,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from psycopg.rows import dict_row
 
+from ...extract.input_cache import revenue_input_scope
 from ...store.db import connect
 from .. import financial_store
 from ..cash_flow import collector
@@ -241,6 +242,12 @@ def refresh(
     return revision, document
 
 
+@revenue_input_scope
+def finalized_refresh(*args, as_of, **kwargs):
+    """Use the shared finalized input cache for all invoking-thread reads too."""
+    return refresh(*args, **kwargs)
+
+
 def monthly_income_sources(conn, prime, cutoff):
     """At most 12 immutable MTD results; never substitute a stale month-end."""
     if prime != "osero":
@@ -291,6 +298,9 @@ def main():
             )
         output.mkdir(parents=True, exist_ok=True)
     load_dotenv(a.env_file)
+    # This job already requires a database for its retained source selections.
+    # Its primitive reads must use that database too, not local-only caches.
+    os.environ.setdefault("SETTLE_REQUIRE_POSTGRES", "1")
     import signal
 
     signal.alarm(int(os.environ.get("ENTITY_JOB_TIMEOUT_SECONDS", "21600")))
@@ -323,12 +333,13 @@ def main():
                         ON CONFLICT(prime,cutoff) DO UPDATE SET status='running',attempted_at=now(),error_type=NULL""",
                         (a.prime, cutoff),
                     )
-                revision, doc = refresh(
+                revision, doc = finalized_refresh(
                     conn,
                     a.prime,
                     cutoff,
                     code,
                     a.cache_dir,
+                    as_of=cutoff,
                     dry_run=a.dry_run,
                     native_months=native_months,
                     progress=lambda chain, stage, cutoff=cutoff: print(

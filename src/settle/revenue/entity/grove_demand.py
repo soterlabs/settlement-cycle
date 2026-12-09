@@ -16,11 +16,19 @@ def sources():
         lambda t: t["prime"] == "grove" and t["rows"] and t["rows"][0][1:4] == ["AR", "DR", "CP"],
     )
     column = rows[0].index("Open-source Sum")
+    settled_column = rows[0].index("Forum Sum")
+    correction_column = rows[0].index("Δ")
     result = {}
     for r in rows[1:]:
         match = re.search(r"2026-\d\d", r[0]) if r else None
         if match:
-            result[match[0]] = dict(value=str(number(r[column])), source_hash=ref)
+            # The executed correction is the posted delta on top of the
+            # original entitlement. A rounded diagnostic source sum may differ
+            # by one dollar; it is not the binding settlement instruction.
+            corrected = number(r[settled_column]) + number(r[correction_column])
+            if abs(corrected - number(r[column])) > Decimal("1"):
+                raise ValueError("Grove posted demand correction control differs")
+            result[match[0]] = dict(value=str(corrected), source_hash=ref)
     for m in range(6, 13):
         month = f"2026-{m:02}"
         posted = own_demand("grove", month)

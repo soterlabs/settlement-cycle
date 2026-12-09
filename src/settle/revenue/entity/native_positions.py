@@ -13,6 +13,7 @@ from ...domain.config import load_prime_by_id
 from ...domain.period import Month, Period
 from ...domain.sde import load_sde_table
 from ...extract import rpc
+from ...extract.input_cache import revenue_input_scope
 from ...normalize import positions
 from ...normalize.async_vaults import async_capital_inflow_timeseries
 from ...normalize.prices import get_unit_price
@@ -26,7 +27,7 @@ from ...normalize.sources.hypersync_lp import HyperSyncV3PositionSource, HyperSy
 from ..spark_onchain import Source, certified_boundary
 from ..spark_reconciliation import aave_supply
 from ..verification import canonical, digest
-from .project import known
+from .project import combine, known
 
 
 def collect(config, cutoff, evidence, progress=None):
@@ -60,7 +61,12 @@ def collect(config, cutoff, evidence, progress=None):
         and v.id not in config.get("noncash_venues", [])
         and (v.start_date is None or v.start_date <= cutoff)
     ]
-    chains = {str(v.chain) for v in venues}
+    chains = {str(v.chain) for v in venues} | {
+        str(distribution.chain or v.chain)
+        for v in venues
+        if v.id in config.get("distribution_income_venues", [])
+        for distribution in v.cash_distributions
+    }
 
     def safe_pin(chain):
         try:
@@ -83,6 +89,33 @@ def collect(config, cutoff, evidence, progress=None):
         try:
             chain = str(v.chain)
             lo, hi = pins[chain]["opening"], pins[chain]["closing"]
+            if v.id in config.get("distribution_only_venues", []):
+                from .distributions import collect as distributions
+                from .distributions import principal
+
+                if not v.skip or v.id not in config.get("distribution_income_venues", []):
+                    raise ValueError("Unreviewed distribution-only facility")
+                start = principal(v, period.start - timedelta(days=1))
+                end = principal(v, cutoff)
+                distribution = distributions(prime, v, period, pins, balance_source, config)
+                result = dict(
+                    opening=known(
+                        start,
+                        quality="estimate",
+                        recognition="closing_balance",
+                        refs=[config["revision"]],
+                    ),
+                    closing=known(
+                        end,
+                        quality="estimate",
+                        recognition="closing_balance",
+                        refs=[config["revision"]],
+                    ),
+                    capital=known(end - start, quality="estimate", refs=[config["revision"]]),
+                    income=distribution,
+                )
+                result["evidence_hash"] = digest(result)
+                return v.id, result
             owner = v.holder_override or prime.alm[v.chain]
             held_prime = replace(prime, alm={**prime.alm, v.chain: owner})
             source = Source(held_prime, period, opening)
@@ -422,6 +455,17 @@ def collect(config, cutoff, evidence, progress=None):
                 capital=cell,
                 income=owned_income,
             )
+        if v.id in config.get("distribution_income_venues", []):
+            from .distributions import collect as distributions
+
+            try:
+                distribution = distributions(prime, v, period, pins, balance_source, config)
+            except Exception as exc:
+                distribution = known(
+                    reason="Distribution evidence unavailable: " + type(exc).__name__
+                )
+            result["income"] = combine([result["income"], distribution])
+            result["distributions"] = distribution
         if str(v.pricing_category) in {"C", "D"}:
             try:
                 if v.event_source != "hypersync":
@@ -447,15 +491,37 @@ def collect(config, cutoff, evidence, progress=None):
                     reason="Native external reward evidence unavailable: " + type(exc).__name__
                 )
         result["evidence_hash"] = digest(result)
+        return v.id, result
+
+    @revenue_input_scope
+    def finalized_one(v, *, as_of):
+        # ContextVars do not propagate into executor workers. Establish the
+        # existing finalized PostgreSQL input policy inside each worker, rather
+        # than accepting an old local-only contract-state cache entry.
+        return one(v)
+
+    def safe_finalized_one(v):
+        try:
+            key, result = finalized_one(v, as_of=cutoff)
+        except Exception as exc:
+            # A caught source exception cannot defeat the input scope's fatal
+            # cache/finality check. Invalidate this venue, without exposing its
+            # provider error or preventing independent venues from running.
+            missing = known(reason="Finalized native evidence unavailable: " + type(exc).__name__)
+            result = {k: missing for k in ("opening", "closing", "capital", "income")}
+            if str(v.pricing_category) in {"C", "D"}:
+                result["external_rewards"] = missing
+            result["evidence_hash"] = digest(result)
+            key = v.id
         if progress:
             progress(
                 str(v.chain),
-                "native-position:" + str(cutoff) + ":" + v.id + ":" + result["income"]["status"],
+                "native-position:" + str(cutoff) + ":" + key + ":" + result["income"]["status"],
             )
-        return v.id, result
+        return key, result
 
     with ThreadPoolExecutor(max_workers=3) as pool:
-        result = dict(pool.map(one, venues))
+        result = dict(pool.map(safe_finalized_one, venues))
     return dict(
         schema_version="native-reporting-positions.v1",
         prime=prime.id,

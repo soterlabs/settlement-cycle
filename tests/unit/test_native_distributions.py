@@ -1,0 +1,62 @@
+"""Receipt-only facilities must never mistake an offchain notional for revenue."""
+
+from datetime import date
+from decimal import Decimal as D
+from types import SimpleNamespace as NS
+
+import pandas as pd
+import pytest
+
+from settle.domain.config import load_prime_by_id
+from settle.revenue.entity.config import load
+from settle.revenue.entity.distributions import collect, principal
+
+
+def test_warehouse_receipts_exclude_prior_period_and_use_configured_payer_and_holder():
+    p = load_prime_by_id("grove")
+    v = next(v for v in p.venues if v.id == "E42")
+    calls = []
+
+    def inflows(**kwargs):
+        calls.append(kwargs)
+        return pd.DataFrame(
+            [
+                dict(block_date=date(2026, 8, 31), cum_inflow=D(100)),
+                dict(block_date=date(2026, 9, 15), cum_inflow=D(350)),
+            ]
+        )
+
+    period = NS(start=date(2026, 9, 1), end=date(2026, 9, 30))
+    c = load("grove")
+    result = collect(
+        p, v, period, {"ethereum": {"closing": 123}}, NS(directed_inflow_timeseries=inflows), c
+    )
+    assert result["value"] == "250" and result["recognition"] == "receipt"
+    assert calls[0]["from_addr"] == v.cash_distributions[0].payer.value
+    assert calls[0]["to_addr"] == p.alm[v.chain].value
+    assert result["evidence"][0]["block"] == 123
+    assert principal(v, date(2026, 7, 1)) == 0
+    assert principal(v, date(2026, 9, 30)) == D(375250001)
+    assert D(result["value"]) != principal(v, period.end)
+    with pytest.raises(ValueError, match="holder/boundary"):
+        collect(p, v, period, {}, NS(directed_inflow_timeseries=inflows), c)
+
+
+def test_distribution_failure_and_unpriced_token_are_not_zero():
+    p = load_prime_by_id("grove")
+    v = next(v for v in p.venues if v.id == "E42")
+    period = NS(start=date(2026, 9, 1), end=date(2026, 9, 30))
+    c = load("grove")
+
+    def failure(**kwargs):
+        raise TimeoutError("provider unavailable")
+
+    with pytest.raises(TimeoutError):
+        collect(
+            p, v, period, {"ethereum": {"closing": 123}}, NS(directed_inflow_timeseries=failure), c
+        )
+    c["tokens"]["ethereum"][v.cash_distributions[0].token.hex]["symbol"] = "WETH"
+    with pytest.raises(ValueError, match="unpriced"):
+        collect(
+            p, v, period, {"ethereum": {"closing": 123}}, NS(directed_inflow_timeseries=failure), c
+        )
