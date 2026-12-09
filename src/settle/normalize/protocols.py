@@ -299,6 +299,33 @@ class IV4PositionSource(Protocol):
         (from_block, to_block]. Signed amounts: ``+`` add, ``−`` remove."""
         ...
 
+    def pending_fees_in_pool(
+        self,
+        chain: str,
+        owner: bytes,
+        token_ids: list[int],
+        pool_key,
+        block: int,
+    ) -> list:
+        """Returns list[V4PositionAmounts] of fees earned but not yet paid out,
+        per owned position at ``block``. Optional: sources without it are
+        valued on principal only."""
+        ...
+
+    def fee_collections_in_pool(
+        self,
+        chain: str,
+        owner: bytes,
+        token_ids: list[int],
+        pool_key,
+        from_block: int,
+        to_block: int,
+    ) -> list:
+        """Returns list[V4LiquidityFlow] of fees paid out by each
+        ``ModifyLiquidity`` across (from_block, to_block], as positive amounts.
+        Optional, paired with ``pending_fees_in_pool``."""
+        ...
+
 
 class ICurvePoolSource(Protocol):
     """Read Curve stableswap pool state + Add/Remove liquidity events.

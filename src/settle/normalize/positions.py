@@ -342,6 +342,20 @@ def _venue_v4_pool_key(venue: Venue):
     )
 
 
+def _v4_fee_capable(source) -> bool:
+    """Whether ``source`` reads V4 LP fees. The pending-fee (value) and payout
+    (inflow) reads only balance ``revenue = Δvalue − Σ inflow`` together, so a
+    source with one but not the other is refused."""
+    has_pending = hasattr(source, "pending_fees_in_pool")
+    has_payouts = hasattr(source, "fee_collections_in_pool")
+    if has_pending != has_payouts:
+        raise UnsupportedPricingError(
+            f"{type(source).__name__} reads only one of pending_fees_in_pool / "
+            "fee_collections_in_pool; V4 fees need both or neither."
+        )
+    return has_pending
+
+
 def _uniswap_v4_value(
     prime: Prime,
     venue: Venue,
@@ -352,8 +366,11 @@ def _uniswap_v4_value(
     """Sum redeemable USD value across the venue's V4 positions in the target pool.
 
     Each position contributes ``amount0 × p(token0) + amount1 × p(token1)`` at
-    par ($1) for the par-stable underlyings in scope. Uncollected LP fees are
-    not added (negligible for tight stable ranges — see the source docstring).
+    par ($1) for the par-stable underlyings in scope, plus the fees each
+    position has earned but not yet been paid (``pending_fees_in_pool``). The
+    fees paid out at each modification leave as outflows in
+    ``_uniswap_v4_inflow_timeseries``, so revenue = Δvalue − Σ inflow carries
+    the LP fees earned over the period.
 
     The two failure modes are handled DIFFERENTLY on purpose:
 
@@ -388,6 +405,15 @@ def _uniswap_v4_value(
             pool_key=pool_key,
             block=block,
         )
+        pending_fees = []
+        if positions and _v4_fee_capable(source):
+            pending_fees = source.pending_fees_in_pool(
+                chain=venue.chain.value,
+                owner=holder.value,
+                token_ids=list(venue.univ4_token_ids),
+                pool_key=pool_key,
+                block=block,
+            )
     except (_RPCError, _requests.HTTPError, _requests.ConnectionError,
             _requests.Timeout):
         import logging as _logging
@@ -403,7 +429,7 @@ def _uniswap_v4_value(
     if not positions:
         return Decimal("0")
     total = Decimal("0")
-    for p in positions:
+    for p in [*positions, *pending_fees]:
         for token, amount_raw in ((p.currency0, p.amount0), (p.currency1, p.amount1)):
             if amount_raw == 0:
                 continue
@@ -457,6 +483,20 @@ def _uniswap_v4_inflow_timeseries(
             from_block=from_block,
             to_block=to_block,
         )
+        # v4 pays a position's accrued fees out on every modification (there
+        # is no tokensOwed / Collect). The value path counts fees while they
+        # are pending, so a payout is earned value leaving the venue: an
+        # outflow, exactly like a V3 Collect.
+        fee_collections = []
+        if _v4_fee_capable(source):
+            fee_collections = source.fee_collections_in_pool(
+                chain=venue.chain.value,
+                owner=(venue.holder_override or prime.alm[venue.chain]).value,
+                token_ids=list(venue.univ4_token_ids),
+                pool_key=pool_key,
+                from_block=from_block,
+                to_block=to_block,
+            )
     except (_RPCError, _requests.HTTPError, _requests.ConnectionError,
             _requests.Timeout):
         import logging as _logging
@@ -468,7 +508,7 @@ def _uniswap_v4_inflow_timeseries(
             venue.id, venue.chain.value, from_block, to_block,
         )
         raise
-    if not flows:
+    if not flows and not fee_collections:
         return empty
 
     info0 = registry.get(pool_key.currency0.value)
@@ -491,6 +531,14 @@ def _uniswap_v4_inflow_timeseries(
         }
         for f in flows
     ]
+    for fc in fee_collections:
+        rows.append({
+            "block_date": block_to_date(fc.block_number),
+            "daily_inflow": -(
+                Decimal(fc.amount0) / Decimal(10**dec0)
+                + Decimal(fc.amount1) / Decimal(10**dec1)
+            ),
+        })
     # Every fee collection can filter out at the zero check above while
     # ``events`` is empty, leaving nothing to group - pandas raises
     # KeyError('block_date') on an empty frame rather than returning empty.

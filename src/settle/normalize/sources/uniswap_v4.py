@@ -9,16 +9,21 @@ the stable pairs in scope).
 Two reads:
 
 * ``positions_in_pool`` — snapshot holdings (principal at the current price).
-  Uncollected LP fees are intentionally NOT added: the pools in scope are
-  tight stable ranges (USDS vs a par-stable) whose monthly fee accrual is a
-  few bps of a par position — immaterial to settlement — and v4 fee-growth
-  reads require substantially more ``extsload`` slot math. Documented
-  approximation; promote to full fee accounting if a non-stable v4 pool
-  appears.
 * ``liquidity_flows_in_pool`` — signed capital flow per ``ModifyLiquidity``
   event, converting ``liquidityDelta`` to token amounts at the event block's
   price (mirrors the V3 inflow path so revenue = Δvalue − Σ inflow holds even
   when positions are minted/burned mid-period).
+
+LP fees (two more reads, used by the settlement value / inflow paths):
+
+* ``pending_fees_in_pool`` — fees a position has earned since its last
+  modification, still held by the PoolManager. Added to the position's value.
+* ``fee_collections_in_pool`` — fees paid out by each ``ModifyLiquidity``.
+  Unlike V3, v4 has no ``tokensOwed``/``Collect``: every modification settles
+  the position's accrued fees to the owner in the same call, so each event is
+  also a fee payment of ``liquidity_before × Δ feeGrowthInside``. Booked as a
+  capital outflow (as for V3 ``Collect``), the fee then shows up as revenue
+  through ``revenue = Δvalue − Σ inflow``.
 """
 
 from __future__ import annotations
@@ -166,6 +171,120 @@ class RPCUniswapV4PositionSource:
             ))
         return out
 
+    def pending_fees_in_pool(
+        self,
+        chain: str,
+        owner: bytes,
+        token_ids: list[int],
+        pool_key: v4.V4PoolKey,
+        block: int,
+    ) -> list[V4PositionAmounts]:
+        """Uncollected fees per owned position at ``block`` (raw token units).
+
+        Same ownership / pool filtering as ``positions_in_pool``; positions
+        without liquidity have nothing pending and are omitted."""
+        chain_e = Chain(chain)
+        owner_a = Address(owner)
+        pm = self._position_manager(chain_e)
+        poolmgr = self._pool_manager(chain_e)
+        pool_id = pool_key.pool_id()
+        if v4.read_slot0(chain_e, poolmgr, pool_id, block) is None:
+            return []
+        out: list[V4PositionAmounts] = []
+        for tid in token_ids:
+            pos = v4.read_position(
+                chain_e, pm, tid, block, holder=owner_a, expected_pool_id=pool_id,
+            )
+            if pos is None or pos.liquidity == 0:
+                continue
+            state = v4.read_position_fee_state(
+                chain_e, poolmgr, pool_id, pm, tid, pos.tick_lower, pos.tick_upper, block,
+            )
+            if state.liquidity != pos.liquidity:
+                raise ValueError(
+                    f"V4 position {tid}: PoolManager liquidity {state.liquidity} != "
+                    f"PositionManager liquidity {pos.liquidity} at block {block}"
+                )
+            inside = v4.read_fee_growth_inside(
+                chain_e, poolmgr, pool_id, pos.tick_lower, pos.tick_upper, block,
+            )
+            out.append(V4PositionAmounts(
+                token_id=tid,
+                currency0=pool_key.currency0,
+                currency1=pool_key.currency1,
+                amount0=v4.fees_owed(state.liquidity, state.fee_growth_inside_0_last_x128, inside[0]),
+                amount1=v4.fees_owed(state.liquidity, state.fee_growth_inside_1_last_x128, inside[1]),
+            ))
+        return out
+
+    def fee_collections_in_pool(
+        self,
+        chain: str,
+        owner: bytes,
+        token_ids: list[int],
+        pool_key: v4.V4PoolKey,
+        from_block: int,
+        to_block: int,
+    ) -> list[V4LiquidityFlow]:
+        """Fees paid to the owner by ``ModifyLiquidity`` in
+        ``(from_block, to_block]`` — positive raw amounts, one row per
+        (block, position).
+
+        Fees = ``liquidity_before × (feeGrowthInsideLast_after −
+        feeGrowthInsideLast_before)``, from the position's PoolManager state at
+        ``block − 1`` and ``block``. Zero-delta modifications (a plain fee
+        collect) are included: they pay fees too. Several modifications of one
+        position in a block are settled together; that is exact unless a swap
+        lands between them inside the block, so it is logged. Payouts are
+        counted only while ``owner`` held the NFT (at ``block − 1``, so a
+        withdrawal that also burns the NFT still counts)."""
+        import logging
+        chain_e = Chain(chain)
+        pm = self._position_manager(chain_e)
+        poolmgr = self._pool_manager(chain_e)
+        pool_id = pool_key.pool_id()
+        token_id_set = set(token_ids)
+        groups: dict[tuple[int, int], list[v4.V4LiquidityEvent]] = {}
+        for ev in self._modify_liquidity_events(
+            chain_e, poolmgr, pool_id, from_block, to_block, keep_zero=True,
+        ):
+            if ev.token_id in token_id_set:
+                groups.setdefault((ev.block_number, ev.token_id), []).append(ev)
+        out: list[V4LiquidityFlow] = []
+        owner_a = Address(owner)
+        for (block, tid), evs in sorted(groups.items()):
+            ticks = {(ev.tick_lower, ev.tick_upper) for ev in evs}
+            if len(ticks) != 1:
+                raise ValueError(f"V4 position {tid}: tick range changed within block {block}")
+            lo, hi = ticks.pop()
+            if len(evs) > 1:
+                logging.getLogger(__name__).warning(
+                    "V4 position %d modified %d times in block %d; fees settled "
+                    "together at the opening liquidity.", tid, len(evs), block,
+                )
+            before, after = (
+                v4.read_position_fee_state(chain_e, poolmgr, pool_id, pm, tid, lo, hi, b)
+                for b in (block - 1, block)
+            )
+            delta = sum(ev.liquidity_delta for ev in evs)
+            if before.liquidity + delta != after.liquidity:
+                raise ValueError(
+                    f"V4 position {tid}: liquidity checkpoint mismatch at block "
+                    f"{block} ({before.liquidity} + {delta} != {after.liquidity})"
+                )
+            if before.liquidity == 0:
+                continue  # nothing was earning: a mint (the NFT may not exist at block - 1)
+            holder = v4.owner_of(chain_e, pm, tid, block - 1)
+            if holder is None or holder.value != owner_a.value:
+                continue
+            fee0 = v4.fees_owed(before.liquidity, before.fee_growth_inside_0_last_x128,
+                                after.fee_growth_inside_0_last_x128)
+            fee1 = v4.fees_owed(before.liquidity, before.fee_growth_inside_1_last_x128,
+                                after.fee_growth_inside_1_last_x128)
+            if fee0 or fee1:
+                out.append(V4LiquidityFlow(block_number=block, token_id=tid, amount0=fee0, amount1=fee1))
+        return out
+
     def _modify_liquidity_events(
         self,
         chain_e: Chain,
@@ -173,6 +292,7 @@ class RPCUniswapV4PositionSource:
         pool_id: bytes,
         from_block: int,
         to_block: int,
+        keep_zero: bool = False,
     ) -> list[v4.V4LiquidityEvent]:
         """Range scan for the pool's ``ModifyLiquidity`` events — the one
         piece of ``liquidity_flows_in_pool`` that hits ``eth_getLogs``.
@@ -180,7 +300,7 @@ class RPCUniswapV4PositionSource:
         (free-tier RPC providers cap/time-out on month-long log ranges)."""
         return v4.read_modify_liquidity_events(
             chain_e, pool_manager, pool_id, from_block + 1, to_block,
-            sender=self._position_manager(chain_e),
+            sender=self._position_manager(chain_e), keep_zero=keep_zero,
         )
 
 
@@ -202,6 +322,7 @@ class DuneUniswapV4FlowsSource(RPCUniswapV4PositionSource):
         pool_id: bytes,
         from_block: int,
         to_block: int,
+        keep_zero: bool = False,
     ) -> list[v4.V4LiquidityEvent]:
         from ...extract._abi import pad_address
         from ...extract.dune import execute_query
@@ -229,7 +350,7 @@ class DuneUniswapV4FlowsSource(RPCUniswapV4PositionSource):
                 "transactionHash": row["tx_hash"],
                 "logIndex": int(row["log_index"]),
                 "data": row["data"],
-            })
+            }, keep_zero=keep_zero)
             if ev is not None:
                 events.append(ev)
         events.sort(key=lambda e: (e.block_number, e.log_index))

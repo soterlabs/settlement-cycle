@@ -29,6 +29,8 @@ def render_provenance(
             for vid, row in pnl.basin_cash_reporting.items()
         },
         "settle_version": __version__,
+        # See MonthlyPnL.v4_lp_fees_in_revenue.
+        "v4_lp_fees_in_revenue": pnl.v4_lp_fees_in_revenue,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "prime_id": pnl.prime_id,
         "month": str(pnl.month),

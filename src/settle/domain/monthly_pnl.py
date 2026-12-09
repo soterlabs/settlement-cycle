@@ -330,6 +330,13 @@ class MonthlyPnL:
     # Only idle_exempt is a utilized deduction; neither changes charges here.
     basin_cash_reporting: dict[str, dict[str, Decimal]] = field(default_factory=dict)
 
+    # True when every Uniswap v4 venue was valued with a source that reads LP
+    # fees (pending fees in value, payouts as outflows), so v4 actual_revenue
+    # carries them. Set by compute; the Spark statement reads it so it never
+    # adds its separately measured v4 fees on top. Results saved before the
+    # field existed decode as False.
+    v4_lp_fees_in_revenue: bool = False
+
     @property
     def prime_agent_total_revenue(self) -> Decimal:
         """Sum of all revenue streams to the prime — the reported headline.

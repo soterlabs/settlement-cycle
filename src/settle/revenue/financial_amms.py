@@ -1,13 +1,29 @@
 """Reporting-only AMM returns from immutable MSC sources; no provider calls.
 
 Capital flows and Sky's share are excluded. Issuer/off-pool rewards remain
-separate. The legacy v4 valuation omits uncollected/collected fee reconciliation,
-so its Spark-retained price return is a known portion, not a complete fee accrual.
+separate. Before ``V4_FEES_IN_MSC_FROM`` the v4 valuation omitted
+uncollected/collected fees, so its Spark-retained price return is a known
+portion, not a complete fee accrual. From that month MSC v4 revenue carries
+the LP fees earned (pending fees in value, each modification's payout as an
+outflow), so its return is complete.
 """
 import re
 from decimal import Decimal, localcontext
 
 from .financial import metric, number
+
+# The note ``load.summary.V4_FEES_NOTE`` renders under the per-venue table.
+V4_FEES_NOTE = re.compile(r'^> Uniswap v4 venues \(([^)]*)\): revenue includes the LP fees earned', re.M)
+
+
+def v4_fees_in_msc(reference, rounded, venue):
+    """Whether this MSC source's v4 actual_revenue already includes LP fees:
+    the saved result's own flag, or, for a rounded published summary, its
+    per-venue note naming the venue. Anything else counts as principal-only."""
+    if not rounded:
+        return bool(reference.get('spark_v4_fees_in_msc'))
+    match = V4_FEES_NOTE.search(reference.get('raw_summary', ''))
+    return bool(match) and venue in {v.strip() for v in match.group(1).split(',')}
 
 SPECS = (
     ('S61', 'investment.amm.uniswap_v4.pyusd_usds', 'PYUSD / USDS', 'Uniswap v4'),
@@ -96,9 +112,11 @@ def project(spec, publication, monthly):
             external -= embedded
     except (KeyError, ValueError, AttributeError):
         return metric(reason='invalid_or_unreconciled_amm_source'), None
+    fees_in_msc = family == 'Uniswap v4' and v4_fees_in_msc(reference, rounded, venue)
     item = metric(native, basis='prime_retained_lp_value_change_less_net_capital_flows_and_sky_share',
                   source_paths=[reference['source']['url'] + '#per-venue' if rounded else f'result.venue_breakdown.{venue}.actual_revenue_minus_sd_revenue'])
     item.update(recognition='investment_return', source_ref=reference['revision_id'], quality='supported',
+                v4_fees_in_msc=fees_in_msc,
                 period_start=reference['cutoff'][:7] + '-01', period_end=reference['cutoff'],
                 allocation_split={'gross_income_usd': str(gross), 'sky_income_usd': str(sky),
                     'prime_income_usd': str(native), 'sky_share': str(share),
@@ -112,7 +130,7 @@ def project(spec, publication, monthly):
         item['quality'] = 'estimate'
     # Even zero v4 price movement does not establish zero fee income. Under a
     # fixed 100% Sky share the Spark-retained native return is zero either way.
-    incomplete = family == 'Uniswap v4' and share != 1
+    incomplete = family == 'Uniswap v4' and share != 1 and not fees_in_msc
     if incomplete:
         item.update(value=None, known_value=str(native), status='partial', quality='estimate',
                     reason='v4_trading_fee_accrual_not_fully_reconciled')
@@ -122,7 +140,10 @@ def project(spec, publication, monthly):
               'sky_return_usd': str(sky), 'spark_position_return_usd': str(native),
               'external_rewards_excluded_usd': str(external), 'issuer_incentives_included': False,
               'embedded_susds_return_usd': str(embedded),
-              'fee_coverage': 'incomplete_v4_fee_reconciliation' if incomplete else 'retained_msc_curve_valuation' if family == 'Curve' else 'native_return_allocated_to_sky',
+              'fee_coverage': ('incomplete_v4_fee_reconciliation' if incomplete
+                               else 'msc_v4_fees_included' if fees_in_msc
+                               else 'retained_msc_curve_valuation' if family == 'Curve'
+                               else 'native_return_allocated_to_sky'),
               'source_ref': reference['revision_id'], 'through': reference['cutoff'],
               'source_display_precision': '0.01' if rounded else 'full_source_precision'}
     return item, ledger

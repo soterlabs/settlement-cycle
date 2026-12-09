@@ -250,6 +250,7 @@ def read_modify_liquidity_events(
     to_block: int,
     *,
     sender: Address | None = None,
+    keep_zero: bool = False,
 ) -> list[V4LiquidityEvent]:
     """All ``ModifyLiquidity`` events for ``pool_id`` in ``(from_block, to_block]``.
 
@@ -279,19 +280,20 @@ def read_modify_liquidity_events(
     )
     out: list[V4LiquidityEvent] = []
     for log in logs:
-        ev = decode_modify_liquidity_log(log)
+        ev = decode_modify_liquidity_log(log, keep_zero=keep_zero)
         if ev is not None:
             out.append(ev)
     out.sort(key=lambda e: (e.block_number, e.log_index))
     return out
 
 
-def decode_modify_liquidity_log(log: dict) -> V4LiquidityEvent | None:
+def decode_modify_liquidity_log(log: dict, *, keep_zero: bool = False) -> V4LiquidityEvent | None:
     """Decode one raw ``ModifyLiquidity`` log dict into a ``V4LiquidityEvent``.
 
     ``log`` uses the RPC shape (``blockNumber``/``logIndex`` hex or int,
     ``data`` 0x-hex). Returns ``None`` for zero-delta logs (fee-collect /
-    no-op modifies). Shared by the RPC scan above and the Dune-backed
+    no-op modifies) unless ``keep_zero`` — the fee path needs them, since a
+    zero-delta modification still pays out the position's accrued fees. Shared by the RPC scan above and the Dune-backed
     ``DuneUniswapV4FlowsSource``.
     """
     h = log["data"].removeprefix("0x")
@@ -299,7 +301,7 @@ def decode_modify_liquidity_log(log: dict) -> V4LiquidityEvent | None:
     tick_upper = _decode_int24(h[64:128])
     liquidity_delta = _decode_int256(h[128:192])
     salt = int(h[192:256], 16)
-    if liquidity_delta == 0:
+    if liquidity_delta == 0 and not keep_zero:
         return None
     def _as_int(v):
         return int(v, 16) if isinstance(v, str) else int(v)
@@ -312,3 +314,106 @@ def decode_modify_liquidity_log(log: dict) -> V4LiquidityEvent | None:
         tick_upper=tick_upper,
         liquidity_delta=liquidity_delta,
     )
+
+
+# ----------------------------------------------------------------------------
+# LP fees — PoolManager storage reads
+# ----------------------------------------------------------------------------
+# ``Pool.State`` field offsets from the pool's state slot
+# ``keccak256(poolId ++ POOLS_SLOT)`` (v4-core ``Pool.State``):
+#   +0 slot0, +1 feeGrowthGlobal0X128, +2 feeGrowthGlobal1X128, +3 liquidity,
+#   +4 ticks mapping, +5 tickBitmap mapping, +6 positions mapping.
+# ``TickInfo``: +0 liquidityGross|liquidityNet, +1/+2 feeGrowthOutside0/1X128.
+# ``Position.State``: +0 liquidity, +1/+2 feeGrowthInside0/1LastX128.
+_UINT256 = 1 << 256
+_STATE_FEE_GROWTH_GLOBAL0 = 1
+_STATE_TICKS = 4
+_STATE_POSITIONS = 6
+
+
+@dataclass(frozen=True, slots=True)
+class V4PositionFeeState:
+    """A position's PoolManager-side state: liquidity and the fee-growth
+    checkpoints taken at its last modification."""
+
+    liquidity: int
+    fee_growth_inside_0_last_x128: int
+    fee_growth_inside_1_last_x128: int
+
+
+def _state_slot(pool_id: bytes) -> int:
+    return int.from_bytes(keccak256(pool_id + POOLS_SLOT.to_bytes(32, "big")), "big")
+
+
+def _mapping_slot(key: bytes, base: int) -> int:
+    return int.from_bytes(keccak256(key + (base % _UINT256).to_bytes(32, "big")), "big")
+
+
+def _extsload(chain: Chain, pool_manager: Address, slot: int, block: int) -> int:
+    raw = eth_call(chain, pool_manager, SEL_EXTSLOAD + (slot % _UINT256).to_bytes(32, "big").hex(), block)
+    if _is_empty(raw):
+        return 0
+    return int(raw, 16)
+
+
+@cached(source_id="uniswap_v4.position_fee_state")
+def read_position_fee_state(
+    chain: Chain,
+    pool_manager: Address,
+    pool_id: bytes,
+    position_manager: Address,
+    token_id: int,
+    tick_lower: int,
+    tick_upper: int,
+    block: int,
+) -> V4PositionFeeState:
+    """PoolManager ``positions[key]`` for a PositionManager NFT, where
+    ``key = keccak256(owner ++ int24 tickLower ++ int24 tickUpper ++ salt)``
+    with ``owner`` = the PositionManager and ``salt = bytes32(tokenId)``."""
+    key = keccak256(
+        position_manager.value
+        + (tick_lower % (1 << 24)).to_bytes(3, "big")
+        + (tick_upper % (1 << 24)).to_bytes(3, "big")
+        + token_id.to_bytes(32, "big")
+    )
+    slot = _mapping_slot(key, _state_slot(pool_id) + _STATE_POSITIONS)
+    liquidity, last0, last1 = (_extsload(chain, pool_manager, slot + i, block) for i in range(3))
+    if liquidity >= 1 << 128:
+        raise ValueError(f"V4 position {token_id}: invalid liquidity word at block {block}")
+    return V4PositionFeeState(liquidity, last0, last1)
+
+
+@cached(source_id="uniswap_v4.fee_growth_inside")
+def read_fee_growth_inside(
+    chain: Chain,
+    pool_manager: Address,
+    pool_id: bytes,
+    tick_lower: int,
+    tick_upper: int,
+    block: int,
+) -> tuple[int, int]:
+    """``feeGrowthInside{0,1}X128`` for a tick range at ``block`` — v4-core
+    ``Pool.getFeeGrowthInside`` (uint256 modular, like V3)."""
+    root = _state_slot(pool_id)
+    slot0 = _extsload(chain, pool_manager, root, block)
+    tick_raw = (slot0 >> 160) & ((1 << 24) - 1)
+    tick = tick_raw - (1 << 24) if tick_raw >= (1 << 23) else tick_raw
+    glob = [_extsload(chain, pool_manager, root + _STATE_FEE_GROWTH_GLOBAL0 + i, block) for i in range(2)]
+
+    def outside(t: int) -> list[int]:
+        base = _mapping_slot((t % _UINT256).to_bytes(32, "big"), root + _STATE_TICKS)
+        return [_extsload(chain, pool_manager, base + 1 + i, block) for i in range(2)]
+
+    lower, upper = outside(tick_lower), outside(tick_upper)
+    out = []
+    for i in range(2):
+        below = lower[i] if tick >= tick_lower else (glob[i] - lower[i]) % _UINT256
+        above = upper[i] if tick < tick_upper else (glob[i] - upper[i]) % _UINT256
+        out.append((glob[i] - below - above) % _UINT256)
+    return out[0], out[1]
+
+
+def fees_owed(liquidity: int, last_x128: int, current_x128: int) -> int:
+    """Fees a position earns between two fee-growth checkpoints
+    (v4-core ``Position.update``: ``FullMath.mulDiv(Δgrowth, liquidity, Q128)``)."""
+    return ((current_x128 - last_x128) % _UINT256) * liquidity >> 128

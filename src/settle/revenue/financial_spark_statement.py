@@ -152,11 +152,15 @@ def extend(statement, chosen, supplemental):
                 ):
                     continue
                 split = item["allocation_split"]
+                proof = fee.get("capital_reconciliation", {})
+                certified_capital = proof.get("status") == "available"
+                if item.get("v4_fees_in_msc") and not certified_capital:
+                    # MSC v4 revenue already carries the earned fees; keep its
+                    # own basis and source rather than adding them again.
+                    continue
                 with localcontext() as ctx:
                     ctx.prec = 60
                     fees = number(fee["value"])
-                    proof = fee.get("capital_reconciliation", {})
-                    certified_capital = proof.get("status") == "available"
                     share = number(split["sky_share"])
                     gross = (
                         number(proof["gross_return_usd"])
