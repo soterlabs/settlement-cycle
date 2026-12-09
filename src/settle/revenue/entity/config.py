@@ -26,12 +26,14 @@ def load(prime):
         from .chronicle import SOURCE_PATH
         from .funding_corrections import grove as grove_funding
         from .grove_demand import sources as grove_demand_sources
+        from .grove_penalty import sources as grove_penalty_sources
 
         original = json.loads(SOURCE_PATH.read_text())
         raw["chronicle_source_hash"] = digest(original)
         raw["chronicle_paid"] = original["cp"]["subproxy"]
         raw["posted_demand"] = grove_demand_sources()
         raw["funding_corrections"] = grove_funding()
+        raw["launch_penalties"] = grove_penalty_sources()
     if raw.get("business_model") == "demand_only":
         if raw["venues"] or venue_config.get("ilk_bytes32") or venue_config.get("extra_ilks"):
             raise ValueError("Demand-only reporting cannot suppress allocator venues/debt")

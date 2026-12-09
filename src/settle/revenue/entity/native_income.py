@@ -259,6 +259,10 @@ def apply_expenses(rows, native, cutoff, config):
         from .grants import expenses as grant_expenses
 
         rows = grant_expenses(rows, cutoff, config)
+    if config.get("launch_penalties"):
+        from .grove_penalty import expenses as penalty_expenses
+
+        rows = penalty_expenses(rows, cutoff, config)
     if config["prime"] != "skybase" or native is None:
         return rows
     import json
