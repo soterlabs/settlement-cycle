@@ -9,16 +9,21 @@ the stable pairs in scope).
 Two reads:
 
 * ``positions_in_pool`` — snapshot holdings (principal at the current price).
-  Uncollected LP fees are intentionally NOT added: the pools in scope are
-  tight stable ranges (USDS vs a par-stable) whose monthly fee accrual is a
-  few bps of a par position — immaterial to settlement — and v4 fee-growth
-  reads require substantially more ``extsload`` slot math. Documented
-  approximation; promote to full fee accounting if a non-stable v4 pool
-  appears.
 * ``liquidity_flows_in_pool`` — signed capital flow per ``ModifyLiquidity``
   event, converting ``liquidityDelta`` to token amounts at the event block's
   price (mirrors the V3 inflow path so revenue = Δvalue − Σ inflow holds even
   when positions are minted/burned mid-period).
+
+LP fees (two more reads, used by the settlement value / inflow paths):
+
+* ``pending_fees_in_pool`` — fees a position has earned since its last
+  modification, still held by the PoolManager. Added to the position's value.
+* ``fee_collections_in_pool`` — fees paid out by each ``ModifyLiquidity``.
+  Unlike V3, v4 has no ``tokensOwed``/``Collect``: every modification settles
+  the position's accrued fees to the owner in the same call, so each event is
+  also a fee payment of ``liquidity_before × Δ feeGrowthInside``. Booked as a
+  capital outflow (as for V3 ``Collect``), the fee then shows up as revenue
+  through ``revenue = Δvalue − Σ inflow``.
 """
 
 from __future__ import annotations
@@ -164,6 +169,110 @@ class RPCUniswapV4PositionSource:
                 amount0=sign * mag0,
                 amount1=sign * mag1,
             ))
+        return out
+
+    def pending_fees_in_pool(
+        self,
+        chain: str,
+        owner: bytes,
+        token_ids: list[int],
+        pool_key: v4.V4PoolKey,
+        block: int,
+    ) -> list[V4PositionAmounts]:
+        """Uncollected fees per owned position at ``block`` (raw token units).
+
+        Same ownership / pool filtering as ``positions_in_pool``; positions
+        without liquidity have nothing pending and are omitted."""
+        chain_e = Chain(chain)
+        owner_a = Address(owner)
+        pm = self._position_manager(chain_e)
+        poolmgr = self._pool_manager(chain_e)
+        pool_id = pool_key.pool_id()
+        if v4.read_slot0(chain_e, poolmgr, pool_id, block) is None:
+            return []
+        out: list[V4PositionAmounts] = []
+        for tid in token_ids:
+            pos = v4.read_position(
+                chain_e, pm, tid, block, holder=owner_a, expected_pool_id=pool_id,
+            )
+            if pos is None or pos.liquidity == 0:
+                continue
+            state = v4.read_position_fee_state(
+                chain_e, poolmgr, pool_id, pm, tid, pos.tick_lower, pos.tick_upper, block,
+            )
+            if state.liquidity != pos.liquidity:
+                raise ValueError(
+                    f"V4 position {tid}: PoolManager liquidity {state.liquidity} != "
+                    f"PositionManager liquidity {pos.liquidity} at block {block}"
+                )
+            inside = v4.read_fee_growth_inside(
+                chain_e, poolmgr, pool_id, pos.tick_lower, pos.tick_upper, block,
+            )
+            out.append(V4PositionAmounts(
+                token_id=tid,
+                currency0=pool_key.currency0,
+                currency1=pool_key.currency1,
+                amount0=v4.fees_owed(state.liquidity, state.fee_growth_inside_0_last_x128, inside[0]),
+                amount1=v4.fees_owed(state.liquidity, state.fee_growth_inside_1_last_x128, inside[1]),
+            ))
+        return out
+
+    def fee_collections_in_pool(
+        self,
+        chain: str,
+        token_ids: list[int],
+        pool_key: v4.V4PoolKey,
+        from_block: int,
+        to_block: int,
+    ) -> list[V4LiquidityFlow]:
+        """Fees paid to the owner by each ``ModifyLiquidity`` in
+        ``(from_block, to_block]`` — positive raw amounts, one row per event.
+
+        Fees = ``liquidity_before × (feeGrowthInsideLast_after −
+        feeGrowthInsideLast_before)``, from the position's PoolManager state at
+        ``block − 1`` and ``block``. Two modifications of one position in the
+        same block can't be separated from block-level state, so that case
+        raises instead of guessing."""
+        chain_e = Chain(chain)
+        pm = self._position_manager(chain_e)
+        poolmgr = self._pool_manager(chain_e)
+        pool_id = pool_key.pool_id()
+        token_id_set = set(token_ids)
+        events = [
+            ev for ev in self._modify_liquidity_events(chain_e, poolmgr, pool_id, from_block, to_block)
+            if ev.token_id in token_id_set
+        ]
+        from collections import Counter
+        repeated = [k for k, n in Counter((ev.block_number, ev.token_id) for ev in events).items() if n > 1]
+        if repeated:
+            block, tid = repeated[0]
+            raise ValueError(
+                f"V4 position {tid} modified more than once in block {block}: "
+                "fees paid per modification can't be separated from block-level state."
+            )
+        out: list[V4LiquidityFlow] = []
+        for ev in events:
+            before, after = (
+                v4.read_position_fee_state(
+                    chain_e, poolmgr, pool_id, pm, ev.token_id, ev.tick_lower, ev.tick_upper, b,
+                )
+                for b in (ev.block_number - 1, ev.block_number)
+            )
+            if before.liquidity + ev.liquidity_delta != after.liquidity:
+                raise ValueError(
+                    f"V4 position {ev.token_id}: liquidity checkpoint mismatch at "
+                    f"block {ev.block_number} ({before.liquidity} + "
+                    f"{ev.liquidity_delta} != {after.liquidity})"
+                )
+            fee0 = v4.fees_owed(before.liquidity, before.fee_growth_inside_0_last_x128,
+                                after.fee_growth_inside_0_last_x128)
+            fee1 = v4.fees_owed(before.liquidity, before.fee_growth_inside_1_last_x128,
+                                after.fee_growth_inside_1_last_x128)
+            if fee0 or fee1:
+                out.append(V4LiquidityFlow(
+                    block_number=ev.block_number, token_id=ev.token_id,
+                    amount0=fee0, amount1=fee1,
+                ))
         return out
 
     def _modify_liquidity_events(

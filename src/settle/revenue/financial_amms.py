@@ -1,13 +1,23 @@
 """Reporting-only AMM returns from immutable MSC sources; no provider calls.
 
 Capital flows and Sky's share are excluded. Issuer/off-pool rewards remain
-separate. The legacy v4 valuation omits uncollected/collected fee reconciliation,
-so its Spark-retained price return is a known portion, not a complete fee accrual.
+separate. Before ``V4_FEES_IN_MSC_FROM`` the v4 valuation omitted
+uncollected/collected fees, so its Spark-retained price return is a known
+portion, not a complete fee accrual. From that month MSC v4 revenue carries
+the LP fees earned (pending fees in value, each modification's payout as an
+outflow), so its return is complete.
 """
 import re
 from decimal import Decimal, localcontext
 
 from .financial import metric, number
+
+# First MSC period end whose Uniswap v4 actual_revenue includes LP fees.
+V4_FEES_IN_MSC_FROM = '2026-11-30'
+
+
+def v4_fees_in_msc(period_end):
+    return period_end is not None and period_end >= V4_FEES_IN_MSC_FROM
 
 SPECS = (
     ('S61', 'investment.amm.uniswap_v4.pyusd_usds', 'PYUSD / USDS', 'Uniswap v4'),
@@ -112,7 +122,7 @@ def project(spec, publication, monthly):
         item['quality'] = 'estimate'
     # Even zero v4 price movement does not establish zero fee income. Under a
     # fixed 100% Sky share the Spark-retained native return is zero either way.
-    incomplete = family == 'Uniswap v4' and share != 1
+    incomplete = family == 'Uniswap v4' and share != 1 and not v4_fees_in_msc(reference['cutoff'])
     if incomplete:
         item.update(value=None, known_value=str(native), status='partial', quality='estimate',
                     reason='v4_trading_fee_accrual_not_fully_reconciled')

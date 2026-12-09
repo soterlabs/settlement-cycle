@@ -10,6 +10,7 @@ from decimal import localcontext
 from importlib.resources import files
 
 from .financial import metric, number
+from .financial_amms import v4_fees_in_msc
 from .financial_spark import saved_component
 from .spark_completion import SUSDS
 from .spark_savings import VAULTS
@@ -158,15 +159,18 @@ def extend(statement, chosen, supplemental):
                     proof = fee.get("capital_reconciliation", {})
                     certified_capital = proof.get("status") == "available"
                     share = number(split["sky_share"])
+                    # MSC v4 revenue already carries the earned fees from
+                    # V4_FEES_IN_MSC_FROM; adding them again would count twice.
+                    extra = 0 if v4_fees_in_msc(item.get("period_end")) else fees
                     gross = (
                         number(proof["gross_return_usd"])
                         if certified_capital
-                        else number(split["gross_income_usd"]) + fees
+                        else number(split["gross_income_usd"]) + extra
                     )
                     sky = (
                         gross * share
                         if certified_capital
-                        else number(split["sky_income_usd"]) + fees * share
+                        else number(split["sky_income_usd"]) + extra * share
                     )
                     native = gross - sky
                 item.update(
