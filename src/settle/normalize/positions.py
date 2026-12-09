@@ -15,7 +15,7 @@ from decimal import Decimal
 
 from ..domain.pricing import PricingCategory
 from ..domain.primes import Chain, Prime, Venue
-from ..domain.sky_tokens import KNOWN_PAR_STABLES_ETHEREUM, PAR_STABLES_BY_CHAIN
+from ..domain.sky_tokens import KNOWN_PAR_STABLES_ETHEREUM, PAR_STABLES_BY_CHAIN, USDS_BY_CHAIN
 from ..extract.dune import execute_query
 from .prices import UnsupportedPricingError, get_unit_price
 from .protocols import (
@@ -356,10 +356,16 @@ def _v4_fee_capable(source) -> bool:
     return has_pending
 
 
-_USDS_ETHEREUM = bytes.fromhex("dc035d45d973e3ec169d2276ddab16f1e407384f")
+# First block at which USDS-paired v4 pools are marked at the pool price: the
+# November 2026 (MSC #15) opening pin. Boundaries and flows before it stay at
+# par, so re-running an earlier month does not silently restate it.
+V4_POOL_PRICE_FROM_BLOCK = {Chain.ETHEREUM: 26316188}
+# A pool price outside this band is a depeg or a pin-block manipulation, not
+# an LP mark: refuse it for operator review rather than book it.
+V4_POOL_PRICE_BAND = (Decimal("0.98"), Decimal("1.02"))
 
 
-def _v4_unit_prices(venue: Venue, source, pool_key, decimals, block: int) -> tuple[Decimal, Decimal]:
+def _v4_unit_prices(venue: Venue, source, pool_key, block: int) -> tuple[Decimal, Decimal]:
     """USD per whole token for ``(currency0, currency1)`` at ``block``.
 
     In a pool paired with USDS, USDS is the unit ($1) and the other stable is
@@ -367,27 +373,47 @@ def _v4_unit_prices(venue: Venue, source, pool_key, decimals, block: int) -> tup
     trades at 0.999 holds USDT worth 0.999 USDS each. Booking it at $1 turns
     every net swap through the range into a fictitious par gain or loss (S62
     Nov 2026: −$1,127 at par vs −$253 at the pool price, before fees).
-    Pools without a USDS leg, and sources without a price read, stay at par.
-    Applies to the revenue path (boundary values, liquidity flows, fees); the
-    daily idle / SDE legs that size exposure (``_univ4_position_legs``) stay
-    at par.
+
+    Par is kept for pools without a USDS leg, pools with a token outside the
+    par-stable registry, blocks before ``V4_POOL_PRICE_FROM_BLOCK``, and
+    sources without a price read (logged). Every v4 valuation uses this one
+    basis in settlement — boundary values, flows, fees and the daily idle /
+    SDE legs (reporting-only callers such as spark_ownership keep par).
     """
-    usds = {_USDS_ETHEREUM}
+    import logging
+    par = (Decimal(1), Decimal(1))
+    start = V4_POOL_PRICE_FROM_BLOCK.get(venue.chain)
+    if start is None or block < start:
+        return par
+    usds_token = USDS_BY_CHAIN.get(venue.chain)
+    registry = PAR_STABLES_BY_CHAIN.get(venue.chain, {})
     c0, c1 = pool_key.currency0.value, pool_key.currency1.value
+    infos = (registry.get(c0), registry.get(c1))
+    if usds_token is None or None in infos or (c0 == usds_token.address.value) == (c1 == usds_token.address.value):
+        return par
     reader = getattr(source, "pool_sqrt_price", None)
-    if reader is None or (c0 in usds) == (c1 in usds):
-        return Decimal(1), Decimal(1)
+    if reader is None:
+        logging.getLogger(__name__).warning(
+            "Venue %s: %s has no pool_sqrt_price; valuing the USDS-paired v4 pool at par.",
+            venue.id, type(source).__name__,
+        )
+        return par
     sqrt_price = reader(chain=venue.chain.value, pool_key=pool_key, block=block)
     if not sqrt_price:
-        return Decimal(1), Decimal(1)
+        return par
     from decimal import localcontext
     with localcontext() as ctx:
         ctx.prec = 60
         # raw token1 per raw token0 → whole token1 per whole token0
-        p10 = Decimal(sqrt_price) ** 2 / Decimal(2 ** 192) * Decimal(10) ** (decimals[0] - decimals[1])
-        if c1 in usds:
-            return p10, Decimal(1)
-        return Decimal(1), 1 / p10
+        p10 = Decimal(sqrt_price) ** 2 / Decimal(2 ** 192) * Decimal(10) ** (infos[0][1] - infos[1][1])
+        other = p10 if c1 == usds_token.address.value else 1 / p10
+    if not V4_POOL_PRICE_BAND[0] <= other <= V4_POOL_PRICE_BAND[1]:
+        raise UnsupportedPricingError(
+            f"Venue {venue.id}: v4 pool price {other:.6f} USDS at block {block} is "
+            f"outside {V4_POOL_PRICE_BAND[0]}–{V4_POOL_PRICE_BAND[1]}; a depeg or "
+            "pin-block swap must be reviewed before the position is marked."
+        )
+    return (other, Decimal(1)) if c1 == usds_token.address.value else (Decimal(1), other)
 
 
 def _uniswap_v4_value(
@@ -463,26 +489,19 @@ def _uniswap_v4_value(
         raise
     if not positions:
         return Decimal("0")
-    infos = [registry.get(c.value) for c in (pool_key.currency0, pool_key.currency1)]
+    prices = _v4_unit_prices(venue, source, pool_key, block)
+    total = Decimal("0")
     for p in [*positions, *pending_fees]:
-        for token, amount_raw in ((p.currency0, p.amount0), (p.currency1, p.amount1)):
-            if amount_raw and registry.get(token.value) is None:
+        for i, (token, amount_raw) in enumerate(((p.currency0, p.amount0), (p.currency1, p.amount1))):
+            if amount_raw == 0:
+                continue
+            info = registry.get(token.value)
+            if info is None:
                 raise UnsupportedPricingError(
                     f"V4 position {p.token_id}: token {token.hex} is not in the "
                     "par-stable registry — recursive pricing not supported."
                 )
-    if None in infos:
-        raise UnsupportedPricingError(
-            f"Venue {venue.id}: V4 pool tokens not in par-stable registry for "
-            f"chain {venue.chain.value!r} — add them to PAR_STABLES_BY_CHAIN."
-        )
-    decimals = (infos[0][1], infos[1][1])
-    prices = _v4_unit_prices(venue, source, pool_key, decimals, block)
-    total = Decimal("0")
-    for p in [*positions, *pending_fees]:
-        for i, amount_raw in enumerate((p.amount0, p.amount1)):
-            if amount_raw:
-                total += Decimal(amount_raw) / Decimal(10 ** decimals[i]) * prices[i]
+            total += Decimal(amount_raw) / Decimal(10 ** info[1]) * prices[i]
     return total
 
 
@@ -568,7 +587,7 @@ def _uniswap_v4_inflow_timeseries(
 
     def _usd(block: int, amount0: int, amount1: int) -> Decimal:
         if block not in prices_at:
-            prices_at[block] = _v4_unit_prices(venue, source, pool_key, (dec0, dec1), block)
+            prices_at[block] = _v4_unit_prices(venue, source, pool_key, block)
         p0, p1 = prices_at[block]
         return (
             Decimal(amount0) / Decimal(10**dec0) * p0
