@@ -171,6 +171,12 @@ class RPCUniswapV4PositionSource:
             ))
         return out
 
+    def pool_sqrt_price(self, chain: str, pool_key: v4.V4PoolKey, block: int) -> int | None:
+        """The pool's ``sqrtPriceX96`` at ``block`` (``None`` if uninitialized)."""
+        chain_e = Chain(chain)
+        slot0 = v4.read_slot0(chain_e, self._pool_manager(chain_e), pool_key.pool_id(), block)
+        return None if slot0 is None else slot0.sqrt_price_x96
+
     def pending_fees_in_pool(
         self,
         chain: str,
