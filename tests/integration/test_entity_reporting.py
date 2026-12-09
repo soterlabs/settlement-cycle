@@ -154,7 +154,39 @@ def test_native_and_retained_legacy_selections_need_no_source_files(
             cutoff = f"2026-{month:02}-{calendar.monthrange(2026, month)[1]:02}"
             doc["cutoff"] = cutoff
             doc["source_cutoffs"] = {key: cutoff for key in ["income", "cash", "balance"]}
-            ref = store.publish(conn, doc, "protocol-test")
+            if not legacy:
+                ref = store.publish(conn, doc, "protocol-test")
+            else:
+                # Seed a pre-existing historical revision directly. The new
+                # publisher must refuse to create new reference-backed reports.
+                from psycopg.types.json import Jsonb
+
+                from settle.revenue.verification import digest
+
+                hashed = digest(doc)
+                projection = {
+                    k: v
+                    for k, v in doc.items()
+                    if k not in {"events", "cash_evidence", "closing_positions"}
+                }
+                projection["capture_hash"] = digest(doc["cash_evidence"])
+                ref = digest(dict(document_hash=hashed, code_version="legacy-protocol-test"))
+                conn.execute(
+                    """INSERT INTO reporting_entity_months
+                    (revision_id,prime,cutoff,policy_version,document,document_hash,code_version,projection,projection_hash)
+                    VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                    (
+                        ref,
+                        prime,
+                        cutoff,
+                        doc["policy_version"],
+                        Jsonb(doc),
+                        hashed,
+                        "legacy-protocol-test",
+                        Jsonb(projection),
+                        digest(projection),
+                    ),
+                )
     monkeypatch.setattr(
         "requests.Session.send",
         lambda *a, **k: (_ for _ in ()).throw(

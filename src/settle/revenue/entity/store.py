@@ -24,6 +24,8 @@ DDL = """CREATE TABLE IF NOT EXISTS reporting_entity_months (
 def publish(conn, document, code):
     from .project import validate_month
 
+    if document.get("accounting_reference") is not None:
+        raise ValueError("Generated reference statements are read-only historical selections")
     validate_month(document)
     hashed = digest(document)
     projection = {

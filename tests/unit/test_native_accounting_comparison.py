@@ -97,3 +97,10 @@ def test_grove_whole_aave_control_adds_external_rewards_only_in_comparison(monke
     assert result[0]["metric"]["value"] is None
     assert result[0]["metric"]["known_value"] == "20"
     assert matching_rows(rows[:1], "income", "Aave", prime="grove", control_id="L7.E1") == []
+
+
+def test_new_publisher_cannot_republish_a_generated_reference_statement():
+    from settle.revenue.entity.store import publish
+
+    with pytest.raises(ValueError, match="read-only historical"):
+        publish(None, {"accounting_reference": {}}, "test")
