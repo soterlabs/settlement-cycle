@@ -154,7 +154,20 @@ def reporting_prime(prime, config):
                 settlement_view=VenueView(enabled=False),
             )
         )
-    return replace(prime, venues=[*prime.venues, *extra]) if extra else prime
+    venues = [*prime.venues, *extra]
+    exact = config.get("exact_cash_capital_venues", [])
+    if len(set(exact)) != len(exact) or not set(exact) <= {v.id for v in venues}:
+        raise ValueError("Reporting cash-capital opt-ins must identify unique configured vaults")
+    for v in venues:
+        if v.id in exact and (
+            str(v.pricing_category) != "B"
+            or v.async_allocation is not None
+            or v.underlying is None
+            or v.event_source != "hypersync"
+        ):
+            raise ValueError("Reporting cash-capital opt-in requires a synchronous ERC4626 vault")
+    venues = [replace(v, erc4626_cash_flows=True) if v.id in exact else v for v in venues]
+    return replace(prime, venues=venues) if extra or exact else prime
 
 
 def capture_config(config):

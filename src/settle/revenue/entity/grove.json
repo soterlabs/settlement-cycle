@@ -369,5 +369,11 @@
         "source": "RLUSD distributions, independently observed at Ethereum txs 0xa4057fcff8a89336cfa43f5aa20e0b5b6fd462f237be5fdc895f7f4a7a0dd61f and 0xaa14ae8b1efeffe57ca8ec7682cd8d3bd7217f1144d7e50f55b3cc3a4c83b070; receipt basis, no earning-period entitlement inferred"
       }
     ]
-  }
+  },
+  "exact_cash_capital_venues": [
+    "E4",
+    "E5",
+    "E6",
+    "E25"
+  ]
 }
