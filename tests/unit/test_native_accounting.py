@@ -624,3 +624,27 @@ def test_native_lp_valuation_and_capital_share_the_configured_nft_manager(monkey
     module.collect(c, date(2026, 1, 31), {"chains": {}})
     assert made == [{"nfpm_per_chain": {venue.chain: manager}}]
     assert len(sources) == 2 and sources[0] is sources[1]
+
+
+def test_legacy_maple_deposit_cash_opt_in_does_not_depend_on_new_async_config(monkeypatch):
+    from dataclasses import replace
+
+    from settle.revenue.entity import deposit_cash
+
+    c = fixture(monkeypatch)
+    c["actual_deposit_cash_venues"] = ["V1"]
+    p = load_prime_by_id("obex")
+    monkeypatch.setattr(
+        module,
+        "load_prime_by_id",
+        lambda key: replace(p, venues=[replace(p.venues[0], async_allocation=None)]),
+    )
+    calls = []
+
+    def correct(source, venue, flows, *args):
+        calls.append(venue.id)
+        return flows, {"actual_cash_proved": True}
+
+    monkeypatch.setattr(deposit_cash, "correct", correct)
+    module.collect(c, date(2026, 1, 31), {"chains": {}})
+    assert calls == ["V1"]

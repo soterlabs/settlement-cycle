@@ -375,5 +375,8 @@
     "E5",
     "E6",
     "E25"
+  ],
+  "actual_deposit_cash_venues": [
+    "E37"
   ]
 }

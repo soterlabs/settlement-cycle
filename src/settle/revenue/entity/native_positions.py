@@ -254,7 +254,9 @@ def collect(config, cutoff, evidence, progress=None):
                             period_only=True,
                         )
                         quality = "estimate"  # Existing daily NAV clock, disclosed explicitly.
-                        if v.async_allocation is not None and v.async_allocation.kind == "maple":
+                        if (
+                            v.async_allocation is not None and v.async_allocation.kind == "maple"
+                        ) or v.id in config.get("actual_deposit_cash_venues", []):
                             from .deposit_cash import correct as actual_deposit_cash
 
                             flow, proof["actual_deposit_cash"] = actual_deposit_cash(

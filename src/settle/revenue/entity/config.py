@@ -162,6 +162,9 @@ def reporting_prime(prime, config):
         if v.id in exact and (
             str(v.pricing_category) != "B"
             or v.async_allocation is not None
+            or v.share_burn_destinations
+            or v.sky_savings_token
+            or v.centrifuge_vault is not None
             or v.underlying is None
             or v.event_source != "hypersync"
         ):
