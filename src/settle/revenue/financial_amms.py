@@ -12,12 +12,19 @@ from decimal import Decimal, localcontext
 
 from .financial import metric, number
 
-# First MSC period end whose Uniswap v4 actual_revenue includes LP fees.
+# Published MSC summaries carry no methodology flag; reports for periods
+# ending on or after this date were written by code that counts v4 LP fees.
 V4_FEES_IN_MSC_FROM = '2026-11-30'
 
 
-def v4_fees_in_msc(period_end):
-    return period_end is not None and period_end >= V4_FEES_IN_MSC_FROM
+def v4_fees_in_msc(reference, rounded):
+    """Whether this MSC source's v4 actual_revenue already includes LP fees:
+    the saved result's own flag, or the publication date for a rounded
+    published summary (which has no flag)."""
+    if not rounded:
+        return bool(reference.get('spark_v4_fees_in_msc'))
+    cutoff = reference.get('cutoff')
+    return cutoff is not None and cutoff >= V4_FEES_IN_MSC_FROM
 
 SPECS = (
     ('S61', 'investment.amm.uniswap_v4.pyusd_usds', 'PYUSD / USDS', 'Uniswap v4'),
@@ -106,9 +113,11 @@ def project(spec, publication, monthly):
             external -= embedded
     except (KeyError, ValueError, AttributeError):
         return metric(reason='invalid_or_unreconciled_amm_source'), None
+    fees_in_msc = family == 'Uniswap v4' and v4_fees_in_msc(reference, rounded)
     item = metric(native, basis='prime_retained_lp_value_change_less_net_capital_flows_and_sky_share',
                   source_paths=[reference['source']['url'] + '#per-venue' if rounded else f'result.venue_breakdown.{venue}.actual_revenue_minus_sd_revenue'])
     item.update(recognition='investment_return', source_ref=reference['revision_id'], quality='supported',
+                v4_fees_in_msc=fees_in_msc,
                 period_start=reference['cutoff'][:7] + '-01', period_end=reference['cutoff'],
                 allocation_split={'gross_income_usd': str(gross), 'sky_income_usd': str(sky),
                     'prime_income_usd': str(native), 'sky_share': str(share),
@@ -122,7 +131,7 @@ def project(spec, publication, monthly):
         item['quality'] = 'estimate'
     # Even zero v4 price movement does not establish zero fee income. Under a
     # fixed 100% Sky share the Spark-retained native return is zero either way.
-    incomplete = family == 'Uniswap v4' and share != 1 and not v4_fees_in_msc(reference['cutoff'])
+    incomplete = family == 'Uniswap v4' and share != 1 and not fees_in_msc
     if incomplete:
         item.update(value=None, known_value=str(native), status='partial', quality='estimate',
                     reason='v4_trading_fee_accrual_not_fully_reconciled')

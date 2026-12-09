@@ -99,7 +99,10 @@ def test_amm_projection_reads_pinned_source_and_never_mutates_msc(database, monk
             assert response.status_code==200,response.text
             result=response.json()
             key='investment.amm.uniswap_v4.pyusd_usds'
-            assert result['metrics'][key]['known_value']=='10'
+            # Results published by fee-aware code declare v4_lp_fees_in_revenue,
+            # so the v4 return is complete rather than a partial known value.
+            assert result['metrics'][key]['value']=='10'
+            assert result['metrics'][key]['known_value'] is None
             assert result['pools'][0]['net_capital_added_usd']=='140'
             assert result['pools'][0]['external_rewards_excluded_usd']=='3'
             assert not result['issuer_incentives_included']
@@ -107,9 +110,9 @@ def test_amm_projection_reads_pinned_source_and_never_mutates_msc(database, monk
                 assert store.read(conn,'spark')==original
                 corrected=store.publish(conn,replace(pnl,venue_breakdown=[{**amm,'value_eom':'260','actual_revenue':'20','revenue':'23'}]),replace(versions,inputs='corrected'))
                 financial_store.publish_revision(conn,'spark',corrected)
-            assert client.get('/v3/reporting/amms',params=query).json()['metrics'][key]['known_value']=='20'
+            assert client.get('/v3/reporting/amms',params=query).json()['metrics'][key]['value']=='20'
             retained=client.get('/v3/reporting/amms',params={**query,'revision':result['selection']}).json()
-            assert retained['metrics'][key]['known_value']=='10'
+            assert retained['metrics'][key]['value']=='10'
             assert client.get('/v3/reporting/amms',params={**query,'venue':'S1'}).status_code==404
 
 

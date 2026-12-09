@@ -110,8 +110,9 @@ class _EventSource(RPCUniswapV4PositionSource):
         super().__init__()
         self.events = events
 
-    def _modify_liquidity_events(self, chain_e, pool_manager, pool_id, from_block, to_block):
-        return self.events
+    def _modify_liquidity_events(self, chain_e, pool_manager, pool_id, from_block, to_block,
+                                 keep_zero=False):
+        return [e for e in self.events if keep_zero or e.liquidity_delta]
 
 
 def _patch_states(monkeypatch, states):
@@ -145,11 +146,31 @@ def test_mint_pays_no_fee_and_other_token_ids_are_ignored(monkeypatch):
     assert out == []
 
 
-def test_two_modifications_in_one_block_refuse(monkeypatch):
-    _patch_states(monkeypatch, {(7, 99): (5, 0, 0), (7, 100): (5, 0, 0)})
-    src = _EventSource([_event(100, 7, 1), _event(100, 7, -1, 1)])
-    with pytest.raises(ValueError, match="more than once"):
-        src.fee_collections_in_pool("ethereum", [7], _key(), 1, 200)
+def test_modifications_in_one_block_settle_once_at_opening_liquidity(monkeypatch):
+    """A decrease + increase in one multicall: one payout for the block, at
+    the liquidity held before it (exact when no swap lands in between)."""
+    _patch_states(monkeypatch, {(7, 99): (5, 0, 0), (7, 100): (8, 2 * Q128, Q128)})
+    src = _EventSource([_event(100, 7, -5), _event(100, 7, 8, 1)])
+    assert src.fee_collections_in_pool("ethereum", [7], _key(), 1, 200) == [
+        V4LiquidityFlow(block_number=100, token_id=7, amount0=10, amount1=5),
+    ]
+
+
+def test_zero_delta_collect_pays_fees(monkeypatch):
+    """A plain collect is a zero-delta ModifyLiquidity; it still pays fees."""
+    _patch_states(monkeypatch, {(7, 99): (4, 0, 0), (7, 100): (4, Q128, 3 * Q128)})
+    src = _EventSource([_event(100, 7, 0)])
+    assert src.fee_collections_in_pool("ethereum", [7], _key(), 1, 200) == [
+        V4LiquidityFlow(block_number=100, token_id=7, amount0=4, amount1=12),
+    ]
+    assert src.liquidity_flows_in_pool("ethereum", [7], _key(), 1, 200) == []
+
+
+def test_zero_delta_logs_decode_only_on_request():
+    data = "0x" + "".join(f"{x % UINT256:064x}" for x in (-10, 10, 0, 7))
+    log = {"blockNumber": 5, "transactionHash": "0x01", "logIndex": 0, "data": data}
+    assert v4.decode_modify_liquidity_log(log) is None
+    assert v4.decode_modify_liquidity_log(log, keep_zero=True).liquidity_delta == 0
 
 
 def test_liquidity_checkpoint_mismatch_refuses(monkeypatch):
@@ -242,8 +263,34 @@ def test_sources_without_fee_reads_value_principal_only():
     assert _uniswap_v4_value(_prime(), venue, block=1, source=_Old()) == Decimal("1")
 
 
-def test_statement_fallback_does_not_add_fees_msc_already_carries():
+def test_statement_knows_when_msc_already_carries_v4_fees():
+    """Saved results say so themselves; rounded published summaries fall back
+    to the first period written by fee-aware code."""
     from settle.revenue.financial_amms import v4_fees_in_msc
-    assert not v4_fees_in_msc("2026-10-31")
-    assert v4_fees_in_msc("2026-11-30")
-    assert not v4_fees_in_msc(None)
+    assert v4_fees_in_msc({"spark_v4_fees_in_msc": True, "cutoff": "2026-10-31"}, False)
+    assert not v4_fees_in_msc({"cutoff": "2026-12-31"}, False)
+    assert not v4_fees_in_msc({"cutoff": "2026-10-31"}, True)
+    assert v4_fees_in_msc({"cutoff": "2026-11-30"}, True)
+
+
+def test_results_declare_v4_fee_basis():
+    """Both serializations the statement can read carry the marker."""
+    import inspect
+    from settle.load import provenance
+    from settle.revenue import store
+    assert '"v4_lp_fees_in_revenue": True' in inspect.getsource(provenance.render_provenance)
+    assert "payload['v4_lp_fees_in_revenue'] = True" in inspect.getsource(store.publish)
+
+
+def test_half_fee_capable_source_is_refused():
+    from settle.normalize.prices import UnsupportedPricingError
+
+    class _Half:
+        def positions_in_pool(self, chain, owner, token_ids, pool_key, block):
+            return [V4PositionAmounts(1, USDT, USDS, 10**6, 0)]
+
+        def pending_fees_in_pool(self, chain, owner, token_ids, pool_key, block):
+            return []
+    venue = _v4_venue(currency0=USDT, currency1=USDS)
+    with pytest.raises(UnsupportedPricingError, match="both or neither"):
+        _uniswap_v4_value(_prime(), venue, block=1, source=_Half())

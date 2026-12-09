@@ -250,6 +250,7 @@ def read_modify_liquidity_events(
     to_block: int,
     *,
     sender: Address | None = None,
+    keep_zero: bool = False,
 ) -> list[V4LiquidityEvent]:
     """All ``ModifyLiquidity`` events for ``pool_id`` in ``(from_block, to_block]``.
 
@@ -279,19 +280,20 @@ def read_modify_liquidity_events(
     )
     out: list[V4LiquidityEvent] = []
     for log in logs:
-        ev = decode_modify_liquidity_log(log)
+        ev = decode_modify_liquidity_log(log, keep_zero=keep_zero)
         if ev is not None:
             out.append(ev)
     out.sort(key=lambda e: (e.block_number, e.log_index))
     return out
 
 
-def decode_modify_liquidity_log(log: dict) -> V4LiquidityEvent | None:
+def decode_modify_liquidity_log(log: dict, *, keep_zero: bool = False) -> V4LiquidityEvent | None:
     """Decode one raw ``ModifyLiquidity`` log dict into a ``V4LiquidityEvent``.
 
     ``log`` uses the RPC shape (``blockNumber``/``logIndex`` hex or int,
     ``data`` 0x-hex). Returns ``None`` for zero-delta logs (fee-collect /
-    no-op modifies). Shared by the RPC scan above and the Dune-backed
+    no-op modifies) unless ``keep_zero`` — the fee path needs them, since a
+    zero-delta modification still pays out the position's accrued fees. Shared by the RPC scan above and the Dune-backed
     ``DuneUniswapV4FlowsSource``.
     """
     h = log["data"].removeprefix("0x")
@@ -299,7 +301,7 @@ def decode_modify_liquidity_log(log: dict) -> V4LiquidityEvent | None:
     tick_upper = _decode_int24(h[64:128])
     liquidity_delta = _decode_int256(h[128:192])
     salt = int(h[192:256], 16)
-    if liquidity_delta == 0:
+    if liquidity_delta == 0 and not keep_zero:
         return None
     def _as_int(v):
         return int(v, 16) if isinstance(v, str) else int(v)

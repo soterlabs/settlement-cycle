@@ -342,6 +342,20 @@ def _venue_v4_pool_key(venue: Venue):
     )
 
 
+def _v4_fee_capable(source) -> bool:
+    """Whether ``source`` reads V4 LP fees. The pending-fee (value) and payout
+    (inflow) reads only balance ``revenue = Δvalue − Σ inflow`` together, so a
+    source with one but not the other is refused."""
+    has_pending = hasattr(source, "pending_fees_in_pool")
+    has_payouts = hasattr(source, "fee_collections_in_pool")
+    if has_pending != has_payouts:
+        raise UnsupportedPricingError(
+            f"{type(source).__name__} reads only one of pending_fees_in_pool / "
+            "fee_collections_in_pool; V4 fees need both or neither."
+        )
+    return has_pending
+
+
 def _uniswap_v4_value(
     prime: Prime,
     venue: Venue,
@@ -392,7 +406,7 @@ def _uniswap_v4_value(
             block=block,
         )
         pending_fees = []
-        if positions and hasattr(source, "pending_fees_in_pool"):
+        if positions and _v4_fee_capable(source):
             pending_fees = source.pending_fees_in_pool(
                 chain=venue.chain.value,
                 owner=holder.value,
@@ -474,7 +488,7 @@ def _uniswap_v4_inflow_timeseries(
         # are pending, so a payout is earned value leaving the venue: an
         # outflow, exactly like a V3 Collect.
         fee_collections = []
-        if flows and hasattr(source, "fee_collections_in_pool"):
+        if _v4_fee_capable(source):
             fee_collections = source.fee_collections_in_pool(
                 chain=venue.chain.value,
                 token_ids=list(venue.univ4_token_ids),
@@ -493,7 +507,7 @@ def _uniswap_v4_inflow_timeseries(
             venue.id, venue.chain.value, from_block, to_block,
         )
         raise
-    if not flows:
+    if not flows and not fee_collections:
         return empty
 
     info0 = registry.get(pool_key.currency0.value)

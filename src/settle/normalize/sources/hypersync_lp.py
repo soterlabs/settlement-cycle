@@ -37,7 +37,8 @@ class HyperSyncV3PositionSource(RPCUniswapV3PositionSource):
 class HyperSyncV4PositionSource(RPCUniswapV4PositionSource):
     def _modify_liquidity_events(self, chain_e: Chain, pool_manager: Address,
                                  pool_id: bytes, from_block: int,
-                                 to_block: int) -> list[v4.V4LiquidityEvent]:
+                                 to_block: int, keep_zero: bool = False,
+                                 ) -> list[v4.V4LiquidityEvent]:
         logs = hypersync_store.fetch_logs(chain_e.value, [{
             "address": ["0x" + pool_manager.value.hex()],
             "topics": [[v4.TOPIC_MODIFY_LIQUIDITY], ["0x" + pool_id.hex()],
@@ -49,7 +50,7 @@ class HyperSyncV4PositionSource(RPCUniswapV4PositionSource):
             event = v4.decode_modify_liquidity_log({
                 "blockNumber": r.block_number, "transactionHash": r.transaction_hash,
                 "logIndex": r.log_index, "data": r.data,
-            })
+            }, keep_zero=keep_zero)
             if event is not None:
                 events.append(event)
         return sorted(events, key=lambda e: (e.block_number, e.log_index))

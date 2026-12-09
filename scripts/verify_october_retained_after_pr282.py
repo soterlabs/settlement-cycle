@@ -361,6 +361,23 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/keel.json': '60e1c0a6d8f22cd4a2a2f6fc41a00a76be37fad2806706c9aff2fc1e36c60e29',
         'src/settle/revenue/entity/reference.py': 'fb2d4c110d3f0c26b0da3c45734b9970601c479904b7ccd8daec5434ef52564a',
     })
+    # Uniswap v4 LP fees enter v4 actual_revenue from the November 2026 close
+    # (pending fees in value, each ModifyLiquidity payout as an outflow), and
+    # results declare it (v4_lp_fees_in_revenue) so the Spark statement stops
+    # adding its separately measured fees. October is sealed and not re-run:
+    # its saved results lack the marker, so its statement is unchanged.
+    reporting_sources.update({
+        'src/settle/extract/uniswap_v4.py': '31f8d0f8f0ff9dcc043adb0a5f6d74cf98cfccec7235c16cd79fe4c9aec94a5f',
+        'src/settle/load/provenance.py': '29d7864a3430ee8a9466a37018991bdf6cdc3119f412bdae51c414442c41b34a',
+        'src/settle/normalize/positions.py': '4a16f289b1469a74972abea82c0a7457497890baba709adad7d6600a29025dce',
+        'src/settle/normalize/protocols.py': '530dbfe077653944c12597c3929d4bd5f887d834116b7245673925cbc73d551b',
+        'src/settle/normalize/sources/hypersync_lp.py': 'acfe2176198813e4e16afb1dbac50e425b836d3e2b194958d9ca847412ce0f51',
+        'src/settle/normalize/sources/uniswap_v4.py': '72734f36390971e6a4f7b936daa66f0259181d5de48a5a378103e917b8e65654',
+        'src/settle/revenue/financial_amms.py': 'a2b65b2f5b44fe657cb83ea9f8800d4c40701d2b01a987858557ad2ff34009b1',
+        'src/settle/revenue/financial_spark_statement.py': '86772e2785e63209ba6abd884f56fe23cf73054feea18702206822dc3c41717c',
+        'src/settle/revenue/financial_store.py': '4eca9d508da063508e90dce39a8bd670a180c2ba2dee21b1949df57995006794',
+        'src/settle/revenue/store.py': '393ad830075b59810aa3e4d215319a2bfce826f29b6f5905c17c6caac8d567ed',
+    })
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)
