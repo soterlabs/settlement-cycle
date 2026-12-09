@@ -160,6 +160,7 @@ unattributed:
     - '232'
     - '234'
     - '3003'
+    - '3023'     # first row 2026-11 ($2.14, USDS-SPK farm); owner undocumented upstream
     - '3123'
 
   # Untagged / synthetic buckets that belong to no single prime. These were
