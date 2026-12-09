@@ -448,11 +448,13 @@ def _univ4_pool_key_for(venue):
     return _venue_v4_pool_key(venue)
 
 
-def _univ4_position_legs(venue, positions) -> tuple[Decimal, Decimal]:
+def _univ4_position_legs(venue, positions, prices=None) -> tuple[Decimal, Decimal]:
     """Sum a v4 venue's positions into ``(idle_usds_value, sde_coin_value)`` USD.
 
     ``curve_idle_usds.coin`` selects the idle (USDS) leg; ``curve_idle_usds
-    .sde_coin`` selects the SDE leg. Both are par-stable ($1/unit). Either may
+    .sde_coin`` selects the SDE leg. ``prices`` are USD per whole
+    ``(currency0, currency1)`` from ``normalize.positions._v4_unit_prices``
+    (the pool price for a USDS-paired pool); par when omitted. Either leg may
     be absent from the pool (returns $0 for that leg).
     """
     from ..domain.sky_tokens import KNOWN_PAR_STABLES_ETHEREUM
@@ -465,7 +467,7 @@ def _univ4_position_legs(venue, positions) -> tuple[Decimal, Decimal]:
     idle_total = Decimal("0")
     sde_total = Decimal("0")
     for p in positions:
-        for coin, amount_raw in ((p.currency0, p.amount0), (p.currency1, p.amount1)):
+        for i, (coin, amount_raw) in enumerate(((p.currency0, p.amount0), (p.currency1, p.amount1))):
             if amount_raw == 0:
                 continue
             par = KNOWN_PAR_STABLES_ETHEREUM.get(coin.value)
@@ -481,7 +483,7 @@ def _univ4_position_legs(venue, positions) -> tuple[Decimal, Decimal]:
                     "correct the venue's pool scope."
                 )
             _sym, dec = par
-            usd = Decimal(amount_raw) / Decimal(10 ** dec)
+            usd = Decimal(amount_raw) / Decimal(10 ** dec) * (prices[i] if prices else 1)
             if idle_coin is not None and coin.value == idle_coin:
                 idle_total += usd
             elif sde_coin is not None and coin.value == sde_coin:
@@ -556,7 +558,9 @@ def _aggregate_univ4_idle_usds(
                     token_ids=list(venue.univ4_token_ids),
                     pool_key=pool_key, block=block,
                 )
-                idle, _sde = _univ4_position_legs(venue, positions)
+                from ..normalize.positions import _v4_unit_prices
+                idle, _sde = _univ4_position_legs(
+                    venue, positions, _v4_unit_prices(venue, src, pool_key, block))
                 fraction = Decimal(0)
                 if capital_idle_fractions is not None:
                     from ..domain.sky_tokens import PAR_STABLES_BY_CHAIN
@@ -647,7 +651,9 @@ def _univ4_sde_asset_value_timeseries(
                 token_ids=list(venue.univ4_token_ids),
                 pool_key=pool_key, block=block,
             )
-            _idle, raw_value = _univ4_position_legs(venue, positions)
+            from ..normalize.positions import _v4_unit_prices
+            _idle, raw_value = _univ4_position_legs(
+                venue, positions, _v4_unit_prices(venue, src, pool_key, block))
         except (_RPCError, _requests.HTTPError, _requests.ConnectionError,
                 _requests.Timeout) as exc:
             if venue_last_raw is None:

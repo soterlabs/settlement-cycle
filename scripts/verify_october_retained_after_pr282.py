@@ -367,17 +367,20 @@ def replay(wallet_inputs=None):
     # so the Spark statement stops adding its separately measured fees.
     # October is sealed and not re-run: its saved results lack the marker
     # (decoded as False), so its instructions and statement are unchanged.
+    # USDS-paired v4 pools are marked at the pool price (not par) from the
+    # November 2026 opening pin (V4_POOL_PRICE_FROM_BLOCK); October's blocks
+    # precede it and stay at par.
     reporting_sources.update({
         'scripts/replay_october_grove_pr280.py': '5e06c94784a70fa9eff07400a34d78fe5ee0a55ff7a6b04a47a74c6a226e71d3',
-        'src/settle/compute/monthly_pnl.py': '7c08de27ba94cf9e23f3e7ea71c20525977b9679621dfe00541e40f96ff88676',
+        'src/settle/compute/monthly_pnl.py': '4898482ac37d736ae995e08822ffb22274bbd02e1087ae441b4657e4502dcb9b',
         'src/settle/domain/monthly_pnl.py': 'd8c316c5ab736fbdc16c90d980beb25dfcb2b918080d67eadc8e8be73b6fcbef',
         'src/settle/extract/uniswap_v4.py': '31f8d0f8f0ff9dcc043adb0a5f6d74cf98cfccec7235c16cd79fe4c9aec94a5f',
         'src/settle/load/provenance.py': 'cba70b2bd5c8acf2a3ba142895243829267b25a9f22034e5e546adc63ef730fa',
         'src/settle/load/summary.py': 'b27b513cb58136df154387879ef23258c77b3ead4f78cead1b49c6d6e3488b36',
-        'src/settle/normalize/positions.py': '7f1570387e8e35a7ff7fc505b7b25094982bdb5c5aea49a94757953d83cfb0ed',
+        'src/settle/normalize/positions.py': 'fd01cf2877a6617e9c51d2e2925cced8e3eb32da42964e95418a9755507623f6',
         'src/settle/normalize/protocols.py': 'fa650b527260ecfd18861ddc7f244216e167d1879e3d326e2f1222885b136ddd',
         'src/settle/normalize/sources/hypersync_lp.py': 'acfe2176198813e4e16afb1dbac50e425b836d3e2b194958d9ca847412ce0f51',
-        'src/settle/normalize/sources/uniswap_v4.py': 'bd610360ad8e28f5d74d48a70822f2f599a726b515b9facb575674c331a720a0',
+        'src/settle/normalize/sources/uniswap_v4.py': '6da9d362f85c5f817058cf9c007a8791a45a0f76cd28052588b974d0c28ff913',
         'src/settle/revenue/financial_amms.py': 'bb3e1eeabbef98075d5e82ba9ce9231dd36231645eb7e0da54c4a5469eed53c0',
         'src/settle/revenue/financial_spark_statement.py': 'afff88f58c5f5bf4d08ca4b58061ef1ac67e6f7c864d4fea92edd324d1a813a6',
         'src/settle/revenue/financial_store.py': '4eca9d508da063508e90dce39a8bd670a180c2ba2dee21b1949df57995006794',
