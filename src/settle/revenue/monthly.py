@@ -54,6 +54,10 @@ def _decode(kind, value):
             for group, settles in (('venue_breakdown', True), ('reporting_only_breakdown', False)):
                 value[group] = [{**row, 'settlement_enabled': settles, 'incentive_accrual': {}}
                                 for row in value[group]]
+        if kind is MonthlyPnL and isinstance(value, dict) and 'v4_lp_fees_in_revenue' in value:
+            # Result-level methodology marker written by store.publish; it
+            # describes the result, not a MonthlyPnL field.
+            value = {k: v for k, v in value.items() if k != 'v4_lp_fees_in_revenue'}
         if kind is MonthlyPnL and isinstance(value, dict):
             # These analytics fields were added independently. Migrate only
             # their absence; never fill missing financial inputs/defaults.

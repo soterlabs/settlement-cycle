@@ -377,6 +377,7 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/financial_spark_statement.py': '86772e2785e63209ba6abd884f56fe23cf73054feea18702206822dc3c41717c',
         'src/settle/revenue/financial_store.py': '4eca9d508da063508e90dce39a8bd670a180c2ba2dee21b1949df57995006794',
         'src/settle/revenue/store.py': '393ad830075b59810aa3e4d215319a2bfce826f29b6f5905c17c6caac8d567ed',
+        'src/settle/revenue/monthly.py': 'a7c349cb8fcf6ccbccbd58099e5ee65a21df6f8cecc72944d3da3fc22a980338',
     })
     for path, sha in reporting_sources.items():
         if path in changed:
