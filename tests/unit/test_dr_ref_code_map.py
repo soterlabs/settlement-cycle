@@ -37,6 +37,16 @@ def test_recent_osero_custody_and_farm_codes_are_mapped():
     assert owner["3009"] == "osero"  # gtSkyLooping
     assert owner["3017"] == "osero"  # Grove Farm / Pendle Phase 1
     assert owner["3014"] == "osero"  # real referral; first DR in October 2026
+    assert owner["3011"] == "osero"  # Enso
+    assert owner["3016"] == "osero"  # Fairblock
+    assert owner["3019"] == "osero"  # Yuzu
+
+
+def test_november_2026_skybase_and_grove_codes_are_mapped():
+    owner, _ = dr_rewards._ref_code_map()
+    assert owner["1021"] == "skybase"  # Kyber
+    assert owner["2014"] == "grove"
+    assert owner["2018"] == "grove"
 
 
 def test_duplicate_code_across_primes_raises(tmp_path, monkeypatch):

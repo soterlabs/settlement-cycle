@@ -99,6 +99,8 @@ primes:
     # absent from the HyperSync workbook:
     - '2000'
     - '2003'
+    - '2014'     # Grove real referral code; sUSDS Referral events from 2026-10-07
+    - '2018'     # Grove real referral code; sUSDS Referral events 2026-07-20..2026-08-12 (dust)
 
   skybase:
     # Explicit upstream program ownership (settle-dr-dune docs):
@@ -118,6 +120,7 @@ primes:
     - '1017'
     # absent from the HyperSync workbook:
     - '1015'
+    - '1021'     # Kyber (Atlas A.6.1.1.4.2.5.1.2.10); sUSDS Referral events from 2026-11-16
 
   keel:
     - '4001'     # synthetic: USDS in Solana OFT Bridge; no Referral event, whole balance attributed
@@ -144,6 +147,9 @@ primes:
     - '3001'
     - '3007'
     - '3008'
+    - '3011'     # Enso; sUSDS Referral events from 2026-11-19
+    - '3016'     # Fairblock; first sUSDS Referral event 2026-12-02
+    - '3019'     # Yuzu; Grove-farm Referral events from 2026-12-03
 
 # Codes deliberately not paid to any prime.
 unattributed:
