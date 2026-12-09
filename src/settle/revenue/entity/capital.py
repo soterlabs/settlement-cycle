@@ -88,17 +88,30 @@ def calculate(config, cutoff, source, payments):
             estimated = estimated or record.get("quality") == "estimate"
     if seen != classified:
         raise ValueError("Every capital classification requires retained receipt proof")
+    initial_policy = config.get("capital_measurement", {})
+    complete = (
+        config["prime"] == "keel"
+        and initial_policy.get("method")
+        == "confirmed_genesis_cash_with_prelaunch_net_assets_in_retained_earnings"
+        and config.get("opening_measurement", {}).get("method")
+        == "prelaunch_cash_less_measured_debt"
+        and config.get("operating_costs_scope") == "sky-funded-excluded"
+    )
     with localcontext() as ctx:
         ctx.prec = 100
-        amount = sum(amounts, Decimal(0)) if amounts else None
+        amount = sum(amounts, Decimal(0)) if amounts or complete else None
     result = known(
         amount,
-        complete=False,
+        complete=complete,
         recognition="closing_balance",
         reason="Verified cash contributions only; opening capital and non-cash genesis deductions remain unresolved",
-        refs=[digest(source)],
+        refs=[digest(source), digest(initial_policy)] if complete else [digest(source)],
         quality="estimate" if estimated else "supported",
     )
+    if complete:
+        result["basis"] = (
+            "confirmed_genesis_cash_initial_net_assets_separately_measured_in_retained_equity"
+        )
     result["capital_receipt_proofs"] = selected
     return result
 

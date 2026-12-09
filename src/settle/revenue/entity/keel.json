@@ -108,5 +108,9 @@
     "cutoff": "2026-02-28",
     "policy": "D-221: measure the initial net assets once; roll forward subsequent earnings independently. Not a closing equity residual.",
     "quality": "estimate"
+  },
+  "capital_measurement": {
+    "method": "confirmed_genesis_cash_with_prelaunch_net_assets_in_retained_earnings",
+    "source_rule": "D-218/D-221: only the confirmed Genesis allocation is contributed capital; initial test balances enter initial retained earnings. No expense deduction from the Genesis allocation."
   }
 }

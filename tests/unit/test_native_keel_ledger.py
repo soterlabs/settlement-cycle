@@ -74,3 +74,17 @@ def test_claim_rollforward_does_not_plug_a_short_settlement_payment():
     assert find(result, "assets.sky_receivable")["value"] == "1"
     assert find(result, "liabilities.other")["value"] == "0"
     assert find(rows, "equity.retained")["value"] == "999"
+
+
+def test_keel_formal_capital_comes_from_confirmed_receipts_not_initial_cash():
+    from settle.revenue.entity.capital import collect
+    from settle.revenue.entity.config import load
+
+    c = load("keel")
+    before = collect(c, date(2026, 2, 28))
+    after = collect(c, date(2026, 3, 31))
+    assert before["status"] == "available" and before["value"] == "0"
+    assert after["status"] == "available" and D(after["value"]) > 0
+    assert len(after["capital_receipt_proofs"]) == 1
+    without_policy = {k: v for k, v in c.items() if k != "capital_measurement"}
+    assert collect(without_policy, date(2026, 3, 31))["status"] == "partial"
