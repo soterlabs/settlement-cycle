@@ -114,3 +114,20 @@ def test_issuer_only_completion_preserves_other_sources_without_recursive_histor
     assert one["issuer_income"] == two["issuer_income"]
     assert two["issuer_income"]["pyusd"]["formula_control"] == old["issuer_income"]["pyusd"]
     assert one["untouched"] == two["untouched"] == old["untouched"]
+
+
+def test_spark_duplicate_charge_is_a_single_earned_month_cost_only_on_new_sources():
+    from tests.unit.test_spark_review_november import statement
+    from settle.revenue.financial_spark_review import prepare
+    from settle.revenue.financial import metric as income_metric
+    s=statement()
+    for r in s["lines"]:
+        r["values"]={"2026-05":r["values"]["2026-01"]}
+    s["periods"]=[dict(key="2026-05",state="complete",expected_cutoff="2026-05-31")]
+    s["lines"].extend([dict(id="funding.base",values={"2026-05":income_metric("100")}),
+        dict(id="funding.sky.net",components=[dict(id="funding.base",sign=1)],values={"2026-05":income_metric("100")})])
+    saved=dict(cutoff="2026-05-31",revision_id="a"*64,document={"issuer_income":{"pyusd":{"basis":"issuer_observed_payment_period_daily_accrual.v1"}}})
+    prepare(s,[saved])
+    funding=next(r for r in s["lines"] if r["id"]=="funding.sky.net")
+    assert D(funding["values"]["2026-05"]["value"]) == 220937
+    assert [c["id"] for c in funding["components"]].count("funding.sky.duplicate_settlement_charge") == 1

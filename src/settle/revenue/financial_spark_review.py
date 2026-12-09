@@ -63,6 +63,28 @@ def prepare(statement, supplements=()):
     if any(raw.get("basis") == "issuer_observed_payment_period_daily_accrual.v1"
            for p in issuer_periods for raw in p["programs"].values()):
         statement["issuer_periods"] = issuer_periods
+    if "issuer_periods" in statement:
+        from .financial import metric
+        from .msc_gross_ledger import manifest
+        from .verification import digest
+        policy_hash = digest(manifest("v2"))
+        charge = dict(id="funding.sky.duplicate_settlement_charge", label="Unrefunded duplicate settlement charge", aggregation="leaf", values={})
+        new_months = {p["month"] for p in issuer_periods if any(raw.get("basis") == "issuer_observed_payment_period_daily_accrual.v1" for raw in p["programs"].values())}
+        for p in statement["periods"]:
+            month = p["key"]
+            value = "220837" if month == "2026-05" and (p.get("expected_cutoff") or "") >= "2026-05-31" else "0"
+            cell = metric(value if month in new_months else None, basis="approved_D258_duplicate_charge_by_earning_month", source_paths=["accounting-reference:D-258", policy_hash])
+            if p["state"] == "future":
+                cell.update(value=None, known_value=None, status="future")
+            charge["values"][month] = cell
+        statement["lines"].append(charge)
+        funding = lookup["funding.sky.net"]
+        funding["components"].append(dict(id=charge["id"], sign=1))
+        for p in statement["periods"]:
+            month = p["key"]
+            funding["values"][month] = combine([("existing_funding", 1, funding["values"][month]), (charge["id"], 1, charge["values"][month])])
+            if p["state"] == "future":
+                funding["values"][month].update(value=None, known_value=None, status="future")
     if any(row['id'].startswith('fees.curator.') for row in statement['lines']):
         from .spark_curator_attribution import apply as attribute_fees
         attribute_fees(statement, supplements)

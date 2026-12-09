@@ -727,5 +727,16 @@ def annual(year, as_of, inputs, *, selection=None):
         result['methodology']['equity'] = 'Approved provisional December 2025 opening, then selected monthly income, token compensation and buybacks. Missing monthly evidence stays partial; no balancing plug.'
     if has_bridge_stocks:
         result['methodology']['bridge_transit'] = 'Authenticated canonical USDS and CCTP v1 ALM claims shown separately from cash and deployed positions; other routes remain unverified.'
+    selected_components = {s.get("components") for s in chosen if s}
+    if any(r["revision_id"] in selected_components and any(
+            p.get("basis") == "issuer_observed_payment_period_daily_accrual.v1"
+            for p in r.get("document", {}).get("issuer_income", {}).values())
+           for r in inputs.get("components", [])):
+        result["methodology"]["issuer_reward_confirmation"] = (
+            "Selected receipt-period publications supersede contractual formula claims: "
+            "PYUSD/RLUSD show only earned parts of observed later payments, no prepayments. "
+            "An unobserved next payment leaves the closing claim unavailable. "
+            "Other selected legacy months retain their recorded basis; USDG uses receipts."
+        )
     result["report_hash"] = digest(result)
     return result
