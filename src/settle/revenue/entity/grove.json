@@ -292,5 +292,8 @@
       "Grove supplied data pack: Vested Tokens and Unearned Tokens at 2026-07-09",
       "https://github.com/soterlabs/accounting-reference/blob/0fa4450dfabfe816147c463e9105f7be079f7765/Build/scripts/grove_assemble_statements.py#L271-L281"
     ]
+  },
+  "indexed_supply_methods": {
+    "E3": "aave_floor_block_mutations"
   }
 }

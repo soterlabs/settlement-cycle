@@ -120,7 +120,15 @@ def collect(config, cutoff, evidence, progress=None):
             category = str(v.pricing_category)
             quality = "supported"
             if category in {"C", "D"}:
-                proof = aave_supply(source, v)
+                indexed_method = config.get("indexed_supply_methods", {}).get(v.id)
+                if indexed_method == "aave_floor_block_mutations":
+                    from .indexed_supply import collect as indexed_supply
+
+                    proof = indexed_supply(source, v)
+                elif indexed_method is not None:
+                    raise ValueError("Unreviewed indexed supply method")
+                else:
+                    proof = aave_supply(source, v)
                 if proof.get("status") != "available":
                     raise ValueError("Incomplete indexed supply reconstruction")
                 income = Decimal(proof["value"])
@@ -391,6 +399,19 @@ def collect(config, cutoff, evidence, progress=None):
             )
         except Exception as exc:
             cell = known(reason="Native position/capital input unavailable: " + type(exc).__name__)
+            owned_income = cell
+            ownership = sde.overlaps_venue(prime.id, v.id, period.start, period.end)
+            if (
+                ownership is not None
+                and ownership.kind == "fixed"
+                and ownership.is_active_on(period.start)
+                and ownership.is_active_on(period.end)
+                and v.lp_kind is None
+            ):
+                # All returns belong to Sky throughout this period. Missing
+                # gross capital/stock data cannot create income for the prime.
+                owned_income = known("0", refs=[digest(canonical(ownership))])
+                owned_income["basis"] = "whole_period_fixed_sky_ownership_no_prime_income"
             result = dict(
                 venue=v.id,
                 label=v.label,
@@ -399,7 +420,7 @@ def collect(config, cutoff, evidence, progress=None):
                 opening=known(start, recognition="closing_balance"),
                 closing=known(end, recognition="closing_balance"),
                 capital=cell,
-                income=cell,
+                income=owned_income,
             )
         result["evidence_hash"] = digest(result)
         if progress:

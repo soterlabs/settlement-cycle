@@ -199,6 +199,30 @@ def test_missing_capital_keeps_closing_stock_but_never_manufactures_revenue(monk
     assert "provider configuration" not in str(fact)
 
 
+def test_missing_gross_capital_does_not_invent_prime_income_for_a_wholly_sky_owned_venue(
+    monkeypatch,
+):
+    from settle.domain.sde import SDEEntry, SDETable
+
+    c = fixture(monkeypatch, broken=True)
+    entry = SDEEntry(
+        prime_id="obex",
+        venue_id="V1",
+        chain="ethereum",
+        kind="fixed",
+        cap_usd=None,
+        pattern=None,
+        start_date=date(2025, 1, 1),
+        end_date=None,
+    )
+    monkeypatch.setattr(module, "load_sde_table", lambda: SDETable((entry,)))
+    fact = module.collect(c, date(2026, 1, 31), {"chains": {}})["positions"]["V1"]
+    assert fact["income"]["value"] == "0"
+    assert fact["income"]["basis"] == "whole_period_fixed_sky_ownership_no_prime_income"
+    assert fact["capital"]["value"] is None
+    assert D(fact["closing"]["value"]) == 1500100
+
+
 def test_native_revenue_feeds_signed_statement_totals_not_closing_value(monkeypatch):
     c = fixture(monkeypatch)
     c.pop("monthly_income")
