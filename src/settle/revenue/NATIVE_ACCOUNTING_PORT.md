@@ -131,6 +131,15 @@ Grove's reporting-only port now also includes:
   groups are unavailable, including incomplete MTD cutoffs. The matched cash
   is investing flow, not a second operating receipt. All nine January–September
   RLUSD controls reproduce independently, including conversion costs.
+- Grove's Curve AUSD/USDC pool uses actual underlying deposits and withdrawals
+  alongside LP mints/burns and exact opening/closing LP inventories. Month-end
+  NAV applied to a net share change misses yield when a position opens and
+  closes within the same month. Swaps without an LP change are not LP capital;
+  observed NG liquidity events must independently match the actual amounts,
+  with checked ABI array bounds. Mixed-direction batches and direct share transfers remain
+  unavailable pending explicit attribution. Only the cash-classified underlying
+  legs enter investing cash flow; AUSD remains an allocation. Canonical MSC
+  calculation and other pools keep their existing methods.
 
 Keel's initial retained-equity measurement follows the reviewed commencement
 policy once, at 28 February: independently measured cash less actual legacy
@@ -154,6 +163,29 @@ Direct Warehouse receipt probes independently reproduce July–October:
 not asserted accruals. The USDG source independently reproduces August's
 30,355.272510 in reward receipts. Such validation results belong in this note,
 not in production amount constants.
+
+The full native preview at `e05d031` produced all twelve 2026 periods through
+8 December for each entity prime. The external controls at `0fa4450` cover
+January–September. Offline comparison across all three statements, at a
+USD 0.50 tolerance, gave:
+
+| Prime | Matching cells | Different | Missing input | Unmapped reference cells |
+|---|---:|---:|---:|---:|
+| Grove | 738 | 37 | 233 | 720 |
+| Skybase | 287 | 2 | 143 | 467 |
+| Keel | 296 | 12 | 3 | 433 |
+| Osero | 97 | 0 | 61 | 197 |
+| Obex | 389 | 3 | 85 | 450 |
+
+These are coverage counts, including derived totals, not accuracy scores or
+full-statement parity. Every mapped income cell matched for Skybase, Keel,
+Osero and Obex; unmapped rows still need review. The later exact Curve adapter
+independently reproduced all nine Grove Curve controls and generated all twelve
+monthly proof outputs; it is not included in the earlier full-preview counts.
+Keel's dollar short payment remains visible. Skybase's February accrued-expense
+difference is USD 0.781012; Obex's June operating-cash difference is USD 1.31.
+Neither is erased by substituting a reference amount. None of these previews
+selected new statements for the live API.
 
 Remaining work before complete replacement includes independent opening equity,
 complete gross settlement/other-claim roll-forwards, Grove partner-token

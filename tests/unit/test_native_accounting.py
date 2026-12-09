@@ -109,6 +109,16 @@ def test_reporting_cash_capital_cannot_override_async_or_unknown_venues(ids):
         reporting_prime(load_prime_by_id("grove"), c)
 
 
+@pytest.mark.parametrize("ids", [["E4"], ["missing"], ["E11", "E11"]])
+def test_reporting_curve_capital_requires_unique_configured_stable_pools(ids):
+    from settle.revenue.entity.config import reporting_prime
+
+    c = load("grove")
+    c["exact_curve_capital_venues"] = ids
+    with pytest.raises(ValueError, match="Curve-capital"):
+        reporting_prime(load_prime_by_id("grove"), c)
+
+
 def fixture(monkeypatch, *, broken=False):
     p = load_prime_by_id("obex")
     monkeypatch.setattr(module, "load_prime_by_id", lambda prime: p)

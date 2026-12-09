@@ -401,5 +401,8 @@
   },
   "coin_cash_conversions": {
     "E13": "native_reviewed_ripple_and_atomic_rlusd_cash_v1"
-  }
+  },
+  "exact_curve_capital_venues": [
+    "E11"
+  ]
 }

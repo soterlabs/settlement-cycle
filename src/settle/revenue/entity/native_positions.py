@@ -216,18 +216,25 @@ def collect(config, cutoff, evidence, progress=None):
                     from ...normalize.sources.curve_pool import CurvePoolSource
 
                     curve_source = RequiredSource(CurvePoolSource())
-                    flow = positions._curve_lp_index_weighted_inflow(
-                        held_prime,
-                        v,
-                        lo,
-                        hi,
-                        period_end_date=cutoff,
-                        pool_source=curve_source,
-                        lp_balance_at=lambda c, t, h, b: rpc.balance_of(
-                            Chain(c), Address(t), Address(h), b
-                        ),
-                    )
-                    quality = "estimate"
+                    if v.id in config.get("exact_curve_capital_venues", []):
+                        from .curve_cash import collect as curve_cash
+
+                        flow, proof["curve_liquidity_cash"] = curve_cash(
+                            source, v, position_source, curve_source, config
+                        )
+                    else:
+                        flow = positions._curve_lp_index_weighted_inflow(
+                            held_prime,
+                            v,
+                            lo,
+                            hi,
+                            period_end_date=cutoff,
+                            pool_source=curve_source,
+                            lp_balance_at=lambda c, t, h, b: rpc.balance_of(
+                                Chain(c), Address(t), Address(h), b
+                            ),
+                        )
+                        quality = "estimate"
                 elif category == "B":
                     if v.erc4626_cash_flows:
                         from ...normalize.erc4626_cash import cash_inflow_timeseries

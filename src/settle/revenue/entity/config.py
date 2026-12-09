@@ -170,6 +170,17 @@ def reporting_prime(prime, config):
         ):
             raise ValueError("Reporting cash-capital opt-in requires a synchronous ERC4626 vault")
     venues = [replace(v, erc4626_cash_flows=True) if v.id in exact else v for v in venues]
+    curve = config.get("exact_curve_capital_venues", [])
+    if len(set(curve)) != len(curve) or not set(curve) <= {v.id for v in venues}:
+        raise ValueError("Reporting Curve-capital opt-ins must identify unique configured pools")
+    for v in venues:
+        if v.id in curve and (
+            str(v.chain) != "ethereum"
+            or str(v.pricing_category) != "F"
+            or v.lp_kind != "curve_stableswap"
+            or v.event_source != "hypersync"
+        ):
+            raise ValueError("Reporting Curve-capital opt-in requires an Ethereum stable pool")
     return replace(prime, venues=venues) if extra or exact else prime
 
 
