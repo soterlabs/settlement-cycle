@@ -28,6 +28,7 @@ from ..spark_onchain import Source, certified_boundary
 from ..spark_reconciliation import aave_supply
 from ..verification import canonical, digest
 from .project import combine, known
+from .required_source import RequiredSource
 
 
 def collect(config, cutoff, evidence, progress=None):
@@ -138,17 +139,23 @@ def collect(config, cutoff, evidence, progress=None):
             def price(block):
                 return get_unit_price(v, block, block_resolver=resolver)
 
+            v3_source = RequiredSource(HyperSyncV3PositionSource())
+            v4_source = RequiredSource(HyperSyncV4PositionSource())
+
             def value(block):
-                return positions.get_position_value(
+                result = positions.get_position_value(
                     held_prime,
                     v,
                     block,
                     balance_source=position_source,
                     flow_source=balance_source,
-                    v3_position_source=HyperSyncV3PositionSource(),
-                    v4_position_source=HyperSyncV4PositionSource(),
+                    v3_position_source=v3_source,
+                    v4_position_source=v4_source,
                     block_resolver=resolver,
                 )
+                v3_source.require_success()
+                v4_source.require_success()
+                return result
 
             start, end = value(lo), value(hi)
             if any(not x.is_finite() or x < 0 for x in (start, end)):
@@ -172,13 +179,14 @@ def collect(config, cutoff, evidence, progress=None):
                 flows = []
             else:
                 proof = {}
+                curve_source = None
                 if v.lp_kind == "uniswap_v4":
                     flow = positions._uniswap_v4_inflow_timeseries(
                         held_prime,
                         v,
                         lo,
                         hi,
-                        source=HyperSyncV4PositionSource(),
+                        source=v4_source,
                         block_to_date=lambda b: resolver.block_to_date(chain, b),
                     )
                 elif v.lp_kind == "uniswap_v3":
@@ -187,20 +195,21 @@ def collect(config, cutoff, evidence, progress=None):
                         v,
                         lo,
                         hi,
-                        source=HyperSyncV3PositionSource(),
+                        source=v3_source,
                         block_to_date=lambda b: resolver.block_to_date(chain, b),
                     )
                 elif v.lp_kind == "curve_stableswap":
                     from ...domain.primes import Address
                     from ...normalize.sources.curve_pool import CurvePoolSource
 
+                    curve_source = RequiredSource(CurvePoolSource())
                     flow = positions._curve_lp_index_weighted_inflow(
                         held_prime,
                         v,
                         lo,
                         hi,
                         period_end_date=cutoff,
-                        pool_source=CurvePoolSource(),
+                        pool_source=curve_source,
                         lp_balance_at=lambda c, t, h, b: rpc.balance_of(
                             Chain(c), Address(t), Address(h), b
                         ),
@@ -370,6 +379,10 @@ def collect(config, cutoff, evidence, progress=None):
                         if period.start <= r["block_date"] <= period.end
                     ]
                 )
+                v3_source.require_success()
+                v4_source.require_success()
+                if curve_source is not None:
+                    curve_source.require_success()
                 capital = sum((Decimal(str(r["daily_inflow"])) for r in flows), Decimal(0))
                 income = end - start - capital
             gross_income = income

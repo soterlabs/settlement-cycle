@@ -544,3 +544,28 @@ def test_entity_cli_restores_persistence_policy_after_early_exit(monkeypatch):
     with pytest.raises(SystemExit):
         job.main()
     assert "SETTLE_REQUIRE_POSTGRES" not in os.environ
+
+
+def test_legacy_lp_empty_fallback_cannot_turn_uncaptured_principal_into_income(monkeypatch):
+    from dataclasses import replace
+
+    c = fixture(monkeypatch)
+    p = load_prime_by_id("obex")
+    p = replace(p, venues=[replace(p.venues[0], lp_kind="uniswap_v3", async_allocation=None)])
+    monkeypatch.setattr(module, "load_prime_by_id", lambda key: p)
+
+    def failed(*a, **k):
+        raise TimeoutError("private source details")
+
+    monkeypatch.setattr(module, "HyperSyncV3PositionSource", lambda: NS(liquidity_events=failed))
+
+    def legacy_fallback(*a, source, **k):
+        try:
+            source.liquidity_events()
+        except TimeoutError:
+            return pd.DataFrame(columns=["block_date", "daily_inflow"])
+
+    monkeypatch.setattr(module.positions, "_uniswap_v3_inflow_timeseries", legacy_fallback)
+    fact = module.collect(c, date(2026, 1, 31), {"chains": {}})["positions"]["V1"]
+    assert fact["income"]["value"] is None
+    assert "private source details" not in str(fact)

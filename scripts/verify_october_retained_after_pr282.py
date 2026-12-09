@@ -412,7 +412,7 @@ def replay(wallet_inputs=None):
     })
     # Native accounting port: exact reporting-only sources and explicit artifact removals.
     reporting_sources.update({
-        'src/settle/revenue/NATIVE_ACCOUNTING_PORT.md': '4bd70fbd506c7a3dbb3972dae082b5466e2a2d1592d95534aae44369c3b862d7',
+        'src/settle/revenue/NATIVE_ACCOUNTING_PORT.md': '69c6fd253628587594ce35269b8de427ef8400b297366e1dd1a226b972043de2',
         'src/settle/revenue/balance_sheet.py': '4aac4473aad61b2d2e627eb65ab23fa0666685a542ca3b63ca391a330a728003',
         'src/settle/revenue/balance_sheet_store.py': '49cec39b88e8748f1106b42089cd2a6eab69c8cd3e73f27a19b177cd86a1044f',
         'src/settle/revenue/entity/README.md': '33725426424c6fd9c6b7e7a31c671b8306ebfa72f1fd9666c03f402185caab30',
@@ -464,13 +464,14 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/keel.json': 'c9ac1f2a314a2383e50606b8406708085291ca0f3e66060ae47bc23639933add',
         'src/settle/revenue/entity/native_income.py': 'c32ca4a9508bd0d496922b70095d171f708a765a2ca443d70fed834982f1e558',
         'src/settle/revenue/entity/native_ledger.py': '67d2553bb9462ce9586aee69ca0f0d664e24a247a4faaf282be89f92f555ce95',
-        'src/settle/revenue/entity/native_positions.py': '3d01a1ae6d8d62b9774e3821cc899d7ace0bf6e37aa5300d88f61afb1bfc2181',
+        'src/settle/revenue/entity/native_positions.py': 'b8d38c4de1df83fa73e7b510166c88dc62f90b626f8d7c34fbd20d8aaf601899',
         'src/settle/revenue/entity/obex.json': 'e735a3f6545ab29b7fc521280513de74c4d9774249be6d2b54341e63f8b8d1d6',
         'src/settle/revenue/entity/obex.py': '3aec026180901bb0f8c1be6f2d6e3a36e3daa75727fc3654c98e74938d4d546c',
         'src/settle/revenue/entity/official_sources.py': '0c50bf979c4f13a501bc3c8d1f0e3ca829c427a07bdfa56a664c8719878c93c6',
         'src/settle/revenue/entity/osero.json': '0529ecd2dc6dcd0da716f497bdbfd1cf2035ef3fae3b22191626704a152a05b2',
         'src/settle/revenue/entity/posted_demand.py': 'a9c31f6c38f203b925e60f9ea51b5f4b716c3cb411b8e43dad21b85ca67f07a5',
         'src/settle/revenue/entity/prior_expenses.py': 'fa9ef41e31f3f26c1b196dd65111fb1a7e4fc65d60307cb158422f71050bc2d4',
+        'src/settle/revenue/entity/required_source.py': '1c1b91ee0f366acd3c7720316f318751adfd309e768fc9ffa0b63e3cf6838068',
         'src/settle/revenue/entity/skybase.json': '86d1fcd96c471ea8ca59cfaf1bbf9785cc2c29645c179d6207501a117e1fc4fa',
         'src/settle/revenue/entity/skybase_treasury.py': 'b8d45e77235145e8c0cd5c8503d67d123d5fa579414a5e9715c7d41f7c283b44',
         'src/settle/revenue/reporting_expenses.py': '8dc376b448a4560cc93446030f6b5d3390133ed142d06f30af87589f9f7c6df1',
