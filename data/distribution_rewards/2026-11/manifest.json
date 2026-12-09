@@ -1,0 +1,18 @@
+{
+  "month": "2026-11",
+  "methodology_commit": "1cb249beda990ac0781fde98ded6150f66451725",
+  "finalized_artifact_source_commit": "1cb249beda990ac0781fde98ded6150f66451725",
+  "source": "Merged settle-dr-dune PR #35 November monthly CSV; both published rollups cross-checked to <1e-8 USD. The November-only workbook is derived from its ref-code rollup because the upstream comparison workbook still ends in September.",
+  "source_url": "https://github.com/soterlabs/settle-dr-dune/pull/35",
+  "source_files": {
+    "dr_monthly_combined.csv": "da3317510da0be8380450605eed972ca786af14b3a57b0675cc0b174534a8be9",
+    "dr_rollup_by_refcode.csv": "363ccd82c53404ed7caf64d67d95db8f37329cf2024440ff5f29197be86e2ee2",
+    "dr_rollup_by_refcode_token.csv": "0ead77af5b493cb02f45815b9b125dc44eff7c62f0b44d988bcd8e6b9274c74a"
+  },
+  "november_rows": 220,
+  "november_total_usd": "839987.0070690622211418612241",
+  "files": {
+    "finalized.xlsx": "cc0d81ddc20bd7827e540f5574d94db2e7badc3734afa38e13504033629f5c90",
+    "accrual.csv": "f0c610e0c3d4390f5ee5343137215a67b3d1aae6e2331c4202e647b33d93bfe8"
+  }
+}
