@@ -415,6 +415,7 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/NATIVE_ACCOUNTING_PORT.md': '69c6fd253628587594ce35269b8de427ef8400b297366e1dd1a226b972043de2',
         'src/settle/revenue/balance_sheet.py': '4aac4473aad61b2d2e627eb65ab23fa0666685a542ca3b63ca391a330a728003',
         'src/settle/revenue/balance_sheet_store.py': '49cec39b88e8748f1106b42089cd2a6eab69c8cd3e73f27a19b177cd86a1044f',
+        'src/settle/revenue/contributor_compensation.json': 'b09ef8ad529c1a1e8d53b1a130ea1900caaf3c39527f37fe7b54ae359e4f7dc8',
         'src/settle/revenue/entity/README.md': '33725426424c6fd9c6b7e7a31c671b8306ebfa72f1fd9666c03f402185caab30',
         'src/settle/revenue/entity/build.py': '619e1624699f81239c56ae93fc629f3edeedd56cab3cacde3aa54812e2165cb7',
         'src/settle/revenue/entity/capital.py': 'f8518b1d17f2216d7031cdc32563452a5fd31cba38ec3661973ad66143fa6bfe',
@@ -478,6 +479,10 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/required_source.py': '1c1b91ee0f366acd3c7720316f318751adfd309e768fc9ffa0b63e3cf6838068',
         'src/settle/revenue/entity/skybase.json': '86d1fcd96c471ea8ca59cfaf1bbf9785cc2c29645c179d6207501a117e1fc4fa',
         'src/settle/revenue/entity/skybase_treasury.py': 'b8d45e77235145e8c0cd5c8503d67d123d5fa579414a5e9715c7d41f7c283b44',
+        'src/settle/revenue/expense_inputs.py': 'be663516888310e5b14f70e01d9d32bf964707ff73561d8500200cec706f62b0',
+        'src/settle/revenue/financial_accounting.py': 'a756d4338f30a1cd334d0ec638778fb8789f398aa23238e197b49153a140388a',
+        'src/settle/revenue/native_contributor.py': '2ab417b6a6ae45e49d2529828c24d60e9c81c6479590c1ff9d0e01e4fce030c7',
+        'src/settle/revenue/published_expenses/8aa1bca07b4b66febe0a86e11fcb154556a667166c2ada645ce2b09051fc1621.json': 'b09ef8ad529c1a1e8d53b1a130ea1900caaf3c39527f37fe7b54ae359e4f7dc8',
         'src/settle/revenue/reporting_expenses.py': '8dc376b448a4560cc93446030f6b5d3390133ed142d06f30af87589f9f7c6df1',
         'src/settle/revenue/spark_opening_equity.py': '9094aa093d07b70e79d8612214af9857b679a873db14b8a53e1d860c0352084c',
     })
