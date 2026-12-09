@@ -43,3 +43,86 @@ stored document, authenticated by the legacy policy hash. Reading them uses
 that selected policy, not whichever opening policy is current in code. The
 legacy hash permits reading historical reports; it is not an input for a new
 publisher and contains no financial statement amounts.
+
+## Reproduction status and source differences
+
+The reference control used for the current comparison is commit
+`0fa4450dfabfe816147c463e9105f7be079f7765`. Original monthly settlement
+summaries are pinned separately to `soterlabs/settlement-reports` commit
+`ebe6775a092f940d62052a127327b6c322ed6863`. Neither generated reference JSON
+nor workbook cell values are publisher inputs.
+
+The completed frozen previews through 8 December cover all twelve 2026 periods.
+Comparisons of mapped income cells for Skybase, Keel, Osero and Obex match within
+50 cents (216, 147, 72 and 261 controls respectively). These counts **do not**
+claim complete statement parity: unmapped presentation rows and missing cash,
+claim and opening-equity inputs are reported separately by the comparator.
+New finalized-cache replay runs must be checked before declaring this draft
+ready to replace existing API selections.
+
+Grove's reporting-only port now also includes:
+
+- Exact Aave scaled-unit accounting using the contract's floor/ceil rules and
+  actual Pool Supply/Withdraw principal, rather than a one-wei tolerance.
+- Chronicle backlog from historical farm balances and onchain SSR, assigned to
+  earning months and included once in Distribution Rewards.
+- Borrowing corrections reaggregated from retained native daily old/new charge
+  journals; their remaining cash adjustment must match the original posted
+  settlement instruction. Already refunded credits still belong to their
+  original expense months.
+- The negative June share withheld in addition to the full Sky charge, sourced
+  from the original settlement post, as an additional unrefunded June cost.
+- Token-launch penalties from original settlement instructions. The signed
+  retrospective split is estimated: a loss-making correction can create a
+  credit. The genesis withholding is settlement of prior expense, not a new
+  April cash expense. Aggregate genesis cent-rounding still needs the opening
+  schedule; no reference opening figure is used to absorb it.
+- Galaxy CLO distributions and Warehouse interest from configured onchain
+  payers. The reviewed reference treats these as received, replacing the older
+  Warehouse coupon-accrual estimate. Warehouse principal is a separately
+  labelled dated facility estimate, never income or ALM cash. The principal
+  relay is distinct from the interest payer.
+- Robinhood vault shares and direct USDG holdings, both reporting-only. Direct
+  USDG payer receipts replace the archive issuer-reward row; they are not
+  additional income beside that row. USDG remains an allocation, not cash.
+
+Direct Warehouse receipt probes independently reproduce July–October:
+0.25, 474,488.89, 1,658,948.54 and 1,894,876.53. These are observed receipts,
+not asserted accruals. The USDG source independently reproduces August's
+30,355.272510 in reward receipts. Such validation results belong in this note,
+not in production amount constants.
+
+Remaining work before complete replacement includes independent opening equity,
+complete gross settlement/other-claim roll-forwards, Grove partner-token
+inventory/valuation and pass-throughs, and matching actual cash consideration
+for issuer-coin conversions. The original authored expense inputs also differ
+from the latest external control by about one dollar in Grove's January and
+February operating-cost totals; do not silently adjust the input to force a
+match. Missing historical sources remain unavailable rather than becoming zero.
+
+## Replay and compare
+
+Run jobs from a frozen commit worktree, using an empty output directory per run.
+The CLI requires durable database inputs by default and establishes the shared
+finalized input policy both in the invoking thread and inside venue workers.
+A fatal cache/finality failure cannot be swallowed into a valid zero. Provider
+error strings and credential-bearing configuration must not enter the output.
+
+```sh
+PYTHONPATH=src python -m settle.revenue.entity.job \
+  --prime grove --from 2026-01-01 --to 2026-12-08 \
+  --env-file /path/to/private.env --dry-run \
+  --output-dir /tmp/native-preview-unique/grove
+
+PYTHONPATH=src:scripts python scripts/compare_native_accounting_json.py \
+  --prime grove --reference-json /path/to/external-control.json \
+  --source-commit 0fa4450dfabfe816147c463e9105f7be079f7765 \
+  --native-dir /tmp/native-preview-unique/grove \
+  --output /tmp/native-comparison.json
+```
+
+Advance the cutoff only to a completed UTC date. The comparison command is
+read-only, and the reference file stays outside this repository. A successful
+preview may write normalized source caches but does **not** publish new statement
+revisions or change the dashboard. Publication and API verification remain
+separate from comparing a local result.
