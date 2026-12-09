@@ -395,5 +395,8 @@
         "source": "Reviewed inter-prime Maple sale, cash from Spark 12 blocks before Grove delivered its shares; match exact transaction identities, not event-NAV or statement targets."
       }
     ]
+  },
+  "sde_income_allocation_basis": {
+    "E8": "original_msc_daily_wallet_D276"
   }
 }

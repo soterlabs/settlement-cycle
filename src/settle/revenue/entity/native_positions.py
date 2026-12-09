@@ -418,10 +418,18 @@ def collect(config, cutoff, evidence, progress=None):
                         end_date=entry.end_date,
                         in_flight_redemptions=entry.in_flight_redemptions,
                     )
+                    from .sde_income import daily_basis
+
+                    allocation_daily, allocation_rule = daily_basis(config, v, entry, daily)
                     sky_income, share = _capped_sd_revenue_daily_resolved(
-                        daily, income, entry, period, end
+                        allocation_daily, income, entry, period, end
                     )
                     proof["sky_daily_values"] = canonical(daily.to_dict("records"))
+                    if allocation_rule is not None:
+                        proof["sky_income_allocation_rule"] = allocation_rule
+                        proof["sky_income_allocation_values"] = canonical(
+                            allocation_daily.to_dict("records")
+                        )
                     proof["sky_share"] = str(share)
                 income -= sky_income
             proof["gross_income_usd"] = str(gross_income)

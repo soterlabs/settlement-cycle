@@ -164,10 +164,11 @@ rows or totals. More detailed coverage exposes additional differences rather
 than hiding them behind unmapped rows. In particular, verify conversion/mint
 consideration for issuer coins and queued redemption timing before claiming
 parity. The fixed-SDE policy is not silently overridden to hit a target.
-January JAAA's independently captured gross return matches the posted settlement,
-but today's pending-inclusive daily Sky split differs from its posted split;
-this needs a source/method reconciliation, not a copied target. November also
-contains a cancelled redemption and two share-return legs whose protocol basis
+January JAAA's independently captured gross return and the D-276 contractual
+daily-wallet split reproduce the posted settlement. The pending-inclusive daily
+series remains in evidence for asset valuation; it must not replace the original
+MSC wallet denominator for this income allocation. No venue profit is read as a
+yield fallback. November contains a cancelled redemption and two share-return legs whose protocol basis
 has not yet been proved by the collection adapter. Those inputs stay unavailable.
 
 ## Replay and compare
