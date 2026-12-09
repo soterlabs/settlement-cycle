@@ -58,6 +58,11 @@ def prepare(statement, supplements=()):
         if proof['through'] != expected:
             proof['status'] = 'partial'
             proof.setdefault('errors', {})['cutoff'] = 'Retained principal source stops before the selected cutoff'
+    issuer_periods = [dict(month=p["key"], through=saved["cutoff"], source_ref=saved["revision_id"], programs=deepcopy(saved["document"].get("issuer_income", {})))
+        for p, saved in zip(statement["periods"], supplements, strict=True) if saved]
+    if any(raw.get("basis") == "issuer_observed_payment_period_daily_accrual.v1"
+           for p in issuer_periods for raw in p["programs"].values()):
+        statement["issuer_periods"] = issuer_periods
     if any(row['id'].startswith('fees.curator.') for row in statement['lines']):
         from .spark_curator_attribution import apply as attribute_fees
         attribute_fees(statement, supplements)

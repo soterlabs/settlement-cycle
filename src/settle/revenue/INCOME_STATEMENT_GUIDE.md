@@ -137,3 +137,7 @@ See [the Grove entity reporting contract](entity/README.md) for frozen cross-sta
 shared provisional expenses, month-end stock collection, lifetime vault redemption
 cost-basis proof, explicit missing ownership/treasury inputs and recurring replay.
 Use the per-prime perimeter and policy; never reuse Spark opening balances or token terms.
+
+## December 2026 Spark/Grove alignment
+
+Follow [the December 9 accounting rules](ACCOUNTING_RULES.md#december-9-reference-alignment-spark-and-grove) for retained allocation yield, noncash Sky obligations, issuer payment periods, capped JAAA, conversion results and pass-through payments. Keep principal out of income; net self-curator fees into allocation return, preserve the matched Savings ETH principal-FX elimination, and add own-token compensation back exactly once. Historical source coverage never authorizes extrapolating later months. Rebuild dependent reporting publications together; never recalculate MSC as a reporting side effect.

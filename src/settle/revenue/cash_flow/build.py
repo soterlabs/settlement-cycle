@@ -228,6 +228,9 @@ def build(evidence, income, *, config=None):
             metrics["earned-not-received"]["sky_staking_income_component"] = previous["sky_staking_income_component"]
         metrics["earned-not-received"]["steakhouse_income_component"] = accrued
 
+    if config.get("accounting_bridge") == "allocation-yield-and-sky-payable.v1":
+        from .accounting_bridge import apply as apply_accounting_bridge
+        apply_accounting_bridge(metrics, source, income, ledger, cutoff)
     subtotals(metrics)
     metrics["reconciliation-gap"] = total(
         [

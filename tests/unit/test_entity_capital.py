@@ -79,6 +79,7 @@ def test_balance_sheet_keeps_opening_equity_missing_after_verified_cash_capital(
     from settle.revenue.entity.project import known
 
     c = load("grove")
+    c.pop("accounting_reference", None)  # Exercise the unsupported native opening, not approved history.
     c["venues"] = []
     rows = balance_rows(
         None,

@@ -473,6 +473,19 @@ def annual(year, as_of, inputs, *, selection=None):
                 )
         comp = selected_rows["components"]
         if v2 and comp:
+            # New reporting-only receipt-period publications supersede formula
+            # claims. A missing next payment remains unavailable, never prepaid.
+            programs = comp.get("document", {}).get("issuer_income", {})
+            for venue, program in (("S67", "rlusd"), ("S68", "pyusd")):
+                claim = programs.get(program, {})
+                if claim.get("basis") == "issuer_observed_payment_period_daily_accrual.v1":
+                    complete = claim.get("status") == "available"
+                    rows["reward_receivable." + venue][month] = stock(
+                        claim.get("closing_receivable_usd") if complete else None,
+                        ref="components:" + comp["revision_id"], quality="estimate",
+                        reason=None if complete else "Next issuer payment not observed; closing earned claim unavailable")
+                    rows["reward_advance." + venue][month] = stock("0", ref="components:" + comp["revision_id"])
+        if v2 and comp:
             treasury = comp.get("document", {}).get("treasury", {}).get("gains", {})
             pieces = []
             for key in ["morpho", "morpho_base", "avax", "reserve_nonstable"]:

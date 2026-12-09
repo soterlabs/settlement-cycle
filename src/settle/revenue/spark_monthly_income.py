@@ -99,7 +99,7 @@ def anchorage(source):
     }
 
 
-def issuer_income(source, venue, amm_fees):
+def formula_issuer_income(source, venue, amm_fees):
     cfg = venue.incentive
     program = cfg["program"]
     if str(source.period.end) < cfg["accrual_start"]:
@@ -184,6 +184,18 @@ def issuer_income(source, venue, amm_fees):
         "receipt_event_digest": digest(witnesses),
         "receivable_inferred": False,
     }
+
+
+def issuer_income(source, venue, amm_fees):
+    if venue.incentive["program"] == "usdg":
+        return formula_issuer_income(source, venue, amm_fees)
+    from .issuer_periods import collect as payment_periods
+    result = payment_periods(source, venue)
+    try:
+        result["formula_control"] = formula_issuer_income(source, venue, amm_fees)
+    except Exception as exc:
+        result["formula_control"] = dict(status="unavailable", reason=type(exc).__name__)
+    return result
 
 
 def collect(source, amm_fees, *, progress=None):

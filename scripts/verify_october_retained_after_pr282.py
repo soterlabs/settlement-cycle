@@ -386,6 +386,29 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/financial_store.py': '4eca9d508da063508e90dce39a8bd670a180c2ba2dee21b1949df57995006794',
         'src/settle/revenue/monthly.py': '2d4611562b616241c1e0c213f3ad35c516a88e7cd6db583a1148be8c560fe541',
     })
+    # December Spark/Grove reporting bridge: exact sources, no MSC input changes.
+    reporting_sources.update({
+        'src/settle/revenue/ACCOUNTING_RULES.md': 'b724430fa341360d8712c726f50c885674fe8c5499e21d18e5ceda8a63b9ad7f',
+        'src/settle/revenue/CASH_FLOW_STATEMENT_GUIDE.md': 'ca4ba85f04ca2ae48b540a21e5542d9f36b36cbcca662d5e7021913d947f0f63',
+        'src/settle/revenue/INCOME_STATEMENT_GUIDE.md': 'c3471f2798026d2c4d28fffd873ff689cd149eaad235d89b6d3ec857e85a9c34',
+        'src/settle/revenue/balance_sheet.py': '951d608190b260a0d869765b85dd5d466c5b31aaddbd8d080090c3e04d64fbc0',
+        'src/settle/revenue/cash_flow/accounting_bridge.py': 'b17fcefb3afc0f727737d8f4f28005e456dc2fc8ea571f4ccd129305910e2337',
+        'src/settle/revenue/cash_flow/build.py': '5460a9bffd2c4fda8495371b0ee3a5c8e79083c9a198e31684273cf5d277a561',
+        'src/settle/revenue/cash_flow/layout.json': '53eb4e3e7292ce1122bf674b269f6dbed363b97e56bc2e07395611cfc7546735',
+        'src/settle/revenue/cash_flow/model.py': '44e0dec1bf37eb6968f4760121aad99691b783beaf86a7e9649b4fa4a80c5144',
+        'src/settle/revenue/cash_flow/spark.json': 'c7985d606ce70ab5918a6ecf34949ae04913bd48bba01dce1ede77384c5e715a',
+        'src/settle/revenue/entity/README.md': '50dfc30d4fd33defb5beb857ac0ffa4d006afa244885ed41d3f351debf7c6048',
+        'src/settle/revenue/entity/grove.json': 'b3c612c27f00b1d0f4066c2f4b6ecbe85b259b74e2d29c19d4590e83d36b08e2',
+        'src/settle/revenue/entity/project.py': '3ca8d62db3731bd0e8057b789d8573c10ce2449b147a2e2b8b7497ecb236c154',
+        'src/settle/revenue/entity/reference.py': '251f44010b1a775e84bc88311febee8122a9dfa11d3d423d0a1ff5677617c90b',
+        'src/settle/revenue/entity/reference_data/grove-0fa4450.json': 'aac6f728fcd13d0d20934d98059b8ceff9327f865211abfa4b6aad0df9620f1e',
+        'src/settle/revenue/financial_spark_history.py': '1b6e187110814848a8ef7b041034ab7465732093ba44603a93ee7b8fd0e70441',
+        'src/settle/revenue/financial_spark_review.py': 'c93f7b6a27f44fa2a7cb3f764d538ba0adaa38da8331c348376f12f640f701b8',
+        'src/settle/revenue/issuer_periods.py': '70f2e8188650fbdc4a98b81ac1b0d5470a831c538609bca02e17b2d197427c4f',
+        'src/settle/revenue/spark_monthly_income.py': '032249d05683024fe46824b139c1d4e586655a19aa1e6cb37a54998d9de2df6a',
+        'src/settle/revenue/spark_reporting_job.py': 'f933c4b9401be53e5a382942619d3b0589b8c0e8c14887effe2bc3bb0bd06a2c',
+        'src/settle/revenue/spark_reporting_store.py': '307e97360edf991258b810379369aebb54481935a848080c2846997d5e1f5878',
+    })
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)

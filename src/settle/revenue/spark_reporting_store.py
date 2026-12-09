@@ -44,6 +44,14 @@ def validate_document(document):
         for program, row in document.get("issuer_income", {}).items():
             if program not in ("rlusd", "pyusd", "usdg"):
                 raise ValueError("Unknown monthly issuer program")
+            if row.get("basis") == "issuer_observed_payment_period_daily_accrual.v1":
+                from .issuer_periods import allocate
+                expected = allocate(program, date.fromisoformat(document["period_start"]),
+                                    date.fromisoformat(document["cutoff"]), row.get("payments", []),
+                                    observed_through=date.fromisoformat(row["observed_through"]))
+                if any(row.get(k) != v for k, v in expected.items()):
+                    raise ValueError("Issuer payment-period reconstruction differs")
+                continue
             if row.get("status") == "available":
                 value = number(row["value"])
                 if row.get("program") != program:

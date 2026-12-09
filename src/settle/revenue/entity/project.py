@@ -220,6 +220,14 @@ def annual(prime, year, as_of, rows, kind, selection=None):
         if item and item["document"].get("accounting_reference"):
             for row in item["document"][kind]:
                 definitions[row["id"]] = {k: v for k, v in row.items() if k != "metric"}
+    # Native Grove uses the financial rollup IDs; reference publications use
+    # statement IDs. Keep one visible total and resolve its native counterpart.
+    grove_aliases = {"statement.investment_income": "statement.interest",
+                     "statement.cost_of_capital": "statement.funding",
+                     "statement.net_interest_income": "statement.net_interest"} if prime == "grove" else {}
+    for canonical_id, native_id in grove_aliases.items():
+        if canonical_id in definitions:
+            definitions.pop(native_id, None)
     # Reference retained earnings are inception-to-date. Later bundles keep an
     # opening/current-year split internally; present the same single closing
     # retained-earnings row across the year without changing stored snapshots.
@@ -268,6 +276,7 @@ def annual(prime, year, as_of, rows, kind, selection=None):
             return inactive("Not part of this approved reference statement")
         present = {r["id"] for r in item["document"][kind]}
         aliases = {
+            **grove_aliases,
             "demand.total": "statement.demand",
             "statement.noninterest_expense": "expenses.total",
         }

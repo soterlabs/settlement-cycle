@@ -1153,5 +1153,6 @@
       "decimals": 6
     }
   ],
-  "msc_recognition": "earned_month_v2"
+  "msc_recognition": "earned_month_v2",
+  "accounting_bridge": "allocation-yield-and-sky-payable.v1"
 }

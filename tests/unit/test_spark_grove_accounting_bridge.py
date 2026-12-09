@@ -1,0 +1,116 @@
+"""Receipt dates, noncash funding and source-backed historical corrections."""
+
+from datetime import date
+from decimal import Decimal as D
+
+import pytest
+
+from settle.revenue.cash_flow.accounting_bridge import apply, sky_obligation
+from settle.revenue.cash_flow.model import amount, metric
+from settle.revenue.entity.config import load
+from settle.revenue.entity.reference import document, eligible
+from settle.revenue.issuer_periods import allocate
+
+
+def test_payment_day_starts_next_period_and_claim_rolls_into_receipt():
+    p = [dict(date="2026-02-01", amount="1740"), dict(date="2026-03-01", amount="280")]
+    jan = allocate("pyusd", date(2026, 1, 1), date(2026, 1, 31), p, observed_through=date(2026, 3, 2))
+    feb = allocate("pyusd", date(2026, 2, 1), date(2026, 2, 28), p, observed_through=date(2026, 3, 2))
+    assert jan["status"] == feb["status"] == "available"
+    assert D(feb["value"]) == 280
+    assert D(jan["closing_receivable_usd"]) == 1740
+    assert D(feb["opening_receivable_usd"]) == 1740
+    assert D(feb["period_receipts_usd"]) == 1740
+    assert D(feb["closing_receivable_usd"]) == 280
+    assert D(feb["opening_receivable_usd"]) + D(feb["value"]) - D(feb["period_receipts_usd"]) == D(feb["closing_receivable_usd"])
+
+
+def test_no_next_payment_is_missing_not_zero_or_prepaid_and_same_day_transfers_group():
+    p = [dict(date="2026-09-02", amount="1"), dict(date="2026-09-02", amount="121329")]
+    aug = allocate("rlusd", date(2026, 8, 1), date(2026, 8, 31), p, observed_through=date(2026, 9, 3))
+    assert aug["status"] == "available"
+    assert abs(D(aug["value"]) - D(121330) * 5 / 6) < D("1e-20")
+    sep = allocate("rlusd", date(2026, 9, 1), date(2026, 9, 30), p, observed_through=date(2026, 10, 1))
+    assert sep["status"] == "partial"
+    assert sep["closing_receivable_usd"] is None
+    assert D(sep["value"]) > 0
+    with pytest.raises(ValueError):
+        allocate("rlusd", date(2026, 9, 1), date(2026, 9, 30), [dict(date="2026-10-02", amount="1")], observed_through=date(2026, 10, 1))
+
+
+def test_bridge_reverses_each_yield_once_and_preserves_nonloan_external_receipts():
+    cells = {"statement.interest":metric("120"), "investment.anchorage":metric("20"),
+             "fees.curator":metric("7"), "fees.sparklend":metric("8"), "fees.sparklend.nonstable":metric("3")}
+    programs = {key:dict(status="available", basis="issuer_observed_payment_period_daily_accrual.v1", opening_receivable_usd="0", closing_receivable_usd="5", payment_digest="a"*64) for key in ("pyusd","rlusd")}
+    income = dict(lines=[dict(id=k) for k in cells],issuer_periods=[dict(month="2026-01",through="2026-01-31",programs=programs)])
+    metrics = {"external-receipts":metric("24")}
+    entries = [dict(id="tx:loan-interest",line_id="external-receipts",amount_usd="20")]
+    apply(metrics, cells.__getitem__, income, dict(entries=entries), date(2026,1,31))
+    assert amount(metrics["issuer-rewards-noncash"]) == -10
+    assert amount(metrics["allocation-yield-kept"]) == -102  # -120 +20 -7 -8 +3 +10
+    assert amount(metrics["external-receipts"]) == 4
+    assert amount(metrics["sky-settlement-noncash"]) is not None
+    assert amount(sky_obligation(date(2026,12,8))) is None
+
+
+def test_grove_corrected_history_and_three_statement_source_dates():
+    config = load("grove")
+    jan = document(config,date(2026,1,31))
+    june = document(config,date(2026,6,30))
+    def cell(doc,kind,key):
+        return next(r["metric"] for r in doc[kind] if r["id"]==key)
+    assert amount(cell(jan,"income","investment.rwa.jaaa")) == D("933299.19")
+    assert amount(cell(june,"income","funding.sky.net")) == D("3688763.59")
+    assert amount(cell(june,"income","statement.net_income")) == D("1183531.47")
+    march = document(config,date(2026,3,31))
+    assert amount(cell(march,"cash","expenses-paid")) == D("-611643.00")
+    assert amount(cell(march,"balance","reference.balance.ap.exp")) == D("1140494.13")
+    assert {"allocation-yield-kept","sky-settlement-noncash"} <= {r["id"] for r in march["cash"]}
+    assert not eligible(config,date(2026,9,15))
+    assert not eligible(config,date(2026,10,31))
+    assert all(r["reference_id"] != "k1g" for r in march["balance"])
+
+
+def test_issuer_collection_uses_chain_transfers_not_formula_and_merges_same_day(monkeypatch):
+    from datetime import UTC, datetime
+    from types import SimpleNamespace
+
+    from settle.revenue import spark_onchain
+    from settle.revenue.issuer_periods import collect
+
+    monkeypatch.setattr(spark_onchain, "certified_boundary", lambda *a: 100)
+    receipts = [SimpleNamespace(block_time=int(datetime(2026, 9, 2, tzinfo=UTC).timestamp()),
+        data=hex(v * 10**6), transaction_hash="0x" + str(i)*64, block_number=99, log_index=i)
+        for i,v in enumerate([1,121329])]
+    monkeypatch.setattr(spark_onchain, "fetch_logs", lambda *a, **k: receipts)
+    monkeypatch.setattr("settle.revenue.spark_reconciliation.unique", lambda rows: rows)
+    venue=SimpleNamespace(incentive=dict(program="rlusd", receipt_sources=[dict(token="0x"+"1"*40,payer="0x"+"2"*40,recipient="0x"+"3"*40)]), token=SimpleNamespace(decimals=6))
+    source=SimpleNamespace(period=SimpleNamespace(start=date(2026,8,1),end=date(2026,8,31)))
+    result=collect(source,venue)
+    assert result["status"] == "available"
+    assert result["period_receipts_usd"] == "0"
+    assert len(result["payments"]) == 2
+    assert len(result["periods"]) == 1
+    assert D(result["closing_receivable_usd"]) > 101108
+
+
+def test_issuer_only_completion_preserves_other_sources_without_recursive_history(monkeypatch):
+    from copy import deepcopy
+    from types import SimpleNamespace
+
+    from settle.revenue import issuer_periods
+    from settle.revenue import spark_reporting_job as job
+    cfg=SimpleNamespace(incentive={"program":"pyusd"})
+    monkeypatch.setattr(job,"load_prime_by_id",lambda _:SimpleNamespace(venues=[cfg]))
+    monkeypatch.setattr(job,"Source",lambda *a,**k:object())
+    old=dict(issuer_income={"pyusd":dict(status="available",value="3",basis="old-formula")},
+             closing_pins={"ethereum":100},opening_pins={"ethereum":90},untouched={"native":123})
+    saved=dict(document=deepcopy(old),revision_id="a"*64,publication_order=1,cutoff="2026-01-31")
+    monkeypatch.setattr(job.spark_reporting_store,"year_rows",lambda *a:[saved])
+    monkeypatch.setattr(issuer_periods,"collect",lambda *a:dict(basis=issuer_periods.BASIS,value="4"))
+    one=job.refresh_issuer_periods(None,date(2026,1,31))
+    saved["document"]=deepcopy(one)
+    two=job.refresh_issuer_periods(None,date(2026,1,31))
+    assert one["issuer_income"] == two["issuer_income"]
+    assert two["issuer_income"]["pyusd"]["formula_control"] == old["issuer_income"]["pyusd"]
+    assert one["untouched"] == two["untouched"] == old["untouched"]

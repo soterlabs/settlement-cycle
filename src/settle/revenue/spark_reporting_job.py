@@ -246,6 +246,34 @@ def complete_document(old, source, *, source_revision=None):
     return result
 
 
+def refresh_issuer_periods(conn, cutoff):
+    """Append a new issuer-only source; preserve all other retained evidence."""
+    from .issuer_periods import collect as collect_periods
+    candidates = [r for r in spark_reporting_store.year_rows(conn, cutoff.year) if r["cutoff"] == str(cutoff)]
+    old = max(candidates, key=lambda r: r["publication_order"], default=None)
+    if not old:
+        raise ValueError("Issuer completion requires a retained Spark month")
+    result = deepcopy(old["document"])
+    prime = load_prime_by_id("spark")
+    period = Period.from_month(Month(cutoff.year, cutoff.month),
+        {Chain(k): v for k, v in result["closing_pins"].items()}, as_of=cutoff)
+    source = Source(prime, period, result["opening_pins"])
+    for venue in prime.venues:
+        if venue.incentive and venue.incentive.get("program") in ("pyusd", "rlusd"):
+            program = venue.incentive["program"]
+            previous = result.get("issuer_income", {}).get(program)
+            row = collect_periods(source, venue)
+            if previous:
+                control = previous.get("formula_control")
+                if control is None and previous.get("basis") != "issuer_observed_payment_period_daily_accrual.v1":
+                    control = previous
+                if control is not None:
+                    row["formula_control"] = deepcopy(control)
+            result.setdefault("issuer_income", {})[program] = row
+    result["issuer_completion_source_revision"] = old["revision_id"]
+    return result
+
+
 def main():
     from dotenv import load_dotenv
 
@@ -266,7 +294,10 @@ def main():
         help="Refresh treasury and historical ownership inputs only; preserve existing native/issuer accruals and MSC")
     parser.add_argument("--sde-cash-only", action="store_true", help="Add authenticated SDE liquidity principal evidence; preserve other income inputs")
     parser.add_argument("--review-inputs", action="store_true", help="Refresh curator attribution, SDE principal, SKY staking receipts and treasury vault accruals")
+    parser.add_argument("--issuer-periods-only", action="store_true", help="Refresh reporting payment-period accrual only, preserving all other inputs and MSC")
     args = parser.parse_args()
+    if args.issuer_periods_only and (args.review_inputs or args.complete_only or args.accounting_only or args.sde_cash_only):
+        parser.error("Select only one completion mode")
     if args.review_inputs and (args.sde_cash_only or args.accounting_only or args.complete_only):
         parser.error("Select only one completion mode")
     if args.sde_cash_only and (args.accounting_only or args.complete_only):
@@ -282,7 +313,7 @@ def main():
             return
         for cutoff in reversed(month_dates(start, args.end)):
             try:
-                document = (
+                document = refresh_issuer_periods(conn, cutoff) if args.issuer_periods_only else (
                     complete_month(conn, cutoff, accounting_only=args.accounting_only, sde_cash_only=args.sde_cash_only, review_inputs=args.review_inputs)
                     if args.complete_only or args.accounting_only or args.sde_cash_only or args.review_inputs
                     else calculate(cutoff, daily_pins=saved_daily_pins(conn, cutoff),
@@ -294,7 +325,7 @@ def main():
                     code_version=versions.code,
                     configuration_version=versions.configuration,
                 )
-                if os.environ.get("SPARK_BALANCE_SHEET_ENABLED") == "1":
+                if os.environ.get("SPARK_BALANCE_SHEET_ENABLED") == "1" and not args.issuer_periods_only:
                     from .balance_sheet_job import refresh
 
                     closing_revision, closing = refresh(conn, cutoff, versions.code)
