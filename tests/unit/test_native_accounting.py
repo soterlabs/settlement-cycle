@@ -569,3 +569,40 @@ def test_legacy_lp_empty_fallback_cannot_turn_uncaptured_principal_into_income(m
     fact = module.collect(c, date(2026, 1, 31), {"chains": {}})["positions"]["V1"]
     assert fact["income"]["value"] is None
     assert "private source details" not in str(fact)
+
+
+def test_native_lp_valuation_and_capital_share_the_configured_nft_manager(monkeypatch):
+    from dataclasses import replace
+
+    from settle.domain.primes import Address
+
+    c = fixture(monkeypatch)
+    p = load_prime_by_id("obex")
+    manager = Address.from_str("0x" + "a" * 40)
+    venue = replace(
+        p.venues[0], lp_kind="uniswap_v3", nft_position_manager=manager, async_allocation=None
+    )
+    monkeypatch.setattr(module, "load_prime_by_id", lambda key: replace(p, venues=[venue]))
+    made = []
+    sources = []
+
+    def factory(**kwargs):
+        made.append(kwargs)
+        return NS()
+
+    monkeypatch.setattr(module, "HyperSyncV3PositionSource", factory)
+
+    def value(*args, **kwargs):
+        sources.append(kwargs["v3_position_source"])
+        return D(100)
+
+    monkeypatch.setattr(module.positions, "get_position_value", value)
+
+    def flow(*args, source, **kwargs):
+        assert source is sources[0]
+        return pd.DataFrame(columns=["block_date", "daily_inflow"])
+
+    monkeypatch.setattr(module.positions, "_uniswap_v3_inflow_timeseries", flow)
+    module.collect(c, date(2026, 1, 31), {"chains": {}})
+    assert made == [{"nfpm_per_chain": {venue.chain: manager}}]
+    assert len(sources) == 2 and sources[0] is sources[1]

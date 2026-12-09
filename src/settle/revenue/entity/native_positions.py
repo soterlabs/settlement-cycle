@@ -142,8 +142,17 @@ def collect(config, cutoff, evidence, progress=None):
             def price(block):
                 return get_unit_price(v, block, block_resolver=resolver)
 
-            v3_source = RequiredSource(HyperSyncV3PositionSource())
-            v4_source = RequiredSource(HyperSyncV4PositionSource())
+            manager = {v.chain: v.nft_position_manager} if v.nft_position_manager else None
+            v3_source = RequiredSource(
+                HyperSyncV3PositionSource(nfpm_per_chain=manager)
+                if manager
+                else HyperSyncV3PositionSource()
+            )
+            v4_source = RequiredSource(
+                HyperSyncV4PositionSource(position_manager_per_chain=manager)
+                if manager
+                else HyperSyncV4PositionSource()
+            )
 
             def value(block):
                 result = positions.get_position_value(
