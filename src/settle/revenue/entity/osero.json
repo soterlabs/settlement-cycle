@@ -79,6 +79,7 @@
   ],
   "noncash_venues": [],
   "ownership_pending": [],
+  "indexed_lending_withdrawals": ["O1"],
   "investment_contracts": {
     "ethereum": [
       "0xc02ab1a5eaa8d1b114ef786d9bde108cd4364359",

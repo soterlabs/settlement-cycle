@@ -369,6 +369,9 @@ def cash_rows(evidence, income, config, payments):
     from .maple_cash import classify as classify_maple_cash
 
     basis_failures.update(classify_maple_cash(events, evidence, config))
+    from .indexed_lending_cash import classify as classify_lending_cash
+
+    basis_failures.update(classify_lending_cash(events, evidence, config))
 
     # Cost-basis reconstruction follows share transfers since inception and
     # independently reconciles closing share balances. No spot-price guess.
