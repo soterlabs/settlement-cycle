@@ -118,6 +118,13 @@ def test_daily_weekend_prioritizes_last_eligible_cutoff_before_older_gaps(databa
     from settle.domain.period import Period
 
     monkeypatch.setenv('REVENUE_START_DATE', '2026-09-10')
+    # The worker runs at an injected `now`, but publishing checks the 90-day
+    # window against the wall clock. Pin that check to the same day so the
+    # test does not expire (it started failing on 2026-12-10).
+    from settle.revenue import verification
+    monkeypatch.setattr(store, 'validate_window',
+                        lambda cutoff, advance=False, today=None:
+                        verification.validate_window(cutoff, advance, today=date(2026, 9, 13)))
     calls = []
 
     def compute(config, month, *, as_of):
