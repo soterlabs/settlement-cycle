@@ -1,4 +1,4 @@
-"""Grove allocator cash and the cash invested or returned on Sky's behalf."""
+"""Grove allocator, Sky-direct and PAU allocation cash boundaries."""
 
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -9,6 +9,8 @@ from ...compute.grove_buidl_subscriptions import DEPOSIT_WALLET
 from ...domain.sde import load_sde_table
 from ...extract._keccak import keccak256
 from ...extract.transfer_logs import TRANSFER_TOPIC0
+from ...normalize import allocation_basin as basin
+from ...normalize import allocation_paxos as paxos
 from ...normalize.allocation_async_vaults import DEPOSIT_REQUEST, WITHDRAW
 from ...normalize.redemption_settlements import policy_for
 from ..cash_flow.collector import rpc
@@ -51,6 +53,10 @@ def receipt_logs(tx, events, vault, read):
             (log["address"] in VAULTS.values() and log["topics"][0] in OPERATIONS)
             or (log["address"] == vault and log["topics"][0] in {DEPOSIT_REQUEST, WITHDRAW})
             or (
+                log["address"] in basin.BASINS
+                and log["topics"][0] in {basin.DEPOSIT, basin.WITHDRAW}
+            )
+            or (
                 log["address"] in {USDS, USDC}
                 and log["topics"][0] == TRANSFER_TOPIC0
                 and int(log["logIndex"], 16) in transfer_indices
@@ -74,7 +80,8 @@ def collect(evidence, config, read=rpc):
             GROVE_ALM,
             CENTRIFUGE_ESCROW,
         }
-        if int(event["data"], 16) and (allocator or centrifuge):
+        basin_cash = basin_route(sender, receiver, event["address"])
+        if int(event["data"], 16) and (allocator or centrifuge or basin_cash):
             batches[event["tx_hash"]].append(event)
     with ThreadPoolExecutor(max_workers=8) as executor:
         logs = executor.map(lambda tx: receipt_logs(tx, batches[tx], vault, read), batches)
@@ -127,7 +134,8 @@ def matches_transfer(event, log, units):
 
 def jtrsy_vault(config):
     return next(
-        venue["centrifuge_vault"].lower() for venue in config["venues"] if venue["id"] == "E9"
+        (venue["centrifuge_vault"].lower() for venue in config["venues"] if venue["id"] == "E9"),
+        None,
     )
 
 
@@ -164,6 +172,59 @@ def jtrsy_escrow_cash(events, receipts, vault):
             yield proposed[0], actions[0]
 
 
+def basin_route(sender, receiver, token):
+    if token not in basin.DECIMALS:
+        return False
+    return (sender == basin.HOLDER and (receiver == basin.ESCROW or receiver in basin.BASINS)) or (
+        receiver == basin.HOLDER and (sender == basin.ESCROW or sender in basin.BASINS)
+    )
+
+
+def classify_basin_cash(events, receipts):
+    candidates = defaultdict(list)
+    for event in events:
+        if event["chain"] == "ethereum" and basin_route(event["from"], event["to"], event["token"]):
+            candidates[event["tx_hash"], event["token"], Decimal(event["amount_usd"])].append(event)
+
+    for (tx, token, amount), proposed in candidates.items():
+        units = int(abs(amount) * 10 ** basin.DECIMALS[token])
+        topic = basin.WITHDRAW if amount > 0 else basin.DEPOSIT
+        logs = receipts.get(tx, [])
+        actions = [
+            log
+            for log in logs
+            if log["address"] in basin.BASINS
+            and len(log["topics"]) == 4
+            and log["topics"][0] == topic
+            and address(log["topics"][1]) == token
+            and all(address(owner) == basin.HOLDER for owner in log["topics"][2:])
+            and len(log["data"]) == 130
+            and int(log["data"][2:66], 16) == units
+            and int(log["data"][66:], 16) > 0
+        ]
+        if len(proposed) != 1 or len(actions) != 1 or not units:
+            continue
+        event, action = proposed[0], actions[0]
+        counterparty = event["to"] if amount < 0 else event["from"]
+        venue = basin.BASINS[action["address"]]
+        matching_route = counterparty == action["address"] or (
+            counterparty == basin.ESCROW and venue == "E_JTRSY_BASIN"
+        )
+        if (
+            matching_route
+            and event["line_id"] in {"unclassified", "allocation-changes"}
+            and any(matches_transfer(event, log, units) for log in logs)
+        ):
+            event.update(
+                line_id="allocation-changes",
+                reason="Verified PAU Basin cash deposit or withdrawal",
+                classification_evidence={
+                    "venue": venue,
+                    "basin_event": f"ethereum:{tx}:{int(action['logIndex'], 16)}",
+                },
+            )
+
+
 def classify(events, evidence, config, native):
     receipts = evidence.get("grove_sky_cash", {})
     proofs = verified_draws(events, receipts, config["wallets"]["ethereum"])
@@ -176,10 +237,10 @@ def classify(events, evidence, config, native):
         raise ValueError("Missing Grove Sky-direct cash policy")
     direct = {}
     for venue in ("E8", "E9"):
-        underlying = venues[venue]["underlying"]
         pos = (native or {}).get("positions", {}).get(venue, {})
         cash = pos.get("evidence", {}).get("reconstruction", {}).get("centrifuge_cash", {})
         for collection in cash.get("collections", []):
+            underlying = venues[venue]["underlying"]
             day = date.fromisoformat(collection["date"])
             rule = table.overlaps_venue("grove", venue, day, day)
             # The capped JAAA position has one separately identified Sky
@@ -258,3 +319,15 @@ def classify(events, evidence, config, native):
                 line_id="sky-direct-cash",
                 reason=f"{venue}: Sky-direct allocation cash paid or returned",
             )
+
+        elif (
+            event["date"] >= "2026-07-16"
+            and value < 0
+            and (event["from"], event["to"], event["token"])
+            == (paxos.HOLDER, paxos.WALLET, paxos.TOKEN)
+        ):
+            # The authorized entrypoint takes USDC out of the measured cash
+            # perimeter. Robinhood USDG is a position, so its mint is noncash.
+            event.update(line_id="allocation-changes", reason="Grove Paxos allocation funding")
+
+    classify_basin_cash(events, receipts)

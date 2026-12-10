@@ -581,13 +581,13 @@ def replay(wallet_inputs=None):
     reporting_sources.update({
         'src/settle/revenue/entity/build.py': 'fe63c7f4d6287e9b97baac4af8baeb343cb45e7b042c59f3dce4f100dcc0dd15',
         'src/settle/revenue/entity/job.py': 'ddb340b2b042aaf700be513eca65fd1868e58d3cf4e9d7cd46d14bb9732208ae',
-        'src/settle/revenue/entity/grove.json': '73bd9b6f2d872e26c32b344e49f4de2575b06b83edef3ef86adf89a955331b75',
+        'src/settle/revenue/entity/grove.json': '0f6a3b4fbaf661aa0ea76568a847a2fa1e94aebefe4a7a24141d1940c644cd68',
         'src/settle/revenue/entity/obex.json': '430e83b1611a77d4c4009b5fb0f083ef58c23423e7de52722f78109f72453996',
         'src/settle/revenue/entity/osero.json': 'fbff11e4630657782cb1a370b842dafd92179779e88465fccee9e6e04ed5c482',
     })
     # Grove reporting matches allocator events and classifies Sky-direct cash.
     reporting_sources.update({
-        'src/settle/revenue/entity/grove_sky_cash.py': 'efdbd1dc848aba7aab5bb7698fe46e98dfe2a405c971d43d016d7425ddd06482',
+        'src/settle/revenue/entity/grove_sky_cash.py': 'a2d74b9a47ed8b4bf50e068868129e0fff17b02b5a1ae1de7cde8ed0eb79d89d',
     })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:

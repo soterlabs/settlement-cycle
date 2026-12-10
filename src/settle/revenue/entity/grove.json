@@ -364,6 +364,66 @@
       "relay": "0x3e23311f9ff660e3c3d87e4b7c207b3c3d7e04f0",
       "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
       "movements": {
+        "ethereum:0x4b6cd7f7aad8e44b28088dea87616d20b4fd530e273e81edaada6c3eed5dc498:960": {
+          "date": "2026-07-09",
+          "amount": "1",
+          "kind": "funding"
+        },
+        "ethereum:0x24cbee2ffd440138b7e7f2cb41670ac208d3f2d026e510a632d65a5ad284557c:514": {
+          "date": "2026-07-21",
+          "amount": "1",
+          "kind": "funding"
+        },
+        "ethereum:0x8181996e100fba29940b9b9f4d14d213b50a107a78ccde05c3fd0be2d87f0f9d:429": {
+          "date": "2026-07-21",
+          "amount": "47499999",
+          "kind": "funding"
+        },
+        "ethereum:0x80cd51c4d960a1cee1f0bec1b7d90c121ce72c8f55c6aa13f76d0fc185bf56d2:441": {
+          "date": "2026-07-22",
+          "amount": "47500000",
+          "kind": "funding"
+        },
+        "ethereum:0x1059dff16073b3c808cef8b28432882781c5af65106e0c4edb9540b3f325b029:982": {
+          "date": "2026-07-23",
+          "amount": "47500000",
+          "kind": "funding"
+        },
+        "ethereum:0x1c2734873e5f2a732b657d89d4a22b45a37128f91f9c33f8f7b23627265ce647:695": {
+          "date": "2026-07-24",
+          "amount": "47500000",
+          "kind": "funding"
+        },
+        "ethereum:0x395ddd5c5dd9c9db6f8c3c5210eb30fab2c3efadcbe4ecef11671d6a8e6beac5:628": {
+          "date": "2026-07-25",
+          "amount": "47500000",
+          "kind": "funding"
+        },
+        "ethereum:0x2d5faf9c1573d6b21136781666bb4d6c5238077967c890528ba782c4376d0543:936": {
+          "date": "2026-07-26",
+          "amount": "47500000",
+          "kind": "funding"
+        },
+        "ethereum:0x96ce5367d953516c7ee29356e6dd48fe1452b36e1c65aa405c40063b635c2b16:476": {
+          "date": "2026-07-27",
+          "amount": "19000000",
+          "kind": "funding"
+        },
+        "ethereum:0x1524b24325d57278986f750a9b6afc8761403ea8f0d1279d6bf7819c4bb7f50c:316": {
+          "date": "2026-09-10",
+          "amount": "1000",
+          "kind": "funding"
+        },
+        "ethereum:0xdea5827436070521fb43e7934ae2c7f092892d740da8d09faf2b68f5047d9ac4:699": {
+          "date": "2026-09-11",
+          "amount": "23749000",
+          "kind": "funding"
+        },
+        "ethereum:0x5ff48b631b5c53a8df2c854de6c6422404efd9cf404cbc52a79653aa3ed44bcb:2207": {
+          "date": "2026-09-12",
+          "amount": "47500000",
+          "kind": "funding"
+        },
         "ethereum:0x123dfc3a2df96e7a78802871660b23b590ab0ba3573f41cdeb11fbe7ac55386d:700": {
           "date": "2026-11-12",
           "amount": "100",

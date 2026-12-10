@@ -92,6 +92,8 @@ def test_warehouse_cash_classifies_reviewed_logs_only():
     c["tokens"]["ethereum"] = {facility["token"]: dict(symbol="USDC", decimals=6, cash=True)}
     transfers = []
     for identity, movement in facility["movements"].items():
+        if not movement["date"].startswith("2026-11"):
+            continue
         _, tx_hash, index = identity.split(":")
         transfer = event(
             int(index), facility["sender"], facility["relay"], int(movement["amount"]) * 10**6
