@@ -658,3 +658,29 @@ def test_legacy_maple_deposit_cash_opt_in_does_not_depend_on_new_async_config(mo
     monkeypatch.setattr(deposit_cash, "correct", correct)
     module.collect(c, date(2026, 1, 31), {"chains": {}})
     assert calls == ["V1"]
+
+
+def test_allocation_rewards_subtotal_only_contains_linked_reward_leaves():
+    from settle.revenue.entity.build import row
+    from settle.revenue.entity.native_income import refresh_families
+
+    def leaf(key, value):
+        return row(key, key, known(value), source_aggregation="leaf")
+
+    key = "statement.family.allocation_rewards"
+    rows = [
+        leaf("expenses.prime_token", "500"),
+        leaf("investment.venue.E20", "250"),
+        leaf("demand.agent_rate", "200"),
+        leaf("rewards.issuer.usdg", "10"),
+        leaf("rewards.lending.e2", "5"),
+        leaf("rewards.other", "99"),
+        row(key, "Allocation-linked incentives and rewards", known()),
+    ]
+    refresh_families(rows)
+    summary = next(r for r in rows if r["id"] == key)
+    assert summary["metric"]["value"] == "15"
+    assert [term["id"] for term in summary["components"]] == [
+        "rewards.issuer.usdg",
+        "rewards.lending.e2",
+    ]

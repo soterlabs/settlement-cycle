@@ -6,6 +6,8 @@ from ..financial_allocations import ALLOCATIONS
 from ..financial_rwa import SPECS as RWA_SPECS
 from .project import combine, inactive, known
 
+ALLOCATION_REWARDS = ("rewards.lending.", "rewards.issuer.", "rewards.allocations.")
+
 
 def venue_ids(config):
     result = {v.venue: "investment." + v.key for v in ALLOCATIONS.get(config["prime"], ())}
@@ -122,17 +124,7 @@ def apply(rows, native, cutoff, config):
                     ]
                 )
             lookup["funding.sky.net"]["metric"] = cell
-    # Native facts can refresh both old grouped rows and newer per-venue rows.
-    # Rebuild their alternative family views; never sum these with their leaves.
-    for r in rows:
-        if r["id"].startswith("statement.family."):
-            members = [
-                x["id"]
-                for x in rows
-                if x.get("family") == r.get("family") and x.get("source_aggregation") == "leaf"
-            ]
-            if members:
-                subtotal(rows, r["id"], r["label"], [(k, 1) for k in members])
+    refresh_families(rows)
 
     def eligible(r):
         return r["metric"].get("applicability") != "not_applicable"
@@ -144,7 +136,7 @@ def apply(rows, native, cutoff, config):
         and r.get("source_aggregation") == "leaf"
         and (
             r["id"].startswith("investment.")
-            or r["id"].startswith(("rewards.lending.", "rewards.issuer.", "rewards.allocations."))
+            or r["id"].startswith(ALLOCATION_REWARDS)
         )
     ]
     interest = (
@@ -195,6 +187,33 @@ def apply(rows, native, cutoff, config):
             [("statement.net_revenue", 1), ("statement.noninterest_expense", -1)],
         )
     return rows
+
+
+def refresh_families(rows):
+    """Refresh display-only subtotals from their own leaves."""
+    from .build import subtotal
+
+    for r in rows:
+        key = r["id"]
+        if not key.startswith("statement.family."):
+            continue
+        if key == "statement.family.allocation_rewards":
+            members = [
+                x["id"]
+                for x in rows
+                if x["id"].startswith(ALLOCATION_REWARDS)
+                and x.get("source_aggregation") == "leaf"
+                and x["metric"].get("applicability") != "not_applicable"
+            ]
+        elif family := r.get("family"):
+            members = [
+                x["id"]
+                for x in rows
+                if x.get("family") == family and x.get("source_aggregation") == "leaf"
+            ]
+        else:
+            continue
+        subtotal(rows, key, r["label"], [(member, 1) for member in members])
 
 
 def apply_demand(rows, native, cutoff, config):

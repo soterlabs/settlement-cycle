@@ -531,7 +531,7 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/keel.json': '0f8a82dbe2d51c9914aaef16e638386e205cbd97a137ad100329c23ae6d09da4',
         'src/settle/revenue/entity/keel_ledger.py': '66f4dec31b51095cfc3085df8d1ad12e3dc41b67577a452f3cb33cf38e39ab0b',
         'src/settle/revenue/entity/measured_debt.py': '8d2730d136f7ee9031aca6f42bf605ad02b604090c26d6a4a347cc30dbfcf5b8',
-        'src/settle/revenue/entity/native_income.py': 'c32ca4a9508bd0d496922b70095d171f708a765a2ca443d70fed834982f1e558',
+        'src/settle/revenue/entity/native_income.py': '79419211638d87a4c683af7d8cfef27dd063d6b05f2f097f24bf49c0062fdbcf',
         'src/settle/revenue/entity/native_ledger.py': '67d2553bb9462ce9586aee69ca0f0d664e24a247a4faaf282be89f92f555ce95',
         'src/settle/revenue/entity/native_positions.py': 'e688b8b30db5eaa3863a24780dd0ea864d26912c498e5cd1ccd7c44d97012629',
         'src/settle/revenue/entity/obex.json': 'e735a3f6545ab29b7fc521280513de74c4d9774249be6d2b54341e63f8b8d1d6',
