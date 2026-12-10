@@ -1,12 +1,12 @@
 # Complete the native prime financial statements
 
-This PRD defines the work remaining after the [numbers review of #324](https://github.com/soterlabs/settlement-cycle/pull/324#issuecomment-7597295086) and the [opening-equity review](https://github.com/soterlabs/settlement-cycle/pull/324#issuecomment-7586779399). The deliverable is a Git-approved 2026 financial statement release for each prime, with independently reproduced figures and an explanation for every material difference from the approved release.
+This PRD defines the work remaining after the [numbers review of #324](https://github.com/soterlabs/settlement-cycle/pull/324#issuecomment-7597295086) and the [opening-equity review](https://github.com/soterlabs/settlement-cycle/pull/324#issuecomment-7586779399). This PRD covers work that remains after #324. The deliverable is a Git-approved 2026 financial statement release for each prime, with independently reproduced figures and an explanation for every material difference from the approved release.
 
 ## Starting point and scope
 
 The pre-#331 API snapshot and the baseline release `0432d8a1` contain the same 18 statement payloads. Use that comparison to isolate publication changes. Use the currently approved release on main as the deployment baseline for each subsequent PR. Compare against accounting-reference `0fa4450` for the January–September review. Its workbook and generated statements serve as comparison controls. Reporting jobs use chain evidence, original statements, governance records and approved accounting inputs.
 
-The staged #324 release keeps Grove's income statement and balance sheet and the Obex and Osero balance sheets at their approved revisions. The jobs can continue generating native candidates separately. Skybase's verified MSC receipts, expense prepayments, Osero's reviewed July outflows and Grove's verified cash classifications are already addressed in the candidate. Verify them in each replay.
+The staged #324 release keeps Grove's income statement and balance sheet and the Obex and Osero balance sheets at their approved revisions. The jobs can continue generating native candidates separately.
 
 Cover January 2026 through the latest finalized reporting date, with independently sourced opening balances at the date each prime enters the reporting perimeter. Preserve Osero's launch and Keel's wind-down treatment. Keep Keel and any unaffected scope pinned when a PR changes another prime. The rollout affects financial reporting and preserves the MSC calculation, settlement inputs and published settlement artifacts.
 
@@ -24,9 +24,7 @@ Cover January 2026 through the latest finalized reporting date, with independent
 
 Make a machine-readable comparison by prime, view, month and semantic row ID. Record the latest approved value, the current native candidate, the reference control where available, and each cell's status and basis. Keep approvals and source cutoffs in the comparison. Map differences to the review IDs below and mark each as reproduced, explained policy difference, approved provisional input, or awaiting evidence. Compare monetary values before display rounding.
 
-Recheck the already corrected items A1–A3 and A13. Verify Skybase's receipts reduce the receivable exactly once, negative net operating accrual becomes a prepayment, and the Osero July payment is reflected in operating cash. Confirm Keel's totals and unchanged pre-launch or inactive periods in every release diff.
-
-The [follow-up review](https://github.com/soterlabs/settlement-cycle/pull/324#issuecomment-7599553433) adds A20 and B18. Apply Osero's June 30 opening boundary to replayed cash-flow statements so January–June activity enters through opening balances (A20). Show Grove net income from its pinned income statement as a memo at matching cutoffs and verify that it has no effect on the direct cash subtotals (B18). Tie the April partnership cash and June PLUME proceeds to the five underlying receipts. Keep later internal conversions out of operating receipts (A12).
+Use the [follow-up review](https://github.com/soterlabs/settlement-cycle/pull/324#issuecomment-7599553433) to confirm which outstanding differences still apply to the release under review. Check unchanged Keel totals and inactive periods in every release diff.
 
 ### 2. Complete Grove
 
@@ -34,10 +32,11 @@ The [follow-up review](https://github.com/soterlabs/settlement-cycle/pull/324#is
 | --- | --- |
 | A6, B1–B2, B5, B10 | Build a holdings and rewards ledger for AVAX, CFG, MON and PLUME. Identify reward entitlements, controlled wallet receipts, grant-date or receipt-date prices as applicable, disposals and retained lots. Verify the June PLUME treatment with the reviewer and split reward income, later gains and cash proceeds consistently. Measure non-stable closing positions, including any Diamond PAU AUSD balance, once and under the approved asset classification. |
 | A7, B3 | Reproduce JAAA management-fee rebates from the issuer's eligible balances, period statements and cash receipts. Reconcile booked rebates to cash and receivables. Trace the April E14 difference to its position and capital flows. Settle the remaining venue differences using reproducible calculations and the approved revenue basis. |
-| A5, A11, B8 | Carry the verified Q1 reimbursements into financing cash and tie the gross $25M approved Genesis Capital allocation to the cash transfer and documented noncash deductions. Complete the pre-2026 contribution schedule, tie opening retained earnings and existing token-award components to their approved inputs, and avoid counting prior reimbursements again at genesis. |
+| B8 | Complete the pre-2026 contribution schedule and tie opening retained earnings and existing token-award components to their approved inputs. Reconcile the schedule with the Q1 reimbursements and the gross Genesis Capital allocation already implemented in #324, counting each contribution once. |
 | B4, B6–B7 | Build separate roll-forwards for Sky and other receivables, Sky payables, accrued operating expenses, and other assets and liabilities. Use finalized MSC entitlements and execution transfers, issuer statements, and the approved expense ledger. Capture the named opening items and documented advances and netting. |
 | B9 | Reproduce the PAU's JTRSY Basin position from owned shares and the relevant pinned contract valuation. Reconcile deposit, withdrawal and settlement flows. Attribute shared escrow only to the owner's evidenced position. Confirm the June–September comparison and treatment after the period reviewed. |
-| A8–A10, A12 | Verify the two sides of the January Centrifuge transactions and the ownership of the capped JAAA flows before restating net Sky financing. Compare allocation cash by venue and distinguish genuine operating receipts from treasury routing. Review transfers still shown as unclassified, including Grove's December outflow cluster. Establish operating expense payments from their source records and cash transfers. |
+| A8–A10 | Verify the two sides of the January Centrifuge transactions and the ownership of the capped JAAA flows before restating net Sky financing. Compare remaining allocation cash differences by venue. Establish operating expense payments from their source records and cash transfers, including review of Grove's December outflow cluster. |
+| A12 (remaining portion) | Reconcile the remaining Grove external operating receipts to the reference rows and distinguish genuine receipts from treasury routing. Explain any remaining April and June differences after the PLUME receipts recorded in #324. |
 
 Advance Grove's held views only after the rewards, asset inventory, accruals and openings have been reviewed together. Confirm the cash flow statement, cash reconciliation and balance sheet use the same measured-cash perimeter. Record any temporary presentation difference in the release notes.
 
@@ -71,7 +70,7 @@ Preserve the versioned Spark opening-equity policy and validate #332's Spark inc
 
 ## Completion criteria
 
-- The disposition of every item A1–A20 and B1–B18 is recorded with its backing evidence or an explicit approved accounting exception.
+- Each open item listed in this PRD has a recorded disposition with backing evidence or an explicit approved accounting exception.
 - Every held view has an approved replacement through the latest eligible cutoff. Approvals identify any remaining provisional amounts and the source that will supersede them.
 - No material unexplained regression remains relative to the approved release. Reviewers agree on the materiality applied to each prime and statement. Exact transaction matches use exact token units, and any documented valuation or rounding tolerance applies only to its specific source.
 - No release relies on a copied workbook output, a balancing entry, or a runtime DB publication bypassing Git review. Historical revisions and unaffected scopes remain reproducible.
