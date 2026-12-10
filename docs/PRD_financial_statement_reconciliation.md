@@ -26,6 +26,19 @@ Make a machine-readable comparison by prime, view, month and semantic row ID. Re
 
 Use the [follow-up review](https://github.com/soterlabs/settlement-cycle/pull/324#issuecomment-7599553433) to confirm which outstanding differences still apply to the release under review. Check unchanged Keel totals and inactive periods in every release diff.
 
+#### Material follow-up against the pre-#331 release
+
+Compare staged #324 release `24f78b35` with pre-#331 release `0432d8a1`. Amounts below are signed USD, rounded for review. December is MTD through 9 December. Partial cells contribute their known amounts. Use these checkpoints to verify the remaining work even where the January–September reference review had narrower scope.
+
+| Scope | Pre-#331 → staged #324 | Follow-up |
+| --- | --- | --- |
+| Grove cash reconciliation | May gap effectively $0 → −$1.23M, July −$13K → −$1.96M, September effectively $0 → −$806K. October +$283.65M → +$2.90M, November +$117.18M → +$465K, December −$198.52M → −$6.67M. | Trace the remaining gaps in the event ledger. Tie Jan–Sep expense and receipt classifications and the January Sky financing and September allocation differences to the items below. For October–December, keep the financing and allocation corrections and explain the remaining residuals against measured cash. |
+| Spark balance sheet and cash reconciliation | August total equity −$5.75M → +$28.19M after the opening and award components became available. November cash gap −$50.95M → −$50.90M. | Replace the provisional opening inputs and verify the equity roll-forward. Investigate the remainder of the November cash gap separately. |
+| Skybase December MTD | Cash gap −$610K → +$466K. Balance-sheet gap −$2.74M → −$543K. | Verify the wallet perimeter and December expense payments. Tie the receivable and payable cutoffs to the cash ledger and explain both residuals. |
+| Osero December MTD | Cash gap −$2.24M → −$272K. | Preserve the sUSDS classification fix and identify the remaining difference against measured cash. |
+
+Where a candidate loses coverage, retain the approved statement and cutoff until the dependent rows can advance together. Compare any proposed historical carry-forward against Ketcher's control as well as the approved release. Resolve existing differences through source evidence and sign off any temporary exception explicitly.
+
 ### 2. Complete Grove
 
 | Review items | Deliverable and source of truth |
