@@ -39,6 +39,7 @@ from ..controls.assets import require_asset_controls
 from ..domain.monthly_pnl import MonthlyPnL
 from .dr_rewards import enrich_with_dr, load_dr
 from .provenance import write_provenance
+from .capital_exceptions import apply_capital_exceptions
 from .settlement_adjustments import apply_settlement_adjustments
 from .summary import write_summary
 
@@ -121,6 +122,7 @@ def write_settlement(
     sources: dict[str, str] | None = None,
     reference_rates: dict | None = None,
     allow_overwrite: bool = False,
+    dr_pending: bool = False,
 ) -> dict[str, Path]:
     """Write provenance.json + the canonical settlement xlsx.
 
@@ -129,6 +131,11 @@ def write_settlement(
     the rate or source methodology of the saved report.
 
     Returns ``{"provenance": Path, "xlsx": Path}``.
+
+    ``dr_pending=True`` marks a report written before the month's finalized
+    DR exists: provenance carries ``distribution_rewards_status: pending``
+    and DR plus the totals that include it render as TBD until
+    ``refresh_dr_only`` patches the real value in.
 
     The xlsx is built by invoking ``scripts/build_settlement_xlsx.py``
     as a subprocess — keeps the script's CLI-callable shape stable AND
@@ -146,7 +153,7 @@ def write_settlement(
         _check_existing_artifacts(output_dir, allow_overwrite=allow_overwrite)
         return _write_settlement_artifacts(
             pnl, output_dir, sources=sources, reference_rates=reference_rates,
-            asset_controls=asset_controls,
+            asset_controls=asset_controls, dr_pending=dr_pending,
         )
 
 
@@ -155,6 +162,7 @@ def _write_settlement_artifacts(
     sources: dict[str, str] | None,
     reference_rates: dict | None,
     asset_controls: dict,
+    dr_pending: bool = False,
 ) -> dict[str, Path]:
     """Render artifacts while the caller holds the destination's writer lock."""
 
@@ -168,9 +176,14 @@ def _write_settlement_artifacts(
     )
     payload = json.loads(prov_path.read_text())
     payload["asset_controls"] = asset_controls
+    if dr_pending:
+        if pnl.distribution_rewards != 0 or pnl.dr_breakdown:
+            raise ValueError("A pending-DR report cannot already carry distribution rewards")
+        payload["distribution_rewards_status"] = "pending"
     if reference_rates is not None:
         payload["close_reference_rate_provenance"] = reference_rates
     apply_settlement_adjustments(payload)
+    apply_capital_exceptions(payload)
     prov_path.write_text(json.dumps(payload, indent=2))
     written: dict[str, Path] = {
         "provenance": prov_path,
@@ -304,7 +317,9 @@ def refresh_dr_only(
             {"ref_code": r["ref_code"], "amount": str(r["amount"]), "notes": r["notes"]}
             for r in dr["rows"]
         ]
+        prov.pop("distribution_rewards_status", None)
         apply_settlement_adjustments(prov)
+        apply_capital_exceptions(prov)
         with prov_path.open("w") as f:
             json.dump(prov, f, indent=2)
         out_dir = prov_path.parent

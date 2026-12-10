@@ -158,6 +158,16 @@ def test_wrong_token_and_repeated_identical_transfers():
     assert bridge.daily_exposure(period(), transfers).cum_balance.sum() == 400
 
 
+@pytest.mark.parametrize('l2', [Chain.OPTIMISM, Chain.UNICHAIN])
+def test_zero_usds_bridge_moves_nothing_and_is_skipped_on_both_legs(l2):
+    events = synthetic_pair(l2, False)
+    zero = {c: [replace(r, data=r.data[:66] + word(0) + r.data[130:]) for r in rows] for c, rows in events.items()}
+    assert bridge.collect_transfers(load_prime_by_id('spark'), period(), fetch=reader(zero)) == []
+    # Only the origin leg, as at the November 2026 pin: still no claim.
+    origin = {c: rows for c, rows in zero.items() if c == l2.value}
+    assert bridge.collect_transfers(load_prime_by_id('spark'), period(), fetch=reader(origin)) == []
+
+
 def test_missing_pin_and_zero_block_timestamp_are_not_zero_exposure():
     prime = load_prime_by_id('spark')
     with pytest.raises(ValueError, match='missing chain pin'):

@@ -1,0 +1,125 @@
+{
+  "calendar_version": "61306dd446efcc66eda2166243d4e36511626ee4402c933e1a5e826b2588c3dc",
+  "series": {
+    "sofr": {
+      "source": "https://markets.newyorkfed.org/api/rates/secured/sofr/search.json",
+      "observations": [
+        {
+          "effective_date": "2026-10-30",
+          "apr": "0.0395",
+          "revision_indicator": ""
+        },
+        {
+          "effective_date": "2026-11-02",
+          "apr": "0.0395",
+          "revision_indicator": ""
+        },
+        {
+          "effective_date": "2026-11-03",
+          "apr": "0.0397",
+          "revision_indicator": ""
+        },
+        {
+          "effective_date": "2026-11-04",
+          "apr": "0.0394",
+          "revision_indicator": ""
+        },
+        {
+          "effective_date": "2026-11-05",
+          "apr": "0.0392",
+          "revision_indicator": ""
+        },
+        {
+          "effective_date": "2026-11-06",
+          "apr": "0.0389",
+          "revision_indicator": ""
+        },
+        {
+          "effective_date": "2026-11-09",
+          "apr": "0.0388",
+          "revision_indicator": ""
+        },
+        {
+          "effective_date": "2026-11-10",
+          "apr": "0.0389",
+          "revision_indicator": ""
+        },
+        {
+          "effective_date": "2026-11-12",
+          "apr": "0.039",
+          "revision_indicator": ""
+        },
+        {
+          "effective_date": "2026-11-13",
+          "apr": "0.039",
+          "revision_indicator": ""
+        },
+        {
+          "effective_date": "2026-11-16",
+          "apr": "0.0393",
+          "revision_indicator": ""
+        },
+        {
+          "effective_date": "2026-11-17",
+          "apr": "0.0392",
+          "revision_indicator": ""
+        },
+        {
+          "effective_date": "2026-11-18",
+          "apr": "0.039",
+          "revision_indicator": ""
+        },
+        {
+          "effective_date": "2026-11-19",
+          "apr": "0.0391",
+          "revision_indicator": ""
+        },
+        {
+          "effective_date": "2026-11-20",
+          "apr": "0.0392",
+          "revision_indicator": ""
+        },
+        {
+          "effective_date": "2026-11-23",
+          "apr": "0.0392",
+          "revision_indicator": ""
+        },
+        {
+          "effective_date": "2026-11-24",
+          "apr": "0.0394",
+          "revision_indicator": ""
+        },
+        {
+          "effective_date": "2026-11-25",
+          "apr": "0.0395",
+          "revision_indicator": ""
+        },
+        {
+          "effective_date": "2026-11-27",
+          "apr": "0.0398",
+          "revision_indicator": ""
+        },
+        {
+          "effective_date": "2026-11-30",
+          "apr": "0.0403",
+          "revision_indicator": ""
+        }
+      ]
+    }
+  },
+  "carry_forward_dates": {
+    "2026-11-01": "2026-10-30",
+    "2026-11-07": "2026-11-06",
+    "2026-11-08": "2026-11-06",
+    "2026-11-11": "2026-11-10",
+    "2026-11-14": "2026-11-13",
+    "2026-11-15": "2026-11-13",
+    "2026-11-21": "2026-11-20",
+    "2026-11-22": "2026-11-20",
+    "2026-11-26": "2026-11-25",
+    "2026-11-28": "2026-11-27",
+    "2026-11-29": "2026-11-27"
+  },
+  "snapshot_id": "f1d03f2df98d323923163d885acaff60a4aa5c35a1b3fd026c08a922e6449587",
+  "coverage_complete": true
+}

@@ -110,6 +110,10 @@ class SkyTotalAccrualMonthly:
     # books its DSB as a non-MSC Operating expense instead, but there the
     # figure comes from the executed settlement block.
     dsb: Decimal = Decimal(0)
+    # The scanned DSB month (settlements/dsb) from config/dsb.yaml deduct_from
+    # (passed in as config["dsb_replenishment"] by build_sky_total_2026.py);
+    # None for earlier months, which keep their published convention.
+    dsb_report: dict[str, Decimal] | None = None
     warnings: list[str] = field(default_factory=list)
     prior_period_payments: dict[str, Decimal] = field(default_factory=dict)
     # Subset of the payment bridge not expensed in earlier published periods.
@@ -313,6 +317,22 @@ def compute_sky_total_accrual(
                 exp = pinned
 
     dsb = Decimal(str(preview.get("dsb") or 0))
+    dsb_report: dict[str, Decimal] | None = None
+    dsb_cfg = config.get("dsb_replenishment") or {}
+    deduct_from = dsb_cfg.get("deduct_from")
+    if deduct_from and (month.year, month.month) >= (
+            Month.parse(str(deduct_from)).year, Month.parse(str(deduct_from)).month):
+        from .dsb import load_dsb_monthly
+        dsb_report = load_dsb_monthly(repo_root, label)
+        scanned = _round0(dsb_report["replenishment"])
+        if "dsb" in preview:
+            if abs(dsb - scanned) > _PIN_TOLERANCE:
+                warnings.append(
+                    f"dsb: pinned {dsb:,.2f} vs scanned replenishment {scanned:,.2f} "
+                    "(settlements/dsb) — the pinned figure is used."
+                )
+        else:
+            dsb = scanned
     for w in warnings:
         _log.warning("sky_total accrual %s: %s", label, w)
 
@@ -344,7 +364,7 @@ def compute_sky_total_accrual(
 
     return SkyTotalAccrualMonthly(
         month=label, rows=rows,
-        non_msc_income=inc, non_msc_expense=exp, dsb=dsb,
+        non_msc_income=inc, non_msc_expense=exp, dsb=dsb, dsb_report=dsb_report,
         warnings=warnings, prior_period_payments=prior_payments,
         prior_period_expenses=prior_expenses, reference_rate_notes=rate_notes,
     )
@@ -385,12 +405,28 @@ def render_summary(r: SkyTotalAccrualMonthly) -> str:
         L.append(f"| {row.prime} | {_usds(row.mint)} | {_usds(-row.send)} |")
     subtotal_label = "subtotal before historical catch-ups" if r.prior_period_expenses else "total"
     L.append(f"| **{subtotal_label}** | **{_usds(r.total_mint)}** | **{_usds(-r.total_send)}** |")
-    if r.dsb != 0:
-        L.append(f"| Demand-side Buffer (rides the settlement) | | {_usds(-r.dsb)} |")
+    if r.dsb != 0 or r.dsb_report is not None:
+        L.append(f"| Demand-side Buffer replenishment (rides the settlement) | | {_usds(-r.dsb)} |")
     for prime, expense in r.prior_period_expenses.items():
         L.append(f"| {prime}: previously unbooked demand-side true-ups | | {_usds(-expense)} |")
     L.append(f"| **MSC net (accrual)** | | **{_usds(r.msc_net)}** |")
     L.append("")
+    if r.dsb_report is not None:
+        d = r.dsb_report
+        L.extend([
+            "## Demand Side Buffer (Step 0)", "",
+            "Net USDS paid out of the DSB, reimbursed at the MSC once the October 1, 2026 "
+            "Opening Balance is exhausted (A.2.4.1.2.1.1.2 / A.2.4.1.2.1.5.5). Mints into "
+            "the DSB (top-ups, replenishments) are excluded. Detail: settlements/dsb.", "",
+            "| Line | USDS |", "|---|---:|",
+            f"| Opening Balance remaining, start of month | {_usds(d['remaining_start'])} |",
+            f"| DSB outflows | {_usds(d['payouts'])} |",
+            f"| Returned to the DSB | {_usds(-d['returns'])} |",
+            f"| **Net DSB outflows** | **{_usds(d['net_outflows'])}** |",
+            f"| Opening Balance remaining, end of month | {_usds(d['remaining_end'])} |",
+            f"| **DSB replenishment (Step 0 expense)** | **{_usds(r.dsb)}** |",
+            "",
+        ])
     L.append("## Non-MSC leg")
     L.append("")
     L.append("| Line | USDS |")
@@ -460,6 +496,8 @@ def write_sky_total_accrual(
             "total_mint": str(r.total_mint),
             "total_send": str(r.total_send),
             "dsb": str(r.dsb),
+            "dsb_report": ({k: str(v) for k, v in r.dsb_report.items()}
+                           if r.dsb_report is not None else None),
             "msc_net": str(r.msc_net),
             "non_msc_income": str(r.non_msc_income),
             "non_msc_expense": str(r.non_msc_expense),

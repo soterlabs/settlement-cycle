@@ -112,3 +112,38 @@ def test_months_filter_touches_only_the_named_month(monkeypatch, tmp_path):
     assert len(_run(monkeypatch, tmp_path, months={"2026-08"})) == 1
     assert keep.read_text() == untouched
     assert json.loads(target.read_text())["results"]["distribution_rewards"] == "7"
+
+
+# ── pending DR renders as TBD, never as a zero ───────────────────────────────
+
+def test_pending_dr_renders_tbd_for_dr_and_demand_side_total():
+    prov = _prov([], dist="0")
+    prov["results"]["agent_rate"] = "33317.16"
+    prov["distribution_rewards_status"] = "pending"
+    out = render_summary(prov)
+    assert "| distribution rewards | TBD |" in out
+    assert "| **demand-side revenue** | **TBD** (pending DR) |" in out
+    assert "| agent rate | 33,317.16 |" in out
+
+
+def test_known_zero_dr_still_renders_zero():
+    out = render_summary(_prov([], dist="0"))
+    assert "| distribution rewards | 0.00 |" in out
+    assert "TBD" not in out
+
+
+def test_dr_refresh_clears_pending_status(tmp_path, monkeypatch):
+    import settle.load.writer as writer
+
+    p = _write_prov(tmp_path, "grove", "2026-11")
+    prov = json.loads(p.read_text())
+    prov["distribution_rewards_status"] = "pending"
+    p.write_text(json.dumps(prov))
+    monkeypatch.setattr(writer, "_REPO_ROOT", tmp_path)
+    monkeypatch.setattr(writer, "load_dr", lambda *_: {"total": __import__("decimal").Decimal("12.5"), "rows": []})
+    monkeypatch.setattr(writer, "write_summary", lambda *a, **k: None)
+    monkeypatch.setattr(writer, "_build_canonical_xlsx", lambda *a, **k: None)
+    writer.refresh_dr_only("grove", {"2026-11"})
+    after = json.loads(p.read_text())
+    assert "distribution_rewards_status" not in after
+    assert after["results"]["distribution_rewards"] == "12.5"

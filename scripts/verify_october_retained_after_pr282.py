@@ -88,7 +88,9 @@ def replay(wallet_inputs=None):
                'src/settle/api/allocations.py'}
     # Treasury-only changes do not enter prime revenue/borrowing formulas.
     # Accept only the exact sources used in the independently replayed TMF close.
-    treasury_sources = {'config/tmf.yaml': '342dac6b6ae23e560f137d3e51b5e6f72fcba4232a3b83275c4436910358b173', 'src/settle/compute/tmf.py': 'dbc7b661875b60474b8369e1e8fdde361940469b95ef6fd57fbc9fe990fd5cc8'}
+    # MSC #15 adds November's allocation_modification (Atlas A.2.3.1.5); the
+    # October TMF regenerates byte-identical under these sources.
+    treasury_sources = {'config/tmf.yaml': '2196e15fc6cbecca8e0ec47b51e6583a082873ab9f1ccfade08bd9b3408170f4', 'src/settle/compute/tmf.py': 'a36e37265a8529bd1d3f8013d5b96aa642a876e82117b2437616bdb05237ab10'}
     for path, sha in treasury_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed treasury source change: ' + path)
@@ -118,7 +120,15 @@ def replay(wallet_inputs=None):
     })
     # Human-readable Anchorage receipt attribution only; retained MSC inputs unchanged.
     reporting_sources['src/settle/load/loan_income_display.py'] = '7f43c1dc88a75541ef71a6ac18ac8a9cdaef266f0401c673c3ec1bce8f06c24c'
-    reporting_sources['src/settle/load/summary.py'] = '34b0381261040e2d2ca203927a19e899289a2f6fcdfdea07b5e15d5c8c8e33a1'
+    # MSC #15 renders a pending DR as TBD; presentation only, no formula change.
+    # MSC #15 also lists operator-recorded capital exceptions; presentation only.
+    reporting_sources['src/settle/load/summary.py'] = 'a10183a83e961669e6f3c9b9ced40a2125ee2f099e990e4446fd25f9d5ab83d1'
+    # Capital exceptions (Grove E42 Nov 2026) are display records: no MSC formula
+    # reads them. The E42 notional step is November-dated and notional is
+    # display-only, so the October replay is unchanged.
+    reporting_sources['config/capital_exceptions.yaml'] = 'b9aed8aa833277d02dd534f4731b855f7d784f6547e264af86905d2c3d2f666d'
+    reporting_sources['src/settle/load/capital_exceptions.py'] = '1eb1c0f214a456a3d6c8c830a587b41e821897ee5917e9ae56c2f8e714c8b2e9'
+    reporting_sources['config/grove.yaml'] = '01fd516cd138a5067eb716cb7ec0e42b589ff2cc8b81f125f6d977cea7e17a6f'
     # PR291 stops synthesizing Grove's tracing-only E12_PAU capital account when
     # configured venue E44 already holds that Diamond PAU NFT. The module is only
     # reached through compute_monthly_pnl(include_allocation_financing=True),
@@ -439,6 +449,21 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/dashboard_publications.py': '5b96d50bbda727b6d230b83a50f5596adf7695fdcd60424611f9f995fa99cb0a',
         'src/settle/revenue/dashboard_publication_job.py': '9b9f0d7186f4caf2a9338dc95b31787c3c6b71921b41800703fe9dea62163d90',
     })
+    # MSC #15: zero-amount USDS bridge events are skipped instead of rejected.
+    # October contained none (any would have raised), so its claims are unchanged.
+    reporting_sources['src/settle/normalize/usds_bridge_transit.py'] = '8aca47ba4e7f7eda27843709e6b7e672e701f70d938c8bf0288552ce08c98b5d'
+    # MSC #15 November SOFR snapshot; read only by run_november_close.py.
+    reporting_sources['config/november_2026_official_reference_rates.json'] = 'd1ceb8e54a75ab8bb492343fe114d1e0b606f9ad99341a4a0e7041bb44bbd7f9'
+    # MSC #15 rebased onto the v4 fee / pool-price changes: these sources carry
+    # both sets of edits (October replay unchanged by either).
+    reporting_sources['src/settle/load/summary.py'] = '0df38504f98f835b6c35b94391d9cf0fb852f826cb3a59ed683e87615792e9b6'
+    # MSC #15 Demand Side Buffer scan: the accrual Sky total deducts the scanned
+    # replenishment only from config/dsb.yaml deduct_from (2026-11); October
+    # keeps its published DSB of 0, so its instructions and SNR are unchanged.
+    reporting_sources['src/settle/compute/sky_total_accrual.py'] = '806bd6f06e809b0e081ff78143e82e450daece12be1b9470a5da9dee3b02a8d5'
+    reporting_sources['src/settle/compute/dsb.py'] = '1a640c8df0189b93677475437e99a08aefcbb41fcd1d58d4d2b04540069cfe16'
+    reporting_sources['config/dsb.yaml'] = '2c36c31cb07fe57268262dd5d2f3eceb7a4822deb964e397d52b9cec868d5811'
+    reporting_sources['src/settle/normalize/sources/hypersync_dsb.py'] = 'a42b34cf44d0518e38d5909169b6ba9a7d34a69e043a1fd97ef21279ae51c630'
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)
