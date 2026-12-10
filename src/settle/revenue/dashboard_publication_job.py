@@ -23,7 +23,11 @@ async def refresh(conn, client, prime, view, as_of, code, force=False):
     if not conn.execute("SELECT pg_try_advisory_lock(hashtext(%s))", (key,)).fetchone()[0]:
         return "busy", None
     try:
-        expense_revision = snapshot(prime, store.YEAR)["revision_id"] if (prime, view) == ("spark", "income") else None
+        expense_revision = (
+            snapshot(prime, store.YEAR)["revision_id"]
+            if (prime, view) == ("spark", "income")
+            else None
+        )
         expected = store.fingerprint(conn, prime, view, as_of, code, expense_revision)
         previous = store.read(conn, prime, store.YEAR, view)
         if previous and previous["as_of"] > as_of:
@@ -33,7 +37,12 @@ async def refresh(conn, client, prime, view, as_of, code, force=False):
         endpoint = "statements" if view == "income" else view
         params = dict(prime=prime, year=store.YEAR)
         if expense_revision:
-            params.update(accounting="true", review="true", include_expenses="true", expense_revision=expense_revision)
+            params.update(
+                accounting="true",
+                review="true",
+                include_expenses="true",
+                expense_revision=expense_revision,
+            )
         if (prime, view) == ("spark", "cash-flow"):
             params["review"] = "true"
         response = await client.get(f"/v3/reporting/{endpoint}", params=params)
@@ -59,11 +68,15 @@ async def run(args):
     app = create_app()
     failed = False
     async with app.router.lifespan_context(app):
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://reporting") as client:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://reporting"
+        ) as client:
             with connect(autocommit=True) as conn:
                 conn.execute(store.DDL)
                 while True:
-                    as_of = min(datetime.now(UTC).date() - timedelta(days=1), date(store.YEAR, 12, 31))
+                    as_of = min(
+                        datetime.now(UTC).date() - timedelta(days=1), date(store.YEAR, 12, 31)
+                    )
                     failed = await sweep(conn, client, args, as_of, code)
                     if not args.watch:
                         break
@@ -78,7 +91,10 @@ async def sweep(conn, client, args, as_of, code):
             try:
                 status, revision = await refresh(conn, client, prime, view, as_of, code, args.force)
                 if not args.watch or status != "unchanged":
-                    print(json.dumps(dict(prime=prime, view=view, status=status, revision=revision)), flush=True)
+                    print(
+                        json.dumps(dict(prime=prime, view=view, status=status, revision=revision)),
+                        flush=True,
+                    )
             except Exception as exc:
                 failed = True
                 error = dict(prime=prime, view=view, status="failed", error_type=type(exc).__name__)

@@ -435,9 +435,9 @@ def replay(wallet_inputs=None):
     reporting_sources.update({
         'src/settle/api/app.py': 'ffcfe4afe3780a5e0db339adfd0532d4c24cc04de1423b82ee9b537e5d02483a',
         'src/settle/api/financial.py': '5c18fd3631dd98aefb26b23742aa8e7ca20b6db73b6482d4ba15871fbe3f313f',
-        'src/settle/api/dashboard_publications.py': '8c3f0d89a2443354049cc8d7e62bfaf9b85981e69ddf96dfa9d8671594e2e1aa',
-        'src/settle/revenue/dashboard_publications.py': '79472895ad7f7c4f0342ca9b4ef257d8e212593c8a8cf7277fdfc12d01d23bb8',
-        'src/settle/revenue/dashboard_publication_job.py': '8c61f08aa390880cf976b6fcc38af7cf3dad20c410152164e45f6fe4d10fb0b7',
+        'src/settle/api/dashboard_publications.py': '562a512060ff5cafad186d32f7d48189135ef68c54bc5be3cfdcadc164ba0604',
+        'src/settle/revenue/dashboard_publications.py': '5b96d50bbda727b6d230b83a50f5596adf7695fdcd60424611f9f995fa99cb0a',
+        'src/settle/revenue/dashboard_publication_job.py': '9b9f0d7186f4caf2a9338dc95b31787c3c6b71921b41800703fe9dea62163d90',
     })
     for path, sha in reporting_sources.items():
         if path in changed:
