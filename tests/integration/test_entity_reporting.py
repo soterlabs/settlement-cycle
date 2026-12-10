@@ -144,3 +144,37 @@ def test_frozen_entity_reports_idempotent_prime_scoped_and_immutable(database, m
                 ).status_code
                 == 404
             )
+
+
+def test_dashboard_projection_is_immutable_and_lookup_is_scoped(database):
+    import gzip
+    import json
+
+    from settle.revenue import dashboard_publications as dashboard
+
+    prime, year, view, as_of = "spark", 2026, "cash-flow", date(2026, 9, 30)
+    original = dict(prime=prime, year=year, as_of=str(as_of), selection="source-selection",
+                    periods=[{}] * 12, lines=[{"value": "3"}],
+                    noncash_savings={"detail": "deferred"})
+    first, body = dashboard.project(original, prime, year, view, as_of)
+    assert "noncash_savings" not in json.loads(gzip.decompress(body))["report"]
+    with psycopg.connect(database, autocommit=True) as conn, ConnectionPool(database) as pool:
+        conn.execute(dashboard.DDL)
+        dashboard.publish(conn, prime, year, view, as_of, first, body, "inputs-1")
+        changed = original | {"lines": [{"value": "4"}]}
+        second, body_2 = dashboard.project(changed, prime, year, view, as_of)
+        dashboard.publish(conn, prime, year, view, as_of, second, body_2, "inputs-2")
+        with TestClient(create_app(reader=PostgresReader(pool, {}, [], 0))) as client:
+            url = f"/v3/reporting/dashboard/{prime}/{year}/{view}"
+            latest = client.get(url + "/latest").json()
+            assert latest["revision"] == second
+            assert "report" not in latest
+            pinned = client.get(url + f"/{first}")
+            assert pinned.status_code == 200 and pinned.json()["report"]["lines"] == [{"value": "3"}]
+            assert client.get(url + f"/{first}", headers={"If-None-Match": pinned.headers["etag"]}).status_code == 304
+            assert client.get(f"/v3/reporting/dashboard/grove/{year}/{view}/{first}").status_code == 404
+
+        old_day = date(2026, 8, 31)
+        older, old_body = dashboard.project(original | {"as_of": str(old_day)}, prime, year, view, old_day)
+        dashboard.publish(conn, prime, year, view, old_day, older, old_body, "old")
+        assert dashboard.read(conn, prime, year, view)["revision"] == second
