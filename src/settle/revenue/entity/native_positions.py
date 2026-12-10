@@ -100,23 +100,27 @@ def collect(config, cutoff, evidence, progress=None):
 
                 if not v.skip or v.id not in config.get("distribution_income_venues", []):
                     raise ValueError("Unreviewed distribution-only facility")
-                start = principal(v, period.start - timedelta(days=1))
-                end = principal(v, cutoff)
+                facility = config.get("distribution_facility_cash", {}).get(v.id)
+                start = principal(v, period.start - timedelta(days=1), facility)
+                end = principal(v, cutoff, facility)
+                refs = [config["revision"]]
+                if facility:
+                    refs.append(facility["source"])
                 distribution = distributions(prime, v, period, pins, balance_source, config)
                 result = dict(
                     opening=known(
                         start,
                         quality="estimate",
                         recognition="closing_balance",
-                        refs=[config["revision"]],
+                        refs=refs,
                     ),
                     closing=known(
                         end,
                         quality="estimate",
                         recognition="closing_balance",
-                        refs=[config["revision"]],
+                        refs=refs,
                     ),
-                    capital=known(end - start, quality="estimate", refs=[config["revision"]]),
+                    capital=known(end - start, quality="estimate", refs=refs),
                     income=distribution,
                 )
                 result["evidence_hash"] = digest(result)

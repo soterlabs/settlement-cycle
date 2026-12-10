@@ -199,6 +199,7 @@ def income_rows(base, cutoff, config, expense, income_sources=None, native_month
 
 
 def cash_rows(evidence, income, config, payments, native=None):
+    from .distributions import classify_cash as classify_facility_cash
     from .gar import receipt_period
 
     capture = capture_config(config)
@@ -413,6 +414,8 @@ def cash_rows(evidence, income, config, payments, native=None):
             if gar_month and line == "sky-demand-receipts":
                 events[-1]["earned_period"] = gar_month
                 events[-1]["reason"] = "Core Council GAR receipt; income belongs to " + gar_month
+            for facility in config.get("distribution_facility_cash", {}).values():
+                classify_facility_cash(events[-1], facility)
     # Cost-basis reconstruction follows share transfers since inception and
     # independently reconciles closing share balances. No spot-price guess.
     used_splits = set()
@@ -772,13 +775,18 @@ def balance_rows(
             continue
         item = views.get(vid, {})
         fallback = stocks.get(vid)
+        facility = config.get("distribution_facility_cash", {}).get(vid)
         # A freshly reconstructed reporting stock supersedes a retained MSC
         # view. If its read failed, keep the gap instead of silently restoring
         # an older stock with different pending-claim/ownership assumptions.
         value = (
             (fallback["value"] if fallback.get("status") == "available" else None)
             if fallback is not None
-            else (item.get("position_value_usd") if item.get("status") == "available" else None)
+            else (
+                item.get("position_value_usd")
+                if not facility and item.get("status") == "available"
+                else None
+            )
         )
         if vid in config["ownership_pending"] and value is not None and Decimal(value) != 0:
             value = None
@@ -790,11 +798,14 @@ def balance_rows(
         )
         if value is not None and fallback and fallback.get("closing_evidence"):
             cell["closing_evidence"] = fallback["closing_evidence"]
+        if value is not None and facility and fallback:
+            cell["quality"] = fallback["quality"]
+            cell["source_paths"] = [vid, *fallback["source_paths"]]
         investments.append("assets.venue." + vid)
         rows.append(
             row(
                 "assets.venue." + vid,
-                spec["label"],
+                facility["label"] if facility else spec["label"],
                 cell,
                 aggregation="last",
                 parent="assets.allocations",

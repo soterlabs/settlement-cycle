@@ -338,6 +338,37 @@
   "distribution_only_venues": [
     "E42"
   ],
+  "distribution_facility_cash": {
+    "E42": {
+      "label": "Galaxy Warehouse funded principal",
+      "source": "https://github.com/soterlabs/settlement-cycle/pull/318",
+      "sender": "0x491edfb0b8b608044e227225c715981a30f3a44e",
+      "relay": "0x3e23311f9ff660e3c3d87e4b7c207b3c3d7e04f0",
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "movements": {
+        "ethereum:0x123dfc3a2df96e7a78802871660b23b590ab0ba3573f41cdeb11fbe7ac55386d:700": {
+          "date": "2026-11-12",
+          "amount": "100",
+          "kind": "funding"
+        },
+        "ethereum:0x0a207bcfb7ee66ae1c9fd0d709f97e551aa91fc8676ef3606cebb1f5430509f7:466": {
+          "date": "2026-11-12",
+          "amount": "33249900",
+          "kind": "funding"
+        },
+        "ethereum:0x6ecf94efa3a651bc4ff9e6c78a9e117ee7a39eb1417c4853bd54d6487bc8e333:896": {
+          "date": "2026-11-28",
+          "amount": "25",
+          "kind": "expense"
+        },
+        "ethereum:0xcbe6dd5645883538fc5be0d1ae801e8d5a66f7c493f2a727a73befb33dbb10e7:1216": {
+          "date": "2026-11-28",
+          "amount": "5249975",
+          "kind": "expense"
+        }
+      }
+    }
+  },
   "income_venues": [
     {
       "venue": "E21",

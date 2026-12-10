@@ -79,9 +79,15 @@ Grove's reporting-only port now also includes:
   schedule; no reference opening figure is used to absorb it.
 - Galaxy CLO distributions and Warehouse interest from configured onchain
   payers. The reviewed reference treats these as received, replacing the older
-  Warehouse coupon-accrual estimate. Warehouse principal is a separately
-  labelled dated facility estimate, never income or ALM cash. The principal
-  relay is distinct from the interest payer.
+  Warehouse coupon-accrual estimate. Report the Warehouse closing balance as
+  funded principal from the reviewed schedule and funding transfers. An
+  off-chain servicer statement would be needed to confirm carrying value.
+  The principal relay is distinct from the interest payer. Match reviewed
+  relay flows by transfer log, because the same relay can also receive
+  non-principal payments. The November MSC #15 evidence identifies $33.25M
+  of new funding and $5.25M of expense payments. The expense payments are
+  classified in cash flow and do not increase funded principal or establish a
+  new accrual expense.
 - Robinhood vault shares and direct USDG holdings, both reporting-only. Direct
   USDG payer receipts replace the archive issuer-reward row; they are not
   additional income beside that row. USDG remains an allocation, not cash.
@@ -169,8 +175,8 @@ nine available January–September compensation controls independently match.
 Claims are equity/custody movements, not a second compensation expense. The
 earlier flat-month input remains archived solely for immutable old selections.
 
-Direct Warehouse receipt probes independently reproduce July–October:
-0.25, 474,488.89, 1,658,948.54 and 1,894,876.53. These are observed receipts,
+Direct Warehouse receipt probes independently reproduce July–November:
+0.25, 474,488.89, 1,658,948.54, 1,894,876.53 and 2,130,725.58. These are observed receipts,
 not asserted accruals. The USDG source independently reproduces August's
 30,355.272510 in reward receipts. Such validation results belong in this note,
 not in production amount constants.

@@ -499,6 +499,14 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/reporting_expenses.py': '8dc376b448a4560cc93446030f6b5d3390133ed142d06f30af87589f9f7c6df1',
         'src/settle/revenue/spark_opening_equity.py': '9094aa093d07b70e79d8612214af9857b679a873db14b8a53e1d860c0352084c',
     })
+    # PR324 recognizes reviewed Warehouse movements in reporting only.
+    reporting_sources.update({
+        'src/settle/revenue/NATIVE_ACCOUNTING_PORT.md': 'f0110f475de46599ee3300872e77bb5a277ee04cdc059ea48798c3dadc766326',
+        'src/settle/revenue/entity/build.py': '07719b8dafa9d7a49361b999e62f71b61528f081f1bc4994a4607f3f70f53a81',
+        'src/settle/revenue/entity/distributions.py': 'f2f061d985bab5fc2b3575e2fbd298b98421b80ddc2398a8ba3d404afd2dca17',
+        'src/settle/revenue/entity/grove.json': '8e186c31c8a2ba2ecb8875633406cb4e737248b5ceba72c12e7075640e3eea93',
+        'src/settle/revenue/entity/native_positions.py': '9f04107d9844743405bd7ee6f0bb41f4fc182603d830f66b92800f6b3f494987',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

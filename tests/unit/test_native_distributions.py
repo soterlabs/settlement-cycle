@@ -1,6 +1,7 @@
 """Receipt-only facilities must never mistake an offchain notional for revenue."""
 
-from datetime import date
+from dataclasses import replace
+from datetime import UTC, date, datetime
 from decimal import Decimal as D
 from types import SimpleNamespace as NS
 
@@ -60,6 +61,64 @@ def test_distribution_failure_and_unpriced_token_are_not_zero():
         collect(
             p, v, period, {"ethereum": {"closing": 123}}, NS(directed_inflow_timeseries=failure), c
         )
+
+
+def test_warehouse_funding_schedule_excludes_expenses_and_deduplicates_msc():
+    p = load_prime_by_id("grove")
+    v = next(v for v in p.venues if v.id == "E42")
+    facility = load("grove")["distribution_facility_cash"]["E42"]
+    steps = (
+        (date(2026, 10, 31), D(375250001)),
+        (date(2026, 11, 11), D(375250001)),
+        (date(2026, 11, 12), D(408500001)),
+        (date(2026, 11, 30), D(408500001)),
+    )
+    schedule = [s for s in v.notional_principal_usd if s.start_date < steps[2][0]]
+    for day, expected in steps:
+        assert principal(replace(v, notional_principal_usd=schedule), day, facility) == expected
+
+    msc_step = replace(schedule[-1], start_date=steps[2][0], amount=steps[2][1])
+    updated = replace(v, notional_principal_usd=[*schedule, msc_step])
+    assert principal(updated, steps[-1][0], facility) == steps[-1][1]
+
+
+def test_warehouse_cash_classifies_reviewed_logs_only():
+    from settle.revenue.entity.build import cash_rows
+    from tests.unit.test_entity_reporting import OWNER, config, event, evidence, find, income
+
+    c = config()
+    facility = c["distribution_facility_cash"]["E42"]
+    c["wallets"]["ethereum"] = {facility["sender"]: c["wallets"]["ethereum"][OWNER]}
+    c["tokens"]["ethereum"] = {facility["token"]: dict(symbol="USDC", decimals=6, cash=True)}
+    transfers = []
+    for identity, movement in facility["movements"].items():
+        _, tx_hash, index = identity.split(":")
+        transfer = event(
+            int(index), facility["sender"], facility["relay"], int(movement["amount"]) * 10**6
+        )
+        transfer.update(
+            tx_hash=tx_hash,
+            address=facility["token"],
+            timestamp=int(datetime.fromisoformat(movement["date"]).replace(tzinfo=UTC).timestamp()),
+        )
+        transfers.append(transfer)
+    proof = {**evidence(c, transfers), "cutoff": "2026-11-30"}
+    proof["chains"]["ethereum"]["balances"] = [
+        dict(token=facility["token"], owner=facility["sender"], opening="0", closing="0")
+    ]
+    rows, events, _ = cash_rows(proof, income(), c, {"records": []})
+    assert D(find(rows, "allocation-changes")["value"]) == D(-33250000)
+    assert D(find(rows, "expenses-paid")["value"]) == D(-5250000)
+    assert all(e["classification_source"] == facility["source"] for e in events)
+
+    unknown = {**transfers[0], "log_index": 1}
+    proof["chains"]["ethereum"]["events"] = [unknown]
+    _, events, _ = cash_rows(proof, income(), c, {"records": []})
+    assert events[0]["line_id"] == "unclassified"
+    with pytest.raises(ValueError, match="differs from the captured transfer"):
+        changed = {**transfers[0], "data": transfers[1]["data"]}
+        proof["chains"]["ethereum"]["events"] = [changed]
+        cash_rows(proof, income(), c, {"records": []})
 
 
 def test_currency_receipts_replace_the_archive_row_without_double_counting():
