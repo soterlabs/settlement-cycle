@@ -131,6 +131,26 @@ def test_retained_dual_source_selections_freeze_corrections_and_missing_months(m
         statements('obex', 2026, date(2026, 10, 28), rows, selection=selection)
 
 
+def test_snapshot_refresh_preserves_a_selection_from_before_msc15(monkeypatch):
+    retained, active = monthly_reports.publications()
+    previous_commit = monthly_reports.SNAPSHOTS[0]
+    previous = {
+        (report['prime'], report['month']): revision
+        for revision, report in retained.items()
+        if report['source']['commit'] == previous_commit
+    }
+    as_of = date(2026, 12, 9)
+    with monkeypatch.context() as old:
+        old.setattr(monthly_reports, 'publications', lambda: (retained, previous))
+        pinned = statements('spark', 2026, as_of, [], monthly=True)
+    selection = decode_selection(pinned['selection'], 'spark', 2026)
+    assert selection['monthly_revisions'][8] == previous['spark', '2026-09']
+    assert selection['monthly_revisions'][10] is None
+    latest = statements('spark', 2026, as_of, [], monthly=True)
+    assert latest['periods'][10]['monthly_revision'] == active['spark', '2026-11']
+    assert statements('spark', 2026, as_of, [], selection=selection) == pinned
+
+
 def test_monthly_composition_does_not_follow_future_daily_policy_default(monkeypatch):
     from settle.revenue import financial
     expected = statements('spark', 2026, date(2026, 10, 28), [], monthly=True)
