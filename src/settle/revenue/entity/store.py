@@ -73,7 +73,7 @@ def year_rows(conn, prime, year, as_of, revisions=None, *, evidence=False, balan
     where = "prime=%s AND cutoff BETWEEN %s AND %s"
     if balance:
         # Select the previous eligible month revision before DISTINCT ON.
-        where += " AND document->>'balance_publication_blocked' IS DISTINCT FROM 'true'"
+        where += " AND projection->>'balance_publication_blocked' IS DISTINCT FROM 'true'"
     if revisions is not None:
         where += " AND revision_id=ANY(%s)"
         params.append(revisions)

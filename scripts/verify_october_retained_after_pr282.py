@@ -516,7 +516,7 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/grants.py': 'f50abd0efee42476fc3c4bef4a6d9110930d392f13a92ad73527fc2a6550bd25',
         'src/settle/revenue/entity/grove.json': '4aa162c511307ed0f56638d87ff612b9a1eccc0e1fb4ee2e063fe975fe5f581d',
         'src/settle/revenue/entity/obex.json': '9040c00c708daf7ddd8d115d136bcd28bd9f97421bc06ce6b77dc41827e58de2',
-        'src/settle/revenue/entity/store.py': '8bb8adb78afe0e040bf5f8388c0e03ec1f9b39c2ffc7845e9759b7473c202bed',
+        'src/settle/revenue/entity/store.py': 'a1456c8668120a09ba70634d7e59569ac578c74fdb78ddcdd4fbb9e0e3a0d5a3',
         'src/settle/revenue/spark_opening_equity.py': '326c64505ced36d3b3b913bf5db3c5e493dc400f11f80eb7b43aafde176a378b',
     })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
