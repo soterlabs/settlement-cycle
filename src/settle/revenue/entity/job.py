@@ -282,6 +282,11 @@ def refresh(
     income = income_source(conn, prime, cutoff)
     from .capital import collect as capital_receipts
 
+    if prime == "grove":
+        from .grove_sky_cash import collect as collect_sky_cash
+
+        evidence["grove_sky_cash"] = collect_sky_cash(evidence, config)
+
     document = build(
         cutoff,
         config,

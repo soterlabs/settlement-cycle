@@ -579,11 +579,15 @@ def replay(wallet_inputs=None):
     })
     # Native reporting retains the upstream verified Maple and indexed lending cash flows.
     reporting_sources.update({
-        'src/settle/revenue/entity/build.py': 'b4df73230a645fd26d5c6777e08bc6fa7935cc23cf270985f8ed68e3d281af19',
-        'src/settle/revenue/entity/job.py': 'c29a466a8fedf9cda99964b7197da22ce82c91b49bdf0b32099d407e0a63358e',
+        'src/settle/revenue/entity/build.py': 'fe63c7f4d6287e9b97baac4af8baeb343cb45e7b042c59f3dce4f100dcc0dd15',
+        'src/settle/revenue/entity/job.py': 'ddb340b2b042aaf700be513eca65fd1868e58d3cf4e9d7cd46d14bb9732208ae',
         'src/settle/revenue/entity/grove.json': '73bd9b6f2d872e26c32b344e49f4de2575b06b83edef3ef86adf89a955331b75',
         'src/settle/revenue/entity/obex.json': '430e83b1611a77d4c4009b5fb0f083ef58c23423e7de52722f78109f72453996',
         'src/settle/revenue/entity/osero.json': 'fbff11e4630657782cb1a370b842dafd92179779e88465fccee9e6e04ed5c482',
+    })
+    # Grove reporting matches allocator events and classifies Sky-direct cash.
+    reporting_sources.update({
+        'src/settle/revenue/entity/grove_sky_cash.py': 'efdbd1dc848aba7aab5bb7698fe46e98dfe2a405c971d43d016d7425ddd06482',
     })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:

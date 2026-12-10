@@ -130,14 +130,45 @@ def test_atomic_conversion_requires_both_legs_and_exact_conservation():
     assert {e["line_id"] for e in events} == {"unclassified"}
 
 
-def test_borrowing_is_financing_never_revenue():
+def test_grove_borrowing_requires_the_matching_vault_draw():
+    from settle.revenue.entity.grove_sky_cash import OPERATIONS, USDS, VAULTS
+
     c = config()
-    rows, events, _ = cash_rows(
-        evidence(c, [event(1, BUFFER, OWNER, 15)]), income(), c, {"records": []}
-    )
-    assert find(rows, "usds-drawn")["value"] == "15"
+    buffer, vault = next(iter(VAULTS.items()))
+    units = 15 * 10**18
+    transfer = event(1, buffer, OWNER, units)
+    transfer["address"] = USDS
+    c["tokens"]["ethereum"] = {USDS: dict(symbol="USDS", decimals=18, cash=True)}
+    c["borrowing_buffers"]["ethereum"] = [buffer]
+    unproven = {**transfer, "log_index": 3, "data": hex(2 * 10**18)}
+    proof = evidence(c, [transfer, unproven])
+    proof["chains"]["ethereum"]["balances"][0]["token"] = USDS
+    proof["grove_sky_cash"] = {
+        transfer["tx_hash"]: [
+            dict(
+                address=USDS,
+                topics=[TRANSFER, transfer["topic1"], transfer["topic2"]],
+                logIndex="0x1",
+                data=transfer["data"],
+            ),
+            dict(
+                address=vault,
+                topics=[next(topic for topic, sign in OPERATIONS.items() if sign == 1), transfer["topic2"]],
+                logIndex="0x2",
+                data=hex(units),
+            ),
+            dict(
+                address=USDS,
+                topics=[TRANSFER, unproven["topic1"], unproven["topic2"]],
+                logIndex="0x3",
+                data=unproven["data"],
+            ),
+        ]
+    }
+    rows, events, _ = cash_rows(proof, income(), c, {"records": []})
+    assert find(rows, "usds-drawn")["known_value"] == "15"
     assert find(rows, "net-income")["value"] == "75"
-    assert events[0]["line_id"] == "usds-drawn"
+    assert [event["line_id"] for event in events] == ["usds-drawn", "unclassified"]
 
 
 def test_settlement_match_requires_transaction_log_recipient_amount_and_token():

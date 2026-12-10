@@ -537,6 +537,10 @@ def cash_rows(evidence, income, config, payments, native=None):
                 if event["id"] in conversions
                 else "Actual cash proceeds of matched share sale; revenue is only the stock/capital difference",
             )
+    if config["prime"] == "grove":
+        from .grove_sky_cash import classify as classify_sky_cash
+
+        classify_sky_cash(events, evidence, config, native)
     events.sort(key=lambda e: (e["chain"], e["block"], e["log_index"], e["id"]))
     unknown = [
         e for e in events if e["line_id"] == "unclassified" and Decimal(e["amount_usd"]) != 0
@@ -632,7 +636,29 @@ def cash_rows(evidence, income, config, payments, native=None):
         kind="subtotal",
     )
     rows.append(row("financing", "Financing activities", kind="section"))
-    rows.append(row("usds-drawn", "Net debt drawn / repaid", cash("usds-drawn"), depth=1))
+    if config["prime"] == "grove":
+        rows.append(row("usds-drawn", "Net debt drawn / repaid", depth=1))
+        rows.extend(
+            [
+                row(
+                    "usds-drawn.gross", "Allocator draws / repayments", cash("usds-drawn"),
+                    parent="usds-drawn", depth=2,
+                ),
+                row(
+                    "usds-drawn.sky-direct", "Sky-direct allocation cash", cash("sky-direct-cash"),
+                    parent="usds-drawn", depth=2,
+                ),
+            ]
+        )
+        subtotal(
+            rows,
+            "usds-drawn",
+            "Net debt drawn / repaid",
+            [("usds-drawn.gross", 1), ("usds-drawn.sky-direct", 1)],
+            depth=1,
+        )
+    else:
+        rows.append(row("usds-drawn", "Net debt drawn / repaid", cash("usds-drawn"), depth=1))
     rows.append(
         row("sky-contributions", "Contributed capital received", cash("sky-contributions"), depth=1)
     )
