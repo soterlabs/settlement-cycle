@@ -366,6 +366,10 @@ def cash_rows(evidence, income, config, payments):
             if gar_month and line == "sky-demand-receipts":
                 events[-1]["earned_period"] = gar_month
                 events[-1]["reason"] = "Core Council GAR receipt; income belongs to " + gar_month
+    from .maple_cash import classify as classify_maple_cash
+
+    basis_failures.update(classify_maple_cash(events, evidence, config))
+
     # Cost-basis reconstruction follows share transfers since inception and
     # independently reconciles closing share balances. No spot-price guess.
     used_splits = set()
@@ -421,9 +425,6 @@ def cash_rows(evidence, income, config, payments):
         else:
             partitioned.append(event)
     events = partitioned
-    from .maple_cash import classify as classify_maple_cash
-
-    basis_failures.update(classify_maple_cash(events, evidence, config))
     # Authenticate atomic converter/PSM cash legs and require exact conservation.
     # A missing leg or even a small fee remains unresolved, never rounded away.
     routing = {}

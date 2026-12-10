@@ -412,7 +412,7 @@ def replay(wallet_inputs=None):
     })
     # Reporting-only classification of verified Obex Maple queue cash.
     reporting_sources.update({
-        'src/settle/revenue/entity/build.py': '4582c674e45d0d4f73dd2a15d1d20bcfeb217883f3c7a8cebd65a73b1ac5abf1',
+        'src/settle/revenue/entity/build.py': '2f0b06c6e38110c2411ad1626a65b2c2591dd4d3b3ac5700879814a76b5cde5f',
         'src/settle/revenue/entity/job.py': 'd4380626210978de98367728b61b320fccf1e7e2c0fc4511dde0d8923223e183',
         'src/settle/revenue/entity/maple_cash.py': '2d58c9b0515cc7bba5a18ee1f4fd29ef539f47949bc75a2dd992fa85d41eace9',
         'src/settle/revenue/entity/obex.json': '0b663604740face20ada797bcd1f9654478c8d2f5eed790df78fe5e0d7018b62',
