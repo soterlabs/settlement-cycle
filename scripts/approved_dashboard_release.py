@@ -33,7 +33,6 @@ def merged_ids(root, ref, keys):
 
 def verify(root, base):
     pointer, unresolved = approved.release_pointer(root)
-    existing = {}
     if base:
         changes = (
             git("diff", "--name-status", "--no-renames", base, "--", PREFIX).decode().splitlines()
@@ -47,19 +46,22 @@ def verify(root, base):
             ):
                 raise ValueError(f"Unexpected release file: {path}")
         baseline_path = f"{PREFIX}/current.json"
-        if git("ls-tree", base, "--", baseline_path):
+        if not git("ls-tree", base, "--", baseline_path):
+            if pointer["baseline"] != pointer["release"] or pointer["commits"]:
+                raise ValueError("First release must be the baseline with no prior Git revisions")
+        else:
             previous = json.loads(tracked(root, base, "current.json"))
             if previous["baseline"] != pointer["baseline"]:
                 raise ValueError("The baseline may only be set on the first release")
-        paths = (
-            git("ls-tree", "-r", "--name-only", base, "--", f"{PREFIX}/releases")
-            .decode()
-            .splitlines()
-        )
-        existing = merged_ids(root, base, [Path(path).stem for path in paths])
-        prior = json.loads(tracked(root, base, "current.json")) if paths else None
-        if prior and prior != pointer and pointer["commits"] != existing:
-            raise ValueError("Release index must pin the commits already approved on main")
+            if previous != pointer:
+                paths = (
+                    git("ls-tree", "-r", "--name-only", base, "--", f"{PREFIX}/releases")
+                    .decode()
+                    .splitlines()
+                )
+                existing = merged_ids(root, base, [Path(path).stem for path in paths])
+                if pointer["commits"] != existing or unresolved & existing.keys():
+                    raise ValueError("Release index must pin the commits already approved on main")
     # Use distinct dummy Git identifiers for files still being reviewed.
     ids = {key: key[:40] for key in pointer["commits"].keys() | unresolved}
     archive = approved.ApprovedDashboard(root, ids)
@@ -84,14 +86,17 @@ def write_release(root, entries, source, ref):
         or {(r["prime"], r["view"]) for r in rows} != approved.SCOPES
     ):
         raise ValueError("Capture requires exactly one statement for every prime and view")
+    unchanged = [(row["prime"], row["view"], row["revision"]) for row in rows]
     old, commits = None, {}
     if (root / "current.json").exists():
         old, _ = approved.release_pointer(root)
-        commits = merged_ids(root, ref, (path.stem for path in (root / "releases").glob("*.json")))
         previous = approved.release_manifest(root, old["release"])
-        if previous["statements"] == rows:
+        if unchanged == [
+            (row["prime"], row["view"], row["revision"]) for row in previous["statements"]
+        ]:
             print("All statements already match the active release")
             return
+        commits = merged_ids(root, ref, (path.stem for path in (root / "releases").glob("*.json")))
     body = approved.json_bytes(
         {
             "schema_version": approved.RELEASE_SCHEMA,
