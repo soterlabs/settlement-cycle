@@ -48,7 +48,12 @@ def extend(statement, supplements, *, expense_revision=None):
                 cutoff = date.fromisoformat(period["expected_cutoff"])
                 with localcontext() as ctx:
                     ctx.prec = 100
-                    cell["value"] = str(Decimal(cell["value"]) * cutoff.day / monthrange(cutoff.year, cutoff.month)[1])
+                    if compensation.get("schema_version") == 2:
+                        from .native_contributor import monthly
+
+                        cell["value"] = monthly(compensation, period["key"], cutoff)
+                    else:
+                        cell["value"] = str(Decimal(cell["value"]) * cutoff.day / monthrange(cutoff.year, cutoff.month)[1])
                 cell.update(period_start=period["key"] + "-01", period_end=str(cutoff))
     for cell in statement["lines"][-1]["values"].values():
         cell["input_revision"] = statement["expense_input_revision"]
@@ -238,12 +243,12 @@ def extend(statement, supplements, *, expense_revision=None):
             [(c["id"], c["sign"], lookup[c["id"]]["values"][month]) for c in fees["components"]]
         )
     statement["accounting_rules"] = "src/settle/revenue/ACCOUNTING_RULES.md"
-    statement["pending_expense_inputs"] = [
+    statement["pending_expense_inputs"] = ([] if compensation.get("schema_version") == 2 else [
         dict(
             id="expenses.compensation.spk",
             reason="Contributor SPK monthly USD compensation awaits approved expense sheet",
         )
-    ]
+    ])
 
 
 def attach_rows(statement):

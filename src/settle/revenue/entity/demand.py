@@ -9,9 +9,13 @@ from .project import amount, combine, inactive, known
 def rows(base, cutoff, config):
     month = str(cutoff)[:7]
     result = []
+    posted_adjusted = False
     monthly = config.get("monthly_income", {}).get(month)
     if monthly and monthly["cutoff"] > str(cutoff):
         monthly = None
+    posted = config.get("posted_income", {}).get(month)
+    if posted and posted["cutoff"] <= str(cutoff):
+        monthly = {**(monthly or {}), **posted, "revision_id": config["revision"]}
     lookup = {r["id"]: r for r in base["lines"]}
     rules = config.get("gar_rules", {})
     gar_active = (not rules.get("from") or month >= rules["from"]) and (
@@ -41,7 +45,31 @@ def rows(base, cutoff, config):
                 period_start=month + "-01",
                 period_end=monthly["cutoff"],
             )
+        historic_gar = config.get("historical_gar", {}).get(month) if key == "demand.gar" else None
+        if historic_gar and historic_gar["cutoff"] <= str(cutoff):
+            cell = known(historic_gar["value"], refs=historic_gar["source_refs"])
+            cell.update(period_start=month + "-01", period_end=historic_gar["cutoff"])
+        posted = config.get("posted_demand", {}).get(month)
         inactive_from = config.get("lifecycle", {}).get("distribution_rewards_inactive_from")
+        if (
+            key == "demand.distribution_rewards"
+            and posted
+            and monthly
+            and monthly["cutoff"] <= str(cutoff)
+        ):
+            ar = amount(monthly["metrics"].get("demand.agent_rate"))
+            if ar is not None and (not inactive_from or month < inactive_from or amount(cell) == 0):
+                delta = Decimal(posted["value"]) - ar
+                if (
+                    inactive_from
+                    and month >= inactive_from
+                    and abs(delta)
+                    >= Decimal(config["lifecycle"]["post_retirement_dr_rounding_limit_usd"])
+                ):
+                    raise ValueError("Posted total conflicts with retired DR programme")
+                cell = known(delta, quality="estimate", refs=[posted["source_hash"]])
+                posted_adjusted = True
+
         if key == "demand.distribution_rewards" and inactive_from and month >= inactive_from:
             value = amount(cell)
             limit = Decimal(
@@ -88,6 +116,11 @@ def rows(base, cutoff, config):
     ).get("values", {}).get(month)
     if published and published["status"] == "available":
         total = deepcopy(published)
+        if posted_adjusted:
+            total = known(
+                config["posted_demand"][month]["value"],
+                refs=[config["posted_demand"][month]["source_hash"]],
+            )
         total.setdefault("quality", "supported")
         if monthly:
             total.update(
@@ -95,6 +128,18 @@ def rows(base, cutoff, config):
                 period_start=month + "-01",
                 period_end=monthly["cutoff"],
             )
+        if (
+            config.get("historical_gar", {}).get(month)
+            and not posted
+            and monthly
+            and monthly["cutoff"] <= str(cutoff)
+        ):
+            old = monthly["metrics"].get("demand.gar") or {}
+            new = next(r["metric"] for r in result if r["id"] == "demand.gar")
+            if amount(old) is not None and amount(new) is not None:
+                total = combine(
+                    [total, known(amount(new) - amount(old), refs=new.get("source_paths", []))]
+                )
         if direct_gar:
             # The MSC demand total excludes direct GAR. Preserve its cent-rounding
             # bridge, then add GAR exactly once, in its earned month.

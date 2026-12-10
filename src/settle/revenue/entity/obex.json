@@ -16,6 +16,16 @@
   "policy": "obex-entity.events.v1",
   "active_from": "2025-11-17",
   "expense_snapshot": "obex-expenses-2026.v1.json",
+  "opening_earnings": {
+    "method": "approved_provisional_opening.v1",
+    "as_of": "2025-12-31",
+    "value_usd": "442280.81",
+    "source_refs": [
+      "https://github.com/soterlabs/settlement-cycle/pull/315",
+      "https://github.com/soterlabs/settlement-cycle/pull/324#issuecomment-7586779399"
+    ],
+    "rationale": "Approved December 2025 retained earnings for the ALM and SubProxy perimeter under D-183, D-221 and D-267"
+  },
   "wallets": {
     "ethereum": {
       "0x8be042581f581e3620e29f213ea8b94afa1c8071": {
@@ -90,15 +100,5 @@
     "soterlabs/accounting-reference 6f937d8 D-267"
   ],
   "capital_receipts": "obex-capital-receipts.v1.json",
-  "accounting_reference": {
-    "repository": "soterlabs/accounting-reference",
-    "commit": "6f937d8fb343de3b0f2a91d00c6f7c8af0d4ebb7",
-    "artifact": "Build/raw/obex/statements_by_month.json",
-    "file": "reference_data/obex-6f937d8.json",
-    "sha256": "ba013dc5d7f14e3e036602e42a84ed74dbabef5a7627eef90d89a27c58824eb9",
-    "workbook_sha256": "9dc9d6c7f06a27ed67ea461febe760ebc2a9db423bcb97be1037a8e9e81a80ee",
-    "through": "2026-09",
-    "first_month": "2025-11"
-  },
   "monthly_income_snapshot": "obex-monthly-income-2026.v1.json"
 }

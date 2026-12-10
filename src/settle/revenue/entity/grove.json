@@ -6,6 +6,16 @@
   "active_from": "2026-01-01",
   "active_until": null,
   "expense_snapshot": "grove-expenses-2026.v1.json",
+  "opening_earnings": {
+    "method": "approved_provisional_opening.v1",
+    "as_of": "2025-12-31",
+    "value_usd": "-1702377.35",
+    "source_refs": [
+      "https://github.com/soterlabs/settlement-cycle/pull/323",
+      "https://github.com/soterlabs/settlement-cycle/pull/324#issuecomment-7586779399"
+    ],
+    "rationale": "Approved December 2025 retained earnings, rolled forward from the June opening under D-183 and D-221"
+  },
   "wallets": {
     "ethereum": {
       "0x1369f7b2b38c76b6478c0f0e66d94923421891ba": {
@@ -23,6 +33,26 @@
       "0x94b398acb2fce988871218221ea6a4a2b26cccbc": {
         "role": "wallet",
         "label": "Grove alternative holder; config E30/E31/E32"
+      },
+      "0xe3ec4cc359e68c9dce15bf667b1ad37df54a5a42": {
+        "label": "Grove Foundation",
+        "role": "wallet"
+      },
+      "0xf3cfafb096ab666210c3ee62672d8fef237d24d2": {
+        "label": "Grove DevCo",
+        "role": "wallet"
+      },
+      "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e": {
+        "label": "Grove Reimbursements Safe",
+        "role": "wallet"
+      },
+      "0x1ebc4425b16fd76f01f9260d8bffe0c2c6ecce70": {
+        "label": "Grove Team and Contributors",
+        "role": "wallet"
+      },
+      "0x22f443740aa13e9d9a1fb3dadfbeafd3d43099ff": {
+        "label": "Grove Genesis Supply Account",
+        "role": "wallet"
       }
     },
     "base": {
@@ -48,6 +78,12 @@
         "label": "Grove alm",
         "role": "wallet"
       }
+    },
+    "robinhood": {
+      "0x29626c2d8ca49a51e4deceec5499e52983c42bd5": {
+        "role": "wallet",
+        "label": "Grove Robinhood ALM"
+      }
     }
   },
   "tokens": {
@@ -71,6 +107,25 @@
         "symbol": "USDT",
         "decimals": 6,
         "cash": true
+      },
+      "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd": {
+        "symbol": "sUSDS",
+        "decimals": 18,
+        "cash": true,
+        "cash_vault": true,
+        "underlying_decimals": 18
+      },
+      "0xbc65ad17c5c0a2a4d159fa5a503f4992c7b545fe": {
+        "symbol": "sUSDC",
+        "decimals": 18,
+        "cash": true,
+        "cash_vault": true,
+        "underlying_decimals": 6
+      },
+      "0x8292bb45bf1ee4d140127049757c2e0ff06317ed": {
+        "symbol": "RLUSD",
+        "decimals": 18,
+        "cash": false
       }
     },
     "base": {
@@ -83,6 +138,20 @@
         "symbol": "USDS",
         "decimals": 18,
         "cash": true
+      },
+      "0x5875eee11cf8398102fdad704c9e96607675467a": {
+        "symbol": "sUSDS",
+        "decimals": 18,
+        "cash": true,
+        "cash_vault": true,
+        "underlying_decimals": 18
+      },
+      "0x3128a0f7f0ea68e7b7c9b00afa7e41045828e858": {
+        "symbol": "sUSDC",
+        "decimals": 18,
+        "cash": true,
+        "cash_vault": true,
+        "underlying_decimals": 6
       }
     },
     "avalanche_c": {
@@ -90,14 +159,32 @@
         "symbol": "USDC",
         "decimals": 6,
         "cash": true
+      },
+      "0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7": {
+        "symbol": "USDT",
+        "decimals": 6,
+        "cash": true
       }
     },
-    "plume": {},
+    "plume": {
+      "0x222365ef19f7947e5484218551b56bb3965aa7af": {
+        "symbol": "USDC",
+        "decimals": 6,
+        "cash": true
+      }
+    },
     "monad": {
       "0x754704bc059f8c67012fed69bc8a327a5aafb603": {
         "symbol": "USDC",
         "decimals": 6,
         "cash": true
+      }
+    },
+    "robinhood": {
+      "0x5fc5360d0400a0fd4f2af552add042d716f1d168": {
+        "symbol": "USDG",
+        "decimals": 6,
+        "cash": false
       }
     }
   },
@@ -105,8 +192,7 @@
   "opening_msc_receivable": null,
   "noncash_venues": [
     "E36",
-    "E38",
-    "E42"
+    "E38"
   ],
   "cash_venue_ids": [
     "E15",
@@ -114,28 +200,26 @@
     "E17",
     "E27",
     "E40",
-    "E32"
+    "E32",
+    "E35"
   ],
   "ownership_pending": [
-    "E7",
-    "E8",
-    "E9",
-    "E10",
     "E41"
   ],
   "limitations": [
-    "Operational ALM/SubProxy perimeter; additional Foundation/DevCo wallets require ownership evidence",
     "Native-token and noncash treasury-token holdings are not yet inventoried",
     "Unmatched external transfers remain unclassified; absence of a known invoice is not zero expense",
     "Bridge-in-transit and offchain opening receivables/payables require independent evidence",
-    "Completed months through September use the approved full-entity accounting reference; later native captures retain their explicitly narrower perimeter and unknown treasury streams."
+    "Grove operating wallet scope follows the reviewed address registry; payment purpose still requires transaction evidence, not wallet ownership alone.",
+    "Galaxy CLO and Warehouse follow reviewed D-003/D-128: actual configured cash distributions, not the older accrued-interest estimate. Warehouse principal is an explicit dated facility estimate; no accrued coupon receivable is inferred."
   ],
   "sources": [
     "config/grove.yaml",
     "docs/grove/PRD.md",
     "docs/api-grove-archive-income.md",
     "docs/grove/PRD.md#contract-stack",
-    "config/grove.yaml#E30-E32"
+    "config/grove.yaml#E30-E32",
+    "https://github.com/soterlabs/accounting-reference/blob/0fa4450dfabfe816147c463e9105f7be079f7765/Build/scripts/grove_pull.py"
   ],
   "routing_contracts": {
     "ethereum": [
@@ -176,13 +260,209 @@
   },
   "capital_receipts": "grove-genesis-receipt.v1.json",
   "scope_allocation_fee_proofs": true,
-  "accounting_reference": {
-    "repository": "soterlabs/accounting-reference",
-    "commit": "0fa4450dfabfe816147c463e9105f7be079f7765",
-    "artifact": "Build/raw/grove/statements_by_month.json",
-    "file": "reference_data/grove-0fa4450.json",
-    "sha256": "aac6f728fcd13d0d20934d98059b8ceff9327f865211abfa4b6aad0df9620f1e",
-    "first_month": "2025-07",
-    "through": "2026-09"
+  "cash_equivalent_venue_ids": [
+    "E18"
+  ],
+  "extra_reporting_venues": [
+    {
+      "id": "E39",
+      "chain": "robinhood",
+      "label": "Grove x Steakhouse USDG (Robinhood)",
+      "pricing_category": "B",
+      "event_source": "hypersync",
+      "erc4626_cash_flows": true,
+      "holder_override": "0x29626c2d8ca49a51e4deceec5499e52983c42bd5",
+      "settlement": {
+        "enabled": false,
+        "method": "existing"
+      },
+      "reporting": {
+        "enabled": true,
+        "method": "existing"
+      },
+      "token": {
+        "address": "0xbeeff039907422219fb367e525954ddc092854d9",
+        "symbol": "grUSDG",
+        "decimals": 18
+      },
+      "underlying": {
+        "address": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+        "symbol": "USDG",
+        "decimals": 6
+      }
+    },
+    {
+      "id": "E45",
+      "chain": "robinhood",
+      "label": "USDG held (Robinhood ALM)",
+      "pricing_category": "A",
+      "token": {
+        "address": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+        "symbol": "USDG",
+        "decimals": 6
+      },
+      "holder_override": "0x29626c2d8ca49a51e4deceec5499e52983c42bd5",
+      "direct_currency_holding": true,
+      "event_source": "hypersync",
+      "settlement": {
+        "enabled": false,
+        "method": "existing"
+      },
+      "reporting": {
+        "enabled": true,
+        "method": "existing"
+      },
+      "cash_distributions": [
+        {
+          "chain": "robinhood",
+          "payer": "0x5b01773138f17b38d1987558e576fa193db71a00",
+          "token": "0x5fc5360d0400a0fd4f2af552add042d716f1d168"
+        }
+      ]
+    }
+  ],
+  "contributor_grant": {
+    "method": "estimated_linear_grant_date_value",
+    "tokens": "977000000",
+    "grant_price_usd": "0.015011",
+    "service_start": "2025-10-09",
+    "duration_days": 1461,
+    "quality": "estimate",
+    "uncertainty": "Estimated four-year service schedule back-solved from the supplied Grove vesting disclosure; no onchain vesting contract. Subject to Grove confirmation.",
+    "source_refs": [
+      "Grove supplied data pack: Vested Tokens and Unearned Tokens at 2026-07-09",
+      "https://github.com/soterlabs/accounting-reference/blob/0fa4450dfabfe816147c463e9105f7be079f7765/Build/scripts/grove_assemble_statements.py#L271-L281"
+    ]
+  },
+  "own_token_awards": {
+    "token_listing_months": ["2026-07"],
+    "source_refs": [
+      "https://github.com/soterlabs/settlement-cycle/pull/323",
+      "https://github.com/soterlabs/settlement-cycle/pull/324#issuecomment-7586779399"
+    ]
+  },
+  "indexed_supply_methods": {
+    "E3": "aave_floor_block_mutations"
+  },
+  "monthly_income_snapshot": "grove-monthly-income-2026.v1.json",
+  "funding_scope": [
+    "sky"
+  ],
+  "distribution_income_venues": [
+    "E21",
+    "E42",
+    "E45"
+  ],
+  "distribution_only_venues": [
+    "E42"
+  ],
+  "distribution_facility_cash": {
+    "E42": {
+      "label": "Galaxy Warehouse funded principal",
+      "source": "https://github.com/soterlabs/settlement-cycle/pull/318",
+      "sender": "0x491edfb0b8b608044e227225c715981a30f3a44e",
+      "relay": "0x3e23311f9ff660e3c3d87e4b7c207b3c3d7e04f0",
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "movements": {
+        "ethereum:0x123dfc3a2df96e7a78802871660b23b590ab0ba3573f41cdeb11fbe7ac55386d:700": {
+          "date": "2026-11-12",
+          "amount": "100",
+          "kind": "funding"
+        },
+        "ethereum:0x0a207bcfb7ee66ae1c9fd0d709f97e551aa91fc8676ef3606cebb1f5430509f7:466": {
+          "date": "2026-11-12",
+          "amount": "33249900",
+          "kind": "funding"
+        },
+        "ethereum:0x6ecf94efa3a651bc4ff9e6c78a9e117ee7a39eb1417c4853bd54d6487bc8e333:896": {
+          "date": "2026-11-28",
+          "amount": "25",
+          "kind": "expense"
+        },
+        "ethereum:0xcbe6dd5645883538fc5be0d1ae801e8d5a66f7c493f2a727a73befb33dbb10e7:1216": {
+          "date": "2026-11-28",
+          "amount": "5249975",
+          "kind": "expense"
+        }
+      }
+    }
+  },
+  "income_venues": [
+    {
+      "venue": "E21",
+      "key": "offchain.gaclo"
+    },
+    {
+      "venue": "E42",
+      "key": "offchain.warehouse"
+    },
+    {
+      "venue": "E45",
+      "key": "usdg_held",
+      "row_id": "rewards.issuer.usdg"
+    }
+  ],
+  "net_sky_direct_closing_stocks": true,
+  "expected_sde_venues": [
+    "E8",
+    "E9",
+    "E10"
+  ],
+  "allocation_receipt_sources": {
+    "E13": [
+      {
+        "chain": "ethereum",
+        "token": "0x8292bb45bf1ee4d140127049757c2e0ff06317ed",
+        "owner": "0x491edfb0b8b608044e227225c715981a30f3a44e",
+        "payer": "0xf9a7fb2887ad9d1b167a25832451b06df63b9f8d",
+        "source": "Onchain RLUSD receipts, txs 0xa4057fcff8a89336cfa43f5aa20e0b5b6fd462f237be5fdc895f7f4a7a0dd61f and 0xaa14ae8b1efeffe57ca8ec7682cd8d3bd7217f1144d7e50f55b3cc3a4c83b070. Reference D-277 treats coins without matched cash as provisional allocation return. Payer unidentified; possible conversion adjustment, not a confirmed issuer reward or earning-rate entitlement.",
+        "classification": "unmatched_allocation_token_receipt",
+        "quality": "estimate"
+      }
+    ]
+  },
+  "exact_cash_capital_venues": [
+    "E4",
+    "E5",
+    "E6",
+    "E25"
+  ],
+  "actual_deposit_cash_venues": [
+    "E37"
+  ],
+  "matched_share_sales": {
+    "E37": [
+      {
+        "date": "2026-07-20",
+        "chain": "ethereum",
+        "share_token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+        "owner": "0x491edfb0b8b608044e227225c715981a30f3a44e",
+        "counterparty": "0x1601843c5e9bc251a3272907010afa41fa18347e",
+        "share_tx": "0xfafb7edda92afb685a8ea0cfb8b26648220cc533219d3f4a7059e7171046f464",
+        "cash_tx": "0xafa23f703044c5296f42ff5202429b0dd16558ddbf677042d2cc9ea036b87667",
+        "cash_token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "source": "Reviewed inter-prime Maple sale, cash from Spark 12 blocks before Grove delivered its shares; match exact transaction identities, not event-NAV or statement targets."
+      }
+    ]
+  },
+  "sde_income_allocation_basis": {
+    "E8": "original_msc_daily_wallet_D276"
+  },
+  "coin_cash_conversions": {
+    "E13": "native_reviewed_ripple_and_atomic_rlusd_cash_v1"
+  },
+  "exact_curve_capital_venues": [
+    "E11"
+  ],
+  "centrifuge_custody_migrations": {
+    "E8": [{
+      "basis": "old_pending_redemption_to_same_token_v3_issuance",
+      "request_transaction": "0xaac14e95c77213b84c0729af7bfed13adad887ae67566e48f75578a4ce675591",
+      "issue_transactions": [
+        "0xbae3171923059bc1b187be0564e6a4fefd0661c01bd07f9668185d20e753a56e",
+        "0x2f674a4a28eba2e50daf908d337b55293f1ffa93134479d4a3d4d60457eddb63"
+      ],
+      "balance_sheet": "0x12a110ce5f0fc871cc72bc7ecaf35cf39dd0f43e"
+    }]
   }
 }

@@ -1,0 +1,12 @@
+{
+  "repository": "soterlabs/settle-dr-dune",
+  "commit": "1cb249beda990ac0781fde98ded6150f66451725",
+  "path": "payouts-dr-data/payouts.csv",
+  "git_blob_sha": "ae7c95662a891b8b7eced1ce493e19bcd7e36eaa",
+  "original_sha256": "0b1fe3f4650b05554c813a6622390470df55d6f968ff669264b0cc88e08aff85",
+  "selected_codes": [
+    "0",
+    "1"
+  ],
+  "selected_sha256": "2ff1c69d0c9dde8e709ce149492ca734e45285b52e97a28d978c84994c3fde3d"
+}

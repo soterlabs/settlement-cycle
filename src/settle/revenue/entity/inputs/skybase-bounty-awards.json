@@ -1,0 +1,47 @@
+{
+  "schema_version": "authored-bounty-awards.v1",
+  "prime": "skybase",
+  "source": "https://app.notion.com/p/3bad79b5de3880e9a8a5ea17a4d58e8c (Bug Bounty Programs)",
+  "records": [
+    {
+      "report": "#82775",
+      "amount": 100000.0,
+      "confirmed": "2026-07-10",
+      "payee": "0xad71ed342cc30910e2dc7044c3905f537ae757ad",
+      "tx": "0x91a85f3295d6faa3953bc1d8557186e250f5ea41c2fb5a34551ddb21b680f048",
+      "card": "https://app.notion.com/p/3f3d79b5de38806fac6ed2c5654e007b"
+    },
+    {
+      "report": "#85721",
+      "amount": 10000.0,
+      "confirmed": "2026-09-22",
+      "payee": "0xc71cc8731286abd97e5c90bb69c9c02c5bdc8ea0",
+      "tx": "0x3b8c438cc1c6adbdb3b67d264d243f6666ede0ac13c342672a7c5b8780cca96f",
+      "card": "https://app.notion.com/p/3f3d79b5de3880488ef5cd175ef2e341"
+    },
+    {
+      "report": "#90100",
+      "amount": 5000.0,
+      "confirmed": "2026-09-22",
+      "payee": "0xb141a798b10061c17ac5946f59d51f2f7c33f18c",
+      "tx": "0x3b8c438cc1c6adbdb3b67d264d243f6666ede0ac13c342672a7c5b8780cca96f",
+      "card": "https://app.notion.com/p/3f3d79b5de38804fbc0edbddd2d4a981"
+    },
+    {
+      "report": "#91504",
+      "amount": 2500.0,
+      "confirmed": "2026-09-22",
+      "payee": "0x5079ab67891a5910f7c1b2f9f470932b02696e6e",
+      "tx": "0x3b8c438cc1c6adbdb3b67d264d243f6666ede0ac13c342672a7c5b8780cca96f",
+      "card": "https://app.notion.com/p/3f3d79b5de38809eaa6fdfe1db93df1c"
+    },
+    {
+      "report": "#91763",
+      "amount": 50000.0,
+      "confirmed": "2026-10-01",
+      "payee": "0x5079ab67891a5910f7c1b2f9f470932b02696e6e",
+      "tx": "0x6fd6a34754611d92bf4f133f465efd5f71c2c4a739894507fff381002bb97e62",
+      "card": "https://app.notion.com/p/400d79b5de3880548015fe73f3601134"
+    }
+  ]
+}

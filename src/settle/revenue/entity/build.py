@@ -3,7 +3,7 @@
 import json
 from copy import deepcopy
 from datetime import UTC, date, datetime
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from importlib.resources import files
 
 from ..cash_flow.collector import TRANSFER
@@ -24,9 +24,16 @@ def row(key, label, cell=None, **meta):
 def subtotal(rows, key, label, terms, **meta):
     indexed = {r["id"]: r for r in rows}
     cell = combine([signed(indexed[k]["metric"], sign) for k, sign in terms])
+    existing = next((i for i, r in enumerate(rows) if r["id"] == key), None)
+    if existing is not None:
+        previous = {
+            k: v
+            for k, v in rows[existing].items()
+            if k not in {"id", "label", "metric", "components"}
+        }
+        meta = {**previous, **meta}
     result = row(key, label, cell, **meta)
     result["components"] = [dict(id=k, sign=s) for k, s in terms]
-    existing = next((i for i, r in enumerate(rows) if r["id"] == key), None)
     if existing is None:
         rows.append(result)
     else:
@@ -34,12 +41,7 @@ def subtotal(rows, key, label, terms, **meta):
     return result
 
 
-def income_rows(base, cutoff, config, expense, income_sources=None):
-    from .reference import eligible as reference_eligible
-    from .reference import frame as reference_frame
-
-    if reference_eligible(config, cutoff):
-        return reference_frame(config, cutoff, "income"), config["accounting_reference"]["sha256"]
+def income_rows(base, cutoff, config, expense, income_sources=None, native_months=None):
     month = str(cutoff)[:7]
     rows = []
     for r in base["lines"]:
@@ -65,6 +67,9 @@ def income_rows(base, cutoff, config, expense, income_sources=None):
         from .demand import rows as demand_rows
 
         rows = demand_rows(base, cutoff, config)
+        from .native_income import apply_demand
+
+        rows = apply_demand(rows, (native_months or {}).get(month), cutoff, config)
     if config["prime"] == "osero":
         from .osero import rows as osero_rows
 
@@ -163,6 +168,9 @@ def income_rows(base, cutoff, config, expense, income_sources=None):
                 known(reason="Approved expense schedule not supplied"),
             )
         )
+    from .native_income import apply_expenses
+
+    rows = apply_expenses(rows, (native_months or {}).get(month), cutoff, config)
     expense_total = next(r for r in rows if r["id"] == "expenses.total")
     rows.append(
         row(
@@ -183,12 +191,15 @@ def income_rows(base, cutoff, config, expense, income_sources=None):
         # Before launch, no summed components imply a financial zero.
         for r in rows:
             r.pop("components", None)
-    from .reference import uncovered_income
+    from .native_income import apply
 
-    return uncovered_income(rows, config, cutoff), source_ref
+    if config.get("business_model") != "demand_only" and str(cutoff) >= config["active_from"]:
+        rows = apply(rows, (native_months or {}).get(month), cutoff, config)
+    return rows, source_ref
 
 
-def cash_rows(evidence, income, config, payments):
+def cash_rows(evidence, income, config, payments, native=None):
+    from .distributions import classify_cash as classify_facility_cash
     from .gar import receipt_period
 
     capture = capture_config(config)
@@ -202,19 +213,24 @@ def cash_rows(evidence, income, config, payments):
         | {ch for ch, s in evidence["chains"].items() if s["status"] == "unavailable"}
     )
     partial = sorted(ch for ch, s in evidence["chains"].items() if s["status"] == "partial")
+    from .cash_valuations import verified as verified_cash_values
+
+    cash_values = verified_cash_values(evidence)
     # Do not silently price yield-bearing cash-equivalent shares at one dollar.
     # The approved Obex snapshots value these at convertToAssets; live capture
     # currently proves absence only. A nonzero holding/flow needs that valuation.
     for ch, source in evidence["chains"].items():
         share_tokens = {a for a, t in config["tokens"][ch].items() if t.get("cash_vault")}
-        if any(
+        has_share_balance = any(
             b["token"] in share_tokens
             and any(int(b.get(k) or 0) != 0 for k in ("opening", "closing"))
             for b in source.get("balances", [])
-        ) or any(
+        )
+        has_share_event = any(
             e["address"] in share_tokens and int(e["data"], 16) != 0
             for e in source.get("events", [])
-        ):
+        )
+        if (has_share_balance or has_share_event) and not cash_values:
             raise ValueError(
                 "Nonzero cash-equivalent shares require underlying valuation before publication"
             )
@@ -223,10 +239,20 @@ def cash_rows(evidence, income, config, payments):
     for ch, source in evidence["chains"].items():
         for b in source.get("balances", []):
             token = config["tokens"][ch][b["token"]]
+            if not token["cash"]:
+                continue
             for name, values in [("opening", opening), ("closing", closing)]:
                 values.append(
                     known(
-                        Decimal(b[name]) / 10 ** token["decimals"]
+                        (
+                            Decimal(
+                                cash_values["balances"][
+                                    ":".join((ch, b["token"], b["owner"], name))
+                                ]
+                            )
+                            if token.get("cash_vault") and int(b[name])
+                            else Decimal(b[name]) / 10 ** token["decimals"]
+                        )
                         if b.get(name) is not None
                         else None,
                         recognition="closing_balance",
@@ -264,15 +290,21 @@ def cash_rows(evidence, income, config, payments):
             gar_month = receipt_period(event, config)
             inside_from = sender in wallets
             inside_to = recipient in wallets
-            if inside_from == inside_to:
+            if not token["cash"]:
+                # Capturing an issuer token for allocation/reward accounting
+                # does not make it cash. Retain the log without a cash amount.
+                line = "noncash-holding"
+                value = Decimal(0)
+            elif inside_from == inside_to:
                 line = "internal-routing"
                 value = Decimal(0)
             else:
+                event_units = int(event["data"], 16)
                 value = (
-                    Decimal(int(event["data"], 16))
-                    / 10 ** token["decimals"]
-                    * (1 if inside_to else -1)
-                )
+                    Decimal(cash_values["events"][f"{ch}:{event['tx_hash']}:{event['log_index']}"])
+                    if token.get("cash_vault") and event_units
+                    else Decimal(event_units) / 10 ** token["decimals"]
+                ) * (1 if inside_to else -1)
                 payment = (
                     payment_map.get((event["tx_hash"].lower(), event["log_index"]))
                     if ch == "ethereum"
@@ -331,9 +363,23 @@ def cash_rows(evidence, income, config, payments):
                     <= config["expense_counterparties"][ch][recipient]["through"]
                 ):
                     line = "expenses-paid"
+                elif (
+                    not inside_to
+                    and sender in config.get("operating_payment_wallets", {}).get(ch, [])
+                    and recipient not in config.get("routing_contracts", {}).get(ch, [])
+                ):
+                    line = "expenses-paid"
                 else:
                     line = "unclassified"
             identity = f"{ch}:{event['tx_hash']}:{event['log_index']}"
+            if identity in config.get("cash_tests", []):
+                if (
+                    token["symbol"] != "USDS"
+                    or abs(value) != 1
+                    or "0x210cfcf53d1f9648c1c4dcaee677f0cb06914364" not in (sender, recipient)
+                ):
+                    raise ValueError("Reviewed Sky test movement differs from chain")
+                line = "test-with-sky"
             if identity in seen:
                 raise ValueError("Duplicate entity cash log")
             seen.add(identity)
@@ -360,12 +406,16 @@ def cash_rows(evidence, income, config, payments):
                     if line == "sky-demand-receipts"
                     else "Unresolved external cash purpose/principal split"
                     if line == "unclassified"
+                    else "Allocation token transfer; excluded from cash balances and flows"
+                    if line == "noncash-holding"
                     else None,
                 )
             )
             if gar_month and line == "sky-demand-receipts":
                 events[-1]["earned_period"] = gar_month
                 events[-1]["reason"] = "Core Council GAR receipt; income belongs to " + gar_month
+            for facility in config.get("distribution_facility_cash", {}).values():
+                classify_facility_cash(events[-1], facility)
     from .maple_cash import classify as classify_maple_cash
 
     basis_failures.update(classify_maple_cash(events, evidence, config))
@@ -445,6 +495,48 @@ def cash_rows(evidence, income, config, payments):
                     line_id="internal-routing",
                     reason="Complete atomic stablecoin conversion; exact cash conservation",
                 )
+    if config["prime"] == "skybase" and native:
+        from .skybase_treasury import cash_classifications
+
+        classified = cash_classifications(native.get("treasury"))
+        for event in events:
+            fact = classified.get(event["id"])
+            if fact:
+                if (
+                    Decimal(event["amount_usd"]) != fact["amount"]
+                    or event["token"] != fact["token"]
+                ):
+                    raise ValueError("Treasury classification differs from captured transfer")
+                event.update(
+                    line_id=fact["line"],
+                    reason="Native treasury cash leg; receipt-basis incentives already in net income",
+                )
+    from .share_sale_cash import classifications as share_sale_classifications
+
+    matched_sales = share_sale_classifications(native)
+    from .coin_cash import classifications as coin_cash_classifications
+
+    conversions = coin_cash_classifications(native)
+    from .curve_cash import classifications as curve_classifications
+
+    liquidity = curve_classifications(native)
+    for classified in (conversions, liquidity):
+        if matched_sales.keys() & classified.keys():
+            raise ValueError("Allocation cash cannot be classified twice")
+        matched_sales.update(classified)
+    for event in events:
+        sale = matched_sales.get(event["id"])
+        if sale:
+            if event["token"] != sale["token"] or Decimal(event["amount_usd"]) != sale["amount"]:
+                raise ValueError("Matched allocation cash differs from captured statement cash")
+            event.update(
+                line_id="allocation-changes",
+                reason="Actual underlying cash of Curve LP capital; revenue excludes deposits/withdrawals"
+                if event["id"] in liquidity
+                else "Actual cash leg of allocation conversion; revenue is only the stock/capital difference"
+                if event["id"] in conversions
+                else "Actual cash proceeds of matched share sale; revenue is only the stock/capital difference",
+            )
     events.sort(key=lambda e: (e["chain"], e["block"], e["log_index"], e["id"]))
     unknown = [
         e for e in events if e["line_id"] == "unclassified" and Decimal(e["amount_usd"]) != 0
@@ -480,14 +572,29 @@ def cash_rows(evidence, income, config, payments):
             depth=1,
         )
     )
+    noncash_compensation = indexed.get("expenses.compensation.grv")
+    expense_reversal = [indexed["statement.noninterest_expense"]]
+    if config["prime"] == "skybase" and native:
+        expense_reversal.append(signed(indexed["expenses.stablecoin"], -1))
+    if noncash_compensation:
+        expense_reversal.append(signed(noncash_compensation, -1))
     rows.append(
         row(
             "expenses-booked",
             "Expenses booked, reversed",
-            deepcopy(indexed["statement.noninterest_expense"]),
+            combine(expense_reversal),
             depth=1,
         )
     )
+    if noncash_compensation:
+        rows.append(
+            row(
+                "contributor-token-compensation",
+                "Contributor token compensation",
+                deepcopy(noncash_compensation),
+                depth=1,
+            )
+        )
     for key, label in [
         ("sky-demand-receipts", "Sky settlement receipts"),
         ("external-receipts", "External operating receipts"),
@@ -508,6 +615,7 @@ def cash_rows(evidence, income, config, payments):
                 "external-receipts",
                 "expenses-paid",
             ]
+            + (["contributor-token-compensation"] if noncash_compensation else [])
         ],
         kind="subtotal",
     )
@@ -608,7 +716,12 @@ def cash_rows(evidence, income, config, payments):
         cash_registry_hash=digest(config["tokens"]),
     )
     if config.get("business_model") == "demand_only":
-        rows = [r for r in rows if r["id"] not in {"allocation-changes", "investments"}]
+        rows = [
+            r
+            for r in rows
+            if r["id"] != "allocation-changes"
+            and (r["id"] != "investments" or config["prime"] == "skybase")
+        ]
         next(r for r in rows if r["id"] == "net-investing").pop("components", None)
         next(r for r in rows if r["id"] == "sky-demand-receipts")["label"] = (
             "Sky demand-side receipts"
@@ -616,7 +729,19 @@ def cash_rows(evidence, income, config, payments):
     return rows, events, coverage
 
 
-def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stocks, capital=None):
+def balance_rows(
+    raw,
+    base,
+    cutoff,
+    cash,
+    config,
+    debt,
+    cumulative_income,
+    stocks,
+    capital=None,
+    sky_direct_assets=None,
+    income_by_month=None,
+):
     rows = [row("assets", "Assets", kind="section", aggregation="last")]
     cash_value = next(r["metric"] for r in cash if r["id"] == "measured-cash")
     rows.append(
@@ -640,6 +765,7 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
         if (
             not spec.get("reporting", {}).get("enabled", True)
             or vid in config["cash_venue_ids"]
+            or vid in config.get("cash_equivalent_venue_ids", [])
             or vid in config["noncash_venues"]
         ):
             continue
@@ -656,10 +782,20 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
             )
             continue
         item = views.get(vid, {})
-        value = item.get("position_value_usd") if item.get("status") == "available" else None
         fallback = stocks.get(vid)
-        if value is None and fallback and fallback["status"] == "available":
-            value = fallback["value"]
+        facility = config.get("distribution_facility_cash", {}).get(vid)
+        # A freshly reconstructed reporting stock supersedes a retained MSC
+        # view. If its read failed, keep the gap instead of silently restoring
+        # an older stock with different pending-claim/ownership assumptions.
+        value = (
+            (fallback["value"] if fallback.get("status") == "available" else None)
+            if fallback is not None
+            else (
+                item.get("position_value_usd")
+                if not facility and item.get("status") == "available"
+                else None
+            )
+        )
         if vid in config["ownership_pending"] and value is not None and Decimal(value) != 0:
             value = None
         cell = known(
@@ -670,11 +806,14 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
         )
         if value is not None and fallback and fallback.get("closing_evidence"):
             cell["closing_evidence"] = fallback["closing_evidence"]
+        if value is not None and facility and fallback:
+            cell["quality"] = fallback["quality"]
+            cell["source_paths"] = [vid, *fallback["source_paths"]]
         investments.append("assets.venue." + vid)
         rows.append(
             row(
                 "assets.venue." + vid,
-                spec["label"],
+                facility["label"] if facility else spec["label"],
                 cell,
                 aggregation="last",
                 parent="assets.allocations",
@@ -751,6 +890,38 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
     )
     rows.append(row("liabilities", "Liabilities", kind="section", aggregation="last"))
     rows.append(row("liabilities.sky", "Gross Sky debt", debt, aggregation="last", depth=1))
+    if config.get("net_sky_direct_closing_stocks"):
+        deduction = sky_direct_assets or known(
+            reason="Closing Sky ownership deduction unavailable", recognition="closing_balance"
+        )
+        rows.append(
+            row(
+                "liabilities.sky.gross",
+                "Gross Sky debt",
+                deepcopy(debt),
+                parent="liabilities.sky",
+                depth=2,
+                aggregation="last",
+            )
+        )
+        rows.append(
+            row(
+                "liabilities.sky.direct_assets",
+                "Sky direct assets, deducted",
+                deepcopy(deduction),
+                parent="liabilities.sky",
+                depth=2,
+                aggregation="last",
+            )
+        )
+        subtotal(
+            rows,
+            "liabilities.sky",
+            "Debt to Sky, net of Sky direct exposure",
+            [("liabilities.sky.gross", 1), ("liabilities.sky.direct_assets", -1)],
+            depth=1,
+            aggregation="last",
+        )
     rows.append(
         row(
             "liabilities.other",
@@ -772,9 +943,33 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
         kind="subtotal",
     )
     rows.append(row("equity", "Equity", kind="section", aggregation="last"))
-    from .reference import opening_retained
+    # Opening earnings come from a historical roll-forward or a reviewed,
+    # provisional opening decision. They cannot be derived from the gap.
+    retained = None
+    opening = config.get("opening_earnings", {})
+    if opening.get("method") == "prelaunch_expenses":
+        from .config import expenses
+        from .prior_expenses import prelaunch
 
-    retained = opening_retained(config)
+        retained = prelaunch(config, cutoff, expenses(config["prime"]))
+    elif (
+        opening.get("method") == "approved_provisional_opening.v1"
+        and opening.get("as_of") == f"{cutoff.year - 1}-12-31"
+        and opening.get("source_refs")
+        and opening.get("rationale")
+    ):
+        try:
+            value = Decimal(opening.get("value_usd", "NaN"))
+        except (InvalidOperation, TypeError):
+            value = Decimal("NaN")
+        if value.is_finite():
+            retained = known(
+                value, quality="estimate", refs=[*opening["source_refs"], digest(opening)]
+            )
+            retained.update(
+                basis="authored_provisional_opening_pending_independent_replay",
+                reason=opening["rationale"],
+            )
     for key, label in [
         ("capital", "Contributed capital"),
         ("retained", "Opening retained earnings"),
@@ -793,11 +988,68 @@ def balance_rows(raw, base, cutoff, cash, config, debt, cumulative_income, stock
         )
         cell["recognition"] = "closing_balance"
         rows.append(row("equity." + key, label, cell, aggregation="last", depth=1))
+    equity_terms = ["equity.capital", "equity.retained", "equity.current"]
+    if config.get("contributor_grant"):
+        from .grants import accrued as grant_accrued
+        from .grants import other_awards
+
+        grant = grant_accrued(config["contributor_grant"], cutoff)
+        rows.append(row("equity.token_awards", "Prime tokens awarded", aggregation="last", depth=1))
+        contributor = "equity.token_awards.contributor"
+        rows.append(
+            row(
+                contributor,
+                "Contributor token awards",
+                known(
+                    grant["grant_cumulative_value_usd"],
+                    quality="estimate",
+                    recognition="closing_balance",
+                    refs=grant["source_paths"],
+                ),
+                aggregation="last",
+                parent="equity.token_awards",
+                depth=2,
+            )
+        )
+        terms = [(contributor, 1)]
+        if config.get("own_token_awards"):
+            awards = other_awards(config["own_token_awards"], income_by_month or {}, cutoff)
+            for key, label in (
+                ("incentives", "Own-token incentives"),
+                ("listing", "Own-token listing awards"),
+            ):
+                child = "equity.token_awards." + key
+                rows.append(
+                    row(
+                        child,
+                        label,
+                        awards[key],
+                        aggregation="last",
+                        parent="equity.token_awards",
+                        depth=2,
+                    )
+                )
+                terms.append((child, 1))
+        else:
+            child = "equity.token_awards.other"
+            rows.append(
+                row(
+                    child,
+                    "Other own-token awards",
+                    known(reason="No reviewed own-token award sources"),
+                    aggregation="last",
+                    parent="equity.token_awards",
+                    depth=2,
+                )
+            )
+            terms.append((child, 1))
+        subtotal(rows, "equity.token_awards", "Prime tokens awarded", terms)
+        equity_terms.append("equity.token_awards")
     subtotal(
         rows,
         "equity.total",
         "Total equity",
-        [(k, 1) for k in ["equity.capital", "equity.retained", "equity.current"]],
+        [(k, 1) for k in equity_terms],
         aggregation="last",
         kind="subtotal",
     )
@@ -831,6 +1083,8 @@ def build(
     stocks=None,
     capital=None,
     income_sources=None,
+    native_months=None,
+    sky_direct_assets=None,
 ):
     if (
         base.get("prime") != config["prime"]
@@ -842,23 +1096,45 @@ def build(
         raw.get("prime_id") != config["prime"] or raw.get("period", {}).get("end") != str(cutoff)
     ):
         raise ValueError("Raw closing source prime/cutoff differs")
-    income, expense_ref = income_rows(base, cutoff, config, expense, income_sources)
+    income, expense_ref = income_rows(base, cutoff, config, expense, income_sources, native_months)
     payments = json.loads(
         files(__package__).joinpath(config["prime"] + "-payments.json").read_text()
     )
-    cash, events, coverage = cash_rows(evidence, income, config, payments)
+    cash, events, coverage = cash_rows(
+        evidence, income, config, payments, (native_months or {}).get(str(cutoff)[:7])
+    )
     cumulative = []
+    income_by_month = {}
     import calendar
 
     for m in range(1, cutoff.month + 1):
         end = min(date(cutoff.year, m, calendar.monthrange(cutoff.year, m)[1]), cutoff)
-        older, _ = income_rows(base, end, config, expense, income_sources)
+        older, _ = income_rows(base, end, config, expense, income_sources, native_months)
+        income_by_month[str(end)[:7]] = older
         cell = next(r["metric"] for r in older if r["id"] == "statement.net_income")
         if cell.get("applicability") != "not_applicable":
             cumulative.append(cell)
     balance = balance_rows(
-        raw, base, cutoff, cash, config, debt, combine(cumulative), stocks or {}, capital
+        raw,
+        base,
+        cutoff,
+        cash,
+        config,
+        debt,
+        combine(cumulative),
+        stocks or {},
+        capital,
+        sky_direct_assets,
+        income_by_month=income_by_month,
     )
+    if config["prime"] == "skybase" and native_months:
+        from .native_ledger import skybase_balance
+
+        balance = skybase_balance(balance, income_by_month, native_months, cutoff, config)
+    if config["prime"] == "keel" and native_months:
+        from .keel_ledger import balance as keel_balance
+
+        balance = keel_balance(balance, income_by_month, native_months, cutoff, config)
     income_period = next((p for p in base.get("periods", []) if p["key"] == str(cutoff)[:7]), {})
     income_cutoff = income_period.get("actual_cutoff")
     monthly = config.get("monthly_income", {}).get(str(cutoff)[:7])
@@ -887,20 +1163,34 @@ def build(
         cash_evidence=evidence,
         source_cutoffs=dict(income=income_cutoff, cash=str(cutoff), balance=str(cutoff)),
         closing_positions=stocks or {},
+        native_positions=(native_months or {}).get(str(cutoff)[:7]),
         sources=dict(
             income_selection=base["selection"],
             income_hash=base["report_hash"],
             raw_revision=(raw or {}).get("_revision_id"),
             raw_income_revisions={k: v["_revision_id"] for k, v in (income_sources or {}).items()},
             expense_revision=expense_ref,
+            native_position_revisions={k: digest(v) for k, v in (native_months or {}).items()},
             payment_registry=digest(payments),
         ),
         limitations=config["limitations"],
     )
     if config.get("business_model"):
         result["business_model"] = config["business_model"]
+    if config["prime"] in {"grove", "obex", "skybase"}:
+        opening = next(r["metric"] for r in balance if r["id"] == "equity.retained")
+        if opening["status"] != "available":
+            result["balance_publication_blocked"] = True
     if config.get("monthly_income_revision"):
         result["sources"]["monthly_income_revision"] = config["monthly_income_revision"]
     if config.get("direct_gar"):
         result["sources"]["gar_sources"] = config["gar_sources"]
+    opening = config.get("opening_cutoff")
+    if opening:
+        for family in ("income", "cash", "balance"):
+            before = str(cutoff) < opening if family == "balance" else str(cutoff) <= opening
+            if before:
+                for spec in result[family]:
+                    spec["metric"] = inactive("Before the configured statement lifecycle")
+                    spec.pop("components", None)
     return validate_month(result)

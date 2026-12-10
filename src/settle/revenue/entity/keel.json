@@ -94,15 +94,23 @@
     "treasury_runoff_continues": true,
     "post_retirement_dr_rounding_limit_usd": "1"
   },
-  "accounting_reference": {
-    "repository": "soterlabs/accounting-reference",
-    "commit": "6f937d8fb343de3b0f2a91d00c6f7c8af0d4ebb7",
-    "artifact": "Build/raw/keel/statements_by_month.json",
-    "file": "reference_data/keel-6f937d8.json",
-    "sha256": "b2d19370f303c5c558c64f671641400cfc14a9835fba369910e4b2498a57cd5d",
-    "workbook_sha256": "9dc9d6c7f06a27ed67ea461febe760ebc2a9db423bcb97be1037a8e9e81a80ee",
-    "first_month": "2026-03",
-    "through": "2026-09"
+  "operating_costs_scope": "sky-funded-excluded",
+  "opening_cutoff": "2026-02-28",
+  "debt_measurement": {
+    "method": "vat_urn_art_times_ilk_rate",
+    "vat": "0x35d1b3f3d7966a1dfe207aa4514c12a259a0492b",
+    "ilk_bytes32": "0x414c4c4f4341544f522d4e4f56412d4100000000000000000000000000000000",
+    "vault": "0xe4470dd3158f7a905cdea07260551f72d4bb0e77",
+    "source": "https://github.com/soterlabs/accounting-reference/blob/0fa4450dfabfe816147c463e9105f7be079f7765/Build/scripts/keel_bs_at.py"
   },
-  "operating_costs_scope": "sky-funded-excluded"
+  "opening_measurement": {
+    "method": "prelaunch_cash_less_measured_debt",
+    "cutoff": "2026-02-28",
+    "policy": "D-221: measure the initial net assets once; roll forward subsequent earnings independently. Not a closing equity residual.",
+    "quality": "estimate"
+  },
+  "capital_measurement": {
+    "method": "confirmed_genesis_cash_with_prelaunch_net_assets_in_retained_earnings",
+    "source_rule": "D-218/D-221: only the confirmed Genesis allocation is contributed capital; initial test balances enter initial retained earnings. No expense deduction from the Genesis allocation."
+  }
 }

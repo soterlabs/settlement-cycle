@@ -175,17 +175,25 @@ def test_contributor_input_revision_replays_after_the_current_sheet_changes(tmp_
     from settle.revenue.verification import digest
 
     initial, revision = expense_inputs.contributor_input()
-    old_report = statements("spark", 2026, date(2026, 10, 31), [], spark_statement=True, spark_review=True)
+    old_report = statements(
+        "spark", 2026, date(2026, 10, 31), [], spark_statement=True, spark_review=True
+    )
     archive = tmp_path / "published_expenses"
     archive.mkdir()
-    (archive / (revision + ".json")).write_text(json.dumps(initial))
+    original_input = json.loads(
+        expense_inputs.files("settle.revenue").joinpath("contributor_compensation.json").read_text()
+    )
+    (archive / (revision + ".json")).write_text(json.dumps(original_input))
     updated = deepcopy(initial)
-    updated.pop("schedule", None)  # A later sheet can replace the provisional grant schedule.
+    updated.pop("schedule", None)  # A later authored sheet can replace the grant schedule.
+    updated["schema_version"] = 1
     updated["months"]["2026-10"] = "100"
     (tmp_path / "contributor_compensation.json").write_text(json.dumps(updated))
     (archive / (digest(updated) + ".json")).write_text(json.dumps(updated))
     monkeypatch.setattr(expense_inputs, "files", lambda package: tmp_path)
-    new_report = statements("spark", 2026, date(2026, 10, 31), [], spark_statement=True, spark_review=True)
+    new_report = statements(
+        "spark", 2026, date(2026, 10, 31), [], spark_statement=True, spark_review=True
+    )
     assert new_report["expense_input_revision"] != old_report["expense_input_revision"]
     replay = statements(
         "spark",

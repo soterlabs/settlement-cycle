@@ -11,12 +11,12 @@ from . import revenue
 
 
 class EntityReaderMixin:
-    def entity_year(self, prime, year, as_of, revisions=None):
+    def entity_year(self, prime, year, as_of, revisions=None, *, balance=False):
         with self._pool.connection() as conn:
             try:
                 with conn.transaction():
                     conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
-                    return store.year_rows(conn, prime, year, as_of, revisions)
+                    return store.year_rows(conn, prime, year, as_of, revisions, balance=balance)
             except UndefinedTable:
                 # Before the first entity publisher creates its append-only
                 # store, preserve legacy income and return missing for new tabs.
@@ -91,7 +91,11 @@ def report(reader, prime, year, cutoff, revision, kind):
         raise HTTPException(422, "Completed UTC cutoff required")
     try:
         rows = reader.entity_year(
-            prime, year, as_of, [r for r in selection["revisions"] if r] if selection else None
+            prime,
+            year,
+            as_of,
+            [r for r in selection["revisions"] if r] if selection else None,
+            **({"balance": True} if kind == "balance" else {}),
         )
         return annual(prime, year, as_of, rows, kind, selection)
     except LookupError as exc:

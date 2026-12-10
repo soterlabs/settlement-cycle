@@ -15,6 +15,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from psycopg.rows import dict_row
 
+from ...extract.input_cache import revenue_input_scope
 from ...store.db import connect
 from .. import financial_store
 from ..cash_flow import collector
@@ -45,6 +46,16 @@ def income_source(conn, prime, cutoff):
 
 
 def debt(config, evidence):
+    if config.get("debt_measurement"):
+        from .measured_debt import collect as measured_debt
+
+        try:
+            return measured_debt(config, evidence)
+        except Exception as exc:
+            return known(
+                reason="Pinned reporting debt unavailable: " + type(exc).__name__,
+                recognition="closing_balance",
+            )
     import yaml
 
     path = Path(__file__).resolve().parents[4] / "config" / (config["prime"] + ".yaml")
@@ -93,18 +104,24 @@ def debt(config, evidence):
         )
 
 
-def refresh(conn, prime, cutoff, code, cache_dir, progress=None, evidence=None, dry_run=False):
+def refresh(
+    conn,
+    prime,
+    cutoff,
+    code,
+    cache_dir,
+    progress=None,
+    evidence=None,
+    dry_run=False,
+    native_months=None,
+):
     config = load(prime)
-    from .reference import document as reference_document
-    from .reference import eligible as reference_eligible
-
-    if reference_eligible(config, cutoff):
-        document = reference_document(config, cutoff)
-        revision = None if dry_run else store.publish(conn, document, code)
-        return revision, document
     capture = capture_config(config)
     if evidence is None:
         evidence = collector.collect(cutoff, config=capture, cache_dir=cache_dir, progress=progress)
+    from .cash_valuations import enrich as value_cash_equivalents
+
+    evidence = value_cash_equivalents(evidence, config)
     from ..cash_flow.accuracy import collect as allocation_history
 
     evidence["accuracy"] = allocation_history(evidence, capture, cache_dir, progress)
@@ -127,9 +144,141 @@ def refresh(conn, prime, cutoff, code, cache_dir, progress=None, evidence=None, 
 
     if withdrawals := lending_withdrawals(evidence, config):
         evidence["indexed_lending_cash"] = withdrawals
-    from .stocks import collect as closing_positions
+    from .native_positions import collect as native_positions
 
-    stocks = closing_positions(config, cutoff, result, evidence, progress)
+    # Native monthly facts feed both current income and cumulative retained
+    # earnings. A shared replay dict avoids recollecting prior months per cutoff.
+    native_months = native_months if native_months is not None else {}
+    if prime == "skybase":
+        from .direct_dr import collect as direct_dr
+
+        try:
+            catchup = direct_dr()
+        except Exception as exc:
+            catchup = None
+            if progress:
+                progress("ethereum", "direct-dr-unavailable:" + type(exc).__name__)
+        from .dr_correction import collect as dr_correction
+
+        try:
+            correction = dr_correction()
+        except Exception as exc:
+            correction = None
+            if progress:
+                progress("ethereum", "dr-correction-unavailable:" + type(exc).__name__)
+        for end in month_dates(date(2026, 1, 1), cutoff):
+            key = str(end)[:7]
+            if key not in native_months or native_months[key]["cutoff"] != str(end):
+                native_months[key] = dict(
+                    prime=prime,
+                    cutoff=str(end),
+                    positions={},
+                    configuration_revision=config["revision"],
+                    direct_dr=catchup,
+                    dr_correction=correction,
+                )
+            if "treasury" not in native_months[key]:
+                from .skybase_treasury import collect as treasury
+
+                try:
+                    past = (
+                        evidence
+                        if end == cutoff
+                        else collector.collect(
+                            end, config=capture, cache_dir=cache_dir, progress=progress
+                        )
+                    )
+                    native_months[key]["treasury"] = treasury(
+                        end, value_cash_equivalents(past, config), config
+                    )
+                except Exception as exc:
+                    native_months[key]["treasury"] = {
+                        "gains": known(
+                            reason="Native treasury evidence unavailable: " + type(exc).__name__
+                        )
+                    }
+        from .native_ledger import cash_facts
+
+        for end in month_dates(date(2026, 1, 1), cutoff):
+            key = str(end)[:7]
+            if "cash_ledger" not in native_months[key]:
+                past = (
+                    evidence
+                    if end == cutoff
+                    else value_cash_equivalents(
+                        collector.collect(
+                            end, config=capture, cache_dir=cache_dir, progress=progress
+                        ),
+                        config,
+                    )
+                )
+                payments = json.loads(
+                    Path(__file__).with_name(prime + "-payments.json").read_text()
+                )
+                native_months[key]["cash_ledger"] = cash_facts(
+                    config, past, native_months[key], payments
+                )
+    if prime == "keel":
+        from .keel_ledger import opening as opening_equity
+        from .native_ledger import cash_facts
+
+        for end in month_dates(date(2026, 1, 1), cutoff):
+            key = str(end)[:7]
+            fact = native_months.setdefault(
+                key,
+                dict(
+                    prime=prime,
+                    cutoff=str(end),
+                    positions={},
+                    configuration_revision=config["revision"],
+                ),
+            )
+            if "cash_ledger" not in fact:
+                past = (
+                    evidence
+                    if end == cutoff
+                    else value_cash_equivalents(
+                        collector.collect(
+                            end, config=capture, cache_dir=cache_dir, progress=progress
+                        ),
+                        config,
+                    )
+                )
+                payments = json.loads(
+                    Path(__file__).with_name(prime + "-payments.json").read_text()
+                )
+                fact["cash_ledger"] = cash_facts(config, past, fact, payments)
+                if str(end) == config["opening_cutoff"]:
+                    fact["opening_equity"] = opening_equity(config, past, debt(config, past))
+    if config.get("business_model") != "demand_only":
+        for end in month_dates(date(2026, 1, 1), cutoff):
+            key = str(end)[:7]
+            if key not in native_months or native_months[key]["cutoff"] != str(end):
+                native_months[key] = native_positions(
+                    config, end, evidence if end == cutoff else {"chains": {}}, progress
+                )
+    if prime == "grove":
+        from .chronicle import collect as chronicle
+
+        chronicle_fact = next(
+            (v["chronicle"] for v in native_months.values() if "chronicle" in v), None
+        )
+        if chronicle_fact is None:
+            try:
+                chronicle_fact = chronicle()
+            except Exception as exc:
+                chronicle_fact = dict(status="unavailable", error_type=type(exc).__name__)
+        for value in native_months.values():
+            value["chronicle"] = chronicle_fact
+    facts = native_months.get(str(cutoff)[:7], {}).get("positions", {})
+    stocks = {key: value["closing"] for key, value in facts.items()}
+    sky_direct_assets = None
+    if config.get("net_sky_direct_closing_stocks"):
+        from .ownership import closing as closing_ownership
+
+        stocks, sky_direct_assets = closing_ownership(
+            config, native_months[str(cutoff)[:7]], cutoff
+        )
     income = income_source(conn, prime, cutoff)
     from .capital import collect as capital_receipts
 
@@ -144,9 +293,21 @@ def refresh(conn, prime, cutoff, code, cache_dir, progress=None, evidence=None, 
         stocks=stocks,
         capital=capital_receipts(config, cutoff),
         income_sources=monthly_income_sources(conn, prime, cutoff),
+        native_months=native_months,
+        sky_direct_assets=sky_direct_assets,
     )
+    from .transaction_scan import collect as discover_transactions
+
+    document["transaction_scan"] = discover_transactions(config, cutoff, progress=progress)
+    document["coverage"]["transaction_discovery"] = document["transaction_scan"]["summary"]
     revision = None if dry_run else store.publish(conn, document, code)
     return revision, document
+
+
+@revenue_input_scope
+def finalized_refresh(*args, as_of, **kwargs):
+    """Use the shared finalized input cache for all invoking-thread reads too."""
+    return refresh(*args, **kwargs)
 
 
 def monthly_income_sources(conn, prime, cutoff):
@@ -176,7 +337,7 @@ def latest_eligible_cutoff(today=None):
     return min((today or datetime.now(UTC).date()) - timedelta(days=1), date(2026, 12, 31))
 
 
-def main():
+def _main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--prime", required=True, choices=SUPPORTED)
     p.add_argument("--from", dest="start", type=date.fromisoformat)
@@ -191,7 +352,17 @@ def main():
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--cache-dir", default="/tmp/settle-entity-reporting")
     a = p.parse_args()
+    if a.output_dir:
+        output = Path(a.output_dir)
+        if output.exists() and any(output.iterdir()):
+            p.error(
+                "Use an empty output directory for each replay; old files must not mask failed months"
+            )
+        output.mkdir(parents=True, exist_ok=True)
     load_dotenv(a.env_file)
+    # This job already requires a database for its retained source selections.
+    # Its primitive reads must use that database too, not local-only caches.
+    os.environ.setdefault("SETTLE_REQUIRE_POSTGRES", "1")
     import signal
 
     signal.alarm(int(os.environ.get("ENTITY_JOB_TIMEOUT_SECONDS", "21600")))
@@ -210,10 +381,12 @@ def main():
         else:
             os.environ["CASH_FLOW_CAPTURE_PERSIST"] = "0"
         if not conn.execute(
-            "SELECT pg_try_advisory_lock(hashtext(%s))", ("entity-reporting:" + a.prime,)
+            "SELECT pg_try_advisory_lock(hashtext(%s))",
+            (("entity-reporting-preview:" if a.dry_run else "entity-reporting:") + a.prime,),
         ).fetchone()[0]:
             print(json.dumps(dict(prime=a.prime, status="already_running")), flush=True)
             return
+        native_months = {}
         for cutoff in month_dates(start, a.end):
             try:
                 if not a.dry_run:
@@ -222,13 +395,15 @@ def main():
                         ON CONFLICT(prime,cutoff) DO UPDATE SET status='running',attempted_at=now(),error_type=NULL""",
                         (a.prime, cutoff),
                     )
-                revision, doc = refresh(
+                revision, doc = finalized_refresh(
                     conn,
                     a.prime,
                     cutoff,
                     code,
                     a.cache_dir,
+                    as_of=cutoff,
                     dry_run=a.dry_run,
+                    native_months=native_months,
                     progress=lambda chain, stage, cutoff=cutoff: print(
                         json.dumps(
                             dict(prime=a.prime, cutoff=str(cutoff), chain=chain, stage=stage)
@@ -287,6 +462,17 @@ def main():
                 )
         if failed:
             raise SystemExit(1)
+
+
+def main():
+    previous = os.environ.get("SETTLE_REQUIRE_POSTGRES")
+    try:
+        return _main()
+    finally:
+        if previous is None:
+            os.environ.pop("SETTLE_REQUIRE_POSTGRES", None)
+        else:
+            os.environ["SETTLE_REQUIRE_POSTGRES"] = previous
 
 
 if __name__ == "__main__":

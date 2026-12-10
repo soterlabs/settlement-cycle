@@ -21,6 +21,7 @@ BUFFER = "0x" + "5" * 40
 def config():
     c = load("grove")
     c.pop("capture_revision", None)
+    c.pop("contributor_grant", None)
     c.update(
         wallets={"ethereum": {OWNER: {"role": "wallet", "label": "Test"}}},
         tokens={"ethereum": {TOKEN: {"symbol": "USDS", "decimals": 0, "cash": True}}},
@@ -90,6 +91,25 @@ def test_unknown_receipts_do_not_create_income_or_reconciled_zero():
     assert find(rows, "reconciliation-gap")["known_value"] == "15"
     assert events[0]["line_id"] == "unclassified"
     assert coverage["unclassified_events"] == 1
+
+
+def test_issuer_allocation_receipts_and_balances_are_not_cash():
+    c = config()
+    issuer = "0x" + "6" * 40
+    c["tokens"]["ethereum"][issuer] = dict(symbol="RLUSD", decimals=0, cash=False)
+    e = event(2, OTHER, OWNER, 500)
+    e["address"] = issuer
+    proof = evidence(c, [e])
+    proof["chains"]["ethereum"]["balances"].append(
+        dict(token=issuer, owner=OWNER, opening="1000", closing="1500")
+    )
+    rows, events, coverage = cash_rows(proof, income(), c, {"records": []})
+    assert find(rows, "opening-cash")["value"] == "100"
+    assert find(rows, "measured-cash")["value"] == "115"
+    assert events[0]["line_id"] == "noncash-holding"
+    assert events[0]["amount_usd"] == "0"
+    assert "excluded from cash" in events[0]["reason"]
+    assert not coverage["unclassified_events"]
 
 
 def test_atomic_conversion_requires_both_legs_and_exact_conservation():

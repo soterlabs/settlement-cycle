@@ -110,9 +110,9 @@ def validate(document):
 
         validate_accounting(document)
     if "opening_equity" in document:
-        from .spark_opening_equity import POLICY
-        if document["opening_equity"] != POLICY:
-            raise ValueError("Unreviewed opening equity")
+        from .spark_opening_equity import validate as validate_opening_equity
+
+        validate_opening_equity(document["opening_equity"])
     if "bridge_stocks" in document:
         from .spark_bridge_stocks import validate as validate_bridges
         validate_bridges(document["bridge_stocks"], document["cutoff"])
@@ -127,6 +127,11 @@ def validate(document):
 
 def publish(conn, document, code):
     validate(document)
+    if document.get("opening_equity"):
+        from .spark_opening_equity import POLICY
+
+        if document["opening_equity"] != POLICY:
+            raise ValueError("Historical opening equity is read-only, not a new publication input")
     conn.execute(DDL)
     hashed = digest(document)
     revision = digest({"document_hash": hashed, "code_version": code})

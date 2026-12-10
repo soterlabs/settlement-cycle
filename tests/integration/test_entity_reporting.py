@@ -16,49 +16,10 @@ from tests.integration.test_input_cache_postgres import database  # noqa:F401
 from tests.unit.test_entity_reporting import OTHER, OWNER, config, event, evidence
 
 
-@pytest.mark.parametrize("prime", ["skybase", "osero", "obex", "keel"])
-def test_reference_is_durable_and_evidence_is_not_misrepresented(database, monkeypatch, prime):
-    import calendar
-
-    from settle.revenue.entity.config import load
-    from settle.revenue.entity.reference import document as reference_document
-
-    monkeypatch.setattr("settle.api.revenue.today", lambda: date(2026, 10, 2))
-    with psycopg.connect(database, autocommit=True) as conn:
-        conn.execute(store.DDL)
-        refs = []
-        for month in range(1, 10):
-            doc = reference_document(
-                load(prime), date(2026, month, calendar.monthrange(2026, month)[1])
-            )
-            refs.append(store.publish(conn, doc, "reference-test"))
-    monkeypatch.setattr(
-        "requests.Session.send",
-        lambda *a, **k: (_ for _ in ()).throw(AssertionError("Unexpected provider read")),
-    )
-    with ConnectionPool(database, min_size=1, max_size=2) as pool:
-        with TestClient(create_app(reader=PostgresReader(pool, {}, [], 0))) as client:
-            for path in ("statements", "cash-flow", "balance-sheet"):
-                response = client.get(
-                    f"/v3/reporting/{path}?prime={prime}&year=2026&cutoff=2026-09-30"
-                )
-                assert response.status_code == 200, response.text
-                report = response.json()
-                assert (
-                    report["source_manifest"][refs[-1]]["accounting_reference"]["commit"]
-                    == "6f937d8fb343de3b0f2a91d00c6f7c8af0d4ebb7"
-                )
-                if path == "statements":
-                    assert report["statement_rows"]
-            response = client.get(
-                f"/v3/reporting/cash-flow/events?prime={prime}&month=2026-09&revision={refs[-1]}"
-            )
-            assert response.status_code == 409, response.text
-            assert "reference" in response.json()["detail"]["message"]
-
-
-def document():
+def document(*, missing_opening=False):
     c = config()
+    if missing_opening:
+        c.pop("opening_earnings", None)
     c["venues"] = []
     c["noncash_venues"] = []
     c["cash_venue_ids"] = []
@@ -80,6 +41,34 @@ def document():
         None,
         known("10"),
     )
+
+
+def test_unapproved_opening_retains_balance_revision_only(database, monkeypatch):  # noqa:F811
+    monkeypatch.setattr("settle.api.revenue.today", lambda: date(2026, 11, 5))
+    with psycopg.connect(database, autocommit=True) as conn:
+        conn.execute(store.DDL)
+        first = store.publish(conn, document(), "approved-opening")
+        blocked = document(missing_opening=True)
+        assert blocked["balance_publication_blocked"] is True
+        latest_cash = store.publish(conn, blocked, "awaiting-opening")
+
+    params = {"prime": "grove", "year": 2026}
+    with ConnectionPool(database, min_size=1, max_size=2) as pool:
+        with TestClient(create_app(reader=PostgresReader(pool, {}, [], 0))) as client:
+            balance = client.get("/v3/reporting/balance-sheet", params=params)
+            cash = client.get("/v3/reporting/cash-flow", params=params)
+            assert balance.status_code == cash.status_code == 200
+            assert balance.json()["periods"][9]["revision"] == first
+            assert cash.json()["periods"][9]["revision"] == latest_cash
+            with psycopg.connect(database, autocommit=True) as conn:
+                resumed = store.publish(conn, document(), "replacement-approved")
+            latest = client.get("/v3/reporting/balance-sheet", params=params)
+            assert latest.json()["periods"][9]["revision"] == resumed
+            pinned = client.get(
+                "/v3/reporting/balance-sheet",
+                params={**params, "revision": balance.json()["selection"]},
+            )
+            assert pinned.json() == balance.json()
 
 
 def test_frozen_entity_reports_idempotent_prime_scoped_and_immutable(database, monkeypatch):  # noqa:F811
@@ -144,6 +133,161 @@ def test_frozen_entity_reports_idempotent_prime_scoped_and_immutable(database, m
                 ).status_code
                 == 404
             )
+
+
+def native_fixture(prime, legacy=False):
+    """Small synthetic protocol facts, independent of any workbook or export."""
+    from settle.revenue.entity.build import row
+    from settle.revenue.verification import digest
+
+    doc = dict(
+        schema_version="entity-month.v1",
+        prime=prime,
+        cutoff="2026-09-30",
+        policy_version=prime + "-entity.events.v1",
+        configuration_revision="b" * 64,
+        income=[row("statement.net_income", "Net income", known("3"))],
+        cash=[row("net-cash-change", "Net increase in cash and stablecoin balances", known("2"))],
+        balance=[row("assets.total", "Total assets", known("4"))],
+        source_cutoffs={k: "2026-09-30" for k in ["income", "cash", "balance"]},
+        events=[],
+        event_digest=digest([]),
+        cash_evidence={"chains": {}},
+        coverage={},
+    )
+    if prime in ("skybase", "keel"):
+        doc["business_model"] = "demand_only"
+    if legacy:
+        # Old immutable DB revisions need only their retained metadata and cells.
+        doc["accounting_reference"] = {
+            "commit": "a" * 40,
+            "source_kind": "approved_accounting_reference",
+        }
+    return doc
+
+
+@pytest.mark.parametrize("prime", ["grove", "skybase", "keel", "osero", "obex"])
+@pytest.mark.parametrize("legacy", [False, True])
+def test_native_and_retained_legacy_selections_need_no_source_files(
+    database,  # noqa:F811
+    monkeypatch,
+    prime,
+    legacy,
+):
+    monkeypatch.setattr("settle.api.revenue.today", lambda: date(2026, 10, 2))
+    with psycopg.connect(database, autocommit=True) as conn:
+        conn.execute(store.DDL)
+        import calendar
+
+        for month in range(1, 10):
+            doc = native_fixture(prime, legacy)
+            cutoff = f"2026-{month:02}-{calendar.monthrange(2026, month)[1]:02}"
+            doc["cutoff"] = cutoff
+            doc["source_cutoffs"] = {key: cutoff for key in ["income", "cash", "balance"]}
+            if not legacy:
+                ref = store.publish(conn, doc, "protocol-test")
+            else:
+                # Seed a pre-existing historical revision directly. The new
+                # publisher must refuse to create new reference-backed reports.
+                from psycopg.types.json import Jsonb
+
+                from settle.revenue.verification import digest
+
+                hashed = digest(doc)
+                projection = {
+                    k: v
+                    for k, v in doc.items()
+                    if k not in {"events", "cash_evidence", "closing_positions"}
+                }
+                projection["capture_hash"] = digest(doc["cash_evidence"])
+                ref = digest(dict(document_hash=hashed, code_version="legacy-protocol-test"))
+                conn.execute(
+                    """INSERT INTO reporting_entity_months
+                    (revision_id,prime,cutoff,policy_version,document,document_hash,code_version,projection,projection_hash)
+                    VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                    (
+                        ref,
+                        prime,
+                        cutoff,
+                        doc["policy_version"],
+                        Jsonb(doc),
+                        hashed,
+                        "legacy-protocol-test",
+                        Jsonb(projection),
+                        digest(projection),
+                    ),
+                )
+    monkeypatch.setattr(
+        "requests.Session.send",
+        lambda *a, **k: (_ for _ in ()).throw(
+            AssertionError("HTTP projection must not read providers")
+        ),
+    )
+    with ConnectionPool(database, min_size=1, max_size=2) as pool:
+        with TestClient(create_app(reader=PostgresReader(pool, {}, [], 0))) as client:
+            for path in ["statements", "cash-flow", "balance-sheet"]:
+                response = client.get(
+                    f"/v3/reporting/{path}?prime={prime}&year=2026&cutoff=2026-09-30"
+                )
+                assert response.status_code == 200, response.text
+                selected = response.json()
+                assert ("accounting_reference" in selected["source_manifest"][ref]) == legacy
+                assert selected["periods"][8]["revision"] == ref
+            response = client.get(
+                f"/v3/reporting/cash-flow/events?prime={prime}&month=2026-09&revision={ref}"
+            )
+            assert response.status_code == (409 if legacy else 200), response.text
+
+
+def test_discovery_is_durable_without_financial_publication_and_keeps_projection_small(database):  # noqa:F811
+    from datetime import UTC, datetime
+
+    from settle.revenue.entity.scan_transactions import DDL, record
+    from settle.revenue.entity.transaction_scan import analyze
+    from settle.revenue.verification import digest
+    from tests.unit.test_reporting_transaction_scan import USDC, fixture, transfer
+
+    c, chains, events = fixture()
+    # Align a real test document's scope; no provider/network calls occur.
+    doc = document()
+    c["revision"] = doc["configuration_revision"]
+    e = transfer(1, USDC, 123)
+    from dataclasses import replace
+
+    events.append(replace(e, block_time=int(datetime(2026, 10, 7, tzinfo=UTC).timestamp())))
+    report = analyze(c, date(2026, 10, 1), date(2026, 10, 31), chains)
+    with psycopg.connect(database, autocommit=True) as conn:
+        conn.execute(DDL)
+        conn.execute(store.DDL)
+        revision = record(conn, report, "scan-test")
+        assert record(conn, report, "scan-test") == revision
+        assert conn.execute("SELECT count(*) FROM reporting_entity_months").fetchone()[0] == 0
+        saved = conn.execute(
+            "SELECT document,document_hash FROM reporting_transaction_scans"
+        ).fetchone()
+        assert saved[0] == report and digest(saved[0]) == saved[1]
+        baseline = {k: deepcopy(doc[k]) for k in ("income", "cash", "balance")}
+        doc["transaction_scan"] = report
+        store.publish(conn, doc, "scan-test")
+        full, projected = conn.execute(
+            "SELECT document,projection FROM reporting_entity_months"
+        ).fetchone()
+        assert full["transaction_scan"] == report and "transaction_scan" not in projected
+        assert {k: full[k] for k in baseline} == baseline
+        wrong = deepcopy(doc)
+        wrong["transaction_scan"]["cutoff"] = "2026-09-30"
+        wrong["transaction_scan"]["evidence_hash"] = digest(
+            {k: v for k, v in wrong["transaction_scan"].items() if k != "evidence_hash"}
+        )
+        with pytest.raises(ValueError, match="scope"):
+            store.publish(conn, wrong, "scan-test")
+
+        conn.execute(
+            "UPDATE reporting_transaction_scans SET document = document || %s::jsonb",
+            ('{"cutoff":"2026-09-30"}',),
+        )
+        with pytest.raises(ValueError, match="Stored discovery hash"):
+            record(conn, report, "scan-test")
 
 
 def test_dashboard_projection_is_immutable_and_lookup_is_scoped(database):

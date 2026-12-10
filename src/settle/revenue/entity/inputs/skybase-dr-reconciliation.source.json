@@ -1,0 +1,12 @@
+{
+  "repository": "soterlabs/settle-dr-dune",
+  "commit": "1cb249beda990ac0781fde98ded6150f66451725",
+  "path": "docs/skybase_2026_dr_reconciliation.csv",
+  "git_blob_sha": "1d61a19d22a0bd6ccb2a47c54a8074fae6e430e2",
+  "original_sha256": "b1980c382837be04ab49d53c76eac305ec7721c19a0aadffe2d40c906947002c",
+  "selected_period": [
+    "2026-02",
+    "2026-06"
+  ],
+  "selected_sha256": "de94b6175aa50c110eeaf08ea707ae9a1b6539a577ab5affc337d8357926c81a"
+}

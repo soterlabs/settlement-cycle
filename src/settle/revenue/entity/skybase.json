@@ -9,7 +9,9 @@
       "0xf6e72db5454dd049d0788e411b06cfaf16853042",
       "0x37305b1cd40574e4c5ce33f8e8306be057fd7341",
       "0xa188eec8f81263234da3622a406892f3d630f98c",
-      "0x0000000000000000000000000000000000000000"
+      "0x0000000000000000000000000000000000000000",
+      "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd",
+      "0x9008d19f58aabd9ed0d60971565aa8510560ab41"
     ]
   },
   "prime": "skybase",
@@ -67,6 +69,13 @@
         "symbol": "USDT",
         "decimals": 6,
         "cash": true
+      },
+      "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd": {
+        "symbol": "sUSDS",
+        "decimals": 18,
+        "cash": true,
+        "cash_vault": true,
+        "underlying_decimals": 18
       }
     }
   },
@@ -148,19 +157,14 @@
       }
     }
   },
-  "accounting_reference": {
-    "repository": "soterlabs/accounting-reference",
-    "commit": "6f937d8fb343de3b0f2a91d00c6f7c8af0d4ebb7",
-    "artifact": "Build/raw/skybase/statements_by_month.json",
-    "file": "reference_data/skybase-6f937d8.json",
-    "sha256": "eafb6e9f9f121694b99ef701e5ff59afeee75af60d6b0ce84da4955b2dd97753",
-    "workbook_sha256": "9dc9d6c7f06a27ed67ea461febe760ebc2a9db423bcb97be1037a8e9e81a80ee",
-    "through": "2026-09",
-    "first_month": "2025-05",
-    "gar_recognition": "earned",
-    "direct_dr_accrual": {
-      "file": "skybase-dr-earned.v1.json",
-      "sha256": "fb6634d398afbd57ce8a93ded40d89e230f14980e5239ffd1a86273128485f3b"
-    }
-  }
+  "operating_payment_wallets": {
+    "ethereum": [
+      "0x58b945c8ce34bd8cea3fc0437626f9f87d58a621",
+      "0x32675687746bcea0f0e37106f1bd8048bdc2f916"
+    ]
+  },
+  "cash_tests": [
+    "ethereum:0x0021a20506d5b6a91af9ff47662c2d4c767ff3aa63a35e6f45859dfc362ee9da:529",
+    "ethereum:0x8fc380ab73f45184d7912e71887b1cab7f2afa2f89b003edf184c9a9a8cc5fd3:792"
+  ]
 }
