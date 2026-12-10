@@ -589,6 +589,15 @@ def replay(wallet_inputs=None):
     reporting_sources.update({
         'src/settle/revenue/entity/grove_sky_cash.py': 'a2d74b9a47ed8b4bf50e068868129e0fff17b02b5a1ae1de7cde8ed0eb79d89d',
     })
+    # Reporting cash classifications and official settlement receipts only.
+    reporting_sources.update({
+        'src/settle/revenue/entity/grove-payments.json': '2920a2946a4a2d5b2329e42e0ec9c609d2bb053875a7bf350701f0960ccd1be5',
+        'src/settle/revenue/entity/grove_sky_cash.py': 'f8765b2eb0c1feb8b05e313283bac2c94bf921ae621799406e054c448c565bb3',
+        'src/settle/revenue/entity/grove_venue_cash.py': '0d0c6d4fcf5a3e6f48ce0aafeead55c61fc8a86fc861580a1e9206b490c93f1c',
+        'src/settle/revenue/entity/job.py': '6e4c3c2d10848e8d825911170fd06782bdfc06325198d3a8373aa6df91bf4acd',
+        'src/settle/revenue/entity/osero.json': 'e486a6680570853fb0cb68484691bf6f61f572c4b8a7263beeb1cd3303ab5f1e',
+        'src/settle/revenue/entity/skybase-payments.json': 'ff84add900f6fd3f0cce556ee32b782957f5050f878951ab77dddd4d03da8c85',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

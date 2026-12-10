@@ -83,7 +83,8 @@
   "investment_contracts": {
     "ethereum": [
       "0xc02ab1a5eaa8d1b114ef786d9bde108cd4364359",
-      "0x802148d518a6de2af866f9a61ffb5e5c39156db2"
+      "0x802148d518a6de2af866f9a61ffb5e5c39156db2",
+      "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd"
     ],
     "base": [
       "0x8c1e205c408b90a0dddbd53594049a379557c651"
@@ -110,6 +111,11 @@
   "capital_receipts": "osero-capital-receipts.v1.json",
   "expense_counterparties": {
     "ethereum": {
+      "0xc38828f6ec64f26317966663e261b56dc2e0681c": {
+        "through": "2026-07-15",
+        "source": "Osero Foundation USDT remittances reported as outside payments in the July operating ledger",
+        "quality": "estimate"
+      },
       "0xd92d288ef2ee42e67051c50c55c06d9842c24044": {
         "through": "2026-11-02",
         "source": "Supplied Sources row 27: Stablewatch operating remittances to Kraken",

@@ -217,6 +217,66 @@
       "Spell": "",
       "Reference": "https://forum.skyeco.com/t/grove-genesis-capital-transfer/27828",
       "Source": "transfer"
+    },
+    {
+      "Cast date": "2026-07-20",
+      "USDS": "2328332",
+      "Kind": "settlement cycle",
+      "Settles accrual": "2026-06",
+      "Receiving wallet": "0x1369f7b2b38c76b6478c0f0e66d94923421891ba",
+      "Tx hash": "0x6edea9580f8cc7f74257ea1e5591137fb772258a1f3a2a569a9f4b51a42a3268",
+      "Log index": "690",
+      "Spell": "",
+      "Reference": "https://forum.skyeco.com/t/28038/4",
+      "Source": "Official MSC settlement and exact USDS mint transfer"
+    },
+    {
+      "Cast date": "2026-08-17",
+      "USDS": "1808084",
+      "Kind": "settlement cycle",
+      "Settles accrual": "2026-07",
+      "Receiving wallet": "0x1369f7b2b38c76b6478c0f0e66d94923421891ba",
+      "Tx hash": "0x4d4f4d480a53ec6af365068283b90c59cf722aac6654920166c38e4f5c637bf4",
+      "Log index": "174",
+      "Spell": "",
+      "Reference": "https://forum.skyeco.com/t/28151/2",
+      "Source": "Official MSC settlement and exact USDS mint transfer"
+    },
+    {
+      "Cast date": "2026-09-13",
+      "USDS": "1342064",
+      "Kind": "settlement cycle",
+      "Settles accrual": "2026-08",
+      "Receiving wallet": "0x1369f7b2b38c76b6478c0f0e66d94923421891ba",
+      "Tx hash": "0xcd57535f7a9e60e61d34b31f793501fa6178b4ae37fe0b2900f76efd54e192c3",
+      "Log index": "252",
+      "Spell": "",
+      "Reference": "https://forum.skyeco.com/t/28217/3",
+      "Source": "Official MSC settlement and exact USDS mint transfer"
+    },
+    {
+      "Cast date": "2026-10-12",
+      "USDS": "1148408",
+      "Kind": "settlement cycle",
+      "Settles accrual": "2026-09",
+      "Receiving wallet": "0x1369f7b2b38c76b6478c0f0e66d94923421891ba",
+      "Tx hash": "0x93389082b75a9e278b6b2a2d7dde53618c38214b5d71699fd60461dbe1e10275",
+      "Log index": "158",
+      "Spell": "",
+      "Reference": "https://forum.skyeco.com/t/28274/2",
+      "Source": "Official MSC settlement and exact USDS mint transfer"
+    },
+    {
+      "Cast date": "2026-11-23",
+      "USDS": "2170826",
+      "Kind": "settlement cycle",
+      "Settles accrual": "2026-10",
+      "Receiving wallet": "0x1369f7b2b38c76b6478c0f0e66d94923421891ba",
+      "Tx hash": "0x4babaf4be2f91bdcf19e8c7213144ed0481d05ac468bb27aae24de272a644e29",
+      "Log index": "268",
+      "Spell": "",
+      "Reference": "https://forum.skyeco.com/t/28406/2",
+      "Source": "Official MSC settlement and exact USDS mint transfer"
     }
   ]
 }

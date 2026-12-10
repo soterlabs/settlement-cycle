@@ -14,6 +14,7 @@ from ...normalize import allocation_paxos as paxos
 from ...normalize.allocation_async_vaults import DEPOSIT_REQUEST, WITHDRAW
 from ...normalize.redemption_settlements import policy_for
 from ..cash_flow.collector import rpc
+from . import grove_venue_cash
 
 # Each buffer belongs to a specific AllocatorVault. Use its actual USDS
 # Draw/Wipe event, whose wad includes the effects of the Vat rate.
@@ -35,7 +36,7 @@ def address(topic):
     return "0x" + topic[-40:]
 
 
-def receipt_logs(tx, events, vault, read):
+def receipt_logs(tx, events, vault, pools, read):
     receipt = read("ethereum", "eth_getTransactionReceipt", [tx])
     if (
         not receipt
@@ -50,7 +51,8 @@ def receipt_logs(tx, events, vault, read):
         for log in receipt["logs"]
         if log["topics"]
         and (
-            (log["address"] in VAULTS.values() and log["topics"][0] in OPERATIONS)
+            grove_venue_cash.relevant_log(log, pools)
+            or (log["address"] in VAULTS.values() and log["topics"][0] in OPERATIONS)
             or (log["address"] == vault and log["topics"][0] in {DEPOSIT_REQUEST, WITHDRAW})
             or (
                 log["address"] in basin.BASINS
@@ -68,6 +70,8 @@ def receipt_logs(tx, events, vault, read):
 def collect(evidence, config, read=rpc):
     wallets = config["wallets"]["ethereum"]
     vault = jtrsy_vault(config)
+    pools = grove_venue_cash.pool_contracts(config)
+    cash_venues = set(pools) | {grove_venue_cash.AUSD_EXCHANGE}
     batches = defaultdict(list)
     for event in evidence["chains"].get("ethereum", {}).get("events", []):
         if event["address"] not in {USDS, USDC} or event["topic0"] != TRANSFER_TOPIC0:
@@ -81,10 +85,11 @@ def collect(evidence, config, read=rpc):
             CENTRIFUGE_ESCROW,
         }
         basin_cash = basin_route(sender, receiver, event["address"])
-        if int(event["data"], 16) and (allocator or centrifuge or basin_cash):
+        venue_cash = event["address"] == USDC and bool({sender, receiver} & cash_venues)
+        if int(event["data"], 16) and (allocator or centrifuge or basin_cash or venue_cash):
             batches[event["tx_hash"]].append(event)
     with ThreadPoolExecutor(max_workers=8) as executor:
-        logs = executor.map(lambda tx: receipt_logs(tx, batches[tx], vault, read), batches)
+        logs = executor.map(lambda tx: receipt_logs(tx, batches[tx], vault, pools, read), batches)
         return dict(zip(batches, logs, strict=True))
 
 
@@ -331,3 +336,6 @@ def classify(events, evidence, config, native):
             event.update(line_id="allocation-changes", reason="Grove Paxos allocation funding")
 
     classify_basin_cash(events, receipts)
+    grove_venue_cash.classify(
+        events, receipts, config, matches_transfer, evidence.get("grove_agora_cash", {})
+    )

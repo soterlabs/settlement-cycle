@@ -281,11 +281,15 @@ def refresh(
         )
     income = income_source(conn, prime, cutoff)
     from .capital import collect as capital_receipts
+    from .transaction_scan import collect as discover_transactions
 
+    scan = discover_transactions(config, cutoff, progress=progress)
     if prime == "grove":
         from .grove_sky_cash import collect as collect_sky_cash
+        from .grove_venue_cash import match_agora
 
         evidence["grove_sky_cash"] = collect_sky_cash(evidence, config)
+        evidence["grove_agora_cash"] = match_agora(scan)
 
     document = build(
         cutoff,
@@ -301,9 +305,7 @@ def refresh(
         native_months=native_months,
         sky_direct_assets=sky_direct_assets,
     )
-    from .transaction_scan import collect as discover_transactions
-
-    document["transaction_scan"] = discover_transactions(config, cutoff, progress=progress)
+    document["transaction_scan"] = scan
     document["coverage"]["transaction_discovery"] = document["transaction_scan"]["summary"]
     revision = None if dry_run else store.publish(conn, document, code)
     return revision, document
