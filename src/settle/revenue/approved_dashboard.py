@@ -136,7 +136,9 @@ class ApprovedDashboard:
 
     def allow_historical(self, prime, view, row):
         cutoff = self.historical_cutoffs.get((prime, view))
-        return cutoff is not None and row["published_at"] <= cutoff
+        if cutoff is None or row["published_at"] > cutoff:
+            return False
+        return sha256(gzip.decompress(row["body_gzip"])) == row["revision"]
 
 
 async def from_deployed_commit(root, deploy_commit):
@@ -145,13 +147,15 @@ async def from_deployed_commit(root, deploy_commit):
         raise ValueError("Approved mode requires the full Railway commit SHA")
     pointer, unresolved = release_pointer(root)
     release_ids = dict(pointer["commits"])
-    if not unresolved:
-        return ApprovedDashboard(root, release_ids)
     async with httpx.AsyncClient(
         base_url="https://api.github.com/repos/soterlabs/settlement-cycle",
         headers={"Accept": "application/vnd.github+json"},
         timeout=10,
     ) as client:
+        comparison = await client.get(f"compare/{deploy_commit}...main")
+        comparison.raise_for_status()
+        if comparison.json()["status"] not in {"identical", "ahead"}:
+            raise ValueError("Approved mode requires a deployment commit on main")
         for key in unresolved:
             path = root / "releases" / f"{key}.json"
             relative = f"reporting-publications/releases/{path.name}"

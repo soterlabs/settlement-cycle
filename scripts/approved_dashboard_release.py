@@ -37,15 +37,15 @@ def verify(root, base):
         changes = (
             git("diff", "--name-status", "--no-renames", base, "--", PREFIX).decode().splitlines()
         )
+        baseline_path = f"{PREFIX}/current.json"
         for change in changes:
             status, path = change.split("\t")
-            if status != "A" and path != f"{PREFIX}/current.json":
+            if path == baseline_path:
+                continue
+            if status != "A":
                 raise ValueError(f"Existing release files are immutable: {path}")
-            if status == "A" and not path.startswith(
-                (f"{PREFIX}/releases/", f"{PREFIX}/statements/")
-            ):
+            if not path.startswith((f"{PREFIX}/releases/", f"{PREFIX}/statements/")):
                 raise ValueError(f"Unexpected release file: {path}")
-        baseline_path = f"{PREFIX}/current.json"
         if not git("ls-tree", base, "--", baseline_path):
             if pointer["baseline"] != pointer["release"] or pointer["commits"]:
                 raise ValueError("First release must be the baseline with no prior Git revisions")

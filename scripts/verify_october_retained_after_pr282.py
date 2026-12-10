@@ -448,7 +448,7 @@ def replay(wallet_inputs=None):
         'src/settle/api/dashboard_publications.py': '4a42ab318e4126a927bc64fe3f60f686f523b4b0e4acff6795af32e14142f5ec',
         'src/settle/revenue/dashboard_publications.py': '5b96d50bbda727b6d230b83a50f5596adf7695fdcd60424611f9f995fa99cb0a',
         'src/settle/revenue/dashboard_publication_job.py': 'f032b49ae3cbda5fdbdf114d3be6e44caf57717d1368dd63bed0b2d84dcfe61c',
-        'src/settle/revenue/approved_dashboard.py': '11023b214d63d9e55247d73b1be723773144e87fbc109b02d4cbabd60d9b675a',
+        'src/settle/revenue/approved_dashboard.py': 'e5e15c760f0c4957a64d0b0da9655ab8f6971003309e107a4fe6cc35034e59ee',
     })
     # MSC #15: zero-amount USDS bridge events are skipped instead of rejected.
     # October contained none (any would have raised), so its claims are unchanged.

@@ -2,6 +2,8 @@ name: Approved dashboard data
 
 on:
   pull_request: {}
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -19,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Validate release files and approved history
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           pip install -e ".[api]"
           python scripts/approved_dashboard_release.py verify --base "$BASE_SHA"

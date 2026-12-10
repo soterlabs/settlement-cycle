@@ -1,5 +1,6 @@
 """Approved dashboard reads must stay independent of the worker's latest pointer."""
 
+import gzip
 from datetime import datetime
 from pathlib import Path
 from unittest.mock import Mock
@@ -29,9 +30,12 @@ def test_approved_reads_and_fallback_stay_frozen(monkeypatch, released):
     monkeypatch.setattr(approved, "from_deployed_commit", verify)
     reader = Mock()
     row = released.latest["spark", "income"]
+    legacy_body = gzip.decompress(row["body_gzip"]) + b"\n"
+    legacy_revision = approved.sha256(legacy_body)
     reader.dashboard_publication.return_value = {
         **row,
-        "revision": "b" * 64,
+        "revision": legacy_revision,
+        "body_gzip": gzip.compress(legacy_body),
         "published_at": datetime.fromisoformat("2026-12-31T12:00:00+00:00"),
     }
     with TestClient(create_app(reader)) as client:
@@ -64,11 +68,13 @@ def test_approved_reads_and_fallback_stay_frozen(monkeypatch, released):
         assert client.get("/v3/reporting/expenses?prime=spark&year=2026").status_code == 404
         assert client.get(f"{PATH}/{'c' * 40}").status_code == 404
         reader.dashboard_publication.assert_not_called()
-        assert client.get(f"{PATH}/{'b' * 64}").status_code == 404
+        assert client.get(f"{PATH}/{legacy_revision}").status_code == 404
         reader.dashboard_publication.return_value["published_at"] = datetime.fromisoformat(
             "2026-12-09T12:00:00+00:00"
         )
-        assert client.get(f"{PATH}/{'b' * 64}").status_code == 200
+        assert client.get(f"{PATH}/{legacy_revision}").status_code == 200
+        reader.dashboard_publication.return_value["body_gzip"] = row["body_gzip"]
+        assert client.get(f"{PATH}/{legacy_revision}").status_code == 404
 
 
 def test_candidate_reader_is_independent_of_serving_config(monkeypatch):
