@@ -42,6 +42,7 @@ INCOME_IDS = {
     "L12.2": "expenses.technology",
     "L12.3": "expenses.marketing",
     "L12.4": "expenses.other_operating",
+    "L12.5": "expenses.bug_bounties",
     "L13": "expenses.incentives",
     "L13a": "expenses.prime_token",
     "L13b": "expenses.stablecoin",
@@ -293,7 +294,10 @@ def recognition(config, family, key, month):
 
 
 def frame(config, cutoff, kind):
+    from .reference_adjustments import apply as apply_adjustments
+
     model = load(config)
+    apply_adjustments(model, config["prime"])
     month = str(cutoff)[:7]
     source = config["accounting_reference"]
     first = model[KINDS[kind]]["periods"][0]
@@ -350,6 +354,7 @@ def frame(config, cutoff, kind):
         refs = [
             f"https://github.com/{source['repository']}/blob/{source['commit']}/{source['artifact']}#{KINDS[family]}/{key}/{month}",
             source["sha256"],
+            *spec.get("sources", []),
         ]
         if inactive_period:
             result = inactive("Before the accounting reference's first reporting month")
