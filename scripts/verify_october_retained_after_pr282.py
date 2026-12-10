@@ -427,8 +427,9 @@ def replay(wallet_inputs=None):
     })
     # Reporting-only historical cash bridges and confirmed Skybase expenses.
     reporting_sources.update({
-        'src/settle/revenue/entity/reference.py': 'd3263b7089be415ec26ae8327192fd5fac727100cf2e306859bdf6d7a0a74e9c',
+        'src/settle/revenue/entity/reference.py': 'eb175f837e012fddb8f3ca8d05e1b55efeec860c22c89d737bf34038345120ac',
         'src/settle/revenue/entity/reference_adjustments.py': '8dac46a8d9c73eda73acaf6e165b4a1a648822c81dfd076eb1af0955e4764032',
+        'src/settle/revenue/reporting_expenses.py': 'e24a5c07eebca14e6e4984f885035b9cbb6e634bdd02be0575c67406ae287128',
     })
     for path, sha in reporting_sources.items():
         if path in changed:

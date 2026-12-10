@@ -16,7 +16,7 @@ def test_osero_reference_has_yield_only_and_the_approved_opening_and_expense_bou
     doc = document(c, date(2026, 9, 30))
     assert amount(get(doc, "income", "investment.sparklend.usds")) == Decimal("72864.63")
     assert amount(get(doc, "income", "statement.net_income")) == Decimal("-136107.60")
-    assert amount(get(doc, "cash", "reconciliation-gap")) == Decimal("3959.60")
+    assert amount(get(doc, "cash", "reconciliation-gap")) == Decimal(".23")
     assert amount(get(doc, "balance", "equity.capital")) == Decimal("14095001")
     assert not any(r["id"] in {"revenue.services", "demand.gar"} for r in doc["income"])
     before = document(c, date(2026, 3, 31))

@@ -25,7 +25,16 @@ def snapshot(prime, year, revision=None):
         old_ref = hashlib.sha256(json.dumps(data,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
         from .entity.reference import expense_input
         if revision != old_ref:
-            data = expense_input(load(prime), data)
+            config = load(prime)
+            original = data
+            data = expense_input(config, original)
+            if revision and prime == "skybase":
+                prior = expense_input(config, original, apply_review=False)
+                prior_ref = hashlib.sha256(
+                    json.dumps(prior, separators=(",", ":"), ensure_ascii=False).encode()
+                ).hexdigest()
+                if revision == prior_ref:
+                    data = prior
         ref = hashlib.sha256(json.dumps(data,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
         if revision is not None and revision != ref:
             raise ValueError("Unknown expense revision")

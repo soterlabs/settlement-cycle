@@ -293,11 +293,12 @@ def recognition(config, family, key, month):
     return "accrual"
 
 
-def frame(config, cutoff, kind):
+def frame(config, cutoff, kind, *, apply_review=True):
     from .reference_adjustments import apply as apply_adjustments
 
     model = load(config)
-    apply_adjustments(model, config["prime"])
+    if apply_review:
+        apply_adjustments(model, config["prime"])
     month = str(cutoff)[:7]
     source = config["accounting_reference"]
     first = model[KINDS[kind]]["periods"][0]
@@ -578,7 +579,7 @@ def document(config, cutoff):
     )
 
 
-def expense_input(config, original):
+def expense_input(config, original, *, apply_review=True):
     """The dedicated expenses endpoint must agree with the approved statements.
 
     Keep the old source available by its revision. Staff-function splits absent
@@ -590,6 +591,11 @@ def expense_input(config, original):
 
     result = deepcopy(original)
     model = load(config)
+    if apply_review and config["prime"] == "skybase":
+        result["lines"].append(dict(
+            id="expenses.bug_bounties", label="Bug bounties", parent="expenses.operating",
+            values={month: None for month in result["operating_basis"]},
+        ))
     for r in result["lines"]:
         for month in r["values"]:
             if month < config["accounting_reference"]["first_month"]:
@@ -608,7 +614,7 @@ def expense_input(config, original):
         if not period.startswith("2026-"):
             continue
         y, m = map(int, period.split("-"))
-        rows = frame(config, date(y, m, calendar.monthrange(y, m)[1]), "income")
+        rows = frame(config, date(y, m, calendar.monthrange(y, m)[1]), "income", apply_review=apply_review)
         lookup = {r["id"]: r["metric"] for r in rows}
         for r in result["lines"]:
             cell = lookup.get(r["id"])
@@ -619,6 +625,10 @@ def expense_input(config, original):
         "sha256": config["accounting_reference"].get("workbook_sha256", config["accounting_reference"]["sha256"]),
         "accounting_reference": config["accounting_reference"],
     }
+    if apply_review and config["prime"] == "skybase":
+        from .reference_adjustments import SOURCE
+
+        result["source"]["reviewed_awards"] = f"{SOURCE}/skybase/reference/bug_bounties.json"
     return result
 
 

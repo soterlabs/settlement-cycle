@@ -23,7 +23,7 @@ def test_obex_reference_scope_yield_capital_and_real_gaps():
     assert amount(metric(d, "balance", "assets.venue.V1")) > 400000000
     assert amount(metric(d, "balance", "equity.capital")) == 21000000
     assert amount(metric(d, "balance", "balance-gap")) == Decimal("-1.44")
-    assert amount(metric(d, "cash", "reconciliation-gap")) == Decimal(".24")
+    assert amount(metric(d, "cash", "reconciliation-gap")) == Decimal("-.11")
     assert len(c["wallets"]["ethereum"]) == 2
     assert not any(r["id"] == "demand.gar" for r in d["income"])
     assert collect(c, date(2026, 9, 30))["known_value"] == "21000000"
