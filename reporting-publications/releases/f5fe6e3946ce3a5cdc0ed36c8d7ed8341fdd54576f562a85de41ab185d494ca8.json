@@ -1,28 +1,28 @@
 {
   "schema_version": "approved-dashboard-release.v1",
-  "source": "PR #324; retained inputs and isolated reviewed reporting jobs, cutoff 2026-12-09; Spark stocks reuse retained chain observations with the approved provisional opening policy.",
+  "source": "PR #324; retained inputs and isolated reviewed reporting jobs, cutoff 2026-12-09; Spark stocks reuse retained chain observations with the approved provisional opening policy. Grove income and balance sheet and Obex and Osero balance sheets retain their previous approved revisions pending coverage review.",
   "statements": [
     {
       "as_of": "2026-12-09",
       "prime": "grove",
-      "published_at": "2026-12-10T17:18:07.017724+00:00",
-      "revision": "bea9f1010cd4090d475a8e36af2917422115b09cb71b35879fe3f5e4d55edfe0",
+      "published_at": "2026-12-10 13:28:39.032634+00:00",
+      "revision": "b223187d9424b65883907afec34b9a7feffe515eac6896cf0881359f45fddcee",
       "view": "balance-sheet",
       "year": 2026
     },
     {
       "as_of": "2026-12-09",
       "prime": "grove",
-      "published_at": "2026-12-10T19:27:59.448151+00:00",
-      "revision": "3f1b9b1317383f2b5c1c3e6d35aa9e2ea8e2d90a3766f20fa7ef853547ac9cb7",
+      "published_at": "2026-12-10T19:52:33.065587+00:00",
+      "revision": "8155429df0f81988418b89820bc9db4e435e088f64e4630ab61d4cc75532248d",
       "view": "cash-flow",
       "year": 2026
     },
     {
       "as_of": "2026-12-09",
       "prime": "grove",
-      "published_at": "2026-12-10T17:18:07.017724+00:00",
-      "revision": "e948b19f7dd92a8937e7b6798d765297f69f65b1f5b17e46d768ab4afe950700",
+      "published_at": "2026-12-10 13:28:38.640705+00:00",
+      "revision": "8c56d97c1e777b2035f1dc18dbc170389ec610950f82cf0ee55845023e7f9956",
       "view": "income",
       "year": 2026
     },
@@ -53,8 +53,8 @@
     {
       "as_of": "2026-12-09",
       "prime": "obex",
-      "published_at": "2026-12-10T16:45:40.484440+00:00",
-      "revision": "7492dec4f043f3984749629280a11329aab34ab1179dfd4f8f18b5b10f0c6cd0",
+      "published_at": "2026-12-10 13:57:26.736754+00:00",
+      "revision": "9be400db69c76eb064134c74c84b4dadbc4adcb6b2b65e11bb2b15fb23147d9d",
       "view": "balance-sheet",
       "year": 2026
     },
@@ -77,8 +77,8 @@
     {
       "as_of": "2026-12-09",
       "prime": "osero",
-      "published_at": "2026-12-10T16:45:40.484440+00:00",
-      "revision": "08aeae74b3b4d8da2e93fe6274b1842619eb2b1cd1700fd7a96646698a880dee",
+      "published_at": "2026-12-10 13:53:39.111302+00:00",
+      "revision": "3c1baf198b1c82defe2644b89c9216a57434e414719c64bc7e06d98bde67fb3d",
       "view": "balance-sheet",
       "year": 2026
     },
@@ -101,8 +101,8 @@
     {
       "as_of": "2026-12-09",
       "prime": "skybase",
-      "published_at": "2026-12-10T16:45:40.484440+00:00",
-      "revision": "59109220f0412bbeacb1a67f8b0038344d68514aed24325cb4b320038ad6e145",
+      "published_at": "2026-12-10T19:52:33.065587+00:00",
+      "revision": "6ca3f2928bad346e2f5d2ff4732f5b7133efd905b753fb4a683f380527641ecb",
       "view": "balance-sheet",
       "year": 2026
     },
