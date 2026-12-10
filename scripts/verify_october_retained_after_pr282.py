@@ -417,6 +417,14 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/maple_cash.py': '2d58c9b0515cc7bba5a18ee1f4fd29ef539f47949bc75a2dd992fa85d41eace9',
         'src/settle/revenue/entity/obex.json': '0b663604740face20ada797bcd1f9654478c8d2f5eed790df78fe5e0d7018b62',
     })
+    # Reporting-only classification of verified indexed lending cash.
+    reporting_sources.update({
+        'src/settle/revenue/entity/build.py': '13479be928cda8d8983025035039d661fef0f5daa2d9358ceb64cee9a6c8d1ac',
+        'src/settle/revenue/entity/job.py': 'df211b16955703e1ce224d6a0420c61f3f01a8cea66901d260b6d1e5f8677911',
+        'src/settle/revenue/entity/indexed_lending_cash.py': '16befd262ef5f2af9bd0abe3c257d6ebe05da723a948fcee09dd40ff3ea666d2',
+        'src/settle/revenue/entity/grove.json': 'ac0e13b71c1f5ab93feff1e9c5fcff24e327aa154ad57c01606e564d2f13c2da',
+        'src/settle/revenue/entity/osero.json': '637974502e96dc236d91e978ade9df9a8bfa29c55435e25b7eb959a10e822490',
+    })
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)

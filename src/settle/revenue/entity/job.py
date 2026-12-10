@@ -123,6 +123,10 @@ def refresh(conn, prime, cutoff, code, cache_dir, progress=None, evidence=None, 
     if raw and digest(raw["result"]) != raw["result_hash"]:
         raise ValueError("Retained closing source hash differs")
     result = canonical(raw["result"]) | {"_revision_id": raw["revision_id"]} if raw else None
+    from .indexed_lending_cash import collect as lending_withdrawals
+
+    if withdrawals := lending_withdrawals(evidence, config):
+        evidence["indexed_lending_cash"] = withdrawals
     from .stocks import collect as closing_positions
 
     stocks = closing_positions(config, cutoff, result, evidence, progress)
