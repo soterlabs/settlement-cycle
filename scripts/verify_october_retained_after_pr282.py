@@ -425,6 +425,12 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/grove.json': 'ac0e13b71c1f5ab93feff1e9c5fcff24e327aa154ad57c01606e564d2f13c2da',
         'src/settle/revenue/entity/osero.json': '637974502e96dc236d91e978ade9df9a8bfa29c55435e25b7eb959a10e822490',
     })
+    # Reporting-only historical cash bridges and confirmed Skybase expenses.
+    reporting_sources.update({
+        'src/settle/revenue/entity/reference.py': 'eb175f837e012fddb8f3ca8d05e1b55efeec860c22c89d737bf34038345120ac',
+        'src/settle/revenue/entity/reference_adjustments.py': '8dac46a8d9c73eda73acaf6e165b4a1a648822c81dfd076eb1af0955e4764032',
+        'src/settle/revenue/reporting_expenses.py': 'e24a5c07eebca14e6e4984f885035b9cbb6e634bdd02be0575c67406ae287128',
+    })
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)

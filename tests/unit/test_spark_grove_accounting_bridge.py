@@ -154,3 +154,28 @@ def test_cash_worker_republishes_prior_month_when_issuer_dependency_changed():
                                (date(2026,2,28),"same",{"pyusd":{"basis":"issuer_observed_payment_period_daily_accrual.v1"}})])
             return Result([(date(2026,1,31),"old"),(date(2026,2,28),"same")])
     assert pending_issuer_replays(Conn(),date(2026,3,8),"spark-cash-flow.events.v2") == {date(2026,1,31)}
+
+
+def test_reviewed_entity_cash_adjustments_and_skybase_awards():
+    def cell(doc, kind, key):
+        return next(r["metric"] for r in doc[kind] if r["id"] == key)
+
+    for prime, yield_kept, owed in [
+        ("obex", "-1643357.65", "1643358.00"),
+        ("osero", "-72864.63", "76824.00"),
+    ]:
+        config = load(prime)
+        doc = document(config, date(2026, 9, 30))
+        assert amount(cell(doc, "cash", "allocation-yield-kept")) == D(yield_kept)
+        assert amount(cell(doc, "cash", "sky-settlement-noncash")) == D(owed)
+        assert not eligible(config, date(2026, 10, 31))
+
+    config = load("skybase")
+    july = document(config, date(2026, 7, 31))
+    september = document(config, date(2026, 9, 30))
+    assert amount(cell(july, "income", "expenses.bug_bounties")) == D("100000")
+    assert amount(cell(july, "cash", "expenses-paid")) == D("-787176.61")
+    assert amount(cell(september, "income", "expenses.bug_bounties")) == D("17500")
+    assert amount(cell(september, "cash", "expenses-booked")) == D("161217")
+    assert amount(cell(september, "cash", "expenses-paid")) == D("-201826.50")
+    assert amount(cell(september, "balance", "reference.balance.oa.other")) == D("569715.09")

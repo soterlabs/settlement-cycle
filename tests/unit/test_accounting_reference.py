@@ -99,7 +99,7 @@ def test_shared_expense_endpoint_matches_statements_and_preserves_old_selected_s
     old = expenses("skybase")
     new = expense_input(c, old)
     lookup = {r["id"]: r for r in new["lines"]}
-    assert lookup["expenses.total"]["values"]["2026-09"] == "393717.00"
+    assert lookup["expenses.total"]["values"]["2026-09"] == "411217.00"
     assert lookup["expenses.marketing"]["values"]["2026-09"] == "0.00"
     assert lookup["expenses.compensation.engineering"]["values"]["2026-09"] is None
     assert (
@@ -113,6 +113,12 @@ def test_shared_expense_endpoint_matches_statements_and_preserves_old_selected_s
         json.dumps(old, separators=(",", ":"), ensure_ascii=False).encode()
     ).hexdigest()
     assert snapshot("skybase", 2026, old_ref)["snapshot"] == old
+    prior = expense_input(c, old, apply_review=False)
+    prior_ref = hashlib.sha256(
+        json.dumps(prior, separators=(",", ":"), ensure_ascii=False).encode()
+    ).hexdigest()
+    assert snapshot("skybase", 2026, prior_ref)["snapshot"] == prior
+    assert lookup["expenses.bug_bounties"]["values"]["2026-09"] == "17500.00"
     assert snapshot("skybase", 2026)["snapshot"] == new
 
 
