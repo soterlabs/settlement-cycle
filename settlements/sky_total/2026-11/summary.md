@@ -13,7 +13,21 @@ Consolidated Sky Net Revenue, ACCRUAL basis (operator definition 2026-08-07): pr
 | keel | 0.00 | -33,317.00 |
 | skybase | 0.00 | -127,474.00 |
 | **total** | **19,410,594.00** | **-4,687,086.00** |
+| Demand-side Buffer replenishment (rides the settlement) | | 0.00 |
 | **MSC net (accrual)** | | **14,723,508.00** |
+
+## Demand Side Buffer (Step 0)
+
+Net USDS paid out of the DSB, reimbursed at the MSC once the October 1, 2026 Opening Balance is exhausted (A.2.4.1.2.1.1.2 / A.2.4.1.2.1.5.5). Mints into the DSB (top-ups, replenishments) are excluded. Detail: settlements/dsb.
+
+| Line | USDS |
+|---|---:|
+| Opening Balance remaining, start of month | 245,320.34 |
+| DSB outflows | 149,115.00 |
+| Returned to the DSB | -98,068.92 |
+| **Net DSB outflows** | **51,046.08** |
+| Opening Balance remaining, end of month | 194,274.26 |
+| **DSB replenishment (Step 0 expense)** | **0.00** |
 
 ## Non-MSC leg
 

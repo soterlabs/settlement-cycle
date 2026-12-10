@@ -1,0 +1,14 @@
+# Demand Side Buffer replenishment (Atlas A.2.4.1.2.1.1.2; transition
+# A.2.4.1.2.1.5.5). scripts/run_dsb_2026.py scans the DSB's USDS transfers
+# from transition_start, drawing the October 1, 2026 Opening Balance down
+# first, into settlements/dsb/<month>. From deduct_from,
+# scripts/build_sky_total_2026.py deducts each month's replenishment from the
+# accrual MSC leg and FAILS if the DSB report is missing. October keeps its
+# published figure (0; MSC#14), which the scan reproduces. A pinned
+# sky_total.yaml msc_preview.<month>.dsb wins and warns on drift.
+#
+# Kept out of config/sky_total.yaml: that file is sealed byte-for-byte by
+# the October forum draft and retained replay.
+address: '0x5e2fEc3a3C4E63A422e45C1BB83EdB3a5aD0543B'
+transition_start: '2026-10'
+deduct_from: '2026-11'

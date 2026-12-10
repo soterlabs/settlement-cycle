@@ -457,6 +457,13 @@ def replay(wallet_inputs=None):
     # MSC #15 rebased onto the v4 fee / pool-price changes: these sources carry
     # both sets of edits (October replay unchanged by either).
     reporting_sources['src/settle/load/summary.py'] = '0df38504f98f835b6c35b94391d9cf0fb852f826cb3a59ed683e87615792e9b6'
+    # MSC #15 Demand Side Buffer scan: the accrual Sky total deducts the scanned
+    # replenishment only from config/dsb.yaml deduct_from (2026-11); October
+    # keeps its published DSB of 0, so its instructions and SNR are unchanged.
+    reporting_sources['src/settle/compute/sky_total_accrual.py'] = '806bd6f06e809b0e081ff78143e82e450daece12be1b9470a5da9dee3b02a8d5'
+    reporting_sources['src/settle/compute/dsb.py'] = '1a640c8df0189b93677475437e99a08aefcbb41fcd1d58d4d2b04540069cfe16'
+    reporting_sources['config/dsb.yaml'] = '2c36c31cb07fe57268262dd5d2f3eceb7a4822deb964e397d52b9cec868d5811'
+    reporting_sources['src/settle/normalize/sources/hypersync_dsb.py'] = 'a42b34cf44d0518e38d5909169b6ba9a7d34a69e043a1fd97ef21279ae51c630'
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)

@@ -13,7 +13,9 @@ Implements the 2026-07-16 handoff methodology §3:
 Extraction is on-chain via HyperSync (no Dune quota dependency). Requires
 ``ENVIO_API_TOKEN`` (+ RPC for the pin block); ``DATABASE_URL`` optional for
 the reorg-safe log store. Reads ``settlements/non_msc/<YYYY-MM>/provenance.json``
-for the non-MSC leg — run ``scripts/run_non_msc_2026.py`` first.
+for the non-MSC leg — run ``scripts/run_non_msc_2026.py`` first — and, from
+``config/dsb.yaml → deduct_from``, ``settlements/dsb/<YYYY-MM>/provenance.json``
+for the Demand Side Buffer replenishment — run ``scripts/run_dsb_2026.py`` first.
 
 Artifacts land under ``settlements/sky_total/<YYYY-MM>/{summary.md,provenance.json}``.
 """
@@ -71,6 +73,9 @@ def main() -> int:
         write_sky_total_accrual,
     )
     raw_cfg = _yaml.safe_load((_REPO / "config" / "sky_total.yaml").read_text())
+    # The DSB replenishment settings live in config/dsb.yaml (sky_total.yaml
+    # is sealed for October); the accrual compute reads them from here.
+    raw_cfg["dsb_replenishment"] = _yaml.safe_load((_REPO / "config" / "dsb.yaml").read_text())
     acc_from = raw_cfg.get("accrual_from")
     acc_key = (
         (Month.parse(str(acc_from)).year, Month.parse(str(acc_from)).month)

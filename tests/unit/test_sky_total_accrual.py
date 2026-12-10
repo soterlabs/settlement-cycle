@@ -277,3 +277,48 @@ def test_shortfall_policy_leaves_other_cashflows_unchanged(
     row, = compute_sky_total_accrual(Month.parse(label), repo_root=tmp_path, config=cfg).rows
     assert row.mint == Decimal(expected_mint)
     assert row.send == Decimal(expected_send)
+
+
+def _seed_dsb(root: Path, label: str, replenishment: str) -> None:
+    d = root / "settlements" / "dsb" / label
+    d.mkdir(parents=True)
+    (d / "provenance.json").write_text(json.dumps({"results": {
+        "remaining_start": "0", "payouts": replenishment, "returns": "0",
+        "net_outflows": replenishment, "remaining_end": "0",
+        "replenishment": replenishment, "opening_balance": "0",
+        "closing_balance": "0", "funding": "0",
+    }}))
+
+
+def test_dsb_replenishment_is_required_and_deducted_from_its_start_month(tmp_path):
+    root = _july_repo(tmp_path)
+    base = compute_sky_total_accrual(Month(2026, 7), repo_root=root, config=_JULY_CFG)
+    cfg = {**_JULY_CFG, "dsb_replenishment": {"transition_start": "2026-07",
+                                              "deduct_from": "2026-07"}}
+    with pytest.raises(FileNotFoundError, match="run_dsb_2026"):
+        compute_sky_total_accrual(Month(2026, 7), repo_root=root, config=cfg)
+    _seed_dsb(root, "2026-07", "12345.6")
+    r = compute_sky_total_accrual(Month(2026, 7), repo_root=root, config=cfg)
+    assert r.dsb == Decimal("12346")
+    assert r.sky_net_revenue == base.sky_net_revenue - Decimal("12346")
+    assert "Demand Side Buffer (Step 0)" in render_summary(r)
+
+
+def test_dsb_before_its_start_month_keeps_the_published_convention(tmp_path):
+    root = _july_repo(tmp_path)
+    cfg = {**_JULY_CFG, "dsb_replenishment": {"transition_start": "2026-10",
+                                              "deduct_from": "2026-11"}}
+    r = compute_sky_total_accrual(Month(2026, 7), repo_root=root, config=cfg)
+    base = compute_sky_total_accrual(Month(2026, 7), repo_root=root, config=_JULY_CFG)
+    assert r.dsb_report is None and render_summary(r) == render_summary(base)
+
+
+def test_pinned_dsb_wins_and_warns_on_drift(tmp_path):
+    root = _july_repo(tmp_path)
+    _seed_dsb(root, "2026-07", "500")
+    preview = {**_JULY_CFG["msc_preview"]["2026-07"], "dsb": 400}
+    cfg = {**_JULY_CFG, "msc_preview": {"2026-07": preview},
+           "dsb_replenishment": {"transition_start": "2026-07", "deduct_from": "2026-07"}}
+    r = compute_sky_total_accrual(Month(2026, 7), repo_root=root, config=cfg)
+    assert r.dsb == Decimal("400")
+    assert any("scanned replenishment 500.00" in w for w in r.warnings)
