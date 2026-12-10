@@ -5,24 +5,24 @@
     {
       "as_of": "2026-12-09",
       "prime": "grove",
-      "published_at": "2026-12-10T17:12:31.914338+00:00",
-      "revision": "cc18a3e951332a73cd380ad3add84464f0f3198d5490f61912f1b9c8a8acc0fe",
+      "published_at": "2026-12-10T17:18:07.017724+00:00",
+      "revision": "bea9f1010cd4090d475a8e36af2917422115b09cb71b35879fe3f5e4d55edfe0",
       "view": "balance-sheet",
       "year": 2026
     },
     {
       "as_of": "2026-12-09",
       "prime": "grove",
-      "published_at": "2026-12-10T17:12:31.914338+00:00",
-      "revision": "ab1ffa82aeae20d6728ba8a72faec70a29c38185477e5d70ea696b98ef8b22f4",
+      "published_at": "2026-12-10T17:18:07.017724+00:00",
+      "revision": "c8bd69e9305701889f9f676d4be9e8b241398c8594e605199715f7686a2730aa",
       "view": "cash-flow",
       "year": 2026
     },
     {
       "as_of": "2026-12-09",
       "prime": "grove",
-      "published_at": "2026-12-10T17:12:31.914338+00:00",
-      "revision": "74c6845e5e92a556c8dc7f70dc25ecbc49b0903bb791fbd1396daa456bd38f9c",
+      "published_at": "2026-12-10T17:18:07.017724+00:00",
+      "revision": "e948b19f7dd92a8937e7b6798d765297f69f65b1f5b17e46d768ab4afe950700",
       "view": "income",
       "year": 2026
     },
