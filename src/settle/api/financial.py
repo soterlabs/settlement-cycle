@@ -77,8 +77,13 @@ def register_financial(app, get_reader, document_response):
     def statement(request: Request, prime: str, year: int = Query(ge=2020, le=9998),
                   scope: Literal['individual', 'group', 'combined'] = 'individual',
                   cutoff: date | None = None, revision: str | None = Query(None, max_length=4096),
-                  accounting: bool = False, review: bool = False,
+                  accounting: bool = False, review: bool = False, include_expenses: bool = False,
+                  expense_revision: str | None = Query(None, pattern=r'^[a-f0-9]{64}$'),
                   r=Depends(get_reader)):  # noqa: B008
+        if expense_revision and not include_expenses:
+            raise HTTPException(422, 'Select include_expenses with an expense revision')
+        if include_expenses and (prime, year) != ('spark', 2026):
+            raise HTTPException(422, 'Bundled expenses are available for Spark 2026')
         if prime in ENTITY_PRIMES and scope == 'individual' and hasattr(r, 'entity_year'):
             import base64, json
             selected_kind = None
@@ -100,7 +105,15 @@ def register_financial(app, get_reader, document_response):
                     if exc.status_code != 404 or revision:
                         raise
                     # Preserve existing income before the first entity bundle is published.
-        return document_response(request, annual(prime, year, scope, cutoff, revision, r, accounting=accounting, review=review))
+        result = annual(prime, year, scope, cutoff, revision, r, accounting=accounting, review=review)
+        if include_expenses:
+            from ..revenue.reporting_expenses import snapshot
+
+            try:
+                result['shared_expense_input'] = snapshot(prime, year, expense_revision)
+            except ValueError as exc:
+                raise HTTPException(404, str(exc)) from None
+        return document_response(request, result)
 
     @app.get('/v3/reporting/expenses')
     def expenses(request: Request, prime: str, year: int,

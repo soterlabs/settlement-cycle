@@ -431,6 +431,14 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/reference_adjustments.py': '8dac46a8d9c73eda73acaf6e165b4a1a648822c81dfd076eb1af0955e4764032',
         'src/settle/revenue/reporting_expenses.py': 'e24a5c07eebca14e6e4984f885035b9cbb6e634bdd02be0575c67406ae287128',
     })
+    # Reporting-only annual dashboard snapshots and expense selection.
+    reporting_sources.update({
+        'src/settle/api/app.py': 'ffcfe4afe3780a5e0db339adfd0532d4c24cc04de1423b82ee9b537e5d02483a',
+        'src/settle/api/financial.py': '5c18fd3631dd98aefb26b23742aa8e7ca20b6db73b6482d4ba15871fbe3f313f',
+        'src/settle/api/dashboard_publications.py': '8c3f0d89a2443354049cc8d7e62bfaf9b85981e69ddf96dfa9d8671594e2e1aa',
+        'src/settle/revenue/dashboard_publications.py': '79472895ad7f7c4f0342ca9b4ef257d8e212593c8a8cf7277fdfc12d01d23bb8',
+        'src/settle/revenue/dashboard_publication_job.py': '8c61f08aa390880cf976b6fcc38af7cf3dad20c410152164e45f6fe4d10fb0b7',
+    })
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)
