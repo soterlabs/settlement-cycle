@@ -403,7 +403,7 @@ def cash_rows(evidence, income, config, payments, native=None):
                     reason=(payment or {}).get(
                         "Source", "Historical settlement payment matched exactly"
                     )
-                    if line == "sky-demand-receipts"
+                    if line == "sky-demand-receipts" or (line == "external-receipts" and payment)
                     else "Unresolved external cash purpose/principal split"
                     if line == "unclassified"
                     else "Allocation token transfer; excluded from cash balances and flows"
@@ -1193,12 +1193,18 @@ def build(
         result["sources"]["monthly_income_revision"] = config["monthly_income_revision"]
     if config.get("direct_gar"):
         result["sources"]["gar_sources"] = config["gar_sources"]
+    apply_statement_lifecycle(result, config)
+    return validate_month(result)
+
+
+def apply_statement_lifecycle(document, config):
+    """Apply the opening boundary to generated or replayed statement rows."""
     opening = config.get("opening_cutoff")
     if opening:
+        cutoff = document["cutoff"]
         for family in ("income", "cash", "balance"):
-            before = str(cutoff) < opening if family == "balance" else str(cutoff) <= opening
+            before = cutoff < opening if family == "balance" else cutoff <= opening
             if before:
-                for spec in result[family]:
+                for spec in document[family]:
                     spec["metric"] = inactive("Before the configured statement lifecycle")
                     spec.pop("components", None)
-    return validate_month(result)

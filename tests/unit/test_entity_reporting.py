@@ -314,3 +314,26 @@ def test_income_source_cutoff_does_not_inherit_the_cash_publication_date():
     assert period["actual_cutoff"] == "2026-10-30" and period["stale"]
     assert report["lines"][0]["values"]["2026-10"]["status"] == "partial"
     assert report["source_manifest"]["a" * 64]["cutoff"] == "2026-10-30"
+
+
+def test_osero_replay_retains_opening_balance_but_excludes_prelaunch_flows():
+    from settle.revenue.entity.build import apply_statement_lifecycle, row
+    from settle.revenue.entity.config import load
+    from settle.revenue.entity.project import known
+
+    document = {
+        "cutoff": "2026-06-30",
+        "income": [row("statement.net_income", "Net income", known("42"))],
+        "cash": [row("net-cash-change", "Net cash change", known("42"), components=[])],
+        "balance": [row("assets.total", "Total assets", known("42"))],
+    }
+    config = load("osero")
+    apply_statement_lifecycle(document, config)
+    assert document["balance"][0]["metric"]["value"] == "42"
+    for family in ("income", "cash"):
+        assert document[family][0]["metric"]["applicability"] == "not_applicable"
+        assert "components" not in document[family][0]
+    document["cutoff"] = "2026-07-31"
+    document["cash"][0]["metric"] = known("7")
+    apply_statement_lifecycle(document, config)
+    assert document["cash"][0]["metric"]["value"] == "7"

@@ -26,6 +26,8 @@ Make a machine-readable comparison by prime, view, month and semantic row ID. Re
 
 Recheck the already corrected items A1–A3 and A13. Verify Skybase's receipts reduce the receivable exactly once, negative net operating accrual becomes a prepayment, and the Osero July payment is reflected in operating cash. Confirm Keel's totals and unchanged pre-launch or inactive periods in every release diff.
 
+The [follow-up review](https://github.com/soterlabs/settlement-cycle/pull/324#issuecomment-7599553433) adds A20 and B18. Apply Osero's June 30 opening boundary to replayed cash-flow statements so January–June activity enters through opening balances (A20). Show Grove net income from its pinned income statement as a memo at matching cutoffs and verify that it has no effect on the direct cash subtotals (B18). Tie the April partnership cash and June PLUME proceeds to the five underlying receipts. Keep later internal conversions out of operating receipts (A12).
+
 ### 2. Complete Grove
 
 | Review items | Deliverable and source of truth |
@@ -69,7 +71,7 @@ Preserve the versioned Spark opening-equity policy and validate #332's Spark inc
 
 ## Completion criteria
 
-- The disposition of every item A1–A19 and B1–B17 is recorded with its backing evidence or an explicit approved accounting exception.
+- The disposition of every item A1–A20 and B1–B18 is recorded with its backing evidence or an explicit approved accounting exception.
 - Every held view has an approved replacement through the latest eligible cutoff. Approvals identify any remaining provisional amounts and the source that will supersede them.
 - No material unexplained regression remains relative to the approved release. Reviewers agree on the materiality applied to each prime and statement. Exact transaction matches use exact token units, and any documented valuation or rounding tolerance applies only to its specific source.
 - No release relies on a copied workbook output, a balancing entry, or a runtime DB publication bypassing Git review. Historical revisions and unaffected scopes remain reproducible.

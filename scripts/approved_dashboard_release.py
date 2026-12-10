@@ -4,11 +4,14 @@ import argparse
 import gzip
 import json
 import subprocess
+from datetime import date
 from itertools import chain
 from pathlib import Path
 
 from settle.revenue import approved_dashboard as approved
 from settle.revenue import dashboard_publications as candidates
+from settle.revenue.entity.project import amount, combine, inactive
+from settle.revenue.verification import digest
 
 PREFIX = "reporting-publications"
 
@@ -148,6 +151,84 @@ def retained_statements(root, scopes):
             yield row, (root / "statements" / f"{row['revision']}.json").read_bytes()
 
 
+def grove_cash_with_approved_income(cash, income):
+    """Show income as a memo on the direct cash-flow statement at matching cutoffs."""
+    cash_meta, cash_body = cash
+    income_meta, income_body = income
+    report = approved.validate_statement(cash_body, cash_meta)
+    income_report = approved.validate_statement(income_body, income_meta)
+    if (cash_meta["prime"], cash_meta["view"], income_meta["prime"], income_meta["view"]) != (
+        "grove",
+        "cash-flow",
+        "grove",
+        "income",
+    ):
+        raise ValueError("Grove net income memo requires Grove cash flow and income")
+    memo = next(line for line in report["lines"] if line["id"] == "net-income")
+    if any(
+        term["id"] == memo["id"]
+        for line in report["lines"]
+        for term in (line.get("components") or [])
+    ):
+        raise ValueError("Grove net income memo cannot change cash-flow totals")
+    income_line = next(
+        line for line in income_report["lines"] if line["id"] == "statement.net_income"
+    )
+    income_cutoffs = {p["key"]: p["actual_cutoff"] for p in income_report["periods"]}
+    cells = []
+    for period in report["periods"]:
+        month = period["key"]
+        cutoff = period["actual_cutoff"]
+        current = memo["values"][month]
+        source = income_line["values"][month]
+        if (
+            cutoff
+            and cutoff == income_cutoffs[month]
+            and amount(source) is not None
+            and source["status"] in {"available", "partial"}
+        ):
+            memo["values"][month] = {
+                **source,
+                "source_ref": period["revision"],
+                "source_paths": [*source["source_paths"], income_meta["revision"]],
+                "reason": "Memo from the approved Grove income statement at the same cutoff",
+            }
+            if period["stale"] and source["status"] == "available":
+                memo["values"][month].update(
+                    status="partial", value=None, known_value=source["value"]
+                )
+        elif current["status"] != "future":
+            memo["values"][month] = inactive("Approved Grove income at this cutoff is unavailable")
+        cell = memo["values"][month]
+        if period["state"] != "future" and cell.get("applicability") != "not_applicable":
+            cells.append(cell)
+    memo["label"] = "Net income (memo)"
+    memo["total"] = combine(cells) if cells else inactive("No matching approved income periods")
+    report["source_note"] += (
+        " Net income is a memo from the pinned income statement at matching cutoffs."
+    )
+    report.pop("report_hash", None)
+    report["report_hash"] = digest(report)
+    revision, compressed = candidates.project(
+        report, "grove", cash_meta["year"], "cash-flow", date.fromisoformat(cash_meta["as_of"])
+    )
+    return {**cash_meta, "revision": revision}, gzip.decompress(compressed)
+
+
+def stage_entries(entries, retained):
+    statements = {}
+    for row, body in entries:
+        scope = row["prime"], row["view"]
+        if scope in statements:
+            raise ValueError(f"Duplicate dashboard statement scope: {scope}")
+        statements[scope] = row, body
+    if ("grove", "income") in retained and ("grove", "cash-flow") not in retained:
+        statements["grove", "cash-flow"] = grove_cash_with_approved_income(
+            statements["grove", "cash-flow"], statements["grove", "income"]
+        )
+    return [statements[key] for key in sorted(statements)]
+
+
 def parse_scope(value):
     prime, _, view = value.partition(":")
     if (prime, view) not in approved.SCOPES:
@@ -220,7 +301,7 @@ def main():
         )
         write_release(
             root,
-            sorted(entries, key=lambda entry: (entry[0]["prime"], entry[0]["view"])),
+            stage_entries(entries, retained),
             source,
             args.base,
         )
