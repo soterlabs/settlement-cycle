@@ -57,8 +57,8 @@ def register(app, get_reader, document_response):
         year: int,
         view: View,
         revision: str,
-        reader=Depends(get_reader),
-    ):  # noqa: B008
+        reader=Depends(get_reader),  # noqa: B008
+    ):
         if not re.fullmatch(r"[a-f0-9]{64}", revision):
             raise HTTPException(404, "Unknown dashboard revision")
         row = lookup(reader, prime, year, view, revision)
