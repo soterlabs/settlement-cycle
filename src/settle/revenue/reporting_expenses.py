@@ -16,6 +16,33 @@ from .statement_rollups import combine
 ROOTS = ("expenses.operating", "expenses.incentives", "expenses.distribution", "expenses.other")
 
 
+def _spark_user_campaigns(data):
+    path = "spark-spk-user-campaigns-2026.v1.json"
+    source = json.loads(files("settle.revenue").joinpath(path).read_text())
+    rows = {row["id"]: row for row in data["lines"]}
+    incentives = rows["expenses.prime_token"]
+    parent = incentives["parent"]
+    for campaign in source["user_campaigns"].values():
+        for month, value in campaign.items():
+            value = Decimal(value)
+            if not value.is_finite() or value <= 0:
+                raise ValueError("Invalid Spark user campaign expense")
+            for key in ("expenses.prime_token", parent, "expenses.total"):
+                values = rows[key]["values"]
+                if values[month] is None:
+                    raise ValueError("Spark user campaign month has no base expense input")
+                values[month] = str(Decimal(values[month]) + value)
+    data["id"] = "spark-expenses-2026.v2"
+    data["source"]["user_campaigns"] = {
+        "input": path,
+        "reference": source["source"],
+        "methodology": source["methodology"],
+        "months": sorted(
+            {month for campaign in source["user_campaigns"].values() for month in campaign}
+        ),
+    }
+
+
 def snapshot(prime, year, revision=None):
     from .entity.config import SUPPORTED, expenses
 
@@ -36,6 +63,11 @@ def snapshot(prime, year, revision=None):
     ref = hashlib.sha256(
         json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
     ).hexdigest()
+    if revision != ref:
+        _spark_user_campaigns(data)
+        ref = hashlib.sha256(
+            json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
+        ).hexdigest()
     if revision is not None and revision != ref:
         raise ValueError("Unknown expense input revision")
     lookup = {r["id"]: r for r in data["lines"]}
@@ -68,6 +100,7 @@ def monthly(statement, period, source):
 
     end = f"{month}-{calendar.monthrange(int(month[:4]), int(month[5:]))[1]:02}"
     data, ref = source["snapshot"], source["revision_id"]
+    campaigns = data["source"].get("user_campaigns", {})
     rows = {r["id"]: deepcopy(r) for r in data["lines"]}
     contributor = next(
         (r for r in statement["lines"] if r["id"] == "expenses.compensation.spk"), None
@@ -109,7 +142,14 @@ def monthly(statement, period, source):
                 source_refs=[ref],
                 period_start=month + "-01",
                 period_end=end,
-                source_paths=[f"spark_expenses_2026.v1.json#{key}/{month}"],
+                source_paths=[
+                    f"spark_expenses_2026.v1.json#{key}/{month}",
+                    *(
+                        [campaigns["reference"]]
+                        if key == "expenses.prime_token" and month in campaigns.get("months", ())
+                        else []
+                    ),
+                ],
             )
         memo[key] = cell
         return cell

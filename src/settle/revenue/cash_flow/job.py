@@ -51,6 +51,31 @@ def pending_issuer_replays(conn, end, policy):
                 for p in (programs or {}).values())}
 
 
+def pending_expense_replays(conn, end, policy):
+    """Refresh historical reviewed cash bridges when campaign inputs change."""
+    from ..reporting_expenses import snapshot
+
+    expense = snapshot("spark", end.year)
+    campaigns = expense["snapshot"]["source"].get("user_campaigns", {})
+    cutoffs = []
+    for month in campaigns.get("months", ()):
+        year, number = map(int, month.split("-"))
+        cutoff = date(year, number, calendar.monthrange(year, number)[1])
+        if cutoff <= end:
+            cutoffs.append(cutoff)
+    if not cutoffs:
+        return set()
+    rows = conn.execute(
+        """SELECT DISTINCT ON(cutoff) cutoff, document->'dependencies'->>'expense_revision'
+           FROM reporting_cash_flow_publications
+           WHERE prime='spark' AND policy_version=%s AND cutoff=ANY(%s)
+           ORDER BY cutoff,publication_order DESC""",
+        (policy, cutoffs),
+    ).fetchall()
+    previous = dict(rows)
+    return {cutoff for cutoff in cutoffs if previous.get(cutoff) != expense["revision_id"]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--from", dest="start", type=date.fromisoformat)
@@ -99,6 +124,7 @@ def main():
         dates = set(month_dates(start, args.end))
         if args.review and args.start is None:
             dates |= pending_issuer_replays(conn, args.end, config["policy"])
+            dates |= pending_expense_replays(conn, args.end, config["policy"])
         for cutoff in sorted(dates, reverse=True):
             try:
                 path = Path(args.evidence_dir) / f"{cutoff}.json.gz" if args.evidence_dir else None

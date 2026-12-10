@@ -34,8 +34,15 @@ def income_report(conn, cutoff, *, review=False):
     )
 
 
-def expense_inputs(month):
-    source = expenses()
+def expense_inputs(month, *, reviewed=True):
+    if reviewed:
+        from ..reporting_expenses import snapshot
+
+        selected = snapshot("spark", 2026)
+        source, revision = selected["snapshot"], selected["revision_id"]
+    else:
+        source = expenses()
+        revision = digest(source)
     rows = source["lines"]
     leaves = [
         r
@@ -43,7 +50,7 @@ def expense_inputs(month):
         if r["id"] != "expenses.total" and not any(c["parent"] == r["id"] for c in rows)
     ]
     if any(r["values"].get(month) is None for r in leaves):
-        return None, None, None, digest(source)
+        return None, None, None, revision
     with localcontext() as ctx:
         ctx.prec = 100
         token = sum(
@@ -51,15 +58,16 @@ def expense_inputs(month):
             Decimal(0),
         )
         all_costs = sum((Decimal(r["values"][month]) for r in leaves), Decimal(0))
-    return all_costs, all_costs - token, token, digest(source)
+    return all_costs, all_costs - token, token, revision
 
 
 def build(evidence, income, *, config=None):
     config = config or load()
     from ..financial import SPARK_REVIEW_POLICY
     from .config import REVIEW_POLICY
+    reviewed = config["policy"] == REVIEW_POLICY
     income_policy = income.get("policy_version")
-    if income_policy is not None and ((config["policy"] == REVIEW_POLICY) != (income_policy == SPARK_REVIEW_POLICY)):
+    if income_policy is not None and (reviewed != (income_policy == SPARK_REVIEW_POLICY)):
         raise ValueError("Cash and income reporting policies use different accounting scopes")
     cutoff = date.fromisoformat(evidence["cutoff"])
     month = str(cutoff)[:7]
@@ -95,7 +103,7 @@ def build(evidence, income, *, config=None):
         ]
         return c
 
-    all_costs, cash_costs, spk, expense_revision = expense_inputs(month)
+    all_costs, cash_costs, spk, expense_revision = expense_inputs(month, reviewed=reviewed)
     if cutoff.day != calendar.monthrange(cutoff.year, cutoff.month)[1]:
         # The supplied expenses are full-month provisional figures, not daily
         # observations. Never pair them with an MTD cash/income interval.
@@ -128,7 +136,7 @@ def build(evidence, income, *, config=None):
         reason="Same SPK expense as net income, added back once",
         refs=["expense:" + expense_revision],
     )
-    from ..expense_inputs import contributor_input, INITIAL_CONTRIBUTOR_INPUT
+    from ..expense_inputs import INITIAL_CONTRIBUTOR_INPUT, contributor_input
     contributor_source, contributor_revision = contributor_input(income.get("expense_input_revision", INITIAL_CONTRIBUTOR_INPUT))
     contributor = contributor_source["months"][month]
     if contributor_source.get("schedule") and "expenses.compensation.spk" in income_lines:

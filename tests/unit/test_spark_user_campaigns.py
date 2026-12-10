@@ -1,0 +1,68 @@
+from decimal import Decimal
+
+from settle.revenue.cash_flow.build import expense_inputs
+from settle.revenue.cash_flow.config import expenses
+from settle.revenue.cash_flow.model import amount, metric
+from settle.revenue.reporting_expenses import snapshot
+from settle.revenue.spark_opening_equity import project
+
+# The original dashboard expense revision is part of existing CSV selections.
+LEGACY = "0a886200d56bedc3fbf533f0bd2acc55f0ca98165421594cee3043401fcc15ae"
+
+
+def test_campaigns_flow_through_expense_cash_addback_and_awards():
+    amounts = dict(
+        zip(
+            ("2026-01", "2026-02", "2026-03", "2026-04", "2026-05"),
+            map(Decimal, ("182089.32", "99763.33", "43010.25", "127002.24", "51818.67")),
+            strict=True,
+        )
+    )
+    selected = snapshot("spark", 2026)
+    assert selected["snapshot"]["id"] == "spark-expenses-2026.v2"
+    assert snapshot("spark", 2026, selected["revision_id"]) == selected
+    assert snapshot("spark", 2026, LEGACY)["snapshot"] == expenses()
+
+    periods = [{"key": month} for month in amounts]
+    reviewed_cash, legacy_cash = [], []
+    for month, increase in amounts.items():
+        total, cash, addback, revision = expense_inputs(month)
+        previous_total, previous_cash, previous_addback, _ = expense_inputs(month, reviewed=False)
+        assert total - previous_total == addback - previous_addback == increase
+        assert cash == previous_cash
+        assert revision == selected["revision_id"]
+        reviewed_cash.append(addback)
+        legacy_cash.append(previous_addback)
+
+    def closing_awards(addbacks):
+        values = {
+            period["key"]: metric(value) for period, value in zip(periods, addbacks, strict=True)
+        }
+        report = project(
+            "2026-05",
+            periods,
+            {
+                "token-incentives": {"values": values},
+                "contributor-spk": {"values": {period["key"]: metric("0") for period in periods}},
+            },
+        )
+        return amount(report["token_awards"])
+
+    assert closing_awards(reviewed_cash) - closing_awards(legacy_cash) == Decimal("503683.81")
+    for month in ("2026-06", "2026-09", "2026-10", "2026-11", "2026-12"):
+        assert expense_inputs(month)[:3] == expense_inputs(month, reviewed=False)[:3]
+
+
+def test_scheduled_cash_replay_selects_only_stale_completed_campaign_months():
+    from datetime import date
+    from unittest.mock import Mock
+
+    from settle.revenue.cash_flow.config import REVIEW_POLICY
+    from settle.revenue.cash_flow.job import pending_expense_replays
+
+    january, february, march = (date(2026, 1, 31), date(2026, 2, 28), date(2026, 3, 31))
+    current = snapshot("spark", 2026)["revision_id"]
+    conn = Mock()
+    conn.execute.return_value.fetchall.return_value = [(january, current), (february, LEGACY)]
+    assert pending_expense_replays(conn, date(2026, 4, 17), REVIEW_POLICY) == {february, march}
+    assert conn.execute.call_args.args[1] == (REVIEW_POLICY, [january, february, march])
