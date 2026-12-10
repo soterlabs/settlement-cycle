@@ -4,7 +4,7 @@ from copy import deepcopy
 from decimal import Decimal
 
 from ..verification import digest
-from .project import combine, known, signed
+from .project import amount, combine, known, signed
 
 
 def cash_facts(config, evidence, native, payments):
@@ -84,7 +84,19 @@ def skybase_balance(balance, income_by_month, native_months, cutoff, config):
         )
     ar = combine(revenue)
     ap = combine(expense)
-    ar["recognition"] = ap["recognition"] = "closing_balance"
+    ar["recognition"] = "closing_balance"
+    # Preserve the uncertainty on both sides when the underlying accrual
+    # roll-forward is partial. A known credit belongs in prepaid expenses.
+    net_expense = amount(ap)
+    split = dict(
+        complete=ap["status"] == "available",
+        recognition="closing_balance",
+        refs=ap["source_paths"],
+        quality=ap["quality"],
+        reason=ap["reason"],
+    )
+    prepaid = known(max(-net_expense, Decimal(0)) if net_expense is not None else None, **split)
+    payable = known(max(net_expense, Decimal(0)) if net_expense is not None else None, **split)
     treasury = native_months.get(str(cutoff)[:7], {}).get("treasury", {})
     position = deepcopy(
         treasury.get("closing") or known(reason="Closing treasury investment unavailable")
@@ -110,14 +122,24 @@ def skybase_balance(balance, income_by_month, native_months, cutoff, config):
             aggregation="last",
         )
     )
+    result.append(
+        row(
+            "assets.prepaid_expenses",
+            "Prepaid expenses",
+            prepaid,
+            parent="assets.other",
+            depth=2,
+            aggregation="last",
+        )
+    )
     subtotal(
         result,
         "assets.other",
         "Other assets and receivables",
-        [("assets.sky_receivable", 1), ("assets.treasury", 1)],
+        [("assets.sky_receivable", 1), ("assets.treasury", 1), ("assets.prepaid_expenses", 1)],
         aggregation="last",
     )
-    cells["liabilities.other"]["metric"] = ap
+    cells["liabilities.other"]["metric"] = payable
     cells["liabilities.other"]["label"] = "Expenses accrued, not yet paid"
     cells["equity.retained"]["metric"] = opening
     for spec in result:

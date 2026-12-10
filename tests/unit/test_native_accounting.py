@@ -534,6 +534,13 @@ def test_receivable_and_payable_rollforwards_never_use_the_balance_residual():
         assert D(result["equity.retained"]["value"]) == 60
     assert D(build("999")["balance-gap"]["value"]) - D(build("0")["balance-gap"]["value"]) == 999
 
+    facts[month]["cash_ledger"]["operating_paid"] = known("-35", complete=False)
+    partial = build("999")
+    assert D(partial["assets.prepaid_expenses"]["known_value"]) == 10
+    assert D(partial["liabilities.other"]["known_value"]) == 0
+    assert partial["assets.other"]["status"] == "partial"
+    assert partial["liabilities.total"]["status"] == "partial"
+
 
 def test_entity_refresh_uses_finalized_policy_and_rejects_swallowed_fatal_input(monkeypatch):
     from settle.extract.input_cache import InputCacheError, current_scope, mark_fatal

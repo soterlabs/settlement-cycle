@@ -65,6 +65,32 @@ claim and opening-equity inputs are reported separately by the comparator.
 New finalized-cache replay runs must be checked before declaring this draft
 ready to replace existing API selections.
 
+### Approved rollout
+
+The [January–September review](https://github.com/soterlabs/settlement-cycle/pull/324#issuecomment-7597295086)
+identified materially incomplete coverage in Grove income and balance sheet
+and in the Obex and Osero balance sheets. Carry forward those four approved
+statement revisions intact. The approved manifest records the held scopes.
+The jobs still produce native candidates for review. A later data PR can
+advance each held view after the named gaps are checked against source
+evidence. Keeping whole views preserves the original rows, subtotal math,
+accounting basis and cutoff together. Grove uses direct operating cash rows while its approved accrual income statement is held. The previous accrual bridge reversed in full, so this presentation preserves the event-derived cash totals.
+
+For subsequent release staging, pass `--retain grove:income --retain
+grove:balance-sheet --retain obex:balance-sheet --retain osero:balance-sheet`
+until the data PR explicitly advances a held view.
+
+| Review scope | Treatment in this release |
+| --- | --- |
+| A1–A3, A13 | Use verified MSC transfers in cash flow and Skybase's receivable roll-forward. Present prepaid operating expenses as assets. Classify Osero's reviewed July outflows. |
+| A4, B13–B15 | Retain Osero's approved balance sheet pending the prelaunch external-cash, receivable, payable and expense-accrual replay. |
+| A5, A11, B8 | Grove cash flow includes the three verified Q1 reimbursements. The native balance calculation uses the gross $25M allocation once its net payment and governance deductions tie out. The approved Grove balance sheet remains pinned while the earlier opening and other balance rows are reconciled. |
+| A6–A7, B1–B3 | Retain Grove's approved income statement until the rewards, non-stable gains and fee-rebate treatments are reconciled. |
+| A8–A10, A12 | Publish the verified cash classifications and preserve unresolved transfers. Compare the remaining allocation, financing and expense differences independently of the cash-gap total. |
+| B4–B10 | Retain Grove's approved balance sheet pending independent reconstruction of receivables, payables, non-stable assets and remaining allocation positions. |
+| B11–B12 | Retain Obex's approved balance sheet pending separate Sky receivable and payable evidence. |
+| A14–A19, B16–B17 | Spark's differences were already on the dashboard. Review recognition and expense sources before changing its approved methodology. |
+
 Grove's reporting-only port now also includes:
 
 - Exact Aave scaled-unit accounting using the contract's floor/ceil rules and

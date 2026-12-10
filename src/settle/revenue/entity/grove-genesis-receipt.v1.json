@@ -28,8 +28,82 @@
         "logIndex": "0x54",
         "removed": false
       }
+    },
+    {
+      "transactionHash": "0xffce334b3d2c45a19a929073614537f5c93f718ac44a6ca0a5f7436fabd15252",
+      "status": "0x1",
+      "block": {
+        "number": "0x171eb33",
+        "hash": "0xaea3f33ea9d4e8a4317114043c0c70fec80dc42dc3967f7ba2a455a90349ab19",
+        "timestamp": "0x6969651b"
+      },
+      "log": {
+        "address": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x000000000000000000000000210cfcf53d1f9648c1c4dcaee677f0cb06914364",
+          "0x0000000000000000000000001e12328d9726f6bdb53b8b2526da3ed5dca5058e"
+        ],
+        "data": "0x00000000000000000000000000000000000000000000898fba345684c84f0000",
+        "blockHash": "0xaea3f33ea9d4e8a4317114043c0c70fec80dc42dc3967f7ba2a455a90349ab19",
+        "blockNumber": "0x171eb33",
+        "transactionHash": "0xffce334b3d2c45a19a929073614537f5c93f718ac44a6ca0a5f7436fabd15252",
+        "logIndex": "0x119",
+        "removed": false
+      }
+    },
+    {
+      "transactionHash": "0x0abb47e56ea6814676955398ab758cc113eec6759566321fe3fe4ab679b5ca5c",
+      "status": "0x1",
+      "block": {
+        "number": "0x1752266",
+        "hash": "0x0ac4f61da8661bb00cae1794b6b27538b02f79d9bc9ccc0decb591683b0e5f9c",
+        "timestamp": "0x69902d83"
+      },
+      "log": {
+        "address": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x000000000000000000000000210cfcf53d1f9648c1c4dcaee677f0cb06914364",
+          "0x0000000000000000000000001e12328d9726f6bdb53b8b2526da3ed5dca5058e"
+        ],
+        "data": "0x000000000000000000000000000000000000000000008cb52ecac24d497a0000",
+        "blockHash": "0x0ac4f61da8661bb00cae1794b6b27538b02f79d9bc9ccc0decb591683b0e5f9c",
+        "blockNumber": "0x1752266",
+        "transactionHash": "0x0abb47e56ea6814676955398ab758cc113eec6759566321fe3fe4ab679b5ca5c",
+        "logIndex": "0x2ed",
+        "removed": false
+      }
+    },
+    {
+      "transactionHash": "0x08793242777708e5646a873c54c46cd8e48d74d9e0a50e7f37e5e85ed5267858",
+      "status": "0x1",
+      "block": {
+        "number": "0x1775bb0",
+        "hash": "0xcb596211825d8c12a590e5f387e21f615a9c3b0efd3fa02f51af7f7c1e2534c9",
+        "timestamp": "0x69aafa23"
+      },
+      "log": {
+        "address": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x000000000000000000000000210cfcf53d1f9648c1c4dcaee677f0cb06914364",
+          "0x0000000000000000000000001e12328d9726f6bdb53b8b2526da3ed5dca5058e"
+        ],
+        "data": "0x000000000000000000000000000000000000000000007b9311a44f4fa6320000",
+        "blockHash": "0xcb596211825d8c12a590e5f387e21f615a9c3b0efd3fa02f51af7f7c1e2534c9",
+        "blockNumber": "0x1775bb0",
+        "transactionHash": "0x08793242777708e5646a873c54c46cd8e48d74d9e0a50e7f37e5e85ed5267858",
+        "logIndex": "0x124",
+        "removed": false
+      }
     }
   ],
   "chain": "ethereum",
-  "chain_id": 1
+  "chain_id": 1,
+  "genesis_allocation": {
+    "topic_id": 27828,
+    "transaction_hash": "0x765fe431f6be000ea8a46fd5d3ef1d6022b7a0e7a4d95b531213fb0bd348179c",
+    "reimbursement_cutoff": "2026-03-31"
+  }
 }

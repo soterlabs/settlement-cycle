@@ -565,39 +565,32 @@ def cash_rows(evidence, income, config, payments, native=None):
     indexed = {r["id"]: r["metric"] for r in income}
     rows = []
     rows.append(row("operating", "Operating activities", kind="section"))
-    rows.append(row("net-income", "Net income", deepcopy(indexed["statement.net_income"]), depth=1))
-    # Reverse the frozen period's entire income/expense recognition before
-    # adding observed cash. This is a bridge, not a second expense/revenue.
-    rows.append(
-        row(
-            "non-cash",
-            "Income and funding accrued, reversed",
-            signed(indexed["statement.net_revenue"], -1),
-            depth=1,
+    # Grove uses a direct operating cash subtotal. Its accrued bridge
+    # previously canceled in full, and can reference a different income
+    # revision while an approved income statement is held for coverage.
+    operating = []
+    if config["prime"] != "grove":
+        rows.append(
+            row("net-income", "Net income", deepcopy(indexed["statement.net_income"]), depth=1)
         )
-    )
-    noncash_compensation = indexed.get("expenses.compensation.grv")
-    expense_reversal = [indexed["statement.noninterest_expense"]]
-    if config["prime"] == "skybase" and native:
-        expense_reversal.append(signed(indexed["expenses.stablecoin"], -1))
-    if noncash_compensation:
-        expense_reversal.append(signed(noncash_compensation, -1))
-    rows.append(
-        row(
-            "expenses-booked",
-            "Expenses booked, reversed",
-            combine(expense_reversal),
-            depth=1,
-        )
-    )
-    if noncash_compensation:
         rows.append(
             row(
-                "contributor-token-compensation",
-                "Contributor token compensation",
-                deepcopy(noncash_compensation),
+                "non-cash",
+                "Income and funding accrued, reversed",
+                signed(indexed["statement.net_revenue"], -1),
                 depth=1,
             )
+        )
+        expense_reversal = [indexed["statement.noninterest_expense"]]
+        if config["prime"] == "skybase" and native:
+            expense_reversal.append(signed(indexed["expenses.stablecoin"], -1))
+        rows.append(
+            row("expenses-booked", "Expenses booked, reversed", combine(expense_reversal), depth=1)
+        )
+        operating = ["net-income", "non-cash", "expenses-booked"]
+    else:
+        rows.append(
+            row("net-income", "Net income", inactive("Grove uses direct operating cash flows"), depth=1)
         )
     for key, label in [
         ("sky-demand-receipts", "Sky settlement receipts"),
@@ -609,18 +602,7 @@ def cash_rows(evidence, income, config, payments, native=None):
         rows,
         "net-operating",
         "Net cash from operating activities",
-        [
-            (k, 1)
-            for k in [
-                "net-income",
-                "non-cash",
-                "expenses-booked",
-                "sky-demand-receipts",
-                "external-receipts",
-                "expenses-paid",
-            ]
-            + (["contributor-token-compensation"] if noncash_compensation else [])
-        ],
+        [(k, 1) for k in [*operating, "sky-demand-receipts", "external-receipts", "expenses-paid"]],
         kind="subtotal",
     )
     rows.append(row("investing", "Investing activities", kind="section"))

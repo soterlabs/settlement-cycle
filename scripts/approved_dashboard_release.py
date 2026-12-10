@@ -4,6 +4,7 @@ import argparse
 import gzip
 import json
 import subprocess
+from itertools import chain
 from pathlib import Path
 
 from settle.revenue import approved_dashboard as approved
@@ -134,12 +135,32 @@ def baseline(directory):
         yield metadata, (directory / f"{name}.json").read_bytes()
 
 
-def candidate_snapshot():
+def retained_statements(root, scopes):
+    """Reuse complete, immutable views from the current approved release."""
+    if not scopes <= approved.SCOPES:
+        raise ValueError("Unknown statement scope to retain")
+    if not scopes:
+        return
+    pointer, _ = approved.release_pointer(root)
+    manifest = approved.release_manifest(root, pointer["release"])
+    for row in manifest["statements"]:
+        if (row["prime"], row["view"]) in scopes:
+            yield row, (root / "statements" / f"{row['revision']}.json").read_bytes()
+
+
+def parse_scope(value):
+    prime, _, view = value.partition(":")
+    if (prime, view) not in approved.SCOPES:
+        raise argparse.ArgumentTypeError("Use a supported prime:view statement scope")
+    return prime, view
+
+
+def candidate_snapshot(scopes=approved.SCOPES):
     from settle.store.db import connect
 
     with connect(autocommit=False) as conn:
         conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
-        for prime, view in sorted(approved.SCOPES):
+        for prime, view in sorted(scopes):
             latest = candidates.read(conn, prime, candidates.YEAR, view)
             if latest is None:
                 raise ValueError(f"Missing candidate: {prime} {view}")
@@ -168,6 +189,14 @@ def main():
     capture.add_argument("--source", required=True)
     release = commands.add_parser("stage")
     release.add_argument("--base", default="origin/main")
+    release.add_argument(
+        "--retain",
+        type=parse_scope,
+        action="append",
+        default=[],
+        metavar="PRIME:VIEW",
+        help="Keep a statement at its current approved revision instead of staging a candidate.",
+    )
     rollback = commands.add_parser("rollback")
     rollback.add_argument("release")
     rollback.add_argument("--base", default="origin/main")
@@ -180,7 +209,21 @@ def main():
     elif args.command == "stage":
         if not (root / "current.json").exists():
             raise ValueError("Establish the reviewed production baseline first")
-        write_release(root, candidate_snapshot(), "retained reporting worker candidates", args.base)
+        retained = set(args.retain)
+        source = "retained reporting worker candidates"
+        if retained:
+            source += "; previous approved statements retained for " + ", ".join(
+                f"{prime}:{view}" for prime, view in sorted(retained)
+            )
+        entries = chain(
+            retained_statements(root, retained), candidate_snapshot(approved.SCOPES - retained)
+        )
+        write_release(
+            root,
+            sorted(entries, key=lambda entry: (entry[0]["prime"], entry[0]["view"])),
+            source,
+            args.base,
+        )
     elif args.command == "rollback":
         pointer, _ = approved.release_pointer(root)
         pointer["commits"] = merged_ids(

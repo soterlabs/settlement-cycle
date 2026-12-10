@@ -90,3 +90,15 @@ def test_candidate_reader_is_independent_of_serving_config(monkeypatch):
     )
     with TestClient(create_app(reader, candidate_reader=True)) as client:
         assert client.get(PATH + "/latest").json()["revision"] == "a" * 64
+
+
+def test_retain_scopes_reuses_previous_approved_statement_bytes():
+    from scripts.approved_dashboard_release import retained_statements
+
+    scope = {("grove", "income")}
+    [(meta, body)] = retained_statements(ROOT, scope)
+    assert (meta["prime"], meta["view"]) == ("grove", "income")
+    assert approved.sha256(body) == meta["revision"]
+    approved.validate_statement(body, meta)
+    with pytest.raises(ValueError, match="Unknown statement scope"):
+        list(retained_statements(ROOT, {("grove", "unknown")}))

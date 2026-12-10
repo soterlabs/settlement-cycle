@@ -52,7 +52,7 @@ def test_grant_enters_compensation_operating_total_and_statement_once():
     )
 
 
-def test_noncash_grant_is_added_back_once_without_becoming_a_cash_payment():
+def test_noncash_grant_is_excluded_from_direct_grove_cash_flow():
     c = config()
     income = [
         row(k, k, known(v))
@@ -64,8 +64,7 @@ def test_noncash_grant_is_added_back_once_without_becoming_a_cash_payment():
         ]
     ]
     rows, events, _ = cash_rows(evidence(c), income, c, {"records": []})
-    assert find(rows, "expenses-booked")["value"] == "100"
-    assert find(rows, "contributor-token-compensation")["value"] == "5"
+    assert not {r["id"] for r in rows} & {"expenses-booked", "contributor-token-compensation"}
     assert find(rows, "net-operating")["value"] == "0"
     assert find(rows, "expenses-paid")["value"] == "0"
     assert not events

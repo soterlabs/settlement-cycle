@@ -86,7 +86,7 @@ def test_unknown_receipts_do_not_create_income_or_reconciled_zero():
     rows, events, coverage = cash_rows(
         evidence(c, [event(1, OTHER, OWNER, 15)]), income(), c, {"records": []}
     )
-    assert find(rows, "net-income")["value"] == "75"
+    assert find(rows, "net-income")["applicability"] == "not_applicable"
     assert find(rows, "net-cash-change")["known_value"] == "0"
     assert find(rows, "reconciliation-gap")["known_value"] == "15"
     assert events[0]["line_id"] == "unclassified"
@@ -167,7 +167,7 @@ def test_grove_borrowing_requires_the_matching_vault_draw():
     }
     rows, events, _ = cash_rows(proof, income(), c, {"records": []})
     assert find(rows, "usds-drawn")["known_value"] == "15"
-    assert find(rows, "net-income")["value"] == "75"
+    assert find(rows, "net-income")["applicability"] == "not_applicable"
     assert [event["line_id"] for event in events] == ["usds-drawn", "unclassified"]
 
 

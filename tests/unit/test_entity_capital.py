@@ -11,12 +11,14 @@ from settle.revenue.entity.config import load
 from tests.unit.test_entity_reporting import OTHER, OWNER, config, event, evidence, find, income
 
 
-def test_exact_genesis_receipt_is_partial_capital_after_receipt_never_an_opening_plug():
+def test_genesis_equity_uses_the_approved_gross_allocation_after_receipt():
     c = load("grove")
-    assert collect(c, date(2026, 4, 12))["status"] == "unavailable"
+    before = collect(c, date(2026, 4, 12))
+    assert before["status"] == "partial" and before["known_value"] == "1897653.07"
     result = collect(c, date(2026, 4, 13))
-    assert result["value"] is None and result["known_value"] == "20797477"
-    assert result["status"] == "partial" and len(result["capital_receipt_proofs"]) == 1
+    assert result["value"] == "25000000" and result["status"] == "available"
+    assert result["basis"] == "approved_gross_genesis_allocation_with_verified_net_cash_receipt"
+    assert len(result["capital_receipt_proofs"]) == 4
     assert collect(c, date(2026, 12, 4)) == result
 
 
@@ -70,7 +72,7 @@ def test_reviewed_capital_is_financing_and_does_not_change_income():
     rows, events, _ = cash_rows(evidence(c, [e]), income(), c, p)
     assert events[0]["line_id"] == "sky-contributions"
     assert find(rows, "net-financing")["value"] == "15"
-    assert find(rows, "net-income")["value"] == "75"
+    assert find(rows, "net-income")["applicability"] == "not_applicable"
     assert find(rows, "sky-demand-receipts")["value"] == "0"
 
 
@@ -92,7 +94,7 @@ def test_balance_sheet_keeps_opening_equity_missing_after_verified_cash_capital(
         {},
         collect(c, date(2026, 4, 30)),
     )
-    assert find(rows, "equity.capital")["known_value"] == "20797477"
+    assert find(rows, "equity.capital")["value"] == "25000000"
     assert find(rows, "equity.retained")["status"] == "unavailable"
     assert find(rows, "equity.total")["status"] == "partial"
 

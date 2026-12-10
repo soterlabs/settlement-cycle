@@ -598,6 +598,15 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/osero.json': 'e486a6680570853fb0cb68484691bf6f61f572c4b8a7263beeb1cd3303ab5f1e',
         'src/settle/revenue/entity/skybase-payments.json': 'ff84add900f6fd3f0cce556ee32b782957f5050f878951ab77dddd4d03da8c85',
     })
+    # Reporting-only review corrections and capital receipt proofs.
+    reporting_sources.update({
+        'src/settle/revenue/NATIVE_ACCOUNTING_PORT.md': 'ce78a7165b03e4b74da78a12eff0099007ed78437940baea59191334f8938f1b',
+        'src/settle/revenue/entity/build.py': '06cecb5f709961c3da5162667f7ddf1131400d0d7db7397414106f68d01bbaf7',
+        'src/settle/revenue/entity/capital.py': 'cf508463b99ac409830addde96115039c65c885fe318f8c87b9973e76e6e15e4',
+        'src/settle/revenue/entity/grove-genesis-receipt.v1.json': 'f9daa8dbcbcb75658e3ba1b1074a38828becd0eafd5c5875e68c7dc52a72a975',
+        'src/settle/revenue/entity/grove-payments.json': '170b2d73d074b1aab034617d7cc4723d5352b36ce5915c3c7b7bbb052ab51826',
+        'src/settle/revenue/entity/native_ledger.py': 'c588522f0268f07c083f888a685bd0a83bc21a0d8624debcb30695bb09610070',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
