@@ -1,0 +1,62 @@
+name: Approved dashboard data
+
+on:
+  pull_request: {}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate release files and approved history
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          pip install -e ".[api]"
+          python scripts/approved_dashboard_release.py verify --base "$BASE_SHA"
+          if ! git diff --quiet "$BASE_SHA" HEAD -- reporting-publications/; then
+            echo "REVIEW_DATA=1" >> "$GITHUB_ENV"
+            if git cat-file -e "$BASE_SHA:reporting-publications/current.json"; then
+              echo "REVIEW_BASE=$RUNNER_TEMP/approved-base/reporting-publications" >> "$GITHUB_ENV"
+              mkdir -p "$RUNNER_TEMP/approved-base"
+              git archive "$BASE_SHA" reporting-publications | tar -x -C "$RUNNER_TEMP/approved-base"
+            else
+              echo "REVIEW_BASE=-" >> "$GITHUB_ENV"
+            fi
+          fi
+      - uses: actions/checkout@v4
+        if: env.REVIEW_DATA == '1'
+        with:
+          repository: soterlabs/reporting-dashboard
+          ref: 7666c92237132a34069b2e397f674c258322dbef
+          path: .review-dashboard
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: env.REVIEW_DATA == '1'
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        if: env.REVIEW_DATA == '1'
+        with:
+          package_json_file: .review-dashboard/package.json
+          version: 11.11.0
+      - name: Render cell and CSV changes with the dashboard contract
+        if: env.REVIEW_DATA == '1'
+        run: |
+          pnpm --dir .review-dashboard install --frozen-lockfile --ignore-scripts
+          node scripts/review_dashboard_release.mjs .review-dashboard "$REVIEW_BASE" reporting-publications "$RUNNER_TEMP/statement-review"
+          cat "$RUNNER_TEMP/statement-review/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: env.REVIEW_DATA == '1'
+        with:
+          name: approved-statement-review
+          path: ${{ runner.temp }}/statement-review/

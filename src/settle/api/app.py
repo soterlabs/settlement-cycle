@@ -38,20 +38,24 @@ from typing import Any, Protocol
 import yaml
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware
 
 from .. import __version__ as SETTLE_VERSION
 from ..compute.tmf import parse_ts
 from ..compute.tmf_history import burn_kind, dec_str, iso_ts
 from ..domain.tmf import SbeKick, SbeParamChange, SkyBurn
-from .entity import EntityReaderMixin
-from .dashboard_publications import DashboardPublicationReaderMixin, register as register_dashboard_publications
+from ..revenue import approved_dashboard
+from .allocations import AllocationReaderMixin
+from .allocations import register as register_allocations
 from .balance_sheet import BalanceSheetReaderMixin
 from .balance_sheet import register as register_balance_sheet
 from .cash_flow import CashFlowReaderMixin
 from .cash_flow import register as register_cash_flow
-from .allocations import AllocationReaderMixin
-from .allocations import register as register_allocations
-from .monitoring import MonitoringReaderMixin, register as register_monitoring
+from .dashboard_publications import DashboardPublicationReaderMixin, guard_dashboard_fallbacks
+from .dashboard_publications import register as register_dashboard_publications
+from .entity import EntityReaderMixin
+from .monitoring import MonitoringReaderMixin
+from .monitoring import register as register_monitoring
 from .revenue import RevenueReaderMixin
 from .revenue import register as register_revenue
 
@@ -231,7 +235,7 @@ def _document_response(request: Request, payload: Any, max_age: int = 300) -> Re
                     headers={"ETag": etag, "Cache-Control": f"public, max-age={max_age}"})
 
 
-def create_app(reader: Reader | None = None) -> FastAPI:
+def create_app(reader: Reader | None = None, *, candidate_reader: bool = False) -> FastAPI:
     state: dict[str, Reader | None] = {"reader": reader}
     injected = reader is not None
     # The endpoints are sync ``def``s, so Starlette runs them on a threadpool
@@ -252,7 +256,11 @@ def create_app(reader: Reader | None = None) -> FastAPI:
         return cached
 
     @asynccontextmanager
-    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        if approved_mode:
+            app.state.approved_dashboard = await approved_dashboard.from_deployed_commit(
+                approved_dashboard.ROOT, os.environ.get("RAILWAY_GIT_COMMIT_SHA", "")
+            )
         if not injected:
             # Best effort: a database that is down at boot must not stop the
             # process — /healthz reports it and Railway keeps the container so
@@ -268,20 +276,25 @@ def create_app(reader: Reader | None = None) -> FastAPI:
         if built is not None and not injected:
             built.close()
 
+    approved_mode = not candidate_reader and os.environ.get("SETTLE_APPROVED_DASHBOARD") == "1"
     app = FastAPI(title="settle-api", version=SETTLE_VERSION, lifespan=lifespan,
                   description="Read-only API over the MSC settlement pipeline's decoded store.")
+    if approved_mode:
+        app.add_middleware(BaseHTTPMiddleware, dispatch=guard_dashboard_fallbacks)
     origins = [o.strip() for o in os.environ.get("API_CORS_ORIGINS", "*").split(",") if o.strip()]
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET"],
                        allow_headers=["*"])
 
-    def get_reader() -> Iterator[Reader]:
+    def require_reader() -> Reader:
         try:
-            reader = _reader()
+            return _reader()
         except Exception:
             raise HTTPException(503, "Store unavailable", headers={"Cache-Control": "no-store"}) from None
-        yield reader
 
-    register_dashboard_publications(app, get_reader, _document_response)
+    def get_reader() -> Iterator[Reader]:
+        yield require_reader()
+
+    register_dashboard_publications(app, require_reader, _document_response)
     register_balance_sheet(app, get_reader, _document_response)
     register_cash_flow(app, get_reader, _document_response)
     register_revenue(app, get_reader, _document_response)

@@ -26,7 +26,7 @@ export default defineRailway(() => {
   const build = { builder: "DOCKERFILE" as const, dockerfilePath: "Dockerfile", buildCommand: 'pip install -e ".[api]"' };
 
   const settleApi = service("settle-api", {
-    source: settlementCycle,
+    source: github("soterlabs/settlement-cycle", { branch: "main", checkSuites: true }),
     replicas: { "us-west2": 1 },
     build,
     deploy: {
@@ -36,7 +36,10 @@ export default defineRailway(() => {
       healthcheckTimeout: 120,
       restartPolicyMaxRetries: 5,
     },
-    env: { API_CORS_ORIGINS: preserve(), DATABASE_URL: preserve(), LOG_LEVEL: preserve() },
+    env: {
+      API_CORS_ORIGINS: preserve(), DATABASE_URL: preserve(), LOG_LEVEL: preserve(),
+      SETTLE_APPROVED_DASHBOARD: preserve(),
+    },
   });
 
   const settleCron = service("settle-cron", {

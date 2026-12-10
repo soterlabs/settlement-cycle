@@ -1,0 +1,192 @@
+"""Stage or verify exact, immutable dashboard payloads for a data pull request."""
+
+import argparse
+import gzip
+import json
+import subprocess
+from pathlib import Path
+
+from settle.revenue import approved_dashboard as approved
+from settle.revenue import dashboard_publications as candidates
+
+PREFIX = "reporting-publications"
+
+
+def git(*args):
+    return subprocess.check_output(["git", "-C", str(approved.ROOT.parent), *args])
+
+
+def tracked(root, ref, path):
+    return git("show", f"{ref}:{root.relative_to(approved.ROOT.parent)}/{path}")
+
+
+def merged_ids(root, ref, keys):
+    result = {}
+    for key in keys:
+        path = f"{root.relative_to(approved.ROOT.parent)}/releases/{key}.json"
+        commit = git("log", "-1", "--first-parent", "--format=%H", ref, "--", path).decode().strip()
+        if not approved.COMMIT.fullmatch(commit):
+            raise ValueError(f"{key} is not in approved history at {ref}")
+        result[key] = commit
+    return result
+
+
+def verify(root, base):
+    pointer, unresolved = approved.release_pointer(root)
+    existing = {}
+    if base:
+        changes = (
+            git("diff", "--name-status", "--no-renames", base, "--", PREFIX).decode().splitlines()
+        )
+        for change in changes:
+            status, path = change.split("\t")
+            if status != "A" and path != f"{PREFIX}/current.json":
+                raise ValueError(f"Existing release files are immutable: {path}")
+            if status == "A" and not path.startswith(
+                (f"{PREFIX}/releases/", f"{PREFIX}/statements/")
+            ):
+                raise ValueError(f"Unexpected release file: {path}")
+        baseline_path = f"{PREFIX}/current.json"
+        if git("ls-tree", base, "--", baseline_path):
+            previous = json.loads(tracked(root, base, "current.json"))
+            if previous["baseline"] != pointer["baseline"]:
+                raise ValueError("The baseline may only be set on the first release")
+        paths = (
+            git("ls-tree", "-r", "--name-only", base, "--", f"{PREFIX}/releases")
+            .decode()
+            .splitlines()
+        )
+        existing = merged_ids(root, base, [Path(path).stem for path in paths])
+        prior = json.loads(tracked(root, base, "current.json")) if paths else None
+        if prior and prior != pointer and pointer["commits"] != existing:
+            raise ValueError("Release index must pin the commits already approved on main")
+    # Use distinct dummy Git identifiers for files still being reviewed.
+    ids = {key: key[:40] for key in pointer["commits"].keys() | unresolved}
+    archive = approved.ApprovedDashboard(root, ids)
+    checked = {path.name for path in (root / "statements").iterdir()}
+    if checked != {f"{revision}.json" for _, _, revision in archive.revisions}:
+        raise ValueError("Every statement file must belong to a release")
+    print(
+        f"Verified {len(archive.releases)} release(s), {len(archive.revisions)} immutable statements"
+    )
+
+
+def write_release(root, entries, source, ref):
+    rows = []
+    items = {}
+    for row, body in entries:
+        approved.validate_statement(body, row)
+        revision = row["revision"]
+        items[revision] = body
+        rows.append(row)
+    if (
+        len(rows) != len(approved.SCOPES)
+        or {(r["prime"], r["view"]) for r in rows} != approved.SCOPES
+    ):
+        raise ValueError("Capture requires exactly one statement for every prime and view")
+    old, commits = None, {}
+    if (root / "current.json").exists():
+        old, _ = approved.release_pointer(root)
+        commits = merged_ids(root, ref, (path.stem for path in (root / "releases").glob("*.json")))
+        previous = approved.release_manifest(root, old["release"])
+        if previous["statements"] == rows:
+            print("All statements already match the active release")
+            return
+    body = approved.json_bytes(
+        {
+            "schema_version": approved.RELEASE_SCHEMA,
+            "year": candidates.YEAR,
+            "source": source,
+            "statements": rows,
+        }
+    )
+    key = approved.sha256(body)
+    for folder in ("releases", "statements"):
+        (root / folder).mkdir(parents=True, exist_ok=True)
+    for revision, statement in items.items():
+        path = root / "statements" / f"{revision}.json"
+        if path.exists() and path.read_bytes() != statement:
+            raise ValueError(f"Existing statement checksum differs: {revision}")
+        if not path.exists():
+            path.write_bytes(statement)
+    (root / "releases" / f"{key}.json").write_bytes(body)
+    (root / "current.json").write_bytes(
+        approved.json_bytes(
+            {
+                "release": key,
+                "baseline": old["baseline"] if old else key,
+                "commits": commits,
+            }
+        )
+    )
+    print(f"Staged {key}")
+
+
+def baseline(directory):
+    for prime, view in sorted(approved.SCOPES):
+        name = f"{prime}.{view}"
+        metadata = json.loads((directory / f"{name}.meta").read_bytes())
+        yield metadata, (directory / f"{name}.json").read_bytes()
+
+
+def candidate_snapshot():
+    from settle.store.db import connect
+
+    with connect(autocommit=False) as conn:
+        conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+        for prime, view in sorted(approved.SCOPES):
+            latest = candidates.read(conn, prime, candidates.YEAR, view)
+            if latest is None:
+                raise ValueError(f"Missing candidate: {prime} {view}")
+            row = candidates.read(conn, prime, candidates.YEAR, view, latest["revision"])
+            yield (
+                {
+                    "prime": prime,
+                    "view": view,
+                    "year": candidates.YEAR,
+                    "as_of": str(row["as_of"]),
+                    "revision": row["revision"],
+                    "published_at": str(row["published_at"]),
+                    "candidate_inputs": latest["inputs"],
+                },
+                gzip.decompress(row["body_gzip"]),
+            )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    check = commands.add_parser("verify")
+    check.add_argument("--base")
+    capture = commands.add_parser("baseline")
+    capture.add_argument("directory", type=Path)
+    capture.add_argument("--source", required=True)
+    release = commands.add_parser("stage")
+    release.add_argument("--base", default="origin/main")
+    rollback = commands.add_parser("rollback")
+    rollback.add_argument("release")
+    rollback.add_argument("--base", default="origin/main")
+    args = parser.parse_args()
+    root = approved.ROOT
+    if args.command == "baseline":
+        if (root / "current.json").exists():
+            raise ValueError("Baseline already exists")
+        write_release(root, baseline(args.directory), args.source, "HEAD")
+    elif args.command == "stage":
+        if not (root / "current.json").exists():
+            raise ValueError("Establish the reviewed production baseline first")
+        write_release(root, candidate_snapshot(), "retained reporting worker candidates", args.base)
+    elif args.command == "rollback":
+        pointer, _ = approved.release_pointer(root)
+        pointer["commits"] = merged_ids(
+            root, args.base, (path.stem for path in (root / "releases").glob("*.json"))
+        )
+        approved.release_manifest(root, args.release)
+        pointer["release"] = args.release
+        (root / "current.json").write_bytes(approved.json_bytes(pointer))
+    else:
+        verify(root, args.base)
+
+
+if __name__ == "__main__":
+    main()

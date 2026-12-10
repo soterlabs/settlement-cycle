@@ -1,12 +1,14 @@
 """Read-only delivery of the published dashboard projections."""
 
 import gzip
+import json
 import re
 from typing import Literal
 
-from fastapi import Depends, HTTPException, Request, Response
+from fastapi import HTTPException, Request, Response
 from psycopg.errors import UndefinedTable
 
+from ..revenue import approved_dashboard
 from ..revenue import dashboard_publications as publications
 from ..revenue.verification import PRIMES
 
@@ -19,14 +21,65 @@ class DashboardPublicationReaderMixin:
             return publications.read(conn, prime, year, view, revision)
 
 
-def register(app, get_reader, document_response):
-    def lookup(reader, prime, year, view, revision=None):
+async def guard_dashboard_fallbacks(request, call_next):
+    # The current dashboard falls back to the legacy live endpoints when a
+    # compact read fails. Never let a transport failure reveal a candidate.
+    path = request.url.path.rstrip("/")
+    views = {
+        "/v3/reporting/statements": "income",
+        "/v3/reporting/cash-flow": "cash-flow",
+        "/v3/reporting/balance-sheet": "balance-sheet",
+    }
+    if path not in {*views, "/v3/reporting/expenses", "/v3/reporting/margins"}:
+        return await call_next(request)
+    params = request.query_params
+    try:
+        year = int(params.get("year", publications.YEAR))
+    except ValueError:
+        return Response(status_code=422)
+    if year != publications.YEAR:
+        return await call_next(request)
+    approved = request.app.state.approved_dashboard
+    prime = params.get("prime", "spark")
+    view = views.get(path)
+    row = approved.read(prime, view, None)
+    if row and not params.get("cutoff"):
+        report = json.loads(gzip.decompress(row["body_gzip"]))["report"]
+        selection = params.get("revision")
+        expense = params.get("expense_revision")
+        if (selection is None or selection == report.get("selection")) and (
+            expense is None
+            or expense == (report.get("shared_expense_input") or {}).get("revision_id")
+        ):
+            return Response(
+                json.dumps(report, separators=(",", ":"), ensure_ascii=False),
+                media_type="application/json",
+                headers={"Cache-Control": "no-store"},
+            )
+    return Response(
+        '{"detail":"No approved dashboard publication for this selection"}',
+        status_code=404,
+        media_type="application/json",
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+def register(app, require_reader, document_response):
+    def lookup(request, prime, year, view, revision=None):
         if prime not in PRIMES or year != publications.YEAR:
             raise HTTPException(404, "Unsupported dashboard scope")
-        try:
-            row = reader.dashboard_publication(prime, year, view, revision)
-        except UndefinedTable:
-            row = None
+        release = getattr(request.app.state, "approved_dashboard", None)
+        row = release.read(prime, view, revision) if release else None
+        if row is None and (
+            (revision is None and release is None)
+            or (revision is not None and approved_dashboard.DIGEST.fullmatch(revision))
+        ):
+            try:
+                row = require_reader().dashboard_publication(prime, year, view, revision)
+                if row and release and not release.allow_historical(prime, view, row):
+                    row = None
+            except UndefinedTable:
+                row = None
         if row is None:
             raise HTTPException(
                 404, "Dashboard publication unavailable", headers={"Cache-Control": "no-store"}
@@ -34,8 +87,8 @@ def register(app, get_reader, document_response):
         return row
 
     @app.get("/v3/reporting/dashboard/{prime}/{year}/{view}/latest")
-    def latest(request: Request, prime: str, year: int, view: View, reader=Depends(get_reader)):  # noqa: B008
-        row = lookup(reader, prime, year, view)
+    def latest(request: Request, prime: str, year: int, view: View):
+        row = lookup(request, prime, year, view)
         # No statement payload is loaded for this request.
         return document_response(
             request,
@@ -46,6 +99,11 @@ def register(app, get_reader, document_response):
                 revision=row["revision"],
                 as_of=row["as_of"],
                 published_at=row["published_at"],
+                **(
+                    {"release_revision": row["release_revision"]}
+                    if "release_revision" in row
+                    else {}
+                ),
             ),
             max_age=0,
         )
@@ -57,11 +115,13 @@ def register(app, get_reader, document_response):
         year: int,
         view: View,
         revision: str,
-        reader=Depends(get_reader),  # noqa: B008
     ):
-        if not re.fullmatch(r"[a-f0-9]{64}", revision):
+        if not (
+            approved_dashboard.DIGEST.fullmatch(revision)
+            or approved_dashboard.COMMIT.fullmatch(revision)
+        ):
             raise HTTPException(404, "Unknown dashboard revision")
-        row = lookup(reader, prime, year, view, revision)
+        row = lookup(request, prime, year, view, revision)
         headers = {
             "Cache-Control": "public, max-age=31536000, immutable",
             "Vary": "Accept-Encoding",
