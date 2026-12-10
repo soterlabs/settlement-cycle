@@ -142,7 +142,7 @@ def replay(wallet_inputs=None):
     # It reads published revenue and writes separate monitoring tables; no monthly
     # revenue/borrowing formula imports it. Bind exact files, not a package exemption.
     reporting_sources.update({
-        'src/settle/api/app.py': '45907716536053f3ff151ee316c8dc2910aaa2049a77314b6d6c2bf46a868399',
+        'src/settle/api/app.py': '45feea3e36984764a0dd27c012630e3d1fdb1ecb274be7b29d082eb0515e7d50',
         'src/settle/api/monitoring.py': 'b3c66e6c3bf2de87b1a9fc1d1985ff6936e4971b59a9aedd33535a9d2fdf257f',
         'src/settle/revenue/worker.py': '97e645fa612d916cc8cee1f9aa14e008fb1972369c304f682a3b44a7eabc9e8c',
         'src/settle/monitoring/__init__.py': 'fc520dc2c539cc68fda4b4868ba74294b99f817480ce0ff40f63c550bfe677a9',
@@ -188,13 +188,13 @@ def replay(wallet_inputs=None):
     })
     # TMF display attribution only: monthly calculation code and MSC inputs are unchanged.
     reporting_sources.update({
-        'src/settle/api/app.py': 'a300526707a0a8c3c12fa0e7e20b2e6a4acea44a8db063613c84c1d0fe3efe62',
+        'src/settle/api/app.py': '45feea3e36984764a0dd27c012630e3d1fdb1ecb274be7b29d082eb0515e7d50',
         # History display attribution: monthly TMF calculation and retained MSC outputs unchanged.
         'src/settle/compute/tmf_history.py': 'af4e9f73ca81a2ae95907e868746533b407851551d2ec6fe4da7aee14329bbba',
     })
     # PR299: Grove-only reporting changes. Retained MSC inputs/outputs stay unchanged.
     reporting_sources.update({
-        'src/settle/api/app.py': 'c529b9961b858ff70225ba7faf09622631d9e3a7324506465a2626f71a4da2b0',
+        'src/settle/api/app.py': '45feea3e36984764a0dd27c012630e3d1fdb1ecb274be7b29d082eb0515e7d50',
         'src/settle/api/balance_sheet.py': '031c7270829c84444224ab5127e412b51202c1b0e36bb21ea88ecce2d3279d88',
         'src/settle/api/cash_flow.py': 'c634c65d514a2bb8f60313f3d5d269b6126114a3e902ef830c3c08c5b0eb247a',
         'src/settle/api/entity.py': 'c779129cd4e271b10ed8d53b39ae653b2c0638003c13316dedef339285ab946d',
@@ -443,11 +443,12 @@ def replay(wallet_inputs=None):
     })
     # Reporting-only annual dashboard snapshots and expense selection.
     reporting_sources.update({
-        'src/settle/api/app.py': 'ffcfe4afe3780a5e0db339adfd0532d4c24cc04de1423b82ee9b537e5d02483a',
+        'src/settle/api/app.py': '45feea3e36984764a0dd27c012630e3d1fdb1ecb274be7b29d082eb0515e7d50',
         'src/settle/api/financial.py': '5c18fd3631dd98aefb26b23742aa8e7ca20b6db73b6482d4ba15871fbe3f313f',
-        'src/settle/api/dashboard_publications.py': '1a3a175c01b8010f2f049ecb53d905dfd488c0be057ef918928d165f70dfe35d',
+        'src/settle/api/dashboard_publications.py': '4a42ab318e4126a927bc64fe3f60f686f523b4b0e4acff6795af32e14142f5ec',
         'src/settle/revenue/dashboard_publications.py': '5b96d50bbda727b6d230b83a50f5596adf7695fdcd60424611f9f995fa99cb0a',
-        'src/settle/revenue/dashboard_publication_job.py': '9b9f0d7186f4caf2a9338dc95b31787c3c6b71921b41800703fe9dea62163d90',
+        'src/settle/revenue/dashboard_publication_job.py': 'f032b49ae3cbda5fdbdf114d3be6e44caf57717d1368dd63bed0b2d84dcfe61c',
+        'src/settle/revenue/approved_dashboard.py': 'e5e15c760f0c4957a64d0b0da9655ab8f6971003309e107a4fe6cc35034e59ee',
     })
     # MSC #15: zero-amount USDS bridge events are skipped instead of rejected.
     # October contained none (any would have raised), so its claims are unchanged.

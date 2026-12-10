@@ -65,7 +65,7 @@ async def run(args):
         git = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True)
         code = git.stdout.strip()
     code = code or store.PROJECTION_VERSION
-    app = create_app()
+    app = create_app(candidate_reader=True)
     failed = False
     async with app.router.lifespan_context(app):
         async with httpx.AsyncClient(
