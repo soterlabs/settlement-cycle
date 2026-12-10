@@ -1341,6 +1341,14 @@ venues:
         amount: 327750001
       - start_date: '2026-09-12'
         amount: 375250001
+      # November 2026 funding (operator-confirmed 2026-12-09): 100 USDC test
+      # (tx 0x123dfc3a…) + 33,249,900 USDC (tx 0x0a207bcf…) on 2026-11-12.
+      # The 5.25M sent to the same relay on 2026-11-28 is NOT principal: it
+      # paid something else to Galaxy. It is recorded in
+      # config/capital_exceptions.yaml and deliberately absent from this
+      # schedule; Grove still pays the base rate on the USDS minted for it.
+      - start_date: '2026-11-12'
+        amount: 408500001
     cash_distributions:
       - payer: '0xba79473abba448c1a2912d3cdc241b18ee83e82c'   # Galaxy Warehouse yield payer
         token: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'   # USDC on Ethereum

@@ -321,7 +321,7 @@ def test_arbitrum_bridged_susds_uses_verified_psm_rate_not_a_nonexistent_erc4626
     assert Decimal(result["value"]) == 10  # Revenue, not the 110 closing position.
 
 
-def test_real_october_perimeter_is_complete_except_dr_and_savings_reconciles():
+def test_real_october_perimeter_includes_published_dr_and_savings_reconciles():
     import gzip
     import json
     from pathlib import Path
@@ -363,8 +363,7 @@ def test_real_october_perimeter_is_complete_except_dr_and_savings_reconciles():
         if row["metric_id"] is None:
             continue
         cell = lines[row["metric_id"]]["values"]["2026-10"]
-        if row["id"] not in ("dr", "demand", "noninterest-income", "net-revenue"):
-            assert cell["status"] == "available", (row, cell)
+        assert cell["status"] == "available", (row, cell)
     assert amount("funding.savings") == Decimal("2946958.5856585491476617615859682550316")
     with __import__("decimal").localcontext() as ctx:
         ctx.prec = 60
@@ -373,9 +372,8 @@ def test_real_october_perimeter_is_complete_except_dr_and_savings_reconciles():
             "statement.funding"
         )
     assert amount("investment.anchorage") == 967807
-    assert lines["statement.net_revenue"]["values"]["2026-10"]["missing_components"] == [
-        "demand.distribution_rewards"
-    ]
+    assert amount("demand.distribution_rewards") == Decimal("739155.52")
+    assert lines["statement.net_revenue"]["values"]["2026-10"]["missing_components"] == []
     assert amount("investment.amm.uniswap_v4.rlusd_usds") == Decimal("12006.070624466859452765")
 
 

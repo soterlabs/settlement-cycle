@@ -26,7 +26,9 @@ def test_historical_PSM_credits_are_extra_income_once_and_old_selection_replays(
     assert r["source_manifest"][credit["source_ref"]]["kind"] == "published_monthly_summary"
     assert sum(c["id"] == PSM for c in rows["statement.interest"]["components"]) == 1
     assert sum(c["id"] == PSM for c in rows["investment.susds"]["components"]) == 1
-    assert rows[PSM]["values"]["2026-10"]["value"] is None
+    october = rows[PSM]["values"]["2026-10"]
+    assert october["value"] == "112918.34"
+    assert r["source_manifest"][october["source_ref"]]["cutoff"] == "2026-10-31"
     assert rows[PSM]["values"]["2026-12"]["status"] == "future"
     # A monthly MSC fallback is not certified as the full Savings-funded return.
     assert rows["investment.susds.ethereum"]["values"]["2026-04"]["status"] != "available"
@@ -166,8 +168,8 @@ def test_FX_breakdown_keeps_asset_gains_and_moves_depositor_FX_to_funding():
 def test_bridge_does_not_claim_arithmetic_difference_proves_reconciliation():
     r = statements("spark", 2026, date(2026, 10, 31), [], spark_statement=True)
     bridge = r["spark_msc_reconciliation"]
-    assert all(b["status"] == "review_required" for b in bridge[:9])
-    assert bridge[9]["status"] == "unavailable"
+    assert all(b["status"] == "review_required" for b in bridge[:10])
+    assert bridge[9]["net_interest_difference"]["status"] == "partial"
     assert all(b["principal_included"] is False for b in bridge)
     jan = bridge[0]
     assert jan["reviewed_cash_evidence"]["pyusd"]["onchain_received"] == "0"
@@ -224,10 +226,10 @@ def test_read_only_bridge_endpoint_and_old_selection_are_explicit(monkeypatch):
     latest = client.get(
         "/v3/reporting/spark/msc-reconciliation", params={"year": 2026, "month": "2026-10"}
     ).json()["months"][0]
-    assert (
-        latest["net_interest_difference"]["value"] is None
-        and latest["net_interest_difference"]["known_value"] is None
-    )
+    assert latest["status"] == "review_required"
+    assert latest["net_interest_difference"]["status"] == "partial"
+    assert latest["net_interest_difference"]["value"] is None
+    assert latest["net_interest_difference"]["known_value"] is not None
 
 
 def test_reviewed_scope_does_not_leak_2026_cash_into_other_years():

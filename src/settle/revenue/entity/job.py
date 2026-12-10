@@ -125,6 +125,10 @@ def refresh(
     from ..cash_flow.accuracy import collect as allocation_history
 
     evidence["accuracy"] = allocation_history(evidence, capture, cache_dir, progress)
+    from .maple_cash import collect as maple_queue_payments
+
+    if queue_evidence := maple_queue_payments(evidence, config):
+        evidence["maple_queue"] = queue_evidence
     with conn.cursor(row_factory=dict_row) as cur:
         cur.execute(
             "SELECT revision_id,result,result_hash FROM revenue_results WHERE prime=%s AND cutoff=%s ORDER BY publication_order DESC LIMIT 1",
@@ -136,6 +140,10 @@ def refresh(
     if raw and digest(raw["result"]) != raw["result_hash"]:
         raise ValueError("Retained closing source hash differs")
     result = canonical(raw["result"]) | {"_revision_id": raw["revision_id"]} if raw else None
+    from .indexed_lending_cash import collect as lending_withdrawals
+
+    if withdrawals := lending_withdrawals(evidence, config):
+        evidence["indexed_lending_cash"] = withdrawals
     from .native_positions import collect as native_positions
 
     # Native monthly facts feed both current income and cumulative retained

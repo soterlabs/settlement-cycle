@@ -88,7 +88,9 @@ def replay(wallet_inputs=None):
                'src/settle/api/allocations.py'}
     # Treasury-only changes do not enter prime revenue/borrowing formulas.
     # Accept only the exact sources used in the independently replayed TMF close.
-    treasury_sources = {'config/tmf.yaml': '342dac6b6ae23e560f137d3e51b5e6f72fcba4232a3b83275c4436910358b173', 'src/settle/compute/tmf.py': 'dbc7b661875b60474b8369e1e8fdde361940469b95ef6fd57fbc9fe990fd5cc8'}
+    # MSC #15 adds November's allocation_modification (Atlas A.2.3.1.5); the
+    # October TMF regenerates byte-identical under these sources.
+    treasury_sources = {'config/tmf.yaml': '2196e15fc6cbecca8e0ec47b51e6583a082873ab9f1ccfade08bd9b3408170f4', 'src/settle/compute/tmf.py': 'a36e37265a8529bd1d3f8013d5b96aa642a876e82117b2437616bdb05237ab10'}
     for path, sha in treasury_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed treasury source change: ' + path)
@@ -118,7 +120,15 @@ def replay(wallet_inputs=None):
     })
     # Human-readable Anchorage receipt attribution only; retained MSC inputs unchanged.
     reporting_sources['src/settle/load/loan_income_display.py'] = '7f43c1dc88a75541ef71a6ac18ac8a9cdaef266f0401c673c3ec1bce8f06c24c'
-    reporting_sources['src/settle/load/summary.py'] = '34b0381261040e2d2ca203927a19e899289a2f6fcdfdea07b5e15d5c8c8e33a1'
+    # MSC #15 renders a pending DR as TBD; presentation only, no formula change.
+    # MSC #15 also lists operator-recorded capital exceptions; presentation only.
+    reporting_sources['src/settle/load/summary.py'] = 'a10183a83e961669e6f3c9b9ced40a2125ee2f099e990e4446fd25f9d5ab83d1'
+    # Capital exceptions (Grove E42 Nov 2026) are display records: no MSC formula
+    # reads them. The E42 notional step is November-dated and notional is
+    # display-only, so the October replay is unchanged.
+    reporting_sources['config/capital_exceptions.yaml'] = 'b9aed8aa833277d02dd534f4731b855f7d784f6547e264af86905d2c3d2f666d'
+    reporting_sources['src/settle/load/capital_exceptions.py'] = '1eb1c0f214a456a3d6c8c830a587b41e821897ee5917e9ae56c2f8e714c8b2e9'
+    reporting_sources['config/grove.yaml'] = '01fd516cd138a5067eb716cb7ec0e42b589ff2cc8b81f125f6d977cea7e17a6f'
     # PR291 stops synthesizing Grove's tracing-only E12_PAU capital account when
     # configured venue E44 already holds that Diamond PAU NFT. The module is only
     # reached through compute_monthly_pnl(include_allocation_financing=True),
@@ -132,7 +142,7 @@ def replay(wallet_inputs=None):
     # It reads published revenue and writes separate monitoring tables; no monthly
     # revenue/borrowing formula imports it. Bind exact files, not a package exemption.
     reporting_sources.update({
-        'src/settle/api/app.py': '45907716536053f3ff151ee316c8dc2910aaa2049a77314b6d6c2bf46a868399',
+        'src/settle/api/app.py': '45feea3e36984764a0dd27c012630e3d1fdb1ecb274be7b29d082eb0515e7d50',
         'src/settle/api/monitoring.py': 'b3c66e6c3bf2de87b1a9fc1d1985ff6936e4971b59a9aedd33535a9d2fdf257f',
         'src/settle/revenue/worker.py': '97e645fa612d916cc8cee1f9aa14e008fb1972369c304f682a3b44a7eabc9e8c',
         'src/settle/monitoring/__init__.py': 'fc520dc2c539cc68fda4b4868ba74294b99f817480ce0ff40f63c550bfe677a9',
@@ -178,13 +188,13 @@ def replay(wallet_inputs=None):
     })
     # TMF display attribution only: monthly calculation code and MSC inputs are unchanged.
     reporting_sources.update({
-        'src/settle/api/app.py': 'a300526707a0a8c3c12fa0e7e20b2e6a4acea44a8db063613c84c1d0fe3efe62',
+        'src/settle/api/app.py': '45feea3e36984764a0dd27c012630e3d1fdb1ecb274be7b29d082eb0515e7d50',
         # History display attribution: monthly TMF calculation and retained MSC outputs unchanged.
         'src/settle/compute/tmf_history.py': 'af4e9f73ca81a2ae95907e868746533b407851551d2ec6fe4da7aee14329bbba',
     })
     # PR299: Grove-only reporting changes. Retained MSC inputs/outputs stay unchanged.
     reporting_sources.update({
-        'src/settle/api/app.py': 'c529b9961b858ff70225ba7faf09622631d9e3a7324506465a2626f71a4da2b0',
+        'src/settle/api/app.py': '45feea3e36984764a0dd27c012630e3d1fdb1ecb274be7b29d082eb0515e7d50',
         'src/settle/api/balance_sheet.py': '031c7270829c84444224ab5127e412b51202c1b0e36bb21ea88ecce2d3279d88',
         'src/settle/api/cash_flow.py': 'c634c65d514a2bb8f60313f3d5d269b6126114a3e902ef830c3c08c5b0eb247a',
         'src/settle/api/entity.py': 'c779129cd4e271b10ed8d53b39ae653b2c0638003c13316dedef339285ab946d',
@@ -410,6 +420,54 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/spark_reporting_job.py': 'd81e2b5851744fdc024344e1d4452004fa299068d973b1e943c733c3f08336b3',
         'src/settle/revenue/spark_reporting_store.py': '307e97360edf991258b810379369aebb54481935a848080c2846997d5e1f5878',
     })
+    # Reporting-only classification of verified Obex Maple queue cash.
+    reporting_sources.update({
+        'src/settle/revenue/entity/build.py': '2f0b06c6e38110c2411ad1626a65b2c2591dd4d3b3ac5700879814a76b5cde5f',
+        'src/settle/revenue/entity/job.py': 'd4380626210978de98367728b61b320fccf1e7e2c0fc4511dde0d8923223e183',
+        'src/settle/revenue/entity/maple_cash.py': '2d58c9b0515cc7bba5a18ee1f4fd29ef539f47949bc75a2dd992fa85d41eace9',
+        'src/settle/revenue/entity/obex.json': '0b663604740face20ada797bcd1f9654478c8d2f5eed790df78fe5e0d7018b62',
+    })
+    # Reporting-only classification of verified indexed lending cash.
+    reporting_sources.update({
+        'src/settle/revenue/entity/build.py': '13479be928cda8d8983025035039d661fef0f5daa2d9358ceb64cee9a6c8d1ac',
+        'src/settle/revenue/entity/job.py': 'df211b16955703e1ce224d6a0420c61f3f01a8cea66901d260b6d1e5f8677911',
+        'src/settle/revenue/entity/indexed_lending_cash.py': '16befd262ef5f2af9bd0abe3c257d6ebe05da723a948fcee09dd40ff3ea666d2',
+        'src/settle/revenue/entity/grove.json': 'ac0e13b71c1f5ab93feff1e9c5fcff24e327aa154ad57c01606e564d2f13c2da',
+        'src/settle/revenue/entity/osero.json': '637974502e96dc236d91e978ade9df9a8bfa29c55435e25b7eb959a10e822490',
+    })
+    # Reporting-only historical cash bridges and confirmed Skybase expenses.
+    reporting_sources.update({
+        'src/settle/revenue/entity/reference.py': 'eb175f837e012fddb8f3ca8d05e1b55efeec860c22c89d737bf34038345120ac',
+        'src/settle/revenue/entity/reference_adjustments.py': '8dac46a8d9c73eda73acaf6e165b4a1a648822c81dfd076eb1af0955e4764032',
+        'src/settle/revenue/reporting_expenses.py': 'e24a5c07eebca14e6e4984f885035b9cbb6e634bdd02be0575c67406ae287128',
+    })
+    # Reporting-only annual dashboard snapshots and expense selection.
+    reporting_sources.update({
+        'src/settle/api/app.py': '45feea3e36984764a0dd27c012630e3d1fdb1ecb274be7b29d082eb0515e7d50',
+        'src/settle/api/financial.py': '5c18fd3631dd98aefb26b23742aa8e7ca20b6db73b6482d4ba15871fbe3f313f',
+        'src/settle/api/dashboard_publications.py': '4a42ab318e4126a927bc64fe3f60f686f523b4b0e4acff6795af32e14142f5ec',
+        'src/settle/revenue/dashboard_publications.py': '5b96d50bbda727b6d230b83a50f5596adf7695fdcd60424611f9f995fa99cb0a',
+        'src/settle/revenue/dashboard_publication_job.py': 'f032b49ae3cbda5fdbdf114d3be6e44caf57717d1368dd63bed0b2d84dcfe61c',
+        'src/settle/revenue/approved_dashboard.py': 'e5e15c760f0c4957a64d0b0da9655ab8f6971003309e107a4fe6cc35034e59ee',
+    })
+    # MSC #15: zero-amount USDS bridge events are skipped instead of rejected.
+    # October contained none (any would have raised), so its claims are unchanged.
+    reporting_sources['src/settle/normalize/usds_bridge_transit.py'] = '8aca47ba4e7f7eda27843709e6b7e672e701f70d938c8bf0288552ce08c98b5d'
+    # MSC #15 November SOFR snapshot; read only by run_november_close.py.
+    reporting_sources['config/november_2026_official_reference_rates.json'] = 'd1ceb8e54a75ab8bb492343fe114d1e0b606f9ad99341a4a0e7041bb44bbd7f9'
+    # MSC #15 rebased onto the v4 fee / pool-price changes: these sources carry
+    # both sets of edits (October replay unchanged by either).
+    reporting_sources['src/settle/load/summary.py'] = '0df38504f98f835b6c35b94391d9cf0fb852f826cb3a59ed683e87615792e9b6'
+    # MSC #15 Demand Side Buffer scan: the accrual Sky total deducts the scanned
+    # replenishment only from config/dsb.yaml deduct_from (2026-11); October
+    # keeps its published DSB of 0, so its instructions and SNR are unchanged.
+    reporting_sources['src/settle/compute/sky_total_accrual.py'] = '806bd6f06e809b0e081ff78143e82e450daece12be1b9470a5da9dee3b02a8d5'
+    reporting_sources['src/settle/compute/dsb.py'] = '1a640c8df0189b93677475437e99a08aefcbb41fcd1d58d4d2b04540069cfe16'
+    reporting_sources['config/dsb.yaml'] = '2c36c31cb07fe57268262dd5d2f3eceb7a4822deb964e397d52b9cec868d5811'
+    reporting_sources['src/settle/normalize/sources/hypersync_dsb.py'] = 'a42b34cf44d0518e38d5909169b6ba9a7d34a69e043a1fd97ef21279ae51c630'
+    # Published MSC #15 summaries feed reporting projections only.
+    reporting_sources['src/settle/revenue/monthly_reports.py'] = '4ed5b108924fab06db924183772fb9cec194a3b9fdaee7d57ea9468de8a0dbad'
+    reporting_sources['src/settle/revenue/published_monthly/2fab8be04c2eb9199cb433b8725c23a250c5bbdd.json'] = '5f7827cb0541edd8b60798580646ba22caae03ee9f399b8e1326594be909fd4a'
     # Native accounting port: exact reporting-only sources and explicit artifact removals.
     reporting_sources.update({
         '.railwayignore': '15fe682cf226aeebd32c2f042bffe21060bb7717b33a4a1ed0aec730345688fd',
@@ -518,6 +576,14 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/obex.json': '9040c00c708daf7ddd8d115d136bcd28bd9f97421bc06ce6b77dc41827e58de2',
         'src/settle/revenue/entity/store.py': 'a1456c8668120a09ba70634d7e59569ac578c74fdb78ddcdd4fbb9e0e3a0d5a3',
         'src/settle/revenue/spark_opening_equity.py': '326c64505ced36d3b3b913bf5db3c5e493dc400f11f80eb7b43aafde176a378b',
+    })
+    # Native reporting retains the upstream verified Maple and indexed lending cash flows.
+    reporting_sources.update({
+        'src/settle/revenue/entity/build.py': 'b4df73230a645fd26d5c6777e08bc6fa7935cc23cf270985f8ed68e3d281af19',
+        'src/settle/revenue/entity/job.py': 'c29a466a8fedf9cda99964b7197da22ce82c91b49bdf0b32099d407e0a63358e',
+        'src/settle/revenue/entity/grove.json': '73bd9b6f2d872e26c32b344e49f4de2575b06b83edef3ef86adf89a955331b75',
+        'src/settle/revenue/entity/obex.json': '430e83b1611a77d4c4009b5fb0f083ef58c23423e7de52722f78109f72453996',
+        'src/settle/revenue/entity/osero.json': 'fbff11e4630657782cb1a370b842dafd92179779e88465fccee9e6e04ed5c482',
     })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:

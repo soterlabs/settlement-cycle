@@ -236,6 +236,7 @@
       "0x436dabce608f73bea2b75fba35bffe72739697d5"
     ]
   },
+  "indexed_lending_withdrawals": ["E2"],
   "investment_contracts": {
     "ethereum": [
       "0xe3190143eb552456f88464662f0c0c4ac67a77eb",

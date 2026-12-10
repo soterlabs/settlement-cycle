@@ -3,6 +3,7 @@ import hashlib
 import json
 from copy import deepcopy
 from datetime import date
+from decimal import Decimal
 from importlib.resources import files
 
 import pytest
@@ -26,8 +27,11 @@ def line(report, key):
 
 def test_all_pinned_summaries_validate_without_daily_data():
     retained, active = monthly_reports.publications()
-    assert len(retained) == len(active) == 48
+    assert len(retained) == 108
+    assert len(active) == 60
     for prime in ('spark', 'grove', 'obex', 'keel', 'skybase', 'osero'):
+        for month in ('2026-10', '2026-11'):
+            assert retained[active[prime, month]]['source']['commit'] == monthly_reports.SNAPSHOTS[-1]
         report = statements(prime, 2026, date(2026, 10, 28), [], monthly=True)
         assert report['policy_version'] == STATEMENT_POLICY
         for month in range(1, 10):
@@ -37,6 +41,40 @@ def test_all_pinned_summaries_validate_without_daily_data():
         assert line(report, 'demand.total')['total']['value'] is None
         assert line(report, 'demand.total')['total']['known_value'] is not None
         assert any(item['id'] == 'demand.gar' for item in report['lines']) == (prime == 'skybase')
+
+
+def test_spark_november_published_funding_flows_through_the_reviewed_statement():
+    supplement = dict(
+        cutoff='2026-11-30',
+        revision_id='a' * 64,
+        publication_order=1,
+        source={},
+        document={'ownership': {'funding_adjustment': {'status': 'available', 'value': '0.0025'}}},
+    )
+    report = statements(
+        'spark', 2026, date(2026, 12, 9), [], spark_statement=True,
+        spark_review=True, spark_publications=[supplement],
+    )
+
+    def cell(key):
+        return line(report, key)['values']['2026-11']
+
+    def amount(key):
+        c = cell(key)
+        return Decimal(c['value'] if c['status'] == 'available' else c['known_value'])
+
+    retained = cell('funding.sky.retained')
+    assert retained['value'] == '9816340.44'
+    assert report['source_manifest'][retained['source_ref']]['commit'] == monthly_reports.SNAPSHOTS[-1]
+    assert cell('funding.sky.net')['status'] == 'available'
+    assert amount('funding.sky.net') == Decimal('9816340.4425')
+    assert amount('statement.funding') == amount('funding.sky.net')
+    missing_funding = cell('statement.funding')['missing_components']
+    assert missing_funding and all(key.startswith('funding.savings.') for key in missing_funding)
+    assert amount('statement.net_interest') == amount('statement.interest') - amount('statement.funding')
+    assert amount('statement.net_revenue') == amount('statement.noninterest_income') + amount('statement.net_interest')
+    assert amount('statement.net_income') == amount('statement.net_revenue') - amount('statement.noninterest_expense')
+    assert cell('demand.distribution_rewards')['value'] == '414083.64'
 
 
 def test_historical_values_are_published_headlines_not_reconstructed_daily():
@@ -91,6 +129,26 @@ def test_retained_dual_source_selections_freeze_corrections_and_missing_months(m
     selection['monthly_revisions'][0] = 'a' * 64
     with pytest.raises(ValueError, match='unavailable'):
         statements('obex', 2026, date(2026, 10, 28), rows, selection=selection)
+
+
+def test_snapshot_refresh_preserves_a_selection_from_before_msc15(monkeypatch):
+    retained, active = monthly_reports.publications()
+    previous_commit = monthly_reports.SNAPSHOTS[0]
+    previous = {
+        (report['prime'], report['month']): revision
+        for revision, report in retained.items()
+        if report['source']['commit'] == previous_commit
+    }
+    as_of = date(2026, 12, 9)
+    with monkeypatch.context() as old:
+        old.setattr(monthly_reports, 'publications', lambda: (retained, previous))
+        pinned = statements('spark', 2026, as_of, [], monthly=True)
+    selection = decode_selection(pinned['selection'], 'spark', 2026)
+    assert selection['monthly_revisions'][8] == previous['spark', '2026-09']
+    assert selection['monthly_revisions'][10] is None
+    latest = statements('spark', 2026, as_of, [], monthly=True)
+    assert latest['periods'][10]['monthly_revision'] == active['spark', '2026-11']
+    assert statements('spark', 2026, as_of, [], selection=selection) == pinned
 
 
 def test_monthly_composition_does_not_follow_future_daily_policy_default(monkeypatch):

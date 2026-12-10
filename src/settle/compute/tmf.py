@@ -322,7 +322,90 @@ def burn_attribution(
     return sky_bought - to_burn, to_burn
 
 
-def attribute_burn(kicks: list[SbeKick], policy: TmfPolicy) -> tuple[list[SbeKick], Decimal, Decimal]:
+@dataclass(frozen=True)
+class AllocationModification:
+    """A Core Council allocation modification (Atlas A.2.3.1.5) executed by the
+    engine: between ``from_block`` and ``to_block`` the Splitter ran a higher
+    ``splitter.burn`` (and faster ``hop``) than the TMF regime ``planned_burn``,
+    buying SKY on top of the TMF-dictated buyback while the USDS staker leg
+    kept its rate.
+
+    Per kick in the window the PLANNED buyback is the stakers' actual USDS
+    scaled by the planned regime's buy:pay ratio (``pay × pb / (1 − pb)``);
+    the rest of ``lot`` is the EXTRA buyback, and the SKY it bought (pro rata
+    to the kick's ``bought``) is burned in full. The planned part is attributed
+    at ``planned_burn`` (10/55), not at the elevated regime's own share.
+
+    The extra USDS is a reallocation of ``restates_month``'s Step 2 retention
+    into Step 3 — not a change to any month's Sky Net Revenue — so the report
+    restates that month's published Step 2 / Step 3 figures."""
+
+    from_block: int
+    to_block: int
+    planned_burn: Decimal
+    restates_month: str
+    published_step2_retained: Decimal
+    published_step3_capital: Decimal
+    authority: str = ""
+    note: str = ""
+
+    @classmethod
+    def from_config(cls, cfg: dict[str, Any] | None) -> AllocationModification | None:
+        if not cfg:
+            return None
+        m = cls(
+            from_block=int(cfg["from_block"]),
+            to_block=int(cfg["to_block"]),
+            planned_burn=_d(cfg["planned_burn"]),
+            restates_month=str(cfg["restates_month"]),
+            published_step2_retained=_d(cfg["published_step2_retained"]),
+            published_step3_capital=_d(cfg["published_step3_capital"]),
+            authority=str(cfg.get("authority", "")),
+            note=str(cfg.get("note", "")),
+        )
+        if not (ZERO < m.planned_burn < ONE):
+            raise ValueError(f"allocation_modification.planned_burn must be in (0, 1), got {m.planned_burn}")
+        if m.to_block < m.from_block:
+            raise ValueError("allocation_modification: to_block precedes from_block")
+        return m
+
+
+def extra_buys(
+    kicks: list[SbeKick], mod: AllocationModification | None
+) -> dict[tuple[int, int], tuple[Decimal, Decimal]]:
+    """Per kick (``(block, log_index)``) in the modification window: the
+    ``(extra USDS, extra SKY)`` bought on top of the planned buyback. Kicks in
+    the window still under ``planned_burn`` (before the opening File or after
+    the closing one, same block) carry no extra."""
+    if mod is None:
+        return {}
+    pb = mod.planned_burn
+    out: dict[tuple[int, int], tuple[Decimal, Decimal]] = {}
+    for k in kicks:
+        if not (mod.from_block <= k.block <= mod.to_block) or k.burn <= pb:
+            continue
+        planned = k.pay * pb / (ONE - pb)
+        extra = k.lot - planned
+        if extra < ZERO or k.lot <= ZERO:
+            raise ValueError(
+                f"allocation_modification: kick at block {k.block} bought less than the "
+                f"planned buyback (lot {k.lot}, planned {planned}) — the window or "
+                "planned_burn is wrong"
+            )
+        out[(k.block, k.log_index)] = (extra, k.bought * extra / k.lot)
+    if not out:
+        raise ValueError(
+            f"allocation_modification: no kick between blocks {mod.from_block:,} and "
+            f"{mod.to_block:,} ran above splitter.burn {pb} — check the window"
+        )
+    return out
+
+
+def attribute_burn(
+    kicks: list[SbeKick],
+    policy: TmfPolicy,
+    extra: dict[tuple[int, int], tuple[Decimal, Decimal]] | None = None,
+) -> tuple[list[SbeKick], Decimal, Decimal]:
     """Burn attribution over a month's kicks.
 
     Buys executed before ``policy.tmf_effective_from`` (the legacy 100%-burn
@@ -330,6 +413,10 @@ def attribute_burn(kicks: list[SbeKick], policy: TmfPolicy) -> tuple[list[SbeKic
     is split with ITS OWN regime's ``burn`` — so a governance change of the
     Step 3 split mid-month, or a re-run after a later change, attributes each
     regime correctly instead of keying off one global constant.
+
+    ``extra`` (from :func:`extra_buys`): SKY bought by an allocation
+    modification's extra buyback is burned in full; the kick's remaining buy
+    is attributed at the policy's own ``splitter.burn`` (10/55).
 
     Returns ``(window_kicks, to_stakers, to_burn)``."""
     # A kick that lands in the cast block BEFORE the spell's File(burn) log
@@ -342,8 +429,14 @@ def attribute_burn(kicks: list[SbeKick], policy: TmfPolicy) -> tuple[list[SbeKic
     ]
     to_stakers = ZERO
     to_burn = ZERO
+    extra = extra or {}
     for k in window:
-        s, b = burn_attribution(k.bought, policy, burn=k.burn)
+        ex = extra.get((k.block, k.log_index))
+        if ex is not None:
+            s, b = burn_attribution(k.bought - ex[1], policy, burn=policy.splitter_burn)
+            b += ex[1]
+        else:
+            s, b = burn_attribution(k.bought, policy, burn=k.burn)
         to_stakers += s
         to_burn += b
     return window, to_stakers, to_burn
@@ -423,6 +516,13 @@ class TmfMonthly:
     sources: dict[str, str]
     checks: list[dict[str, Any]] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    allocation_modification: AllocationModification | None = None
+    extra_kicks: int = 0
+    extra_usds: Decimal = ZERO          # USDS bought on top of the planned buyback
+    extra_sky: Decimal = ZERO           # SKY those USDS bought — burned in full
+    extra_planned_usds: Decimal = ZERO  # planned buyback within the window's elevated kicks
+    extra_window_lot: Decimal = ZERO    # all USDS to the Flapper in those kicks
+    extra_window_pay: Decimal = ZERO    # USDS to the staker farm in those kicks
 
 
 def _check(
@@ -515,7 +615,13 @@ def compute_tmf_monthly(
     regimes = regimes_from_kicks(activity.kicks) if activity else []
     sky_month = sum((k.bought for k in activity.kicks), ZERO) if activity else ZERO
     usds_month = sum((k.lot for k in activity.kicks), ZERO) if activity else ZERO
-    window, to_stakers, to_burn = attribute_burn(activity.kicks if activity else [], policy)
+    mod = AllocationModification.from_config(month_cfg.get("allocation_modification"))
+    if mod is not None and activity is None:
+        raise ValueError(f"tmf {month}: allocation_modification needs on-chain activity")
+    extra = extra_buys(activity.kicks, mod) if activity is not None else {}
+    window, to_stakers, to_burn = attribute_burn(
+        activity.kicks if activity else [], policy, extra,
+    )
     sky_window = sum((k.bought for k in window), ZERO)
     usds_window = sum((k.lot for k in window), ZERO)
     src["sky_rewards_basis"] = (
@@ -541,6 +647,20 @@ def compute_tmf_monthly(
         state=state, spell_state=spell_state, published=pub, pins=dict(pins or {}),
         sources=src, warnings=warnings,
     )
+    if mod is not None:
+        ek = [k for k in activity.kicks if (k.block, k.log_index) in extra]
+        r.allocation_modification = mod
+        r.extra_kicks = len(ek)
+        r.extra_usds = sum((e[0] for e in extra.values()), ZERO)
+        r.extra_sky = sum((e[1] for e in extra.values()), ZERO)
+        r.extra_window_lot = sum((k.lot for k in ek), ZERO)
+        r.extra_window_pay = sum((k.pay for k in ek), ZERO)
+        r.extra_planned_usds = r.extra_window_lot - r.extra_usds
+        am = month_cfg["allocation_modification"]
+        _check(r, "extra buyback USDS vs published", _q2(r.extra_usds), am.get("published_extra_usds"),
+               tol=D(1), unit="USDS")
+        _check(r, "extra buyback SKY vs published", _q2(r.extra_sky), am.get("published_extra_sky"),
+               tol=D(1), unit="SKY")
 
     # ── cross-checks ──
     if artifact_snr is not None:
@@ -569,7 +689,7 @@ def compute_tmf_monthly(
         # Everything below derives from extracted kicks — without activity
         # the window is trivially empty and comparing 0 to the published burn
         # would be noise, not a finding.
-        _check(r, "SKY to burn (10/55 of window buys)", _q2(to_burn), pub.get("sky_burn"),
+        _check(r, "SKY to burn", _q2(to_burn), pub.get("sky_burn"),
                tol=D("0.01"), unit="SKY")
         bw = pub.get("burn_window") or {}
         _check(r, "burn-window kicks", len(window), bw.get("kicks"), tol=ZERO)
@@ -791,6 +911,46 @@ def render_summary(r: TmfMonthly) -> str:
         L.append(f"| vs MCD_VEST_SKY_TREASURY.cap {cap:,.2f} SKY/s | {'ok' if wf.stream_rate <= cap else 'EXCEEDS'} |")
     L.append("")
 
+    # ── Allocation modification (A.2.3.1.5) ──
+    mod = r.allocation_modification
+    if mod is not None:
+        rm = _month_name(mod.restates_month)
+        L.append(f"## Allocation modification — {rm} TMF restated")
+        L.append("")
+        L.append(
+            f"Between blocks {mod.from_block:,} and {mod.to_block:,} the Smart Burn Engine ran "
+            f"above the TMF regime (`splitter.burn` {_pct(mod.planned_burn)}): "
+            f"{r.extra_kicks} kicks bought SKY on top of the TMF-dictated buyback while the USDS "
+            f"staker leg kept its rate. "
+            + (f"{mod.authority} " if mod.authority else "")
+            + f"This is a reallocation of {rm}'s Step 2 retention into Step 3, not a change to "
+            f"Sky Net Revenue: {rm}'s Sky Net Revenue and this month's waterfall above are "
+            f"unchanged. The SKY the extra buyback bought is burned in full in this month's spell."
+        )
+        if mod.note:
+            L.append("")
+            L.append(mod.note)
+        L.append("")
+        L.append("| Line | Value |")
+        L.append("|---|---:|")
+        L.append(f"| USDS to the Flapper in the elevated kicks | {_usds(r.extra_window_lot)} USDS |")
+        L.append(f"| USDS to the staker farm in those kicks | {_usds(r.extra_window_pay)} USDS |")
+        L.append(f"| Planned buyback (farm USDS × {_pct(mod.planned_burn)}/{_pct(ONE - mod.planned_burn)}) "
+                 f"| {_usds(r.extra_planned_usds)} USDS |")
+        L.append(f"| **Extra buyback** | **{_usds(r.extra_usds)} USDS** |")
+        L.append(f"| **SKY bought by the extra buyback → burned in full** | **{_usds(r.extra_sky)} SKY** |")
+        L.append("")
+        L.append(f"**{rm} TMF, published vs restated**")
+        L.append("")
+        L.append("| Step | Published | Restated | Change |")
+        L.append("|---|---:|---:|---:|")
+        L.append(f"| Step 2 retained (Surplus Buffer) | {_usds(mod.published_step2_retained)} "
+                 f"| {_usds(mod.published_step2_retained - r.extra_usds)} | {_usds(-r.extra_usds)} |")
+        L.append(f"| Step 3 capital (Smart Burn Engine) | {_usds(mod.published_step3_capital)} "
+                 f"| {_usds(mod.published_step3_capital + r.extra_usds)} | +{_usds(r.extra_usds)} |")
+        L.append(f"| &nbsp;&nbsp;of which the extra buyback (100% SKY burn) | — | {_usds(r.extra_usds)} | +{_usds(r.extra_usds)} |")
+        L.append("")
+
     # ── Parameter block ──
     ss = r.spell_state or {}
     L.append("## ② Parameter block for the spell (computed vs published vs on-chain)")
@@ -838,7 +998,8 @@ def render_summary(r: TmfMonthly) -> str:
              f"{('vestId ' + str(ss['dist_vest_id'])) if ss else '—'} | |")
     row("Core Council Buffer transfer (Step 1)", f"{_usds(wf.step1_total, 0)} USDS",
         "core_council_transfer", lambda v: f"{_usds(_d(v), 0)} USDS")
-    row("SKY to burn (10/55 of window buys)", f"{_usds(r.sky_to_burn)} SKY", "sky_burn",
+    row("SKY to burn (10/55 of window buys" + (" + extra buyback)" if r.allocation_modification else ")"),
+        f"{_usds(r.sky_to_burn)} SKY", "sky_burn",
         lambda v: f"{_usds(_d(v))} SKY")
     L.append("")
 
@@ -873,19 +1034,38 @@ def render_summary(r: TmfMonthly) -> str:
                  f"burn leg = {_pct(p.step3_burn_share)} ÷ that regime's `splitter.burn` "
                  f"({_pct(p.step3_burn_share)}/{_pct(p.splitter_burn)} today), the rest to SKY "
                  "stakers. Earlier buys (legacy 100% engine) went to the treasury un-attributed "
-                 "(BA Labs convention, t/28153).")
+                 "(BA Labs convention, t/28153)."
+                 + (" Exception: in the allocation-modification window the SKY bought by the "
+                    "extra buyback is burned in full and the rest of each kick's buy is split "
+                    f"{_pct(p.step3_burn_share)}/{_pct(p.splitter_burn)} (see the restatement above)."
+                    if r.allocation_modification is not None else ""))
         L.append("")
         L.append("| Line | Value |")
         L.append("|---|---:|")
         L.append(f"| Kicks since the TMF took effect | {r.kicks_burn_window} |")
         L.append(f"| USDS spent in the window | {_usds(r.usds_spent_burn_window)} USDS |")
         L.append(f"| SKY bought in the window | {_usds(r.sky_bought_burn_window)} SKY |")
-        L.append(f"| &nbsp;&nbsp;to SKY stakers ({_pct(p.step3_sky_rewards_share)}/{_pct(p.splitter_burn)}) "
-                 f"| {_usds(r.sky_to_stakers_from_buys)} SKY |")
-        L.append(f"| &nbsp;&nbsp;**to burn ({_pct(p.step3_burn_share)}/{_pct(p.splitter_burn)})** "
-                 f"| **{_usds(r.sky_to_burn)} SKY** |")
+        if r.allocation_modification is not None:
+            normal = r.sky_bought_burn_window - r.extra_sky
+            L.append(f"| &nbsp;&nbsp;bought by the extra buyback (allocation modification) | {_usds(r.extra_sky)} SKY |")
+            L.append(f"| &nbsp;&nbsp;bought under the TMF regime | {_usds(normal)} SKY |")
+            L.append(f"| &nbsp;&nbsp;to SKY stakers ({_pct(p.step3_sky_rewards_share)}/{_pct(p.splitter_burn)} of the TMF-regime buys) "
+                     f"| {_usds(r.sky_to_stakers_from_buys)} SKY |")
+            L.append(f"| &nbsp;&nbsp;to burn ({_pct(p.step3_burn_share)}/{_pct(p.splitter_burn)} of the TMF-regime buys) "
+                     f"| {_usds(r.sky_to_burn - r.extra_sky)} SKY |")
+            L.append(f"| &nbsp;&nbsp;to burn (extra buyback, in full) | {_usds(r.extra_sky)} SKY |")
+            L.append(f"| &nbsp;&nbsp;**to burn — total** | **{_usds(r.sky_to_burn)} SKY** |")
+        else:
+            L.append(f"| &nbsp;&nbsp;to SKY stakers ({_pct(p.step3_sky_rewards_share)}/{_pct(p.splitter_burn)}) "
+                     f"| {_usds(r.sky_to_stakers_from_buys)} SKY |")
+            L.append(f"| &nbsp;&nbsp;**to burn ({_pct(p.step3_burn_share)}/{_pct(p.splitter_burn)})** "
+                     f"| **{_usds(r.sky_to_burn)} SKY** |")
         alt = r.sky_bought_month * p.burn_share_of_buys
-        L.append(f"| *Alternative reading — 10/55 of every buy in the month (TMF sheet)* | *{_usds(alt)} SKY* |")
+        if r.allocation_modification is not None:
+            alt = (r.sky_bought_month - r.extra_sky) * p.burn_share_of_buys + r.extra_sky
+            L.append(f"| *Alternative reading — 10/55 of every other buy in the month + extra buyback (TMF sheet)* | *{_usds(alt)} SKY* |")
+        else:
+            L.append(f"| *Alternative reading — 10/55 of every buy in the month (TMF sheet)* | *{_usds(alt)} SKY* |")
         L.append("")
         if a.param_changes:
             L.append("**Parameter changes observed in the month**")
@@ -1022,6 +1202,22 @@ def write_tmf(r: TmfMonthly, out_dir: Path) -> dict[str, Path]:
             "sky_to_stakers_from_buys": str(r.sky_to_stakers_from_buys),
             "sky_to_burn": str(r.sky_to_burn),
             "regimes": _jsonable(r.regimes),
+            "allocation_modification": (
+                {
+                    "config": _jsonable(r.allocation_modification),
+                    "kicks": r.extra_kicks,
+                    "window_usds_to_flapper": str(r.extra_window_lot),
+                    "window_usds_to_farm": str(r.extra_window_pay),
+                    "planned_buyback_usds": str(r.extra_planned_usds),
+                    "extra_buyback_usds": str(r.extra_usds),
+                    "extra_buyback_sky_burned": str(r.extra_sky),
+                    "restated_step2_retained": str(
+                        r.allocation_modification.published_step2_retained - r.extra_usds),
+                    "restated_step3_capital": str(
+                        r.allocation_modification.published_step3_capital + r.extra_usds),
+                }
+                if r.allocation_modification is not None else None
+            ),
         },
         "activity": _jsonable(r.activity) if r.activity else None,
         "state": _jsonable(r.state),
