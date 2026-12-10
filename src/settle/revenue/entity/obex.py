@@ -11,6 +11,17 @@ def rows(base, cutoff, config):
 
     month = str(cutoff)[:7]
     result = demand_rows(base, cutoff, config)[:2]
+    import calendar
+
+    posted = config.get("posted_demand", {}).get(month)
+    if posted and cutoff.day == calendar.monthrange(cutoff.year, cutoff.month)[1]:
+        # Obex has only the treasury agent rate. Corrections change its
+        # entitlement, not an invented distribution-reward programme.
+        for r in result:
+            r["metric"] = known(
+                posted["value"] if r["id"] == "demand.agent_rate" else "0",
+                refs=[posted["source_hash"]],
+            )
     subtotal(result, "statement.demand", "Demand-side revenue", [(r["id"], 1) for r in result])
     # These are absent by this explicitly approved allocation-system scope,
     # not unobserved operating-company revenue or principal gains.

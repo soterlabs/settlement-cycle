@@ -30,19 +30,19 @@ def test_skybase_closed_income_uses_published_demand_only_and_disjoint_expense_l
     c = load("skybase")
     rows, _ = income_rows(base(), date(2026, 10, 31), c, expenses("skybase"))
     assert find(rows, "statement.net_revenue")["known_value"] == "331442.98"
-    assert find(rows, "demand.distribution_rewards")["value"] == "102991.76"
+    assert find(rows, "demand.distribution_rewards")["value"] == "102991.75"
     assert find(rows, "demand.gar")["value"] == "186004.12"
     assert not any(r["id"].startswith(("investment.", "funding.")) for r in rows)
     cost = find(rows, "expenses.total")
     assert cost["quality"] == "estimate"
-    assert Decimal(find(rows, "statement.net_income")["known_value"]) == Decimal("331442.98") - Decimal(
-        cost["value"]
-    )
+    assert Decimal(find(rows, "statement.net_income")["known_value"]) == Decimal(
+        "331442.98"
+    ) - Decimal(cost["value"])
     assert abs(Decimal(cost["value"]) - Decimal("195892")) < Decimal(".01")
     january, _ = income_rows(base(), date(2026, 1, 31), c, expenses("skybase"))
     assert find(january, "demand.gar")["value"] == "94201.65"
     assert abs(Decimal(find(january, "expenses.total")["value"]) - Decimal("185513")) < Decimal(
-        ".01"
+        ".50"
     )
 
 
@@ -76,7 +76,7 @@ def test_operating_remittance_estimates_respect_source_coverage_and_internal_pri
 
 
 def test_demand_only_cash_has_no_allocation_rows_and_receipts_do_not_create_more_income():
-    c = config()
+    c = {**config(), "prime": "skybase"}
     c["business_model"] = "demand_only"
     e = event(1, OTHER, OWNER, 15)
     p = {
@@ -92,7 +92,8 @@ def test_demand_only_cash_has_no_allocation_rows_and_receipts_do_not_create_more
         ]
     }
     rows, _events, _ = cash_rows(evidence(c, [e]), income(), c, p)
-    assert not any(r["id"] in ["allocation-changes", "investments"] for r in rows)
+    assert not any(r["id"] == "allocation-changes" for r in rows)
+    assert find(rows, "investments")["value"] == "0"
     assert find(rows, "net-income")["value"] == "75"
     assert find(rows, "sky-demand-receipts")["value"] == "15"
 

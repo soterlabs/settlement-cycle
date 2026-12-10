@@ -468,6 +468,151 @@ def replay(wallet_inputs=None):
     # Published MSC #15 summaries feed reporting projections only.
     reporting_sources['src/settle/revenue/monthly_reports.py'] = '4ed5b108924fab06db924183772fb9cec194a3b9fdaee7d57ea9468de8a0dbad'
     reporting_sources['src/settle/revenue/published_monthly/2fab8be04c2eb9199cb433b8725c23a250c5bbdd.json'] = '5f7827cb0541edd8b60798580646ba22caae03ee9f399b8e1326594be909fd4a'
+    # Native accounting port: exact reporting-only sources and explicit artifact removals.
+    reporting_sources.update({
+        '.railwayignore': '15fe682cf226aeebd32c2f042bffe21060bb7717b33a4a1ed0aec730345688fd',
+        'src/settle/revenue/NATIVE_ACCOUNTING_PORT.md': 'cc49735d091731d03c505d2ac836c1c5bfec53515d10f6827d7919d9cf2fe320',
+        'src/settle/revenue/balance_sheet.py': '4aac4473aad61b2d2e627eb65ab23fa0666685a542ca3b63ca391a330a728003',
+        'src/settle/revenue/balance_sheet_store.py': '49cec39b88e8748f1106b42089cd2a6eab69c8cd3e73f27a19b177cd86a1044f',
+        'src/settle/revenue/contributor_compensation.json': 'b09ef8ad529c1a1e8d53b1a130ea1900caaf3c39527f37fe7b54ae359e4f7dc8',
+        'src/settle/revenue/entity/README.md': '8f6ffc461103d40c41d80288067483abfe86dc6c133a431247196177fd802d25',
+        'src/settle/revenue/entity/TRANSACTION_SCANNERS.md': '6beb54f84784c7249eef00f7c754bfa96e4513869a63ffec39d07bf2cc5edcb9',
+        'src/settle/revenue/entity/allocation_receipts.py': 'ffdf7b297b0ee10b8166332627398596d882432287f033233912840809f09d55',
+        'src/settle/revenue/entity/build.py': 'a3e719096224b9c35d1a928df4003871ba67f1555a8b31d7145ac7fd479fe922',
+        'src/settle/revenue/entity/capital.py': 'f8518b1d17f2216d7031cdc32563452a5fd31cba38ec3661973ad66143fa6bfe',
+        'src/settle/revenue/entity/cash_valuations.py': '112f21d40bf7afce73ebaa54b1009c21837aa1a6b0ddacfa6537717d5a0318d1',
+        'src/settle/revenue/entity/centrifuge_cash.py': 'd1ce85b1ffbf900abb39969ff554e53bde3a08c441866c1ee17c096cf5063c1a',
+        'src/settle/revenue/entity/centrifuge_migrations.py': '7470666f76908cb49b8ae1d046b0616d33c31e41173fbcd3eceaf209c6032989',
+        'src/settle/revenue/entity/chronicle.py': '6abc0506d0b9673f33dc0a4d9b2fcf715fc1ec8739d92c9164bd84c24414f0b2',
+        'src/settle/revenue/entity/coin_cash.py': '38f21b4bd562356fec32c85ab8ba7f3e733cdddd0d08af0c84d070c22729d27a',
+        'src/settle/revenue/entity/config.py': 'a33692fee18c87e38003a6d861471cbcddf4ec1827abd59dd01a4c83c6da9623',
+        'src/settle/revenue/entity/curve_cash.py': '186b279eb25fe9208aaf2ee0d5a46eaeb2f9ff1a843177ab7d1756e040d63fa9',
+        'src/settle/revenue/entity/demand.py': '4f8dd0f7d99c4f9863d8e4fc6e7643ee25c1677ab6880fcd7e6173ea7c6815ee',
+        'src/settle/revenue/entity/deposit_cash.py': 'ba2b23b265e7c919e6ca697b05063f3f46e59009d0736c4674d84e6fbd3219e3',
+        'src/settle/revenue/entity/direct_dr.py': '4aa6640afaa787587b708de6ed3fe51e871d832349deba2d926a50552c2c6cbf',
+        'src/settle/revenue/entity/distributions.py': '78d455ab081fe81c248c054ccf98e716459d7d14886a4b4cd03848e40b6535ff',
+        'src/settle/revenue/entity/dr_correction.py': '2d74327be0ad94edc4f2c5bc5e36fa74a7df96d495e4fa95c8aed56b7794e796',
+        'src/settle/revenue/entity/funding_corrections.py': '44d8f4286272ace89dffaa6a4141ed79cfe4d48b2ef7ae662f2d0ac1315288ac',
+        'src/settle/revenue/entity/gar.py': 'e9a4152ae395c5b54d299f410dc595f32103b407863078dc2b767568e549bf86',
+        'src/settle/revenue/entity/grants.py': '225a373012feac8ebfba6a65d31c59ec838f987c4d0282c8ffb286cd2794d8ba',
+        'src/settle/revenue/entity/grove-monthly-income-2026.v1.json': '0ed856d76d36379dcd517a3bde2d6dd1f0bb9177078c5f800db43b3360ccc97a',
+        'src/settle/revenue/entity/grove.json': '15794ac739468516de7989975b745504227797efe94c9d3d6c52e5c37134bd56',
+        'src/settle/revenue/entity/grove_demand.py': '98c707b1e60339eacd14106a34dd27dae76d16d28cf3971bf0678ed69b81d862',
+        'src/settle/revenue/entity/grove_penalty.py': '47e0a0dccdec1fd6c258495caab131df5e2b7aed475e433dc0ee764140b04e49',
+        'src/settle/revenue/entity/indexed_supply.py': 'c6f6da9f169bd27b7930b7f54b2be0f2bec137c74aa647da22c6b97f1be6ce0f',
+        'src/settle/revenue/entity/inputs/prior-expenses.v1.json': 'b153c797492d6f4b25799d8d3bae205da0aacab2e50b1298133e6679dc29b132',
+        'src/settle/revenue/entity/inputs/settlement-posts/27166.json': '5dc4968e5fbfc0fa5328478e29fc64fdbdebb1d2bc57e0011872037d59ac7909',
+        'src/settle/revenue/entity/inputs/settlement-posts/27173.json': '242bf0a18c7b03b801c7a4b6800cfa04be1eccf5128b50b5b80e97c6b775b157',
+        'src/settle/revenue/entity/inputs/settlement-posts/27286.json': '6089d2a29d2cd3ab02679a40b7df05f762ef4e7bfc613164ef720672b0bb1b73',
+        'src/settle/revenue/entity/inputs/settlement-posts/27397.json': 'a227234c903dfb223bdd34cd494534469846c462d13b06948c3d1d9f9d0d2725',
+        'src/settle/revenue/entity/inputs/settlement-posts/27617.json': '15ac986280876c247fd501b3216350a11e18967fbca7088aa3cff5e99d8c3acb',
+        'src/settle/revenue/entity/inputs/settlement-posts/27633.json': '7665e174b33f06907c46de00372cd070ca2e3aa038817df0ea956e2e915cdac0',
+        'src/settle/revenue/entity/inputs/settlement-posts/27709.json': '1f123e1a8fbb28657c17c4b5fcd1f1ceefd539fbac5e4e42a0e604cd16b0ff6e',
+        'src/settle/revenue/entity/inputs/settlement-posts/27778.json': '3c2005bf25f002b0f743f9e02cc324121bfaa27f016fd6a909c2921375f6ea74',
+        'src/settle/revenue/entity/inputs/settlement-posts/27828.json': '94a5fda8d5fa04d44bd4425079951b80a75a5d9aea85d11dba0cefbe4b060fda',
+        'src/settle/revenue/entity/inputs/settlement-posts/27844.json': '6774c52398b9f22b46a5dee129223e2b28a19163bec09e6097304f24bbc32317',
+        'src/settle/revenue/entity/inputs/settlement-posts/27888.json': '68d869764b8f901b512c42a8a9e638826f948f984ae711eb699e9bca4735da11',
+        'src/settle/revenue/entity/inputs/settlement-posts/27962.json': 'ef1bfc7790f7cbe657eed7206533b3bd6970bd19aa0b9e7a997a24a167301f14',
+        'src/settle/revenue/entity/inputs/settlement-posts/28037.json': '3dcbc1520c8ee9b27dd59ea7fe4f8e35d425ce096fc3d0e41660f9fc7f0e5e96',
+        'src/settle/revenue/entity/inputs/settlement-posts/28038.json': 'bb8bfa27054fbef1fd681a65e1c0682b84b4c80ab2e18c71fc76b7a54eca62ac',
+        'src/settle/revenue/entity/inputs/settlement-posts/28150.json': '4f1e74099d273f30a6920c68104ca02051850aed15de3bf72651f42889a8ecef',
+        'src/settle/revenue/entity/inputs/settlement-posts/28151.json': '2ee8c0852dcb0e89c445c8b399a05bdf691c8545d07698d7c2d5827b0bdbce6a',
+        'src/settle/revenue/entity/inputs/settlement-posts/28217.json': 'f796d51c849d99d7752ec09aea036b0b28274578b746af27b637e5adc6666d0d',
+        'src/settle/revenue/entity/inputs/settlement-posts/28273.json': 'bb50490236060a0783fcf602ac30a345d751d2ca169c1ea4a2d49be029f4dd4f',
+        'src/settle/revenue/entity/inputs/settlement-posts/28274.json': '8514ac743d210901afb3eb5da17d04737c15f32048eb8b5068bce5ae9f98d6a6',
+        'src/settle/revenue/entity/inputs/settlement-posts/28405.json': '10ff9f0851868120e25a53baf4eefd32c86c08069f9a12f39fa42f05cbae2260',
+        'src/settle/revenue/entity/inputs/settlement-posts/28406.json': '1e014f7be4e34cccfe5bc56821b709977e23b738d2b442d268eb07aa5c353223',
+        'src/settle/revenue/entity/inputs/skybase-bounty-awards.json': '387f1aea7e2f5c5abe464ee32ef3a048f97c76dcff31503141520a7295873f0d',
+        'src/settle/revenue/entity/inputs/skybase-dr-reconciliation.csv': 'de94b6175aa50c110eeaf08ea707ae9a1b6539a577ab5affc337d8357926c81a',
+        'src/settle/revenue/entity/inputs/skybase-dr-reconciliation.source.json': '8d2f72205968e6ecc334ca34b9829986585760e376a223b75609ac5d23247501',
+        'src/settle/revenue/entity/inputs/skybase-referral-payouts.csv': '2ff1c69d0c9dde8e709ce149492ca734e45285b52e97a28d978c84994c3fde3d',
+        'src/settle/revenue/entity/inputs/skybase-referral-payouts.source.json': '52e96ff052c098ba363480c3b9ce84f4422fac4fea3b24a618fd1da8162679f2',
+        'src/settle/revenue/entity/job.py': '3550f00cc37a976f7ed1fddc03b1c086bf26cf2ea1e33e55be415009e8999e01',
+        'src/settle/revenue/entity/keel.json': '0f8a82dbe2d51c9914aaef16e638386e205cbd97a137ad100329c23ae6d09da4',
+        'src/settle/revenue/entity/keel_ledger.py': '66f4dec31b51095cfc3085df8d1ad12e3dc41b67577a452f3cb33cf38e39ab0b',
+        'src/settle/revenue/entity/measured_debt.py': '8d2730d136f7ee9031aca6f42bf605ad02b604090c26d6a4a347cc30dbfcf5b8',
+        'src/settle/revenue/entity/native_income.py': '79419211638d87a4c683af7d8cfef27dd063d6b05f2f097f24bf49c0062fdbcf',
+        'src/settle/revenue/entity/native_ledger.py': '67d2553bb9462ce9586aee69ca0f0d664e24a247a4faaf282be89f92f555ce95',
+        'src/settle/revenue/entity/native_positions.py': 'e688b8b30db5eaa3863a24780dd0ea864d26912c498e5cd1ccd7c44d97012629',
+        'src/settle/revenue/entity/obex.json': 'e735a3f6545ab29b7fc521280513de74c4d9774249be6d2b54341e63f8b8d1d6',
+        'src/settle/revenue/entity/obex.py': '3aec026180901bb0f8c1be6f2d6e3a36e3daa75727fc3654c98e74938d4d546c',
+        'src/settle/revenue/entity/official_sources.py': '0c50bf979c4f13a501bc3c8d1f0e3ca829c427a07bdfa56a664c8719878c93c6',
+        'src/settle/revenue/entity/osero.json': '0529ecd2dc6dcd0da716f497bdbfd1cf2035ef3fae3b22191626704a152a05b2',
+        'src/settle/revenue/entity/ownership.py': '9c0adcf371a48d21505d56610272e563aa939cdebb4ddd7e671c94295461e5e8',
+        'src/settle/revenue/entity/posted_demand.py': 'a9c31f6c38f203b925e60f9ea51b5f4b716c3cb411b8e43dad21b85ca67f07a5',
+        'src/settle/revenue/entity/prior_expenses.py': 'fa9ef41e31f3f26c1b196dd65111fb1a7e4fc65d60307cb158422f71050bc2d4',
+        'src/settle/revenue/entity/required_source.py': '1c1b91ee0f366acd3c7720316f318751adfd309e768fc9ffa0b63e3cf6838068',
+        'src/settle/revenue/entity/scan_transactions.py': 'e72273f5e32a4b8df7a68043aa91c17c7886fc84f46ffea99c143a422ee1dc65',
+        'src/settle/revenue/entity/sde_income.py': '53267af689cac626ba6c6a0388ea7ed2b4f4ac23474c8a260243bf38e246a44e',
+        'src/settle/revenue/entity/share_sale_cash.py': '5195fbb6d26f4d64f5b161b195c359c723dff37afc433dff2694b7feede2b8dd',
+        'src/settle/revenue/entity/skybase.json': '86d1fcd96c471ea8ca59cfaf1bbf9785cc2c29645c179d6207501a117e1fc4fa',
+        'src/settle/revenue/entity/skybase_treasury.py': 'b8d45e77235145e8c0cd5c8503d67d123d5fa579414a5e9715c7d41f7c283b44',
+        'src/settle/revenue/entity/store.py': 'aa904f3ed99b7d0d39643c00c9f347c376d306be8f574054298621a851c083f4',
+        'src/settle/revenue/entity/subscription_cash.py': 'b840a5056f009acf17c7079ca64c9492dbfc00f34ec42b9bc94c24ade1fb94ef',
+        'src/settle/revenue/entity/transaction_scan.py': 'acff55b40a1040d85fe9510d9ceee85f5b9c9d83e7f4a82777f02c96f9435eed',
+        'src/settle/revenue/expense_inputs.py': 'be663516888310e5b14f70e01d9d32bf964707ff73561d8500200cec706f62b0',
+        'src/settle/revenue/financial_accounting.py': 'a756d4338f30a1cd334d0ec638778fb8789f398aa23238e197b49153a140388a',
+        'src/settle/revenue/native_contributor.py': '2ab417b6a6ae45e49d2529828c24d60e9c81c6479590c1ff9d0e01e4fce030c7',
+        'src/settle/revenue/published_expenses/8aa1bca07b4b66febe0a86e11fcb154556a667166c2ada645ce2b09051fc1621.json': 'b09ef8ad529c1a1e8d53b1a130ea1900caaf3c39527f37fe7b54ae359e4f7dc8',
+        'src/settle/revenue/reporting_expenses.py': '8dc376b448a4560cc93446030f6b5d3390133ed142d06f30af87589f9f7c6df1',
+        'src/settle/revenue/spark_opening_equity.py': '9094aa093d07b70e79d8612214af9857b679a873db14b8a53e1d860c0352084c',
+    })
+    # PR324 recognizes reviewed Warehouse movements in reporting only.
+    reporting_sources.update({
+        'src/settle/revenue/NATIVE_ACCOUNTING_PORT.md': 'f0110f475de46599ee3300872e77bb5a277ee04cdc059ea48798c3dadc766326',
+        'src/settle/revenue/entity/build.py': '07719b8dafa9d7a49361b999e62f71b61528f081f1bc4994a4607f3f70f53a81',
+        'src/settle/revenue/entity/distributions.py': 'f2f061d985bab5fc2b3575e2fbd298b98421b80ddc2398a8ba3d404afd2dca17',
+        'src/settle/revenue/entity/grove.json': '8e186c31c8a2ba2ecb8875633406cb4e737248b5ceba72c12e7075640e3eea93',
+        'src/settle/revenue/entity/native_positions.py': '9f04107d9844743405bd7ee6f0bb41f4fc182603d830f66b92800f6b3f494987',
+    })
+    # PR324 approved provisional openings and balance publication guards.
+    reporting_sources.update({
+        'src/settle/api/entity.py': 'bb2cd77e12c8c8db2810cc0f42ffd65c6727c76fdebf605b057e9b9ff1f2b4ae',
+        'src/settle/revenue/NATIVE_ACCOUNTING_PORT.md': 'b2d11377b009d8dd62c4e8029a062aa82755699b0a9dd5d68572f417fc5d652f',
+        'src/settle/revenue/balance_sheet_job.py': '7dc749a076c3736e4aefd3cb48d83714d239f502022dda111b45ffa37f6ab197',
+        'src/settle/revenue/entity/build.py': '6d6470e314db3e9a0a51cb5bec0dd391f7dc63dc0ef50f60a91f73255f345600',
+        'src/settle/revenue/entity/grants.py': 'f50abd0efee42476fc3c4bef4a6d9110930d392f13a92ad73527fc2a6550bd25',
+        'src/settle/revenue/entity/grove.json': '4aa162c511307ed0f56638d87ff612b9a1eccc0e1fb4ee2e063fe975fe5f581d',
+        'src/settle/revenue/entity/obex.json': '9040c00c708daf7ddd8d115d136bcd28bd9f97421bc06ce6b77dc41827e58de2',
+        'src/settle/revenue/entity/store.py': 'a1456c8668120a09ba70634d7e59569ac578c74fdb78ddcdd4fbb9e0e3a0d5a3',
+        'src/settle/revenue/spark_opening_equity.py': '326c64505ced36d3b3b913bf5db3c5e493dc400f11f80eb7b43aafde176a378b',
+    })
+    # Native reporting retains the upstream verified Maple and indexed lending cash flows.
+    reporting_sources.update({
+        'src/settle/revenue/entity/build.py': 'fe63c7f4d6287e9b97baac4af8baeb343cb45e7b042c59f3dce4f100dcc0dd15',
+        'src/settle/revenue/entity/job.py': 'ddb340b2b042aaf700be513eca65fd1868e58d3cf4e9d7cd46d14bb9732208ae',
+        'src/settle/revenue/entity/grove.json': '0f6a3b4fbaf661aa0ea76568a847a2fa1e94aebefe4a7a24141d1940c644cd68',
+        'src/settle/revenue/entity/obex.json': '430e83b1611a77d4c4009b5fb0f083ef58c23423e7de52722f78109f72453996',
+        'src/settle/revenue/entity/osero.json': 'fbff11e4630657782cb1a370b842dafd92179779e88465fccee9e6e04ed5c482',
+    })
+    # Grove reporting matches allocator events and classifies Sky-direct cash.
+    reporting_sources.update({
+        'src/settle/revenue/entity/grove_sky_cash.py': 'a2d74b9a47ed8b4bf50e068868129e0fff17b02b5a1ae1de7cde8ed0eb79d89d',
+    })
+    # Reporting cash classifications and official settlement receipts only.
+    reporting_sources.update({
+        'src/settle/revenue/entity/grove-payments.json': '2920a2946a4a2d5b2329e42e0ec9c609d2bb053875a7bf350701f0960ccd1be5',
+        'src/settle/revenue/entity/grove_sky_cash.py': 'f8765b2eb0c1feb8b05e313283bac2c94bf921ae621799406e054c448c565bb3',
+        'src/settle/revenue/entity/grove_venue_cash.py': '0d0c6d4fcf5a3e6f48ce0aafeead55c61fc8a86fc861580a1e9206b490c93f1c',
+        'src/settle/revenue/entity/job.py': '6e4c3c2d10848e8d825911170fd06782bdfc06325198d3a8373aa6df91bf4acd',
+        'src/settle/revenue/entity/osero.json': 'e486a6680570853fb0cb68484691bf6f61f572c4b8a7263beeb1cd3303ab5f1e',
+        'src/settle/revenue/entity/skybase-payments.json': 'ff84add900f6fd3f0cce556ee32b782957f5050f878951ab77dddd4d03da8c85',
+    })
+    # Reporting-only review corrections and capital receipt proofs.
+    reporting_sources.update({
+        'src/settle/revenue/NATIVE_ACCOUNTING_PORT.md': 'ce78a7165b03e4b74da78a12eff0099007ed78437940baea59191334f8938f1b',
+        'src/settle/revenue/entity/build.py': '8b84e25a5f18166be8ed7e2de145dfadd59d5dfada389c1262f37150bca48af6',
+        'src/settle/revenue/entity/capital.py': 'cf508463b99ac409830addde96115039c65c885fe318f8c87b9973e76e6e15e4',
+        'src/settle/revenue/entity/grove-genesis-receipt.v1.json': 'f9daa8dbcbcb75658e3ba1b1074a38828becd0eafd5c5875e68c7dc52a72a975',
+        'src/settle/revenue/entity/grove-payments.json': '89602bcb27b215f2c3ea9b768f569d2bae95cd937cf0085fd60286e3f043c01d',
+        'src/settle/revenue/entity/native_ledger.py': 'c588522f0268f07c083f888a685bd0a83bc21a0d8624debcb30695bb09610070',
+    })
+    removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
+    for path in removed_accounting_artifacts:
+        check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
+        reporting_sources.pop(path, None)
+        if path in changed:
+            allowed.add(path)
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)

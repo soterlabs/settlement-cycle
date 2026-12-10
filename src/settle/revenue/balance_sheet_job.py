@@ -15,6 +15,8 @@ from .spark_reporting_job import month_dates
 
 
 def refresh(conn, cutoff, code, progress=None):
+    from .spark_opening_equity import POLICY
+
     row = conn.execute(
         "SELECT document->'closing_pins' FROM reporting_spark_components WHERE cutoff=%s ORDER BY publication_order DESC LIMIT 1",
         (cutoff,),
@@ -22,6 +24,8 @@ def refresh(conn, cutoff, code, progress=None):
     document = collect(
         cutoff, candidates=row[0] if row else {}, progress=progress, include_entity_controls=True
     )
+    if document.get("opening_equity") != POLICY:
+        raise ValueError("Spark balance publication requires the approved opening-equity policy")
     revision = publish(conn, document, code)
     return revision, document
 

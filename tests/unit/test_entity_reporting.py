@@ -21,6 +21,7 @@ BUFFER = "0x" + "5" * 40
 def config():
     c = load("grove")
     c.pop("capture_revision", None)
+    c.pop("contributor_grant", None)
     c.update(
         wallets={"ethereum": {OWNER: {"role": "wallet", "label": "Test"}}},
         tokens={"ethereum": {TOKEN: {"symbol": "USDS", "decimals": 0, "cash": True}}},
@@ -85,11 +86,30 @@ def test_unknown_receipts_do_not_create_income_or_reconciled_zero():
     rows, events, coverage = cash_rows(
         evidence(c, [event(1, OTHER, OWNER, 15)]), income(), c, {"records": []}
     )
-    assert find(rows, "net-income")["value"] == "75"
+    assert find(rows, "net-income")["applicability"] == "not_applicable"
     assert find(rows, "net-cash-change")["known_value"] == "0"
     assert find(rows, "reconciliation-gap")["known_value"] == "15"
     assert events[0]["line_id"] == "unclassified"
     assert coverage["unclassified_events"] == 1
+
+
+def test_issuer_allocation_receipts_and_balances_are_not_cash():
+    c = config()
+    issuer = "0x" + "6" * 40
+    c["tokens"]["ethereum"][issuer] = dict(symbol="RLUSD", decimals=0, cash=False)
+    e = event(2, OTHER, OWNER, 500)
+    e["address"] = issuer
+    proof = evidence(c, [e])
+    proof["chains"]["ethereum"]["balances"].append(
+        dict(token=issuer, owner=OWNER, opening="1000", closing="1500")
+    )
+    rows, events, coverage = cash_rows(proof, income(), c, {"records": []})
+    assert find(rows, "opening-cash")["value"] == "100"
+    assert find(rows, "measured-cash")["value"] == "115"
+    assert events[0]["line_id"] == "noncash-holding"
+    assert events[0]["amount_usd"] == "0"
+    assert "excluded from cash" in events[0]["reason"]
+    assert not coverage["unclassified_events"]
 
 
 def test_atomic_conversion_requires_both_legs_and_exact_conservation():
@@ -110,14 +130,45 @@ def test_atomic_conversion_requires_both_legs_and_exact_conservation():
     assert {e["line_id"] for e in events} == {"unclassified"}
 
 
-def test_borrowing_is_financing_never_revenue():
+def test_grove_borrowing_requires_the_matching_vault_draw():
+    from settle.revenue.entity.grove_sky_cash import OPERATIONS, USDS, VAULTS
+
     c = config()
-    rows, events, _ = cash_rows(
-        evidence(c, [event(1, BUFFER, OWNER, 15)]), income(), c, {"records": []}
-    )
-    assert find(rows, "usds-drawn")["value"] == "15"
-    assert find(rows, "net-income")["value"] == "75"
-    assert events[0]["line_id"] == "usds-drawn"
+    buffer, vault = next(iter(VAULTS.items()))
+    units = 15 * 10**18
+    transfer = event(1, buffer, OWNER, units)
+    transfer["address"] = USDS
+    c["tokens"]["ethereum"] = {USDS: dict(symbol="USDS", decimals=18, cash=True)}
+    c["borrowing_buffers"]["ethereum"] = [buffer]
+    unproven = {**transfer, "log_index": 3, "data": hex(2 * 10**18)}
+    proof = evidence(c, [transfer, unproven])
+    proof["chains"]["ethereum"]["balances"][0]["token"] = USDS
+    proof["grove_sky_cash"] = {
+        transfer["tx_hash"]: [
+            dict(
+                address=USDS,
+                topics=[TRANSFER, transfer["topic1"], transfer["topic2"]],
+                logIndex="0x1",
+                data=transfer["data"],
+            ),
+            dict(
+                address=vault,
+                topics=[next(topic for topic, sign in OPERATIONS.items() if sign == 1), transfer["topic2"]],
+                logIndex="0x2",
+                data=hex(units),
+            ),
+            dict(
+                address=USDS,
+                topics=[TRANSFER, unproven["topic1"], unproven["topic2"]],
+                logIndex="0x3",
+                data=unproven["data"],
+            ),
+        ]
+    }
+    rows, events, _ = cash_rows(proof, income(), c, {"records": []})
+    assert find(rows, "usds-drawn")["known_value"] == "15"
+    assert find(rows, "net-income")["applicability"] == "not_applicable"
+    assert [event["line_id"] for event in events] == ["usds-drawn", "unclassified"]
 
 
 def test_settlement_match_requires_transaction_log_recipient_amount_and_token():
@@ -263,3 +314,26 @@ def test_income_source_cutoff_does_not_inherit_the_cash_publication_date():
     assert period["actual_cutoff"] == "2026-10-30" and period["stale"]
     assert report["lines"][0]["values"]["2026-10"]["status"] == "partial"
     assert report["source_manifest"]["a" * 64]["cutoff"] == "2026-10-30"
+
+
+def test_osero_replay_retains_opening_balance_but_excludes_prelaunch_flows():
+    from settle.revenue.entity.build import apply_statement_lifecycle, row
+    from settle.revenue.entity.config import load
+    from settle.revenue.entity.project import known
+
+    document = {
+        "cutoff": "2026-06-30",
+        "income": [row("statement.net_income", "Net income", known("42"))],
+        "cash": [row("net-cash-change", "Net cash change", known("42"), components=[])],
+        "balance": [row("assets.total", "Total assets", known("42"))],
+    }
+    config = load("osero")
+    apply_statement_lifecycle(document, config)
+    assert document["balance"][0]["metric"]["value"] == "42"
+    for family in ("income", "cash"):
+        assert document[family][0]["metric"]["applicability"] == "not_applicable"
+        assert "components" not in document[family][0]
+    document["cutoff"] = "2026-07-31"
+    document["cash"][0]["metric"] = known("7")
+    apply_statement_lifecycle(document, config)
+    assert document["cash"][0]["metric"]["value"] == "7"

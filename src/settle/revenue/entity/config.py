@@ -21,20 +21,40 @@ def load(prime):
         (Path(__file__).resolve().parents[4] / "config" / (prime + ".yaml")).read_text()
     )
     raw["venue_configuration_hash"] = digest(venue_config)
-    raw["venues"] = venue_config.get("venues", [])
-    if raw.get("accounting_reference"):
-        from .reference import load as reference_source
+    raw["venues"] = venue_config.get("venues", []) + raw.get("extra_reporting_venues", [])
+    if prime == "grove":
+        from .chronicle import SOURCE_PATH
+        from .funding_corrections import grove as grove_funding
+        from .grove_demand import sources as grove_demand_sources
+        from .grove_penalty import sources as grove_penalty_sources
 
-        reference_source(raw)
+        original = json.loads(SOURCE_PATH.read_text())
+        raw["chronicle_source_hash"] = digest(original)
+        raw["chronicle_paid"] = original["cp"]["subproxy"]
+        raw["posted_demand"] = grove_demand_sources()
+        raw["funding_corrections"] = grove_funding()
+        raw["launch_penalties"] = grove_penalty_sources()
     if raw.get("business_model") == "demand_only":
         if raw["venues"] or venue_config.get("ilk_bytes32") or venue_config.get("extra_ilks"):
             raise ValueError("Demand-only reporting cannot suppress allocator venues/debt")
         raw["gar_rules"] = venue_config.get("gar", {})
+        if prime == "skybase":
+            from .gar import historical_sources
+
+            raw["historical_gar"] = historical_sources()
     if raw.get("monthly_income_snapshot"):
         source = json.loads(files(__package__).joinpath(raw["monthly_income_snapshot"]).read_text())
         parsed = monthly_source(source, prime)
         raw["monthly_income"] = {r["month"]: r for r in parsed}
         raw["monthly_income_revision"] = digest(source)
+    if prime == "skybase":
+        from .posted_demand import skybase as posted_skybase
+
+        raw["posted_income"] = posted_skybase(raw.get("monthly_income", {}), raw["historical_gar"])
+    if prime in {"keel", "obex"}:
+        from .posted_demand import corrected_demand
+
+        raw["posted_demand"] = corrected_demand(prime)
     if raw.get("direct_gar"):
         from .gar import sources
 
@@ -68,6 +88,102 @@ def load(prime):
     return raw
 
 
+def reporting_prime(prime, config):
+    """Typed reporting extensions, without changing canonical MSC configuration."""
+    from dataclasses import replace
+
+    from ...domain.pricing import PricingCategory
+    from ...domain.primes import Address, CashDistributionSource, Chain, Token, Venue
+    from ...domain.venue_views import VenueView
+
+    extra = []
+    seen = {v.id for v in prime.venues}
+    for spec in config.get("extra_reporting_venues", []):
+        chain = spec["chain"]
+        if (
+            spec["id"] in seen
+            or spec.get("settlement") != {"enabled": False, "method": "existing"}
+            or spec.get("reporting") != {"enabled": True, "method": "existing"}
+            or spec.get("holder_override") not in config["wallets"].get(chain, {})
+            or spec.get("event_source") != "hypersync"
+        ):
+            raise ValueError("Unreviewed reporting-only vault extension")
+        category = spec["pricing_category"]
+        if category == "B":
+            if spec.get("erc4626_cash_flows") is not True or not spec.get("underlying"):
+                raise ValueError("Unreviewed reporting-only vault extension")
+        elif category == "A":
+            metadata = config["tokens"].get(chain, {}).get(spec["token"]["address"], {})
+            if (
+                spec.get("direct_currency_holding") is not True
+                or spec.get("erc4626_cash_flows")
+                or spec.get("underlying")
+                or metadata.get("symbol") != "USDG"
+                or metadata.get("cash") is not False
+                or metadata.get("decimals") != spec["token"]["decimals"]
+                or spec["token"]["symbol"] != metadata["symbol"]
+                or spec["id"] not in config.get("distribution_income_venues", [])
+                or not spec.get("cash_distributions")
+            ):
+                raise ValueError("Unreviewed reporting-only currency holding")
+        else:
+            raise ValueError("Unreviewed reporting-only pricing method")
+        seen.add(spec["id"])
+        extra.append(
+            Venue(
+                id=spec["id"],
+                chain=Chain(chain),
+                label=spec["label"],
+                token=Token.from_dict(Chain(chain), spec["token"]),
+                underlying=Token.from_dict(Chain(chain), spec["underlying"])
+                if category == "B"
+                else None,
+                pricing_category=PricingCategory(spec["pricing_category"]),
+                event_source="hypersync",
+                erc4626_cash_flows=category == "B",
+                cash_distributions=[
+                    CashDistributionSource(
+                        payer=Address.from_str(d["payer"]),
+                        token=Address.from_str(d["token"]),
+                        chain=Chain(d["chain"]),
+                    )
+                    for d in spec.get("cash_distributions", [])
+                ],
+                holder_override=Address.from_str(spec["holder_override"]),
+                settlement_enabled=False,
+                settlement_view=VenueView(enabled=False),
+            )
+        )
+    venues = [*prime.venues, *extra]
+    exact = config.get("exact_cash_capital_venues", [])
+    if len(set(exact)) != len(exact) or not set(exact) <= {v.id for v in venues}:
+        raise ValueError("Reporting cash-capital opt-ins must identify unique configured vaults")
+    for v in venues:
+        if v.id in exact and (
+            str(v.pricing_category) != "B"
+            or v.async_allocation is not None
+            or v.share_burn_destinations
+            or v.sky_savings_token
+            or v.centrifuge_vault is not None
+            or v.underlying is None
+            or v.event_source != "hypersync"
+        ):
+            raise ValueError("Reporting cash-capital opt-in requires a synchronous ERC4626 vault")
+    venues = [replace(v, erc4626_cash_flows=True) if v.id in exact else v for v in venues]
+    curve = config.get("exact_curve_capital_venues", [])
+    if len(set(curve)) != len(curve) or not set(curve) <= {v.id for v in venues}:
+        raise ValueError("Reporting Curve-capital opt-ins must identify unique configured pools")
+    for v in venues:
+        if v.id in curve and (
+            str(v.chain) != "ethereum"
+            or str(v.pricing_category) != "F"
+            or v.lp_kind != "curve_stableswap"
+            or v.event_source != "hypersync"
+        ):
+            raise ValueError("Reporting Curve-capital opt-in requires an Ethereum stable pool")
+    return replace(prime, venues=venues) if extra or exact else prime
+
+
 def capture_config(config):
     """Classification/expense changes must not invalidate raw chain captures."""
     return {**config, "revision": config.get("capture_revision", config["revision"])}
@@ -79,7 +195,32 @@ def expenses(prime):
     if not name:
         return None
     result = json.loads(files(__package__).joinpath(name).read_text())
-    return validate_expenses(result, prime)
+    validate_expenses(result, prime)
+    if prime == "skybase":
+        # Sky Frontier-funded marketing is outside the entity's expense scope.
+        lookup = {r["id"]: r for r in result["lines"]}
+        for month in sorted(lookup["expenses.marketing"]["values"]):
+            if month <= "2026-09":
+                lookup["expenses.marketing"]["values"][month] = "0"
+            for key in ("expenses.operating", "expenses.total"):
+                children = (
+                    [
+                        "expenses.operating",
+                        "expenses.incentives",
+                        "expenses.distribution",
+                        "expenses.other",
+                    ]
+                    if key == "expenses.total"
+                    else [r["id"] for r in result["lines"] if r["parent"] == key]
+                )
+                values = [lookup[k]["values"][month] for k in children]
+                lookup[key]["values"][month] = (
+                    str(sum((Decimal(v) for v in values), Decimal(0)))
+                    if all(v is not None for v in values)
+                    else None
+                )
+        result["accounting_policy"] = "skybase-sky-funded-marketing-excluded-through-2026-09.v1"
+    return result
 
 
 def monthly_source(source, prime):

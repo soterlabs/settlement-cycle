@@ -222,6 +222,8 @@ def test_selection_requires_canonical_dates_and_a_real_source(case):
 
 
 def test_opening_equity_is_closing_stock_with_selected_opening_and_cash_provenance():
+    from settle.revenue.spark_opening_equity import POLICY as opening_policy
+
     data = example()
     feb = example("2026-02-28", 2)
     for kind in data:
@@ -232,7 +234,7 @@ def test_opening_equity_is_closing_stock_with_selected_opening_and_cash_provenan
             revision_id="8" * 64,
             publication_order=1,
             document_hash="9" * 64,
-            document={"opening_equity": {"version": "approved"}},
+            document={"opening_equity": opening_policy},
         )
     ]
     for source in data["cash"]:
@@ -244,14 +246,13 @@ def test_opening_equity_is_closing_stock_with_selected_opening_and_cash_provenan
     for key in ["opening_earnings", "opening_capital", "token_awards", "buybacks_equity"]:
         cell = line(report, key, "2026-02")
         assert cell["recognition"] == "closing_balance"
-        assert cell["quality"] == "estimate"
         assert "stocks:" + "8" * 64 in cell["source_refs"]
         assert all(ref in report["source_manifest"] for ref in cell["source_refs"])
         if key in ["token_awards", "buybacks_equity"]:
             assert all(ref in cell["source_refs"] for ref in expected_cash)
         assert line(report, key)["value"] is None  # Older stocks have no opening-policy input.
     assert Decimal(line(report, "buybacks_equity", "2026-02")["value"]) == -20
-    assert line(report, "token_awards", "2026-02")["value"] is not None
+    assert Decimal(line(report, "token_awards", "2026-02")["value"]) == Decimal("81613139.67")
     assert (
         annual(2026, date(2026, 2, 28), data, selection=decode(report["selection"], "spark", 2026))
         == report

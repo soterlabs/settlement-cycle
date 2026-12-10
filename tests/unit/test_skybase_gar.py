@@ -107,7 +107,7 @@ def test_receipt_classification_is_recurring_but_month_matching_is_not_a_date_gu
 
 
 def test_ambiguous_payments_remain_unclassified_and_cash_never_adds_income():
-    c = config()
+    c = {**config(), "prime": "skybase"}
     real = load("skybase")
     c["direct_gar"] = {**real["direct_gar"], "payer": OTHER, "recipient": OWNER, "token": TOKEN}
     c["gar_sources"] = real["gar_sources"]

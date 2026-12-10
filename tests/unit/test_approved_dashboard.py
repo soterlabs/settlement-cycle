@@ -18,8 +18,11 @@ RELEASE_COMMIT = "a" * 40
 
 @pytest.fixture(scope="module")
 def released():
-    pointer, _ = approved.release_pointer(ROOT)
-    return approved.ApprovedDashboard(ROOT, {pointer["release"]: RELEASE_COMMIT})
+    pointer, unresolved = approved.release_pointer(ROOT)
+    revisions = dict(pointer["commits"])
+    revisions.update({key: key[:40] for key in unresolved})
+    revisions[pointer["release"]] = RELEASE_COMMIT
+    return approved.ApprovedDashboard(ROOT, revisions)
 
 
 def test_approved_reads_and_fallback_stay_frozen(monkeypatch, released):
@@ -87,3 +90,36 @@ def test_candidate_reader_is_independent_of_serving_config(monkeypatch):
     )
     with TestClient(create_app(reader, candidate_reader=True)) as client:
         assert client.get(PATH + "/latest").json()["revision"] == "a" * 64
+
+
+def test_retain_scopes_reuses_previous_approved_statement_bytes():
+    from scripts.approved_dashboard_release import retained_statements
+
+    scope = {("grove", "income")}
+    [(meta, body)] = retained_statements(ROOT, scope)
+    assert (meta["prime"], meta["view"]) == ("grove", "income")
+    assert approved.sha256(body) == meta["revision"]
+    approved.validate_statement(body, meta)
+    with pytest.raises(ValueError, match="Unknown statement scope"):
+        list(retained_statements(ROOT, {("grove", "unknown")}))
+
+
+def test_grove_net_income_memo_preserves_direct_cash_flows(released):
+    from scripts.approved_dashboard_release import grove_cash_with_approved_income
+
+    def entry(view):
+        meta = released.latest["grove", view]
+        return meta, gzip.decompress(meta["body_gzip"])
+
+    cash, income = entry("cash-flow"), entry("income")
+    before = approved.validate_statement(cash[1], cash[0])
+    source = approved.validate_statement(income[1], income[0])
+    row, body = grove_cash_with_approved_income(cash, income)
+    after = approved.validate_statement(body, row)
+    lines = {line["id"]: line for line in after["lines"]}
+    memo = lines.pop("net-income")
+    net_income = next(line for line in source["lines"] if line["id"] == "statement.net_income")
+    assert memo["values"]["2026-09"]["value"] == net_income["values"]["2026-09"]["value"]
+    assert income[0]["revision"] in memo["values"]["2026-09"]["source_paths"]
+    assert memo["values"]["2026-12"]["applicability"] == "not_applicable"
+    assert lines == {line["id"]: line for line in before["lines"] if line["id"] != "net-income"}

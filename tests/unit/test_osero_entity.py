@@ -100,7 +100,7 @@ def test_prior_year_genesis_and_external_fundraise_are_capital_not_income():
 
 
 def test_non_usds_financing_matches_token_as_well_as_amount_and_stays_out_of_operations():
-    c = config()
+    c = {**config(), "prime": "osero"}
     c["external_capital"] = True
     e = event(1, OTHER, OWNER, 15)
     r = {

@@ -25,6 +25,10 @@ def contributor_input(revision=None):
         raise ValueError("Archive the approved expense input before publishing") from None
     if digest(result) != revision or result.get("prime") != "spark" or result.get("year") != 2026:
         raise ValueError("Expense input provenance differs")
+    if result.get("schema_version") == 2:
+        from .native_contributor import normalize
+
+        return normalize(result), revision
     if set(result["months"]) != {f"2026-{m:02}" for m in range(1, 13)}:
         raise ValueError("Expense input months differ")
     from decimal import Decimal

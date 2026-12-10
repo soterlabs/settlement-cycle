@@ -1,0 +1,21 @@
+{
+  "schema_version": "official-settlement-post.v1",
+  "url": "https://forum.skyeco.com/t/27828",
+  "topic_id": 27828,
+  "title": "Grove Genesis Capital Transfer",
+  "posts": [
+    {
+      "post_number": 1,
+      "created_at": "2026-04-08T14:08:46.512Z",
+      "updated_at": "2026-04-08T14:08:46.512Z",
+      "cooked": "<h2><a name=\"p-106119-grove-genesis-capital-transfer-configuration-upcoming-spell-1\" class=\"anchor\" href=\"#p-106119-grove-genesis-capital-transfer-configuration-upcoming-spell-1\" aria-label=\"Heading link\"></a>Grove Genesis Capital Transfer Configuration \u2013 Upcoming Spell</h2>\n<p><strong>Summary:</strong> The Core Facilitator recommends transferring <strong>20,797,277 USDS</strong> to Grove\u2019s Subproxy, reflecting the net Genesis Capital allocation after expenses and Token Launch Penalty adjustments.</p>\n<h3><a name=\"p-106119-core-directive-2\" class=\"anchor\" href=\"#p-106119-core-directive-2\" aria-label=\"Heading link\"></a>Core Directive</h3>\n<p>An upcoming spell will complete Grove\u2019s Genesis Capital transfer. To determine the appropriate amount of USDS to be sent to Grove\u2019s Subproxy, all relevant sections of the Atlas must be applied.</p>\n<p>Grove\u2019s total Genesis Capital allocation is defined as 25,000,000 USDS under Section <a href=\"https://sky-atlas.io/#23149a25-19a1-4d8f-b4ce-ea4b2adc2e21\">A.2.8.2.2.2.5.2 - Grove Initial Allocation</a>.</p>\n<h3><a name=\"p-106119-calculation-methodology-3\" class=\"anchor\" href=\"#p-106119-calculation-methodology-3\" aria-label=\"Heading link\"></a>Calculation Methodology</h3>\n<p>The net transfer amount reflects deductions from the original allocation as specified in the Atlas framework:</p>\n<ul>\n<li><strong>Base Allocation:</strong> 25,000,000 USDS</li>\n<li><strong>Less Pre-TGE Expenses:</strong> 3,637,735 USDS</li>\n<li><strong>Less Token Launch Penalty:</strong> 564,788 USDS</li>\n</ul>\n<p>The Token Launch Penalty is defined under Section <a href=\"https://sky-atlas.io/#5a62cc3f-4337-4770-a4d1-8a9b3d158b3f\">A.2.8.2.2.2.8.1 - Token Launch Penalty</a>, and represents a 30% fee on Grove\u2019s revenue.</p>\n<h3><a name=\"p-106119-net-transfer-amount-4\" class=\"anchor\" href=\"#p-106119-net-transfer-amount-4\" aria-label=\"Heading link\"></a>Net Transfer Amount</h3>\n<p>Applying the above adjustments:</p>\n<p><code>25,000,000 \u2013 3,637,735 \u2013 564,788 = 20,797,277 USDS</code></p>\n<h3><a name=\"p-106119-recommendation-5\" class=\"anchor\" href=\"#p-106119-recommendation-5\" aria-label=\"Heading link\"></a>Recommendation</h3>\n<p>It is recommended that the upcoming spell transfers the following amount to Grove\u2019s Subproxy:</p>\n<ul>\n<li><code>USDS Transfer</code>: 20,797,277 USDS</li>\n</ul>\n<h3><a name=\"p-106119-next-steps-6\" class=\"anchor\" href=\"#p-106119-next-steps-6\" aria-label=\"Heading link\"></a>Next Steps</h3>\n<p>Pending inclusion in the upcoming spell, this transfer will complete Grove\u2019s Genesis Capital allocation in accordance with the Atlas.</p>"
+    },
+    {
+      "post_number": 3,
+      "created_at": "2026-04-11T17:12:00.376Z",
+      "updated_at": "2026-04-11T17:17:44.788Z",
+      "cooked": "<aside class=\"quote group-JanSky-Team\" data-username=\"JanSky\" data-post=\"1\" data-topic=\"27828\">\n<div class=\"title\">\n<div class=\"quote-controls\"></div>\n<img alt=\"\" width=\"24\" height=\"24\" src=\"https://forum-new.skyeco.com/user_avatar/forum.skyeco.com/jansky/48/25420_2.png\" class=\"avatar\"> JanSky:</div>\n<blockquote>\n<h3>Net Transfer Amount</h3>\n<p>Applying the above adjustments:</p>\n<p><code>25,000,000 \u2013 3,637,735 \u2013 564,788 = 20,797,277 USDS</code></p>\n</blockquote>\n</aside>\n<p>Greetings! Noting that this subtraction actually equals 20,797,477, which is the amount the spell is transferring. 20,797,277 appears to be a minor typographical error.</p>"
+    }
+  ],
+  "content_sha256": "e77de3e00d054c77b706701aa31c47c41da9fed729ba42b6f5e04f6f1568185f"
+}

@@ -84,7 +84,8 @@
       "Log index": "292",
       "Spell": "",
       "Reference": "https://forum.skyeco.com/t/grove-genesis-capital-transfer/27828",
-      "Source": "transfer"
+      "Source": "Sky Core Council expense reimbursement against Genesis Capital",
+      "reporting_classification": "contributed_capital"
     },
     {
       "Cast date": "2026-03-02",
@@ -108,7 +109,8 @@
       "Log index": "749",
       "Spell": "",
       "Reference": "https://forum.skyeco.com/t/grove-genesis-capital-transfer/27828",
-      "Source": "transfer"
+      "Source": "Sky Core Council expense reimbursement against Genesis Capital",
+      "reporting_classification": "contributed_capital"
     },
     {
       "Cast date": "2026-01-15",
@@ -120,7 +122,8 @@
       "Log index": "281",
       "Spell": "",
       "Reference": "https://forum.skyeco.com/t/grove-genesis-capital-transfer/27828",
-      "Source": "transfer"
+      "Source": "Sky Core Council expense reimbursement against Genesis Capital",
+      "reporting_classification": "contributed_capital"
     },
     {
       "Cast date": "2025-12-08",
@@ -217,6 +220,131 @@
       "Spell": "",
       "Reference": "https://forum.skyeco.com/t/grove-genesis-capital-transfer/27828",
       "Source": "transfer"
+    },
+    {
+      "Cast date": "2026-07-20",
+      "USDS": "2328332",
+      "Kind": "settlement cycle",
+      "Settles accrual": "2026-06",
+      "Receiving wallet": "0x1369f7b2b38c76b6478c0f0e66d94923421891ba",
+      "Tx hash": "0x6edea9580f8cc7f74257ea1e5591137fb772258a1f3a2a569a9f4b51a42a3268",
+      "Log index": "690",
+      "Spell": "",
+      "Reference": "https://forum.skyeco.com/t/28038/4",
+      "Source": "Official MSC settlement and exact USDS mint transfer"
+    },
+    {
+      "Cast date": "2026-08-17",
+      "USDS": "1808084",
+      "Kind": "settlement cycle",
+      "Settles accrual": "2026-07",
+      "Receiving wallet": "0x1369f7b2b38c76b6478c0f0e66d94923421891ba",
+      "Tx hash": "0x4d4f4d480a53ec6af365068283b90c59cf722aac6654920166c38e4f5c637bf4",
+      "Log index": "174",
+      "Spell": "",
+      "Reference": "https://forum.skyeco.com/t/28151/2",
+      "Source": "Official MSC settlement and exact USDS mint transfer"
+    },
+    {
+      "Cast date": "2026-09-13",
+      "USDS": "1342064",
+      "Kind": "settlement cycle",
+      "Settles accrual": "2026-08",
+      "Receiving wallet": "0x1369f7b2b38c76b6478c0f0e66d94923421891ba",
+      "Tx hash": "0xcd57535f7a9e60e61d34b31f793501fa6178b4ae37fe0b2900f76efd54e192c3",
+      "Log index": "252",
+      "Spell": "",
+      "Reference": "https://forum.skyeco.com/t/28217/3",
+      "Source": "Official MSC settlement and exact USDS mint transfer"
+    },
+    {
+      "Cast date": "2026-10-12",
+      "USDS": "1148408",
+      "Kind": "settlement cycle",
+      "Settles accrual": "2026-09",
+      "Receiving wallet": "0x1369f7b2b38c76b6478c0f0e66d94923421891ba",
+      "Tx hash": "0x93389082b75a9e278b6b2a2d7dde53618c38214b5d71699fd60461dbe1e10275",
+      "Log index": "158",
+      "Spell": "",
+      "Reference": "https://forum.skyeco.com/t/28274/2",
+      "Source": "Official MSC settlement and exact USDS mint transfer"
+    },
+    {
+      "Cast date": "2026-11-23",
+      "USDS": "2170826",
+      "Kind": "settlement cycle",
+      "Settles accrual": "2026-10",
+      "Receiving wallet": "0x1369f7b2b38c76b6478c0f0e66d94923421891ba",
+      "Tx hash": "0x4babaf4be2f91bdcf19e8c7213144ed0481d05ac468bb27aae24de272a644e29",
+      "Log index": "268",
+      "Spell": "",
+      "Reference": "https://forum.skyeco.com/t/28406/2",
+      "Source": "Official MSC settlement and exact USDS mint transfer"
+    },
+    {
+      "Cast date": "2026-04-09",
+      "USDS": "10",
+      "Kind": "other",
+      "Receiving wallet": "0x1369f7b2b38c76b6478c0f0e66d94923421891ba",
+      "Tx hash": "0xd5bd5dfa86e91cff726e464c191ebf32eb30d91a200e4c7b33dfa57d0ce4369a",
+      "Log index": "766",
+      "Spell": "",
+      "Reference": "Grove PLUME receipts and cash evidence (2026-11-05); verified Ethereum transfer",
+      "Source": "Plume partnership cash",
+      "Token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "reporting_classification": "external_operating_receipt"
+    },
+    {
+      "Cast date": "2026-04-10",
+      "USDS": "753639",
+      "Kind": "other",
+      "Receiving wallet": "0x1369f7b2b38c76b6478c0f0e66d94923421891ba",
+      "Tx hash": "0x938624cd002f4bbf4a9a656e34bbfb5b8e1fceadd75d52e264982d785d1090ef",
+      "Log index": "425",
+      "Spell": "",
+      "Reference": "Grove PLUME receipts and cash evidence (2026-11-05); verified Ethereum transfer",
+      "Source": "Plume partnership cash",
+      "Token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "reporting_classification": "external_operating_receipt"
+    },
+    {
+      "Cast date": "2026-06-02",
+      "USDS": "10.002317",
+      "Kind": "other",
+      "Receiving wallet": "0x1369f7b2b38c76b6478c0f0e66d94923421891ba",
+      "Tx hash": "0x0dfe2a90a5870a2982d1b4f930e95fc33ff2e516f46ceb1bb0a482505fc5eb17",
+      "Log index": "339",
+      "Spell": "",
+      "Reference": "Grove PLUME receipts and cash evidence (2026-11-05); verified Ethereum transfer",
+      "Source": "PLUME incentive proceeds",
+      "Token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "reporting_classification": "external_operating_receipt"
+    },
+    {
+      "Cast date": "2026-06-02",
+      "USDS": "437472.857682",
+      "Kind": "other",
+      "Receiving wallet": "0x1369f7b2b38c76b6478c0f0e66d94923421891ba",
+      "Tx hash": "0x6c279fe52312845df37b42297d817d5f91237f0c7e88e9a9f2f48eea8428a0a6",
+      "Log index": "779",
+      "Spell": "",
+      "Reference": "Grove PLUME receipts and cash evidence (2026-11-05); verified Ethereum transfer",
+      "Source": "PLUME incentive proceeds",
+      "Token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "reporting_classification": "external_operating_receipt"
+    },
+    {
+      "Cast date": "2026-06-02",
+      "USDS": "664573.5",
+      "Kind": "other",
+      "Receiving wallet": "0x1369f7b2b38c76b6478c0f0e66d94923421891ba",
+      "Tx hash": "0x947b1d84173980903d69ca5cabb47ae5295d2d0fe28c65404a580d225605a712",
+      "Log index": "421",
+      "Spell": "",
+      "Reference": "Grove PLUME receipts and cash evidence (2026-11-05); verified Ethereum transfer",
+      "Source": "PLUME incentive proceeds",
+      "Token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "reporting_classification": "external_operating_receipt"
     }
   ]
 }

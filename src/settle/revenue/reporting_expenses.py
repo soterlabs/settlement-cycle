@@ -17,28 +17,18 @@ ROOTS = ("expenses.operating", "expenses.incentives", "expenses.distribution", "
 
 
 def snapshot(prime, year, revision=None):
-    from .entity.config import SUPPORTED, expenses, load
+    from .entity.config import SUPPORTED, expenses
+
     if prime in SUPPORTED and year == 2026:
         data = expenses(prime)
         if data is None:
             raise ValueError("Expense source not supplied for this prime")
-        old_ref = hashlib.sha256(json.dumps(data,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
-        from .entity.reference import expense_input
-        if revision != old_ref:
-            config = load(prime)
-            original = data
-            data = expense_input(config, original)
-            if revision and prime == "skybase":
-                prior = expense_input(config, original, apply_review=False)
-                prior_ref = hashlib.sha256(
-                    json.dumps(prior, separators=(",", ":"), ensure_ascii=False).encode()
-                ).hexdigest()
-                if revision == prior_ref:
-                    data = prior
-        ref = hashlib.sha256(json.dumps(data,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
+        ref = hashlib.sha256(
+            json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
+        ).hexdigest()
         if revision is not None and revision != ref:
             raise ValueError("Unknown expense revision")
-        return dict(schema_version="reporting-expenses.v1",revision_id=ref,snapshot=data)
+        return dict(schema_version="reporting-expenses.v1", revision_id=ref, snapshot=data)
     if (prime, year) != ("spark", 2026):
         raise ValueError("Expense input currently supports Spark 2026")
     data = json.loads(files("settle.revenue").joinpath("spark_expenses_2026.v1.json").read_text())
@@ -86,9 +76,9 @@ def monthly(statement, period, source):
         rows[contributor["id"]] = dict(
             id=contributor["id"], parent="expenses.compensation", values={}
         )
-    launch = next((r for r in statement['lines'] if r['id'] == 'expenses.launch_liquidity'), None)
+    launch = next((r for r in statement["lines"] if r["id"] == "expenses.launch_liquidity"), None)
     if launch:
-        rows[launch['id']] = dict(id=launch['id'], parent='expenses.other', values={})
+        rows[launch["id"]] = dict(id=launch["id"], parent="expenses.other", values={})
     memo = {}
 
     def build(key):
@@ -104,8 +94,8 @@ def monthly(statement, period, source):
             cell = metric(reason="monthly_expense_after_selected_cutoff")
         elif children:
             cell = combine([(k, 1, build(k)) for k in children])
-        elif launch and key == launch['id']:
-            cell = deepcopy(launch['values'][month])
+        elif launch and key == launch["id"]:
+            cell = deepcopy(launch["values"][month])
         elif contributor and key == contributor["id"]:
             cell = deepcopy(contributor["values"][month])
         else:

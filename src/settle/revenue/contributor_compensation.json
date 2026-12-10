@@ -1,31 +1,45 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "prime": "spark",
   "year": 2026,
   "expense_id": "expenses.compensation.spk",
-  "status": "provisional_reviewed_grant_schedule",
-  "basis": "grant_date_value_straight_line_over_48_service_months",
-  "months": {
-    "2026-01": "1627925",
-    "2026-02": "1627925",
-    "2026-03": "1627925",
-    "2026-04": "1627925",
-    "2026-05": "1627925",
-    "2026-06": "1627925",
-    "2026-07": "1627925",
-    "2026-08": "1627925",
-    "2026-09": "1627925",
-    "2026-10": "1627925",
-    "2026-11": "1627925",
-    "2026-12": "1627925"
+  "method": "contract_service_seconds_at_launch_minute_vwap",
+  "status": "provisional_reviewed_onchain_grant_with_launch_market_proxy",
+  "basis": "grant_date_value_daily_over_onchain_service_seconds",
+  "award_read": {
+    "schema_version": "dss-vest-award-read.v1",
+    "chain": "ethereum",
+    "contract": "0x6bad07722818ceff1deacc33280dbbfda4939a09",
+    "block": 26588909,
+    "award_id": 1,
+    "call": "0xfc5a5b630000000000000000000000000000000000000000000000000000000000000001",
+    "result": "0x000000000000000000000000eff097c5cc7f63e9537188fe381d1360158c15110000000000000000000000000000000000000000000000000000000068512080000000000000000000000000000000000000000000000000000000006a325400000000000000000000000000000000000000000000000000000000006fd5ee800000000000000000000000003300f198988e4c9c63f75df86de36421f06af8c40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003e09de2596099e2b00000000000000000000000000000000000000000000000016be42b46e19f14fdb64b97",
+    "gem_result": "0x000000000000000000000000c20059e0317de91738d13af027dfc4a50781b066",
+    "token_decimals": 18,
+    "token_decimals_result": "0x0000000000000000000000000000000000000000000000000000000000000012"
   },
-  "schedule": {
-    "tokens": "1200000000",
-    "grant_price_usd": "0.065117",
-    "monthly_usd": "1627925",
-    "service_start": "2025-06-01",
-    "service_end": "2029-05-31",
-    "source": "User-provided Spark review dated 2026-11-09; updated expense sheet pending",
-    "noncash": true
-  }
+  "grant_price_evidence": {
+    "schema_version": "binance-opening-minute.v1",
+    "symbol": "SPKUSDT",
+    "source_url": "https://data.binance.vision/data/spot/daily/klines/SPKUSDT/1m/SPKUSDT-1m-2025-06-17.zip",
+    "archive_sha256": "be22bfcb47a0e6771827e6e6d84be6b2ae0d6372a4920d7d5cd34fcad4c7a749",
+    "source_row": 0,
+    "candle": [
+      "1750150800000000",
+      "0.01000000",
+      "0.06900000",
+      "0.01000000",
+      "0.06203000",
+      "63417887.00000000",
+      "1750150859999999",
+      "4052852.99800800",
+      "13229",
+      "29100000.00000000",
+      "1868272.46826300",
+      "0"
+    ],
+    "price_decimals": 6,
+    "policy": "Opening-minute quote volume / base volume, six decimal grant-price precision; USDT at $1"
+  },
+  "source": "D-136/D-138 methodology; independently read contributor award 1 and original public launch archive"
 }
