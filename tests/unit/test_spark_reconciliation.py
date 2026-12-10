@@ -177,7 +177,10 @@ def test_real_october_reconciliation_changes_revenue_and_preserves_principal_bri
         row = lookup[key]
         return Decimal(row["value"] or row["known_value"])
 
-    assert amount("investment.susds") == Decimal("2931213.884665323659491556")
+    assert amount("investment.psm3.susds") == Decimal("112918.34")
+    assert amount("investment.susds") - amount("investment.psm3.susds") == Decimal(
+        "2931213.884665323659491556"
+    )
     assert amount("investment.venue.S70") == Decimal("42216.857778309561307159")
     assert amount("investment.sparklend.weth") == Decimal("63434.2962679755668615143355823535473")
     assert amount("investment.morpho.sentora_rlusd") == Decimal("40810.009907014820654471")
@@ -187,7 +190,7 @@ def test_real_october_reconciliation_changes_revenue_and_preserves_principal_bri
     assert lookup["investment.amm.uniswap_v4.rlusd_usds"]["quality"] == "supported"
     assert lookup["gains.avax"]["status"] == "unavailable"
     assert lookup["gains.eth_weth"]["quality"] == "estimate"
-    assert lookup["demand.distribution_rewards"]["status"] == "unavailable"
+    assert amount("demand.distribution_rewards") == Decimal("739155.52")
     assert lookup["fees.sparklend"]["recognition"] == "receipt_in_kind"
     from decimal import localcontext
 

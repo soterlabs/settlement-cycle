@@ -98,8 +98,10 @@ def test_savings_expense_is_published_once_and_pins_replay(database, monkeypatch
                 "/v3/reporting/statements?prime=spark&year=2026&cutoff=2026-10-31"
             ).json()
             rows = {r["id"]: r for r in annual["lines"]}
-            assert rows["statement.funding"]["values"]["2026-10"]["known_value"] == "18"
-            assert rows["demand.distribution_rewards"]["values"]["2026-10"]["value"] is None
+            assert rows["funding.savings"]["values"]["2026-10"]["value"] == "18"
+            assert rows["funding.sky.net"]["values"]["2026-10"]["value"] == "10215829.41"
+            assert rows["statement.funding"]["values"]["2026-10"]["value"] == "10215847.41"
+            assert rows["demand.distribution_rewards"]["values"]["2026-10"]["value"] == "739155.52"
             assert all(
                 r["metric_id"] in rows for r in annual["statement_rows"] if r["kind"] != "section"
             )
