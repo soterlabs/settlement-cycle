@@ -464,6 +464,9 @@ def replay(wallet_inputs=None):
     reporting_sources['src/settle/compute/dsb.py'] = '1a640c8df0189b93677475437e99a08aefcbb41fcd1d58d4d2b04540069cfe16'
     reporting_sources['config/dsb.yaml'] = '2c36c31cb07fe57268262dd5d2f3eceb7a4822deb964e397d52b9cec868d5811'
     reporting_sources['src/settle/normalize/sources/hypersync_dsb.py'] = 'a42b34cf44d0518e38d5909169b6ba9a7d34a69e043a1fd97ef21279ae51c630'
+    # Published MSC #15 summaries feed reporting projections only.
+    reporting_sources['src/settle/revenue/monthly_reports.py'] = '4ed5b108924fab06db924183772fb9cec194a3b9fdaee7d57ea9468de8a0dbad'
+    reporting_sources['src/settle/revenue/published_monthly/2fab8be04c2eb9199cb433b8725c23a250c5bbdd.json'] = '5f7827cb0541edd8b60798580646ba22caae03ee9f399b8e1326594be909fd4a'
     for path, sha in reporting_sources.items():
         if path in changed:
             check(digest(ROOT / path) == sha, 'Unreviewed reporting source change: ' + path)

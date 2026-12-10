@@ -17,7 +17,10 @@ from importlib.resources import files
 from .financial import metric
 from .verification import PRIMES, digest
 
-SNAPSHOTS = ('66854e865be5d6972a975a5069de56a3c83c2704',)
+SNAPSHOTS = (
+    '66854e865be5d6972a975a5069de56a3c83c2704',
+    '2fab8be04c2eb9199cb433b8725c23a250c5bbdd',
+)
 DEMAND_FIELDS = {
     'agent rate': 'demand.agent_rate',
     'distribution rewards': 'demand.distribution_rewards',
