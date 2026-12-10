@@ -68,9 +68,12 @@ def publish(conn, document, code):
     return revision
 
 
-def year_rows(conn, prime, year, as_of, revisions=None, *, evidence=False):
+def year_rows(conn, prime, year, as_of, revisions=None, *, evidence=False, balance=False):
     params = [prime, date(year, 1, 1), as_of]
     where = "prime=%s AND cutoff BETWEEN %s AND %s"
+    if balance:
+        # Select the previous eligible month revision before DISTINCT ON.
+        where += " AND document->>'balance_publication_blocked' IS DISTINCT FROM 'true'"
     if revisions is not None:
         where += " AND revision_id=ANY(%s)"
         params.append(revisions)

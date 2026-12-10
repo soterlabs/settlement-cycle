@@ -16,8 +16,10 @@ from tests.integration.test_input_cache_postgres import database  # noqa:F401
 from tests.unit.test_entity_reporting import OTHER, OWNER, config, event, evidence
 
 
-def document():
+def document(*, missing_opening=False):
     c = config()
+    if missing_opening:
+        c.pop("opening_earnings", None)
     c["venues"] = []
     c["noncash_venues"] = []
     c["cash_venue_ids"] = []
@@ -39,6 +41,34 @@ def document():
         None,
         known("10"),
     )
+
+
+def test_unapproved_opening_retains_balance_revision_only(database, monkeypatch):  # noqa:F811
+    monkeypatch.setattr("settle.api.revenue.today", lambda: date(2026, 11, 5))
+    with psycopg.connect(database, autocommit=True) as conn:
+        conn.execute(store.DDL)
+        first = store.publish(conn, document(), "approved-opening")
+        blocked = document(missing_opening=True)
+        assert blocked["balance_publication_blocked"] is True
+        latest_cash = store.publish(conn, blocked, "awaiting-opening")
+
+    params = {"prime": "grove", "year": 2026}
+    with ConnectionPool(database, min_size=1, max_size=2) as pool:
+        with TestClient(create_app(reader=PostgresReader(pool, {}, [], 0))) as client:
+            balance = client.get("/v3/reporting/balance-sheet", params=params)
+            cash = client.get("/v3/reporting/cash-flow", params=params)
+            assert balance.status_code == cash.status_code == 200
+            assert balance.json()["periods"][9]["revision"] == first
+            assert cash.json()["periods"][9]["revision"] == latest_cash
+            with psycopg.connect(database, autocommit=True) as conn:
+                resumed = store.publish(conn, document(), "replacement-approved")
+            latest = client.get("/v3/reporting/balance-sheet", params=params)
+            assert latest.json()["periods"][9]["revision"] == resumed
+            pinned = client.get(
+                "/v3/reporting/balance-sheet",
+                params={**params, "revision": balance.json()["selection"]},
+            )
+            assert pinned.json() == balance.json()
 
 
 def test_frozen_entity_reports_idempotent_prime_scoped_and_immutable(database, monkeypatch):  # noqa:F811

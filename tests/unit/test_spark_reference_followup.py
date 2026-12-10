@@ -59,11 +59,11 @@ def test_opening_equity_is_not_a_balance_sheet_plug():
         for k, v in [("token-incentives", "100"), ("contributor-spk", "200"), ("buybacks", "-10")]
     }
     result = equity("2026-07", periods, lines)
-    assert result["token_awards"]["value"] is None
-    assert D(result["token_awards"]["known_value"]) == 2100
-    assert D(result["buybacks_equity"]["known_value"]) == -70
-    assert result["opening_earnings"]["value"] is None
+    assert D(result["token_awards"]["value"]) == D("80353969.65")
+    assert D(result["buybacks_equity"]["value"]) == -70
+    assert result["opening_earnings"]["value"] == "-61828587.67"
     assert result["opening_earnings"]["quality"] == "estimate"
+    assert POLICY["approval"] in result["opening_earnings"]["source_paths"]
     del lines["contributor-spk"]["values"]["2026-03"]
     assert equity("2026-07", periods, lines)["token_awards"]["status"] == "partial"
 
@@ -91,7 +91,6 @@ def test_legacy_opening_projection_uses_selected_document_instead_of_current_pol
     historical["opening_earnings"] = "999"
     with pytest.raises(ValueError, match="Unreviewed"):
         opening.project("2026-01", [], {}, historical)
-    assert "opening_earnings" not in POLICY
     assert "reference_commit" not in POLICY
 
 
@@ -103,6 +102,20 @@ def test_new_stock_publication_cannot_reuse_historical_opening_totals(monkeypatc
     # publisher. None as connection proves rejection happens before any SQL.
     with pytest.raises(ValueError, match="read-only"):
         balance_sheet_store.publish(None, {"opening_equity": {"version": "historical"}}, "test")
+
+
+def test_spark_stock_job_holds_publication_without_the_current_opening_policy(monkeypatch):
+    from types import SimpleNamespace
+
+    from settle.revenue import balance_sheet_job
+
+    conn = SimpleNamespace(execute=lambda *args: SimpleNamespace(fetchone=lambda: None))
+    monkeypatch.setattr(balance_sheet_job, "collect", lambda *args, **kwargs: {})
+    monkeypatch.setattr(
+        balance_sheet_job, "publish", lambda *args: pytest.fail("Unsafe stock publication")
+    )
+    with pytest.raises(ValueError, match="requires the approved opening-equity policy"):
+        balance_sheet_job.refresh(conn, date(2026, 11, 30), "test")
 
 
 def test_launch_return_reduces_expense_on_receipt_without_creating_asset():

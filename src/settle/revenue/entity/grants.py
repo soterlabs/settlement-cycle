@@ -28,7 +28,8 @@ def accrued(terms, cutoff):
         context.prec = 100
 
         def cumulative(day):
-            elapsed = max(0, min((day - start).days, duration))
+            # The closing balance includes service rendered on the cutoff day.
+            elapsed = max(0, min((day + timedelta(days=1) - start).days, duration))
             return tokens * price * elapsed / duration
 
         opening = cutoff.replace(day=1) - timedelta(days=1)
@@ -40,6 +41,36 @@ def accrued(terms, cutoff):
     cell["reason"] = terms["uncertainty"]
     cell["grant_cumulative_value_usd"] = str(cumulative_value)
     return cell
+
+
+def other_awards(terms, income_by_month, cutoff):
+    """Accumulate the reviewed own-token expense lines already booked in income."""
+    from ..cash_flow.model import total
+    from .project import amount
+
+    awards = {}
+    for key, expense_id in (
+        ("incentives", "expenses.prime_token"),
+        ("listing", "expenses.liquidity"),
+    ):
+        flows = []
+        for m in range(1, cutoff.month + 1):
+            month = cutoff.strftime("%Y") + f"-{m:02}"
+            rows = income_by_month.get(month, ())
+            cell = next((r["metric"] for r in rows if r["id"] == expense_id), None)
+            if cell is None:
+                cell = known(reason="Own-token expense source unavailable")
+            elif key == "listing" and month not in terms["token_listing_months"] and amount(cell):
+                cell = known(reason="Listing expense lacks a reviewed own-token split")
+            flows.append((month, 1, cell))
+        result = total(flows, reason="Own-token award inputs incomplete")
+        result.update(
+            recognition="closing_balance",
+            quality="estimate",
+            source_paths=[*result["source_paths"], *terms["source_refs"]],
+        )
+        awards[key] = result
+    return awards
 
 
 def expenses(rows, cutoff, config):

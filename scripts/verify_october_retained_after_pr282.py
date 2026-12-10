@@ -507,6 +507,18 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/grove.json': '8e186c31c8a2ba2ecb8875633406cb4e737248b5ceba72c12e7075640e3eea93',
         'src/settle/revenue/entity/native_positions.py': '9f04107d9844743405bd7ee6f0bb41f4fc182603d830f66b92800f6b3f494987',
     })
+    # PR324 approved provisional openings and balance publication guards.
+    reporting_sources.update({
+        'src/settle/api/entity.py': 'bb2cd77e12c8c8db2810cc0f42ffd65c6727c76fdebf605b057e9b9ff1f2b4ae',
+        'src/settle/revenue/NATIVE_ACCOUNTING_PORT.md': 'b2d11377b009d8dd62c4e8029a062aa82755699b0a9dd5d68572f417fc5d652f',
+        'src/settle/revenue/balance_sheet_job.py': '7dc749a076c3736e4aefd3cb48d83714d239f502022dda111b45ffa37f6ab197',
+        'src/settle/revenue/entity/build.py': '6d6470e314db3e9a0a51cb5bec0dd391f7dc63dc0ef50f60a91f73255f345600',
+        'src/settle/revenue/entity/grants.py': 'f50abd0efee42476fc3c4bef4a6d9110930d392f13a92ad73527fc2a6550bd25',
+        'src/settle/revenue/entity/grove.json': '4aa162c511307ed0f56638d87ff612b9a1eccc0e1fb4ee2e063fe975fe5f581d',
+        'src/settle/revenue/entity/obex.json': '9040c00c708daf7ddd8d115d136bcd28bd9f97421bc06ce6b77dc41827e58de2',
+        'src/settle/revenue/entity/store.py': '8bb8adb78afe0e040bf5f8388c0e03ec1f9b39c2ffc7845e9759b7473c202bed',
+        'src/settle/revenue/spark_opening_equity.py': '326c64505ced36d3b3b913bf5db3c5e493dc400f11f80eb7b43aafde176a378b',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

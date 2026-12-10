@@ -251,9 +251,8 @@ def test_opening_equity_is_closing_stock_with_selected_opening_and_cash_provenan
         if key in ["token_awards", "buybacks_equity"]:
             assert all(ref in cell["source_refs"] for ref in expected_cash)
         assert line(report, key)["value"] is None  # Older stocks have no opening-policy input.
-    assert Decimal(line(report, "buybacks_equity", "2026-02")["known_value"]) == -20
-    assert line(report, "token_awards", "2026-02")["value"] is None
-    assert Decimal(line(report, "token_awards", "2026-02")["known_value"]) == 400
+    assert Decimal(line(report, "buybacks_equity", "2026-02")["value"]) == -20
+    assert Decimal(line(report, "token_awards", "2026-02")["value"]) == Decimal("81613139.67")
     assert (
         annual(2026, date(2026, 2, 28), data, selection=decode(report["selection"], "spark", 2026))
         == report

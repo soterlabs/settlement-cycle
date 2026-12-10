@@ -1,48 +1,56 @@
 """Source-bound opening equity; legacy selections remain read-only reproducible.
 
-New publications must not seed equity with generated reference statement totals.
-Missing historical evidence remains missing, never an assets-minus-debt plug.
+New publications use the approved provisional inputs until an independent replay
+supersedes them. No generated statement or assets-minus-debt residual is read.
 """
 
 from .cash_flow.model import metric, total
 from .verification import digest
 
-# Only identifies already stored historical documents. No generated financial
-# amounts are shipped or made available to a new publisher.
+# These hashes identify the two older policies in retained documents.
 LEGACY_POLICY_HASH = "fe5bb40dc3dbec2d90c9eefa9d380b73d9041333cc7f2d15ec225437bce112b9"
+UNRECONSTRUCTED_POLICY_HASH = "0f3a531d577067aa52ad18b8590c39bba484ee7fe8a867a7b430357a99db7777"
 
 POLICY = {
-    "version": "spark-opening-equity.native-evidence.v2",
-    "source": "src/settle/revenue/NATIVE_ACCOUNTING_PORT.md#opening-evidence",
-    "basis": "Independent opening replay pending; no generated statement totals permitted",
-    "required_inputs": [
-        "historical_income_and_expenses",
-        "inception_contributions_and_distributions",
-        "pre_2026_token_awards_at_grant_values",
-        "pre_2026_buyback_cash_history",
-        "cash_settled_contributor_awards",
-    ],
+    "version": "spark-opening-equity.approved-provisional.v3",
+    "source": "https://github.com/soterlabs/settlement-cycle/pull/324#issuecomment-7586779399",
+    "approval": "https://github.com/soterlabs/settlement-cycle/pull/298",
+    "as_of": "2025-12-31",
+    "opening_earnings": "-61828587.67",
+    "token_awards": "81612739.67",
+    "opening_capital": "1628504.60",
+    "opening_buybacks": "0",
+    "cash_awards": {"2026-07": "1260870.02"},
+    "basis": "authored_provisional_opening_pending_independent_replay",
+    "superseded_by": "independent opening equity and cash-award replay",
 }
 
 
 def validate(policy):
-    if policy != POLICY and digest(policy) != LEGACY_POLICY_HASH:
+    if policy != POLICY and digest(policy) not in (LEGACY_POLICY_HASH, UNRECONSTRUCTED_POLICY_HASH):
         raise ValueError("Unreviewed opening equity")
     return policy
 
 
 def project(month, periods, cash_lines, policy=None):
     policy = validate(POLICY if policy is None else policy)
-    native = policy["version"] == POLICY["version"]
+    unreconstructed = policy["version"] == "spark-opening-equity.native-evidence.v2"
 
     def estimate(value):
-        return metric(
+        result = metric(
             value,
             recognition="closing_balance",
             quality="estimate",
             reason=policy["basis"],
             refs=[policy["source"]],
         )
+        if policy == POLICY:
+            result.update(
+                basis=policy["basis"],
+                reason="User-approved provisional opening (2026-12-05); independent replay pending",
+                source_paths=[policy["approval"], policy["source"]],
+            )
+        return result
 
     if not month.startswith("2026-"):
         raise ValueError("Opening equity is defined only for the 2026 roll-forward")
@@ -62,7 +70,7 @@ def project(month, periods, cash_lines, policy=None):
                     .get(key, metric(reason="Missing token award expense")),
                 )
             )
-        if native:
+        if unreconstructed:
             awards.append(
                 (
                     key + ":cash-awards",

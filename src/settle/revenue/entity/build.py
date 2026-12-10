@@ -3,7 +3,7 @@
 import json
 from copy import deepcopy
 from datetime import UTC, date, datetime
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from importlib.resources import files
 
 from ..cash_flow.collector import TRANSFER
@@ -733,6 +733,7 @@ def balance_rows(
     stocks,
     capital=None,
     sky_direct_assets=None,
+    income_by_month=None,
 ):
     rows = [row("assets", "Assets", kind="section", aggregation="last")]
     cash_value = next(r["metric"] for r in cash if r["id"] == "measured-cash")
@@ -935,13 +936,33 @@ def balance_rows(
         kind="subtotal",
     )
     rows.append(row("equity", "Equity", kind="section", aggregation="last"))
-    # Opening earnings require an independent historical roll-forward, never a sheet.
+    # Opening earnings come from a historical roll-forward or a reviewed,
+    # provisional opening decision. They cannot be derived from the gap.
     retained = None
-    if config.get("opening_earnings", {}).get("method") == "prelaunch_expenses":
+    opening = config.get("opening_earnings", {})
+    if opening.get("method") == "prelaunch_expenses":
         from .config import expenses
         from .prior_expenses import prelaunch
 
         retained = prelaunch(config, cutoff, expenses(config["prime"]))
+    elif (
+        opening.get("method") == "approved_provisional_opening.v1"
+        and opening.get("as_of") == f"{cutoff.year - 1}-12-31"
+        and opening.get("source_refs")
+        and opening.get("rationale")
+    ):
+        try:
+            value = Decimal(opening.get("value_usd", "NaN"))
+        except (InvalidOperation, TypeError):
+            value = Decimal("NaN")
+        if value.is_finite():
+            retained = known(
+                value, quality="estimate", refs=[*opening["source_refs"], digest(opening)]
+            )
+            retained.update(
+                basis="authored_provisional_opening_pending_independent_replay",
+                reason=opening["rationale"],
+            )
     for key, label in [
         ("capital", "Contributed capital"),
         ("retained", "Opening retained earnings"),
@@ -963,19 +984,59 @@ def balance_rows(
     equity_terms = ["equity.capital", "equity.retained", "equity.current"]
     if config.get("contributor_grant"):
         from .grants import accrued as grant_accrued
+        from .grants import other_awards
 
         grant = grant_accrued(config["contributor_grant"], cutoff)
-        awards = known(
-            grant["grant_cumulative_value_usd"],
-            complete=False,
-            quality="estimate",
-            recognition="closing_balance",
-            refs=grant["source_paths"],
-            reason="Contributor service grant valued; other own-token awards are not reconstructed",
-        )
+        rows.append(row("equity.token_awards", "Prime tokens awarded", aggregation="last", depth=1))
+        contributor = "equity.token_awards.contributor"
         rows.append(
-            row("equity.token_awards", "Prime tokens awarded", awards, aggregation="last", depth=1)
+            row(
+                contributor,
+                "Contributor token awards",
+                known(
+                    grant["grant_cumulative_value_usd"],
+                    quality="estimate",
+                    recognition="closing_balance",
+                    refs=grant["source_paths"],
+                ),
+                aggregation="last",
+                parent="equity.token_awards",
+                depth=2,
+            )
         )
+        terms = [(contributor, 1)]
+        if config.get("own_token_awards"):
+            awards = other_awards(config["own_token_awards"], income_by_month or {}, cutoff)
+            for key, label in (
+                ("incentives", "Own-token incentives"),
+                ("listing", "Own-token listing awards"),
+            ):
+                child = "equity.token_awards." + key
+                rows.append(
+                    row(
+                        child,
+                        label,
+                        awards[key],
+                        aggregation="last",
+                        parent="equity.token_awards",
+                        depth=2,
+                    )
+                )
+                terms.append((child, 1))
+        else:
+            child = "equity.token_awards.other"
+            rows.append(
+                row(
+                    child,
+                    "Other own-token awards",
+                    known(reason="No reviewed own-token award sources"),
+                    aggregation="last",
+                    parent="equity.token_awards",
+                    depth=2,
+                )
+            )
+            terms.append((child, 1))
+        subtotal(rows, "equity.token_awards", "Prime tokens awarded", terms)
         equity_terms.append("equity.token_awards")
     subtotal(
         rows,
@@ -1057,6 +1118,7 @@ def build(
         stocks or {},
         capital,
         sky_direct_assets,
+        income_by_month=income_by_month,
     )
     if config["prime"] == "skybase" and native_months:
         from .native_ledger import skybase_balance
@@ -1108,6 +1170,10 @@ def build(
     )
     if config.get("business_model"):
         result["business_model"] = config["business_model"]
+    if config["prime"] in {"grove", "obex", "skybase"}:
+        opening = next(r["metric"] for r in balance if r["id"] == "equity.retained")
+        if opening["status"] != "available":
+            result["balance_publication_blocked"] = True
     if config.get("monthly_income_revision"):
         result["sources"]["monthly_income_revision"] = config["monthly_income_revision"]
     if config.get("direct_gar"):
