@@ -18,8 +18,11 @@ RELEASE_COMMIT = "a" * 40
 
 @pytest.fixture(scope="module")
 def released():
-    pointer, _ = approved.release_pointer(ROOT)
-    return approved.ApprovedDashboard(ROOT, {pointer["release"]: RELEASE_COMMIT})
+    pointer, unresolved = approved.release_pointer(ROOT)
+    revisions = dict(pointer["commits"])
+    revisions.update({key: key[:40] for key in unresolved})
+    revisions[pointer["release"]] = RELEASE_COMMIT
+    return approved.ApprovedDashboard(ROOT, revisions)
 
 
 def test_approved_reads_and_fallback_stay_frozen(monkeypatch, released):
