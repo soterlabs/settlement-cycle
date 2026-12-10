@@ -585,6 +585,13 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/obex.json': '430e83b1611a77d4c4009b5fb0f083ef58c23423e7de52722f78109f72453996',
         'src/settle/revenue/entity/osero.json': 'fbff11e4630657782cb1a370b842dafd92179779e88465fccee9e6e04ed5c482',
     })
+    # Spark user campaign incentives affect reporting expenses only.
+    reporting_sources.update({
+        'src/settle/revenue/cash_flow/job.py': 'bce9bf8c9ad5cf85f5cedc00c33258a89352c0eb0a54dd65cc2da17835ee5990',
+        'src/settle/revenue/cash_flow/build.py': '218a18d808bacdef8a04bcdd998161ad82b3721c4baaa396f6bd5352d0aa48ad',
+        'src/settle/revenue/reporting_expenses.py': 'cf640b9a70a44a6b2513a5e28cfec7207d4abc7d0e149073b1a5e2f728d822ce',
+        'src/settle/revenue/spark-spk-user-campaigns-2026.v1.json': '58216c80b96ac81d1e66e62e4df0ea01827a4b3364aabdb7905f4c8dddb07c0a',
+    })
     # Grove reporting matches allocator events and classifies Sky-direct cash.
     reporting_sources.update({
         'src/settle/revenue/entity/grove_sky_cash.py': 'a2d74b9a47ed8b4bf50e068868129e0fff17b02b5a1ae1de7cde8ed0eb79d89d',

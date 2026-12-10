@@ -1,0 +1,16 @@
+{
+  "source": "https://github.com/soterlabs/accounting-reference/blob/0fa4450dfabfe816147c463e9105f7be079f7765/Build/raw/spk_campaign_tokens_by_month.json",
+  "methodology": "D-256. SPK allocated evenly over the public Spark product campaign window and valued at daily Binance SPK/USDT closes. Monthly USD subtotals are reviewed inputs.",
+  "user_campaigns": {
+    "OKX Spark USDC On-chain Earn": {
+      "2026-01": "182089.32",
+      "2026-02": "99763.33",
+      "2026-03": "23837.25"
+    },
+    "Binance Wallet Spark Season 2": {
+      "2026-03": "19173.00",
+      "2026-04": "127002.24",
+      "2026-05": "51818.67"
+    }
+  }
+}
