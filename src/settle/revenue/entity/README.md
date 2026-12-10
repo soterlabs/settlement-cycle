@@ -8,6 +8,10 @@ not production inputs. See [the port requirements](../NATIVE_ACCOUNTING_PORT.md)
 Historical imported database revisions remain immutable and readable, but new
 jobs cannot create more of them. Missing evidence remains missing.
 
+Entity jobs also retain a monthly transaction-discovery report, independently
+of financial recognition. See [the scanner guide](TRANSACTION_SCANNERS.md) for
+standalone historical scans, durable evidence, pattern review and limitations.
+
 Run the entity job with `--dry-run --output-dir PATH` first, then compare those
 outputs using `scripts/check_accounting_reference_workbook.py --prime PRIME
 --native-dir PATH --workbook PATH`. The comparison reports missing sources and

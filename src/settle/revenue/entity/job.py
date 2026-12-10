@@ -288,6 +288,10 @@ def refresh(
         native_months=native_months,
         sky_direct_assets=sky_direct_assets,
     )
+    from .transaction_scan import collect as discover_transactions
+
+    document["transaction_scan"] = discover_transactions(config, cutoff, progress=progress)
+    document["coverage"]["transaction_discovery"] = document["transaction_scan"]["summary"]
     revision = None if dry_run else store.publish(conn, document, code)
     return revision, document
 

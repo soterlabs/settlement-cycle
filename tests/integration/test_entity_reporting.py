@@ -207,3 +207,54 @@ def test_native_and_retained_legacy_selections_need_no_source_files(
                 f"/v3/reporting/cash-flow/events?prime={prime}&month=2026-09&revision={ref}"
             )
             assert response.status_code == (409 if legacy else 200), response.text
+
+
+def test_discovery_is_durable_without_financial_publication_and_keeps_projection_small(database):  # noqa:F811
+    from datetime import UTC, datetime
+
+    from settle.revenue.entity.scan_transactions import DDL, record
+    from settle.revenue.entity.transaction_scan import analyze
+    from settle.revenue.verification import digest
+    from tests.unit.test_reporting_transaction_scan import USDC, fixture, transfer
+
+    c, chains, events = fixture()
+    # Align a real test document's scope; no provider/network calls occur.
+    doc = document()
+    c["revision"] = doc["configuration_revision"]
+    e = transfer(1, USDC, 123)
+    from dataclasses import replace
+
+    events.append(replace(e, block_time=int(datetime(2026, 10, 7, tzinfo=UTC).timestamp())))
+    report = analyze(c, date(2026, 10, 1), date(2026, 10, 31), chains)
+    with psycopg.connect(database, autocommit=True) as conn:
+        conn.execute(DDL)
+        conn.execute(store.DDL)
+        revision = record(conn, report, "scan-test")
+        assert record(conn, report, "scan-test") == revision
+        assert conn.execute("SELECT count(*) FROM reporting_entity_months").fetchone()[0] == 0
+        saved = conn.execute(
+            "SELECT document,document_hash FROM reporting_transaction_scans"
+        ).fetchone()
+        assert saved[0] == report and digest(saved[0]) == saved[1]
+        baseline = {k: deepcopy(doc[k]) for k in ("income", "cash", "balance")}
+        doc["transaction_scan"] = report
+        store.publish(conn, doc, "scan-test")
+        full, projected = conn.execute(
+            "SELECT document,projection FROM reporting_entity_months"
+        ).fetchone()
+        assert full["transaction_scan"] == report and "transaction_scan" not in projected
+        assert {k: full[k] for k in baseline} == baseline
+        wrong = deepcopy(doc)
+        wrong["transaction_scan"]["cutoff"] = "2026-09-30"
+        wrong["transaction_scan"]["evidence_hash"] = digest(
+            {k: v for k, v in wrong["transaction_scan"].items() if k != "evidence_hash"}
+        )
+        with pytest.raises(ValueError, match="scope"):
+            store.publish(conn, wrong, "scan-test")
+
+        conn.execute(
+            "UPDATE reporting_transaction_scans SET document = document || %s::jsonb",
+            ('{"cutoff":"2026-09-30"}',),
+        )
+        with pytest.raises(ValueError, match="Stored discovery hash"):
+            record(conn, report, "scan-test")
