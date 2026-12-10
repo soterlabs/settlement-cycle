@@ -80,6 +80,7 @@
     ]
   },
   "scope_allocation_fee_proofs": true,
+  "maple_queue_proceeds": "gross-investing",
   "limitations": [
     "Allocation-system scope only: Foundation Rubicon and DevCo Treadstone deliberately excluded by approved D-267; no claim to full consolidated operating costs.",
     "Nonzero savings cash-equivalent shares require underlying valuation, never share units at par. Unknown holdings/classifications remain gaps."

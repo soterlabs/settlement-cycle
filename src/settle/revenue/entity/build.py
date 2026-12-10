@@ -421,6 +421,9 @@ def cash_rows(evidence, income, config, payments):
         else:
             partitioned.append(event)
     events = partitioned
+    from .maple_cash import classify as classify_maple_cash
+
+    basis_failures.update(classify_maple_cash(events, evidence, config))
     # Authenticate atomic converter/PSM cash legs and require exact conservation.
     # A missing leg or even a small fee remains unresolved, never rounded away.
     routing = {}

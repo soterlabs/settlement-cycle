@@ -95,7 +95,8 @@ def debt(config, evidence):
 
 def refresh(conn, prime, cutoff, code, cache_dir, progress=None, evidence=None, dry_run=False):
     config = load(prime)
-    from .reference import document as reference_document, eligible as reference_eligible
+    from .reference import document as reference_document
+    from .reference import eligible as reference_eligible
 
     if reference_eligible(config, cutoff):
         document = reference_document(config, cutoff)
@@ -107,6 +108,10 @@ def refresh(conn, prime, cutoff, code, cache_dir, progress=None, evidence=None, 
     from ..cash_flow.accuracy import collect as allocation_history
 
     evidence["accuracy"] = allocation_history(evidence, capture, cache_dir, progress)
+    from .maple_cash import collect as maple_queue_payments
+
+    if queue_evidence := maple_queue_payments(evidence, config):
+        evidence["maple_queue"] = queue_evidence
     with conn.cursor(row_factory=dict_row) as cur:
         cur.execute(
             "SELECT revision_id,result,result_hash FROM revenue_results WHERE prime=%s AND cutoff=%s ORDER BY publication_order DESC LIMIT 1",
