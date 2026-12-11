@@ -709,6 +709,15 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/spark_stablecoin_incentives.py': 'f45a6fd66a09dcf46adc018eec0811ee545cc6069ba35f519f68ecfc58c22bb2',
         'src/settle/revenue/spark_stablecoin_incentives.v1.json': '2690ea3806a211be78227e802713cd4c836f6cf572c0f9dd576b08519b25a09b',
     })
+    # Spark finding 9 rebased onto the current financial release. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/balance_sheet.py': '31f880de8c4f20e15a4a585d232ea26f258c2781043a56bd970697f1abf50c88',
+        'src/settle/revenue/cash_flow/classify.py': '488b485bfd2cf59759de3070be8b7301a63850f5081b68860831fb5f25469c5a',
+        'src/settle/revenue/cash_flow/layout.json': '484f0fba0f0b6c49dbb07a32aaca10a3307dcbec32105015b5339fb26649a7ac',
+        'src/settle/revenue/cash_flow/model.py': '7631d165169a252bc650e33847b99feea6ddde6084bd39ae42da8d98e20c0063',
+        'src/settle/revenue/cash_flow/offchain-funds.spark-2026.v1.json': '6c781e39d2f4f055ccdbd7e802a882ca8eb0142c898a6837eb212dcf9bcb6811',
+        'src/settle/revenue/cash_flow/reviewed.py': 'a07168df2cf710420e349fe1694ea86dc3226fcb1ae92e8943217c9588b33aa7',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
