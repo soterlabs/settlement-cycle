@@ -331,6 +331,8 @@ def cash_rows(evidence, income, config, payments, native=None):
                     line = (
                         "external-capital"
                         if payment.get("reporting_classification") == "external_capital"
+                        else "sky-direct-cash"
+                        if payment.get("reporting_classification") == "sky_direct_cash"
                         else "partner-revenue-share-receipts"
                         if payment.get("reporting_classification") == "partner_revenue_share_collection"
                         else "external-receipts"
@@ -406,7 +408,7 @@ def cash_rows(evidence, income, config, payments, native=None):
                     reason=(payment or {}).get(
                         "Source", "Historical settlement payment matched exactly"
                     )
-                    if line == "sky-demand-receipts" or (payment and line in {"external-receipts", "partner-revenue-share-receipts"})
+                    if line == "sky-demand-receipts" or (payment and line in {"external-receipts", "partner-revenue-share-receipts", "sky-direct-cash"})
                     else "Unresolved external cash purpose/principal split"
                     if line == "unclassified"
                     else "Allocation token transfer; excluded from cash balances and flows"
