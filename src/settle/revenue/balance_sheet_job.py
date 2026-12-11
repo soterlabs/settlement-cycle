@@ -10,8 +10,9 @@ from dotenv import load_dotenv
 
 from ..store.db import connect
 from .balance_sheet_sources import collect
-from .balance_sheet_store import DDL, publish
+from .balance_sheet_store import DDL, publish, year_rows
 from .spark_reporting_job import month_dates
+from .verification import digest
 
 
 def refresh(conn, cutoff, code, progress=None):
@@ -30,6 +31,26 @@ def refresh(conn, cutoff, code, progress=None):
     return revision, document
 
 
+def replay_arkis(conn, cutoff, code):
+    """Add the independently replayable investment to an existing closing document."""
+    from .balance_sheet_accounting import collect_arkis
+    from .balance_sheet_sources import rpc
+
+    row = next((r for r in year_rows(conn, cutoff.year, as_of=cutoff) if r["cutoff"] == cutoff.isoformat()), None)
+    if row is None:
+        raise ValueError(f"No retained Spark closing stocks at {cutoff}")
+    document = row["document"]
+    existing = document.get("accounting", {}).get("investments", {}).get("arkis_safe", {})
+    if existing.get("status") == "available" or "arkis_investment" in document:
+        return row["revision_id"], document
+    evidence = collect_arkis(document["pins"]["ethereum"]["block"], rpc)
+    if evidence["status"] != "available":
+        raise ValueError(f"Arkis receipt not verified at {cutoff}")
+    document = {**document, "arkis_investment": evidence}
+    document["proof_hash"] = digest({k: v for k, v in document.items() if k != "proof_hash"})
+    return publish(conn, document, code), document
+
+
 def main():
     load_dotenv()
     parser = argparse.ArgumentParser(description=__doc__)
@@ -41,6 +62,7 @@ def main():
         default=datetime.now(UTC).date() - timedelta(days=1),
     )
     parser.add_argument("--output-dir")
+    parser.add_argument("--replay-arkis", action="store_true", help="Replay only the equity investment")
     parser.add_argument("--workers", type=int, choices=[1, 2, 3], default=1)
     args = parser.parse_args()
     if (
@@ -66,14 +88,17 @@ def main():
                 return process(worker_conn, cutoff)
 
         def process(worker_conn, cutoff):
-            revision, doc = refresh(
-                worker_conn,
-                cutoff,
-                code,
-                progress=lambda item, cutoff=cutoff: print(
-                    json.dumps({"cutoff": str(cutoff), "stage": item}), flush=True
-                ),
-            )
+            if args.replay_arkis:
+                revision, doc = replay_arkis(worker_conn, cutoff, code)
+            else:
+                revision, doc = refresh(
+                    worker_conn,
+                    cutoff,
+                    code,
+                    progress=lambda item, cutoff=cutoff: print(
+                        json.dumps({"cutoff": str(cutoff), "stage": item}), flush=True
+                    ),
+                )
             if args.output_dir:
                 import gzip
                 from pathlib import Path

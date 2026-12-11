@@ -199,6 +199,10 @@ def annual(year, as_of, inputs, *, selection=None):
         for r in inputs.get("stocks", [])
     )
 
+    has_arkis_replay = v2 and any(
+        "arkis_investment" in r.get("document", {}) and r["revision_id"] in selected_stocks
+        for r in inputs.get("stocks", [])
+    )
     has_opening_equity = any(r.get("document", {}).get("opening_equity") and r["revision_id"] in selected_stocks for r in inputs.get("stocks", []))
     has_bridge_stocks = any("bridge_stocks" in r.get("document", {}) and r["revision_id"] in selected_stocks for r in inputs.get("stocks", []))
 
@@ -239,10 +243,10 @@ def annual(year, as_of, inputs, *, selection=None):
     for venue, label in REWARDS:
         add("reward_receivable." + venue, label, "reward_receivables")
     add("other_receivables", "Other receivables", "assets")
-    if has_accounting:
+    if has_accounting or has_arkis_replay:
         add(
             "investment.arkis_safe",
-            "Equity investments" if has_accounting_v2 else "Arkis SAFE — provisional cost",
+            "Equity investments" if has_accounting_v2 or has_arkis_replay else "Arkis SAFE — provisional cost",
             "assets",
         )
     add("total_assets", "Total assets", kind="total")
@@ -471,6 +475,14 @@ def annual(year, as_of, inputs, *, selection=None):
                     if evidence["status"] == "available"
                     else stock(reason=evidence["reason"], ref=closing_ref)
                 )
+        if v2 and closing and "arkis_investment" in document:
+            from .balance_sheet_accounting import validate_arkis
+
+            evidence = validate_arkis(
+                document["arkis_investment"], document["pins"]["ethereum"]["block"], confirmed=True
+            )
+            if evidence["status"] == "available":
+                rows["investment.arkis_safe"][month] = stock(evidence["value"], ref=closing_ref)
         comp = selected_rows["components"]
         if v2 and comp:
             # New reporting-only receipt-period publications supersede formula

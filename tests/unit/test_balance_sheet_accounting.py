@@ -224,6 +224,36 @@ def test_safe_requires_payment_and_preserves_old_estimate(confirmed):
     receipt["logs"][0]["data"] = hex(3_000_000 * 10**18)
     with pytest.raises(ValueError, match="Arkis"):
         validate(doc)
+    receipt["logs"][0]["data"] = hex(4_000_000 * 10**18)
+    if confirmed:
+        # A narrowly replayed snapshot can expose the investment without
+        # introducing the newer debt and PSM ownership calculations.
+        investment = doc.pop("accounting")["investments"]["arkis_safe"]
+        old = deepcopy(doc)
+        doc["arkis_investment"] = deepcopy(investment)
+        doc["proof_hash"] = digest({k: v for k, v in doc.items() if k != "proof_hash"})
+        from settle.revenue.balance_sheet_store import validate as validate_snapshot
+
+        validate_snapshot(doc)
+        def snapshot(document, index):
+            return dict(
+                cutoff=document["cutoff"],
+                revision_id=str(index) * 64,
+                publication_order=index,
+                document=document,
+                document_hash=digest(document),
+            )
+        inputs = dict(venues=[], cash=[], components=[], stocks=[snapshot(old, 1)])
+        old_report = annual(2026, date(2026, 10, 31), inputs)
+        inputs["stocks"].append(snapshot(doc, 2))
+        report = annual(2026, date(2026, 10, 31), inputs)
+        rows = {r["id"]: r for r in report["lines"]}
+        assert rows["investment.arkis_safe"]["values"]["2026-10"]["value"] == "4000000"
+        assert rows["sky_debt"]["values"]["2026-10"]["value"] == old["sky_debt"]["value"]
+        assert old_report == annual(
+            2026, date(2026, 10, 31), inputs,
+            selection=decode(old_report["selection"], "spark", 2026),
+        )
 
 
 def test_offset_cannot_be_changed_without_corresponding_getter_evidence():

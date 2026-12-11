@@ -66,7 +66,6 @@ def fee_share(gross, sky_principal, fees):
 def collect(reader, prime, doc, cutoff):
     """Capture disjoint SDE legs and the confirmed cost investment at closing."""
     from .balance_sheet_sources import rpc
-    from .cash_flow.collector import TRANSFER
 
     result = dict(schema_version="spark-bs-accounting.v2", atlas=ATLAS, sde={}, investments={})
     result["confirmations"] = dict(CONFIRMATIONS)
@@ -109,28 +108,16 @@ def collect(reader, prime, doc, cutoff):
             result["sde"][key] = dict(status="available", value=str(value), proof=proof)
         except Exception as e:
             result["sde"][key] = dict(status="unavailable", value=None, reason=type(e).__name__)
+    result["investments"]["arkis_safe"] = collect_arkis(reader.pins["ethereum"]["block"], rpc)
+    return result
+
+
+def collect_arkis(closing_block, rpc):
+    """Capture independently verified historical cost without recollecting other stocks."""
     try:
         receipt = rpc("ethereum", "eth_getTransactionReceipt", [SAFE_TX])
-        if receipt["status"] != "0x1" or receipt["transactionHash"].lower() != SAFE_TX:
-            raise ValueError("Arkis payment failed")
-        matches = [
-            log
-            for log in receipt["logs"]
-            if log["address"].lower() == USDS
-            and len(log["topics"]) == 3
-            and log["topics"][0] == TRANSFER
-            and log["topics"][1][-40:] == SAFE_FROM[2:]
-            and log["topics"][2][-40:] == SAFE_TO[2:]
-            and int(log["data"], 16) == 4_000_000 * 10**18
-        ]
         header = rpc("ethereum", "eth_getBlockByNumber", [receipt["blockNumber"], False])
-        if (
-            len(matches) != 1
-            or header["hash"] != receipt["blockHash"]
-            or int(receipt["blockNumber"], 16) > reader.pins["ethereum"]["block"]
-        ):
-            raise ValueError("Arkis investment not evidenced at cutoff")
-        result["investments"]["arkis_safe"] = dict(
+        evidence = dict(
             status="available",
             value="4000000",
             quality="supported",
@@ -138,11 +125,9 @@ def collect(reader, prime, doc, cutoff):
             block=header,
             basis=CONFIRMATIONS["arkis_safe"],
         )
-    except Exception as e:
-        result["investments"]["arkis_safe"] = dict(
-            status="unavailable", value=None, reason=type(e).__name__
-        )
-    return result
+        return validate_arkis(evidence, closing_block, confirmed=True)
+    except Exception as error:
+        return dict(status="unavailable", value=None, reason=type(error).__name__)
 
 
 PSMS = ("psm.base", "psm.arbitrum", "psm.optimism", "psm.unichain")
@@ -245,7 +230,15 @@ def validate(doc):
                 or (number(pos["value"]) and not ownership)
             ):
                 raise ValueError("SDE differs from closing LP ownership")
-    safe = a["investments"]["arkis_safe"]
+    validate_arkis(
+        a["investments"]["arkis_safe"],
+        doc["pins"]["ethereum"]["block"],
+        confirmed="confirmations" in a,
+    )
+    return a
+
+
+def validate_arkis(safe, closing_block, *, confirmed):
     if safe["status"] == "available":
         from .cash_flow.collector import TRANSFER
 
@@ -261,17 +254,17 @@ def validate(doc):
             and int(log["data"], 16) == 4_000_000 * 10**18
         ]
         if (
-            safe.get("quality") != ("supported" if "confirmations" in a else "estimate")
+            safe.get("quality") != ("supported" if confirmed else "estimate")
             or number(safe["value"]) != 4_000_000
             or r["transactionHash"].lower() != SAFE_TX
             or r["status"] != "0x1"
             or b["hash"] != r["blockHash"]
             or b["number"] != r["blockNumber"]
-            or int(r["blockNumber"], 16) > doc["pins"]["ethereum"]["block"]
+            or int(r["blockNumber"], 16) > closing_block
             or len(matches) != 1
         ):
             raise ValueError("Invalid Arkis payment evidence")
-    return a
+    return safe
 
 
 def project(doc):
