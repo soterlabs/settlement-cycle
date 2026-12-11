@@ -230,8 +230,12 @@ def test_wrong_calculation_identity_cannot_be_published(database):  # noqa: F811
         assert store.read(conn, 'obex') is None
 
 
-def test_weekend_sofr_defers_without_failed_attempt_and_monday_recovers(database):  # noqa: F811
+def test_weekend_sofr_defers_without_failed_attempt_and_monday_recovers(database, monkeypatch):  # noqa: F811
     from datetime import UTC, date, datetime
+
+    from settle.revenue.verification import validate_window
+
+    monkeypatch.setattr(store, "validate_window", lambda cutoff: validate_window(cutoff, today=date(2026, 9, 14)))
 
     versions = store.Versions('code', 'config', '0')
     calls = []
