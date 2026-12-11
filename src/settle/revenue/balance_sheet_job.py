@@ -45,6 +45,12 @@ def replay_closing_evidence(conn, cutoff, code, field):
         raise ValueError(f"No retained Spark closing stocks at {cutoff}")
     document = row["document"]
     accounting = document.get("accounting", {})
+    if field == "sky_direct_debt_replayed":
+        if field in document or accounting:
+            return row["revision_id"], document
+        document = {**document, field: True}
+        document["proof_hash"] = digest({k: v for k, v in document.items() if k != "proof_hash"})
+        return publish(conn, document, code), document
     if field == "psm_ownership":
         from ..domain.config import load_prime_by_id
         from .balance_sheet_accounting import PSMS, collect_psm_ownership
@@ -90,6 +96,7 @@ def main():
     replay.add_argument("--replay-arkis", action="store_true", help="Replay only the equity investment")
     replay.add_argument("--replay-genesis", action="store_true", help="Replay only proven genesis capital")
     replay.add_argument("--replay-psm-ownership", action="store_true", help="Replay only PSM3 USDC ownership")
+    replay.add_argument("--replay-sky-direct-debt", action="store_true", help="Replay net Sky debt from retained ownership")
     parser.add_argument("--workers", type=int, choices=[1, 2, 3], default=1)
     args = parser.parse_args()
     if (
@@ -115,11 +122,12 @@ def main():
                 return process(worker_conn, cutoff)
 
         def process(worker_conn, cutoff):
-            if args.replay_arkis or args.replay_genesis or args.replay_psm_ownership:
+            if args.replay_arkis or args.replay_genesis or args.replay_psm_ownership or args.replay_sky_direct_debt:
                 field = (
                     "arkis_investment" if args.replay_arkis
                     else "genesis_capital" if args.replay_genesis
-                    else "psm_ownership"
+                    else "psm_ownership" if args.replay_psm_ownership
+                    else "sky_direct_debt_replayed"
                 )
                 revision, doc = replay_closing_evidence(worker_conn, cutoff, code, field)
             else:

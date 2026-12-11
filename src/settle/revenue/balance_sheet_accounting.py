@@ -322,3 +322,35 @@ def project(doc):
             out["sky_debt_sde"] = unavailable("Historical SDE coverage incomplete")
             out["sky_debt"] = unavailable("Cannot offset debt with incomplete SDE coverage")
     return out
+
+
+def project_retained_debt(doc):
+    """Deduct historical Sky principal using the separately verified ownership legs."""
+    cutoff = date.fromisoformat(doc["cutoff"])
+    offsets = doc["psm_ownership"]
+    if set(offsets) != set(PSMS) or any(row["status"] != "available" for row in offsets.values()):
+        raise ValueError("Debt replay requires complete PSM ownership")
+    for key, row in offsets.items():
+        validate_psm_offset(doc, key, row, cutoff)
+    lp_offsets = []
+    for key in ("S24", "S62"):
+        if not active(key, cutoff):
+            continue
+        position = doc["positions"][key]
+        ownership = doc["ownership"].get(key)
+        if position["status"] != "available" or (not ownership and number(position["value"])):
+            raise ValueError("Historical Sky-direct LP ownership unavailable")
+        if ownership:
+            sky = number(ownership["sky_value"])
+            if sky > number(ownership["gross_value"]):
+                raise ValueError("Sky-direct LP principal exceeds gross position")
+            lp_offsets.append(sky)
+    if doc["sky_debt"]["status"] != "available":
+        raise ValueError("Gross Vat debt unavailable")
+    gross = number(doc["sky_debt"]["value"])
+    with localcontext() as context:
+        context.prec = 100
+        offset = sum((number(row["value"]) for row in offsets.values()), D(0)) + sum(lp_offsets)
+        if offset > gross:
+            raise ValueError("Sky-direct exposure exceeds gross Vat debt")
+        return {"sky_debt_gross": gross, "sky_debt_sde": -offset, "sky_debt": gross - offset}
