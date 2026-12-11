@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from settle.revenue.msc_gross_ledger import manifest, project, validate
+from settle.revenue.msc_gross_ledger import funding_correction, manifest, project, validate
 
 
 @pytest.fixture
@@ -98,3 +98,15 @@ def test_stored_totals_are_recomputed(proofs):
     doc["result"]["payable"] = "0"
     with pytest.raises(ValueError):
         validate(doc)
+
+def test_reconciliation_iv_only_recognizes_the_sky_charge_in_earned_months():
+    expected = {
+        date(2026, 6, 30): "-107273.55",
+        date(2026, 7, 31): "643563.16",
+        date(2026, 8, 31): "-103.42",
+        date(2026, 9, 30): "-92.14",
+    }
+    assert {cutoff: funding_correction(cutoff)["value"] for cutoff in expected} == expected
+    assert funding_correction(date(2026, 7, 30)) is None
+    assert funding_correction(date(2026, 10, 31)) is None
+    assert funding_correction(date(2026, 11, 23)) is None

@@ -12,6 +12,12 @@ from .verification import canonical, digest
 
 
 def validate_document(document):
+    if "sky_funding_reconciliation_iv" in document:
+        from .msc_gross_ledger import funding_correction
+
+        expected = funding_correction(document["cutoff"])
+        if expected is None or document["sky_funding_reconciliation_iv"] != expected:
+            raise ValueError("Sky funding correction differs from the approved earning schedule")
     if "launch_liquidity" in document:
         from .spark_launch_liquidity import monthly as launch_month
         if document["launch_liquidity"] != launch_month(document["cutoff"]):

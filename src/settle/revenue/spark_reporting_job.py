@@ -97,6 +97,11 @@ def add_review_inputs(document, source):
 
     from .spark_launch_liquidity import monthly as launch_month
     document["launch_liquidity"] = launch_month(document["cutoff"])
+    from .msc_gross_ledger import funding_correction
+
+    correction = funding_correction(document["cutoff"])
+    if correction:
+        document["sky_funding_reconciliation_iv"] = correction
     wallets = cash_config(review=True)["wallets"]
     document["curator_attribution"] = {}
     document["curator_attribution_errors"] = {}

@@ -27,6 +27,25 @@ def manifest(version="v2"):
     return json.loads(files(__package__).joinpath(f"spark_msc_gross.{version}.json").read_text())
 
 
+def funding_correction(cutoff):
+    """The D-037 portion of MSC #14, recognized at each earned month end."""
+    policy = manifest("v2")
+    cycle = next(record for record in policy["records"] if record["cycle"] == 14)
+    rows = [
+        row for row in cycle["components"]["payable"]
+        if row["kind"] == "sky_share" and row["recognition_date"] == str(cutoff)
+    ]
+    if not rows:
+        return None
+    return {
+        "status": "available",
+        "quality": "supported",
+        "value": str(sum((D(row["amount"]) for row in rows), D(0))),
+        "basis": "D-037 Reconciliation IV Sky funding charge by earning month",
+        "source_paths": [*sorted({row["source"] for row in rows}), cycle["execution_tx"]],
+    }
+
+
 def execution(record, proof):
     """Authenticate the approved send and the same spell's allocator debt leg."""
     r, block = proof["receipt"], proof["block"]
