@@ -655,6 +655,11 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/build.py': '73c3e9dbac64a12647482581b3fe1f52c10a71ad4b88289d9a00531a1da438d0',
         'src/settle/revenue/entity/grove-payments.json': '513f9553952cd0318d332c79ddc7508e709a6e74b15310fb55ad60f49dbeef59',
     })
+    # Grove April reimbursable advance, settled through July MSC #10. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/entity/build.py': 'e3c9136d206c4362249de4eba1e723b01011c1313e0b89606c343438eeb82693',
+        'src/settle/revenue/entity/grove-payments.json': 'd61dbf0f01d98f107be2cae29cf125d38a11f96b9bcb9f6f8c0d5133f9a173ce',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
