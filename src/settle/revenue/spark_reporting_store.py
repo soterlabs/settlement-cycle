@@ -18,6 +18,24 @@ def validate_document(document):
         expected = funding_correction(document["cutoff"])
         if expected is None or document["sky_funding_reconciliation_iv"] != expected:
             raise ValueError("Sky funding correction differs from the approved earning schedule")
+    if "anchorage_receipt_interest" in document:
+        from .spark_anchorage_receipt_interest import monthly as anchorage_month
+
+        expected = anchorage_month(document["cutoff"])
+        if expected is None or document["anchorage_receipt_interest"] != expected:
+            raise ValueError("Reviewed Anchorage receipt interest differs")
+    if "maple_direct_receipt" in document:
+        from .spark_maple_direct import monthly as maple_month
+
+        expected = maple_month(document["cutoff"])
+        if expected is None or document["maple_direct_receipt"] != expected:
+            raise ValueError("Reviewed direct Maple receipt differs")
+    if "rlusd_conversion" in document:
+        from .spark_rlusd_conversion import monthly as rlusd_month
+
+        expected = rlusd_month(document["cutoff"])
+        if expected is None or document["rlusd_conversion"] != expected:
+            raise ValueError("Reviewed RLUSD conversion result differs")
     if "launch_liquidity" in document:
         from .spark_launch_liquidity import monthly as launch_month
         saved_launch = document["launch_liquidity"]

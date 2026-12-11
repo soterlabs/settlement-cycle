@@ -72,11 +72,12 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
     reviewed, reviewed_revision = reviewed_index(config)
     amendments_by_event = {}
     if reviewed_revision:
+        from ..spark_anchorage_receipt_interest import records as anchorage_remittances
         from ..spark_launch_liquidity import reviewed_returns
         from ..spark_stablecoin_incentives import records
         from .reviewed import offchain_funds
 
-        amendments = reviewed_returns() + records() + offchain_funds()
+        amendments = reviewed_returns() + records() + offchain_funds() + anchorage_remittances()
         amendments_by_event = {identity(r): r for r in amendments}
         reviewed.update(amendments_by_event)
     approved_grant = grant_event()
@@ -316,7 +317,7 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
                     for i, part in enumerate(reviewed_record["parts"]):
                         append(e, part["line_id"], Decimal(part["amount_usd"]),
                                quality=part["quality"], reason=part["reason"],
-                               suffix=f"reviewed-{i}")
+                               suffix=part.get("suffix", f"reviewed-{i}"))
                         entries[-1]["classification_evidence"] = {
                             "source_revision": digest(reviewed_record)
                             if identity(e) in amendments_by_event else reviewed_revision,
