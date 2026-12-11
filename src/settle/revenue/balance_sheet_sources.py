@@ -744,6 +744,9 @@ def collect(cutoff, *, candidates=None, progress=None, include_entity_controls=F
         doc["accounting"] = collect_accounting(reader, prime, doc, cutoff)
         from .spark_opening_equity import POLICY as opening_equity
         from .spark_bridge_stocks import collect as collect_bridges
+        from .spark_subproxy_fee_stocks import collect as collect_subproxy_fees
+
+        doc["subproxy_fee_stocks"] = collect_subproxy_fees(reader)
         doc["opening_equity"] = opening_equity
         doc["bridge_stocks"] = collect_bridges(cutoff, doc["pins"])
         errors["bridge_transit_coverage"] = doc["bridge_stocks"]["scope"]
