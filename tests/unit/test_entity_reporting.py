@@ -337,3 +337,24 @@ def test_osero_replay_retains_opening_balance_but_excludes_prelaunch_flows():
     document["cash"][0]["metric"] = known("7")
     apply_statement_lifecycle(document, config)
     assert document["cash"][0]["metric"]["value"] == "7"
+
+
+def test_partner_receivable_collection_is_a_grove_operating_receipt_only():
+    c = config()
+    e = event(1, OTHER, OWNER, 15)
+    payment = {
+        "Tx hash": e["tx_hash"],
+        "Log index": "1",
+        "Receiving wallet": OWNER,
+        "Sending wallet": OTHER,
+        "Amount": "15",
+        "Token": TOKEN,
+        "Kind": "other",
+        "reporting_classification": "partner_revenue_share_collection",
+    }
+    rows, events, _ = cash_rows(evidence(c, [e]), income(), c, {"records": [payment]})
+    assert events[0]["line_id"] == "partner-revenue-share-receipts"
+    assert find(rows, "partner-revenue-share-receipts")["value"] == "15"
+    assert find(rows, "external-receipts")["value"] == "0"
+    assert find(rows, "net-operating")["value"] == "15"
+    assert find(rows, "net-income")["value"] is None

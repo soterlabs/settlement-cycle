@@ -316,6 +316,7 @@ def cash_rows(evidence, income, config, payments, native=None):
                 elif (
                     payment
                     and recipient == payment["Receiving wallet"].lower()
+                    and (not payment.get("Sending wallet") or sender == payment["Sending wallet"].lower())
                     and (
                         event["address"] == payment["Token"].lower()
                         if payment.get("Token")
@@ -330,6 +331,8 @@ def cash_rows(evidence, income, config, payments, native=None):
                     line = (
                         "external-capital"
                         if payment.get("reporting_classification") == "external_capital"
+                        else "partner-revenue-share-receipts"
+                        if payment.get("reporting_classification") == "partner_revenue_share_collection"
                         else "external-receipts"
                         if payment.get("reporting_classification") == "external_operating_receipt"
                         else "sky-contributions"
@@ -403,7 +406,7 @@ def cash_rows(evidence, income, config, payments, native=None):
                     reason=(payment or {}).get(
                         "Source", "Historical settlement payment matched exactly"
                     )
-                    if line == "sky-demand-receipts" or (line == "external-receipts" and payment)
+                    if line == "sky-demand-receipts" or (payment and line in {"external-receipts", "partner-revenue-share-receipts"})
                     else "Unresolved external cash purpose/principal split"
                     if line == "unclassified"
                     else "Allocation token transfer; excluded from cash balances and flows"
@@ -592,17 +595,20 @@ def cash_rows(evidence, income, config, payments, native=None):
         rows.append(
             row("net-income", "Net income", inactive("Grove uses direct operating cash flows"), depth=1)
         )
-    for key, label in [
+    operating_receipts = [
         ("sky-demand-receipts", "Sky settlement receipts"),
         ("external-receipts", "External operating receipts"),
-        ("expenses-paid", "Operating expenses paid"),
-    ]:
+    ]
+    if config["prime"] == "grove":
+        operating_receipts.append(("partner-revenue-share-receipts", "Partner revenue share received"))
+    operating_entries = [*operating_receipts, ("expenses-paid", "Operating expenses paid")]
+    for key, label in operating_entries:
         rows.append(row(key, label, cash(key), depth=1))
     subtotal(
         rows,
         "net-operating",
         "Net cash from operating activities",
-        [(k, 1) for k in [*operating, "sky-demand-receipts", "external-receipts", "expenses-paid"]],
+        [(k, 1) for k in [*operating, *(key for key, _ in operating_entries)]],
         kind="subtotal",
     )
     rows.append(row("investing", "Investing activities", kind="section"))
