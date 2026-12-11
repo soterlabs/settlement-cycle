@@ -468,6 +468,11 @@ def replay(wallet_inputs=None):
     # Published MSC #15 summaries feed reporting projections only.
     reporting_sources['src/settle/revenue/monthly_reports.py'] = '4ed5b108924fab06db924183772fb9cec194a3b9fdaee7d57ea9468de8a0dbad'
     reporting_sources['src/settle/revenue/published_monthly/2fab8be04c2eb9199cb433b8725c23a250c5bbdd.json'] = '5f7827cb0541edd8b60798580646ba22caae03ee9f399b8e1326594be909fd4a'
+    # Sky Core reporting: create_app wires the new /v3/reporting/sky-core/*
+    # routes (imports, reader mixin, registration, startup DDL for the new
+    # tables). Purely additive — no existing route, response, or October
+    # computation is touched, and no sealed output depends on the new paths.
+    reporting_sources['src/settle/api/app.py'] = '495e5520f8235f6684103a2be8ef53aa49844372f562c5dad7adcae2b5eebb6e'
     # Native accounting port: exact reporting-only sources and explicit artifact removals.
     reporting_sources.update({
         '.railwayignore': '15fe682cf226aeebd32c2f042bffe21060bb7717b33a4a1ed0aec730345688fd',

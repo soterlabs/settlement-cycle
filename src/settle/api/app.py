@@ -58,6 +58,8 @@ from .monitoring import MonitoringReaderMixin
 from .monitoring import register as register_monitoring
 from .revenue import RevenueReaderMixin
 from .revenue import register as register_revenue
+from .sky_core import SkyCoreReaderMixin
+from .sky_core import register as register_sky_core
 
 __all__ = ["Reader", "app", "create_app"]
 
@@ -94,7 +96,7 @@ class Reader(Protocol):
     def close(self) -> None: ...
 
 
-class PostgresReader(DashboardPublicationReaderMixin, EntityReaderMixin, MonitoringReaderMixin, RevenueReaderMixin, AllocationReaderMixin, CashFlowReaderMixin, BalanceSheetReaderMixin):
+class PostgresReader(DashboardPublicationReaderMixin, EntityReaderMixin, SkyCoreReaderMixin, MonitoringReaderMixin, RevenueReaderMixin, AllocationReaderMixin, CashFlowReaderMixin, BalanceSheetReaderMixin):
     def __init__(self, pool: Any, contracts: dict[str, str], notes: list[str],
                  tmf_effective_from: int) -> None:
         self._pool = pool
@@ -149,6 +151,8 @@ class PostgresReader(DashboardPublicationReaderMixin, EntityReaderMixin, Monitor
             apply_revenue_schema(conn)
             from ..revenue.entity.store import DDL as entity_ddl
             conn.execute(entity_ddl)
+            from ..revenue.sky_core.store import DDL as sky_core_ddl
+            conn.execute(sky_core_ddl)
             from ..revenue.allocations import apply_schema as apply_allocation_schema
             apply_allocation_schema(conn)
             from ..monitoring.store import apply_schema as apply_monitoring_schema
@@ -300,6 +304,7 @@ def create_app(reader: Reader | None = None, *, candidate_reader: bool = False) 
     register_revenue(app, get_reader, _document_response)
     register_allocations(app, get_reader, _document_response)
     register_monitoring(app, get_reader, _document_response)
+    register_sky_core(app, get_reader, _document_response)
 
     @app.get("/healthz")
     def healthz() -> dict[str, Any]:
