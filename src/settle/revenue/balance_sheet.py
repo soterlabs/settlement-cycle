@@ -214,6 +214,12 @@ def annual(year, as_of, inputs, *, selection=None):
     has_opening_equity = any(r.get("document", {}).get("opening_equity") and r["revision_id"] in selected_stocks for r in inputs.get("stocks", []))
     has_bridge_stocks = any("bridge_stocks" in r.get("document", {}) and r["revision_id"] in selected_stocks for r in inputs.get("stocks", []))
 
+    selected_cash = {s["cash"] for _, _, _, _, s in monthly_sources if s}
+    has_offchain_funds = any(
+        "funds-from-offchain" in row["document"]["metrics"] and row["revision_id"] in selected_cash
+        for row in inputs["cash"]
+    )
+
     def add(key, label, parent=None, kind=None, components=None):
         depth = next((r["depth"] + 1 for r in layout if r["id"] == parent), 0)
         layout.append(
@@ -274,6 +280,8 @@ def annual(year, as_of, inputs, *, selection=None):
     add("total_liabilities", "Total liabilities", kind="total")
     add("equity", "Equity", kind="section")
     add("contributed_capital", "Contributed capital and reserves", "equity")
+    if has_offchain_funds:
+        add("funds_from_offchain", "Funds from off-chain accounts", "equity")
     add("opening_earnings", "Opening retained earnings", "equity")
     add("current_earnings", "Current-year net income", "equity")
     if has_opening_equity:
@@ -617,6 +625,7 @@ def annual(year, as_of, inputs, *, selection=None):
     cash = cash_annual("spark", year, as_of, inputs["cash"], selection=cash_selection)
     cash_lines = {r["id"]: r for r in cash["lines"]}
     earnings = []
+    offchain_funds = []
     has_gross_msc = False
     for period, selected in zip(periods, chosen, strict=True):
         month = period["key"]
@@ -691,6 +700,21 @@ def annual(year, as_of, inputs, *, selection=None):
         ni["source_refs"] = [ref] if ref else []
         earnings.append((month, 1, ni))
         rows["current_earnings"][month] = combine(earnings)
+        if has_offchain_funds:
+            contribution = deepcopy(cash_lines["funds-from-offchain"]["values"][month])
+            contribution["source_refs"] = [ref] if ref else []
+            offchain_funds.append((month, 1, contribution))
+            closing_funds = combine(offchain_funds)
+            rows["funds_from_offchain"][month] = (
+                {
+                    **closing_funds,
+                    "recognition": "closing_balance",
+                    "source_paths": closing_funds["source_refs"],
+                    "source_refs": [ref],
+                }
+                if ref
+                else stock(reason="Selected closing cash publication is unavailable")
+            )
         # Child subtotals precede their parents in evaluation; each amount contributes once.
         for row in sorted(layout, key=lambda r: r["depth"], reverse=True):
             if row["components"]:

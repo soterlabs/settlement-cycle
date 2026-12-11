@@ -74,8 +74,9 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
     if reviewed_revision:
         from ..spark_launch_liquidity import reviewed_returns
         from ..spark_stablecoin_incentives import records
+        from .reviewed import offchain_funds
 
-        amendments = reviewed_returns() + records()
+        amendments = reviewed_returns() + records() + offchain_funds()
         amendments_by_event = {identity(r): r for r in amendments}
         reviewed.update(amendments_by_event)
     approved_grant = grant_event()
@@ -657,7 +658,10 @@ def cash_metrics(evidence, ledger, config=None):
             for c, s in evidence["chains"].items()
             if not s.get("events_complete", s.get("status") == "available")
         ]
-        for key in CASH_LEAVES:
+        leaves = CASH_LEAVES
+        if config.get("reviewed_receipts"):
+            leaves += ("funds-from-offchain",)
+        for key in leaves:
             matching = [r for r in rows if r["line_id"] == key]
             required = (
                 ["ethereum"]
@@ -668,6 +672,7 @@ def cash_metrics(evidence, ledger, config=None):
                     "usds-drawn",
                     "buybacks",
                     "investments",
+                    "funds-from-offchain",
                 )
                 else sorted({v["chain"] for v in config["savings"]})
                 if key == "deposits"

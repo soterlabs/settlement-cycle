@@ -279,6 +279,15 @@
     "aggregation": "sum"
   },
   {
+    "id": "funds-from-offchain",
+    "label": "Funds from off-chain accounts",
+    "parent": null,
+    "depth": 1,
+    "kind": null,
+    "check": false,
+    "aggregation": "sum"
+  },
+  {
     "id": "buybacks",
     "label": "Token buybacks",
     "parent": null,
