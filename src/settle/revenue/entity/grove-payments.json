@@ -47,7 +47,10 @@
       "Log index": "760",
       "Spell": "",
       "Reference": "https://forum.skyeco.com/t/grove-genesis-capital-transfer/27828",
-      "Source": "transfer"
+      "Source": "Reimbursable April advance from the Sky Core Council Buffer, recouped through MSC #10 for June, executed July 20",
+      "Sending wallet": "0x210cfcf53d1f9648c1c4dcaee677f0cb06914364",
+      "Token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "reporting_classification": "sky_expense_advance"
     },
     {
       "Cast date": "2026-04-13",

@@ -331,6 +331,8 @@ def cash_rows(evidence, income, config, payments, native=None):
                     line = (
                         "external-capital"
                         if payment.get("reporting_classification") == "external_capital"
+                        else "sky-expense-advances"
+                        if payment.get("reporting_classification") == "sky_expense_advance"
                         else "sky-direct-cash"
                         if payment.get("reporting_classification") == "sky_direct_cash"
                         else "expenses-paid"
@@ -412,7 +414,7 @@ def cash_rows(evidence, income, config, payments, native=None):
                     reason=(payment or {}).get(
                         "Source", "Historical settlement payment matched exactly"
                     )
-                    if line == "sky-demand-receipts" or (payment and line in {"external-receipts", "partner-revenue-share-receipts", "sky-direct-cash", "expenses-paid", "investments"})
+                    if line == "sky-demand-receipts" or (payment and line in {"external-receipts", "partner-revenue-share-receipts", "sky-direct-cash", "expenses-paid", "investments", "sky-expense-advances"})
                     else "Unresolved external cash purpose/principal split"
                     if line == "unclassified"
                     else "Allocation token transfer; excluded from cash balances and flows"
@@ -656,6 +658,10 @@ def cash_rows(evidence, income, config, payments, native=None):
     rows.append(
         row("sky-contributions", "Contributed capital received", cash("sky-contributions"), depth=1)
     )
+    if config["prime"] == "grove":
+        rows.append(
+            row("sky-expense-advances", "Reimbursable advances from Sky", cash("sky-expense-advances"), depth=1)
+        )
     if config.get("external_capital"):
         rows.append(
             row("external-capital", "External capital raised", cash("external-capital"), depth=1)
@@ -665,7 +671,8 @@ def cash_rows(evidence, income, config, payments, native=None):
         "net-financing",
         "Net cash from financing activities",
         [("usds-drawn", 1), ("sky-contributions", 1)]
-        + ([("external-capital", 1)] if config.get("external_capital") else []),
+        + ([("external-capital", 1)] if config.get("external_capital") else [])
+        + ([("sky-expense-advances", 1)] if config["prime"] == "grove" else []),
         kind="subtotal",
     )
     subtotal(
