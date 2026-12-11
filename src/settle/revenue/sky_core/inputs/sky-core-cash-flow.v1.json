@@ -1,0 +1,23 @@
+{
+ "schema_version": "sky-core-workbook-snapshot.v1",
+ "source": {
+  "file": "sky-core-financial-reporting.v1.xlsx",
+  "sha256": "a8c5a83a965f500015dd3e0d060b3fca49038959a554d2952dc4ead411ecb825",
+  "size": 193876
+ },
+ "sheet": {
+  "name": "Cash Flow Statement - Sky Core",
+  "state": "visible",
+  "dimensions": "A1:A2",
+  "max_row": 2,
+  "max_column": 1,
+  "merged_ranges": [],
+  "hidden_rows": [],
+  "hidden_columns": [],
+  "conditional_formatting": []
+ },
+ "rows": [
+{"row":1,"cells":{"A1":{"v":"Sky Core: cash flow statement"}}},
+{"row":2,"cells":{"A2":{"v":"Layout not written yet: the reporting entity and the start of the statements are open (SC-001, SC-002)."}}}
+ ]
+}
