@@ -123,6 +123,12 @@ def validate(document):
             raise ValueError("Incomplete PSM closing ownership")
         for key, row in offsets.items():
             validate_psm_offset(document, key, row, cutoff)
+    if "sky_direct_debt_replayed" in document:
+        from .balance_sheet_accounting import project_retained_debt
+
+        if document["sky_direct_debt_replayed"] is not True:
+            raise ValueError("Invalid Sky-direct debt replay marker")
+        project_retained_debt(document)
     if "genesis_capital" in document:
         from .spark_genesis_capital import validate as validate_genesis
 
