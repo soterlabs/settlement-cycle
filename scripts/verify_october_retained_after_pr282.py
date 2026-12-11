@@ -689,6 +689,18 @@ def replay(wallet_inputs=None):
     reporting_sources.update({
         'src/settle/revenue/financial_spark_review.py': 'cd3377822c348226f3601b60ceec299ef4d1f56e12b70b0a5f6c781c37ddb044',
     })
+    # Spark finding 16. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/cash_flow/classify.py': 'e10b75d3c37554e886f50e7eddbaf4320740000a129c480717f8e887146db058',
+        'src/settle/revenue/spark_launch_liquidity.py': '75b05936fe2c2994449ce267dcbe33f1653e0e78b5d77284793e19cba115d26c',
+        'src/settle/revenue/spark_launch_liquidity_returns.v2.json': '9602b3ebd91c871edff3935c3fcb77f9416962fe107083b07f930abe9b8b8d91',
+        'src/settle/revenue/spark_reporting_job.py': '2bc6076bfe6b40f3a5915fc95e9d92f68f46ea2673e999596d33c7b1f17e036e',
+        'src/settle/revenue/spark_reporting_store.py': '80118d59772ba73fc60a1d9deb7a876245b8d7537482820fdf87aa82df7bd968',
+    })
+    # Exact Spark event classifications for finding 16. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/cash_flow/classify.py': '903c1ee5d25a516d3ae4373bd4c3de3cdccbf3667d6e5c8f8fe974d138a9ac30',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

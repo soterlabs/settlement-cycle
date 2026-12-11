@@ -96,7 +96,7 @@ def add_review_inputs(document, source):
         document["steakhouse"] = {"status": "unavailable", "error": type(exc).__name__}
 
     from .spark_launch_liquidity import monthly as launch_month
-    document["launch_liquidity"] = launch_month(document["cutoff"])
+    document["launch_liquidity"] = launch_month(document["cutoff"], include_reviewed_returns=True)
     from .msc_gross_ledger import funding_correction
 
     correction = funding_correction(document["cutoff"])

@@ -11,6 +11,7 @@ from decimal import Decimal, localcontext
 from importlib.resources import files
 
 from ...domain.config import load_prime_by_id
+from ..verification import digest
 from .accuracy import principal_splits
 from .collector import TRANSFER
 from .config import load
@@ -69,6 +70,13 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
         redemption_index[(item["chain"], item["tx_hash"], item["vault"])].append(item)
     used_redemptions = set()
     reviewed, reviewed_revision = reviewed_index(config)
+    amendments_by_event = {}
+    if reviewed_revision:
+        from ..spark_launch_liquidity import reviewed_returns
+
+        amendments = reviewed_returns()
+        amendments_by_event = {identity(r): r for r in amendments}
+        reviewed.update(amendments_by_event)
     approved_grant = grant_event()
     income_index = {identity(r): r for r in income_receipts}
     if len(income_index) != len(income_receipts):
@@ -308,7 +316,8 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
                                quality=part["quality"], reason=part["reason"],
                                suffix=f"reviewed-{i}")
                         entries[-1]["classification_evidence"] = {
-                            "source_revision": reviewed_revision,
+                            "source_revision": digest(reviewed_record)
+                            if identity(e) in amendments_by_event else reviewed_revision,
                             "event_id": entries[-1]["source_event_id"],
                             "basis_pending": reviewed_record.get("basis_pending", False),
                         }
