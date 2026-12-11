@@ -685,6 +685,10 @@ def replay(wallet_inputs=None):
     reporting_sources.update({
         'src/settle/revenue/financial_spark_review.py': 'eb3bae66a29b4d455a5a0e04f6455a07f8ad9ff4bc3700fe8db7638309d8e83e',
     })
+    # Apply the D-037 funding row only on an opted-in statement. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/financial_spark_review.py': 'cd3377822c348226f3601b60ceec299ef4d1f56e12b70b0a5f6c781c37ddb044',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
