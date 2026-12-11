@@ -115,6 +115,14 @@ def validate(document):
         validate_arkis(
             document["arkis_investment"], document["pins"]["ethereum"]["block"], confirmed=True
         )
+    if "psm_ownership" in document:
+        from .balance_sheet_accounting import PSMS, validate_psm_offset
+
+        offsets = document["psm_ownership"]
+        if set(offsets) != set(PSMS):
+            raise ValueError("Incomplete PSM closing ownership")
+        for key, row in offsets.items():
+            validate_psm_offset(document, key, row, cutoff)
     if "genesis_capital" in document:
         from .spark_genesis_capital import validate as validate_genesis
 
