@@ -68,6 +68,13 @@ def snapshot(prime, year, revision=None):
         ref = hashlib.sha256(
             json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
         ).hexdigest()
+    if revision != ref:
+        from .spark_stablecoin_incentives import apply as apply_incentives
+
+        data = apply_incentives(data)
+        ref = hashlib.sha256(
+            json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
+        ).hexdigest()
     if revision is not None and revision != ref:
         raise ValueError("Unknown expense input revision")
     lookup = {r["id"]: r for r in data["lines"]}
@@ -144,6 +151,12 @@ def monthly(statement, period, source):
                 period_end=end,
                 source_paths=[
                     f"spark_expenses_2026.v1.json#{key}/{month}",
+                    *(
+                        [data["source"]["stablecoin_incentives"]["input"]]
+                        if key == "expenses.stablecoin"
+                        and month in data["source"].get("stablecoin_incentives", {}).get("months", [])
+                        else []
+                    ),
                     *(
                         [campaigns["reference"]]
                         if key == "expenses.prime_token" and month in campaigns.get("months", ())

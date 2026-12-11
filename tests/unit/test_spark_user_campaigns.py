@@ -8,6 +8,7 @@ from settle.revenue.spark_opening_equity import project
 
 # The original dashboard expense revision is part of existing CSV selections.
 LEGACY = "0a886200d56bedc3fbf533f0bd2acc55f0ca98165421594cee3043401fcc15ae"
+CAMPAIGNS_ONLY = "61008e9c2b95f8e1dfd10e3a716d5602c0ef0af11428ea626d0b79b4438b0803"
 
 
 def test_campaigns_flow_through_expense_cash_addback_and_awards():
@@ -19,7 +20,8 @@ def test_campaigns_flow_through_expense_cash_addback_and_awards():
         )
     )
     selected = snapshot("spark", 2026)
-    assert selected["snapshot"]["id"] == "spark-expenses-2026.v2"
+    assert selected["snapshot"]["id"] == "spark-expenses-2026.v3"
+    assert snapshot("spark", 2026, CAMPAIGNS_ONLY)["snapshot"]["id"] == "spark-expenses-2026.v2"
     assert snapshot("spark", 2026, selected["revision_id"]) == selected
     assert snapshot("spark", 2026, LEGACY)["snapshot"] == expenses()
 
@@ -28,8 +30,10 @@ def test_campaigns_flow_through_expense_cash_addback_and_awards():
     for month, increase in amounts.items():
         total, cash, addback, revision = expense_inputs(month)
         previous_total, previous_cash, previous_addback, _ = expense_inputs(month, reviewed=False)
-        assert total - previous_total == addback - previous_addback == increase
-        assert cash == previous_cash
+        incentives = Decimal("500000") if month == "2026-04" else Decimal(0)
+        assert total - previous_total == increase + incentives
+        assert addback - previous_addback == increase
+        assert cash - previous_cash == incentives
         assert revision == selected["revision_id"]
         reviewed_cash.append(addback)
         legacy_cash.append(previous_addback)
@@ -49,7 +53,11 @@ def test_campaigns_flow_through_expense_cash_addback_and_awards():
         return amount(report["token_awards"])
 
     assert closing_awards(reviewed_cash) - closing_awards(legacy_cash) == Decimal("503683.81")
-    for month in ("2026-06", "2026-09", "2026-10", "2026-11", "2026-12"):
+    total, cash, addback, _ = expense_inputs("2026-06")
+    previous_total, previous_cash, previous_addback, _ = expense_inputs("2026-06", reviewed=False)
+    assert total - previous_total == cash - previous_cash == Decimal("650424")
+    assert addback == previous_addback
+    for month in ("2026-09", "2026-10", "2026-11", "2026-12"):
         assert expense_inputs(month)[:3] == expense_inputs(month, reviewed=False)[:3]
 
 
@@ -66,3 +74,4 @@ def test_scheduled_cash_replay_selects_only_stale_completed_campaign_months():
     conn.execute.return_value.fetchall.return_value = [(january, current), (february, LEGACY)]
     assert pending_expense_replays(conn, date(2026, 4, 17), REVIEW_POLICY) == {february, march}
     assert conn.execute.call_args.args[1] == (REVIEW_POLICY, [january, february, march])
+    assert date(2026, 6, 30) in pending_expense_replays(conn, date(2026, 7, 1), REVIEW_POLICY)

@@ -73,8 +73,9 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
     amendments_by_event = {}
     if reviewed_revision:
         from ..spark_launch_liquidity import reviewed_returns
+        from ..spark_stablecoin_incentives import records
 
-        amendments = reviewed_returns()
+        amendments = reviewed_returns() + records()
         amendments_by_event = {identity(r): r for r in amendments}
         reviewed.update(amendments_by_event)
     approved_grant = grant_event()

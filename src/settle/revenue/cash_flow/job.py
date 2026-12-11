@@ -52,13 +52,17 @@ def pending_issuer_replays(conn, end, policy):
 
 
 def pending_expense_replays(conn, end, policy):
-    """Refresh historical reviewed cash bridges when campaign inputs change."""
+    """Refresh historical reviewed cash bridges when dated expense inputs change."""
     from ..reporting_expenses import snapshot
 
     expense = snapshot("spark", end.year)
-    campaigns = expense["snapshot"]["source"].get("user_campaigns", {})
+    sources = expense["snapshot"]["source"]
+    months = {
+        month for name in ("user_campaigns", "stablecoin_incentives")
+        for month in sources.get(name, {}).get("months", ())
+    }
     cutoffs = []
-    for month in campaigns.get("months", ()):
+    for month in sorted(months):
         year, number = map(int, month.split("-"))
         cutoff = date(year, number, calendar.monthrange(year, number)[1])
         if cutoff <= end:
