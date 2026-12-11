@@ -333,6 +333,10 @@ def cash_rows(evidence, income, config, payments, native=None):
                         if payment.get("reporting_classification") == "external_capital"
                         else "sky-direct-cash"
                         if payment.get("reporting_classification") == "sky_direct_cash"
+                        else "expenses-paid"
+                        if payment.get("reporting_classification") == "operating_expenses_paid"
+                        else "investments"
+                        if payment.get("reporting_classification") == "investment_purchase"
                         else "partner-revenue-share-receipts"
                         if payment.get("reporting_classification") == "partner_revenue_share_collection"
                         else "external-receipts"
@@ -408,7 +412,7 @@ def cash_rows(evidence, income, config, payments, native=None):
                     reason=(payment or {}).get(
                         "Source", "Historical settlement payment matched exactly"
                     )
-                    if line == "sky-demand-receipts" or (payment and line in {"external-receipts", "partner-revenue-share-receipts", "sky-direct-cash"})
+                    if line == "sky-demand-receipts" or (payment and line in {"external-receipts", "partner-revenue-share-receipts", "sky-direct-cash", "expenses-paid", "investments"})
                     else "Unresolved external cash purpose/principal split"
                     if line == "unclassified"
                     else "Allocation token transfer; excluded from cash balances and flows"
@@ -617,7 +621,7 @@ def cash_rows(evidence, income, config, payments, native=None):
     rows.append(
         row("allocation-changes", "Net change in allocations", cash("allocation-changes"), depth=1)
     )
-    rows.append(row("investments", "Equity investments", cash("investments"), depth=1))
+    rows.append(row("investments", "Purchases and proceeds of investments" if config["prime"] == "grove" else "Equity investments", cash("investments"), depth=1))
     subtotal(
         rows,
         "net-investing",

@@ -650,6 +650,11 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/build.py': 'd619169f861e7e23341c3987f05876baa8f1300e79ade0bc75338498843c0258',
         'src/settle/revenue/entity/grove-payments.json': '812ad240cf1a0d7205c3eb732afeeb8df5d72b2f6a4357279b2667ef77962603',
     })
+    # Grove expenses and reviewed Arrakis investment cash flows. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/entity/build.py': '73c3e9dbac64a12647482581b3fe1f52c10a71ad4b88289d9a00531a1da438d0',
+        'src/settle/revenue/entity/grove-payments.json': '513f9553952cd0318d332c79ddc7508e709a6e74b15310fb55ad60f49dbeef59',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
