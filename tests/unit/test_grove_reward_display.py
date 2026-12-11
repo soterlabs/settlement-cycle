@@ -12,6 +12,11 @@ FEB_INCOME = Decimal("189321.353836988556975493")
 
 
 def reference_document(cutoff, statement_rows):
+    income = [
+        row("statement.investment_income", "Allocation revenue", known("150000")),
+        row("investment.aave.eth_rlusd", "Aave v3 RLUSD (Ethereum)", known("100000")),
+        row("investment.aave.horizon_rlusd", "Aave Horizon RWA RLUSD", known("50000")),
+    ]
     return dict(
         schema_version="entity-month.v1",
         prime="grove",
@@ -19,7 +24,7 @@ def reference_document(cutoff, statement_rows):
         policy_version="grove-entity.events.v1",
         configuration_revision="c" * 64,
         accounting_reference="0fa4450dfabfe816147c463e9105f7be079f7765",
-        income=[row("statement.investment_income", "Allocation revenue", known("120000"))],
+        income=income,
         cash=[],
         balance=[],
         events=[],
@@ -60,6 +65,7 @@ def native_document(cutoff):
             "statement.investment_income", "Allocation revenue", known(str(FEB_INCOME + FEB_REWARD))
         ),
         row("investment.aave.eth_rlusd", "Aave v3 RLUSD (Ethereum)", known(str(FEB_INCOME))),
+        row("investment.aave.horizon_rlusd", "Aave Horizon RWA RLUSD", known("50000")),
         row(
             "rewards.lending.aave.eth_rlusd",
             "Aave Ethereum RLUSD external rewards received",
@@ -163,3 +169,35 @@ def test_selections_without_reward_rows_get_no_new_layout_rows():
     assert not [i for i in ids if i.startswith(("rewards.lending.", "rewards.issuer."))]
     assert "statement.family.allocation_rewards" not in ids
     assert not [k for k in {line["id"] for line in result["lines"]} if k.startswith("rewards.")]
+
+
+def test_family_subtotal_derives_from_components_in_reference_months():
+    """A subtotal missing from a reference month is still its components' sum."""
+    from settle.revenue.entity.build import subtotal
+
+    native = native_document("2026-04-30")
+    subtotal(
+        native["income"],
+        "statement.family.aave_v3",
+        "Aave v3",
+        [("investment.aave.eth_rlusd", 1), ("investment.aave.horizon_rlusd", 1)],
+    )
+    result = annual(
+        "grove",
+        2026,
+        date(2026, 5, 31),
+        rows_for(reference_document("2026-05-31", LAYOUT), native),
+        "income",
+    )
+    lines = {line["id"]: line for line in result["lines"]}
+    family = lines["statement.family.aave_v3"]
+    # April's cell is the native month's own subtotal.
+    assert Decimal(family["values"]["2026-04"]["value"]) == FEB_INCOME + Decimal("50000")
+    # May is still a reference import without the row; the projection must
+    # derive it from the declared components instead of publishing a gap.
+    may = family["values"]["2026-05"]
+    assert may["status"] == "available" and Decimal(may["value"]) == Decimal("150000")
+    assert [c["id"] for c in family["components"]] == [
+        "investment.aave.eth_rlusd",
+        "investment.aave.horizon_rlusd",
+    ]

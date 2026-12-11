@@ -278,6 +278,31 @@ def annual(prime, year, as_of, rows, kind, selection=None):
                     cell["recognition"] = "closing_balance"
                     return cell
             return deepcopy(row["metric"])
+        spec = definitions.get(ident) or {}
+        components = spec.get("components") or []
+        if (
+            components
+            and ident not in visiting
+            and all(term["id"] in definitions for term in components)
+        ):
+            # A subtotal absent from this month's document is still the sum of
+            # its declared components. Mixed native/reference selections
+            # (Grove's replayed months) otherwise publish "row not published"
+            # cells next to valued components, which the dashboard's entity
+            # contract rejects as broken subtotal arithmetic.
+            cell = combine(
+                [
+                    term
+                    for term in (
+                        signed(observed(item, t["id"], (*visiting, ident)), t["sign"])
+                        for t in components
+                    )
+                    if term.get("applicability") != "not_applicable"
+                ]
+            )
+            if kind == "balance":
+                cell["recognition"] = "closing_balance"
+            return cell
         if item["document"].get("accounting_reference"):
             return inactive("Not part of this approved reference statement")
         present = {r["id"] for r in item["document"][kind]}
