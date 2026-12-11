@@ -632,6 +632,13 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/build.py': '5e6d000afed856f44c00147947759f48c559e5380f5af4ca7dc80f5ec3a9cc6b',
         'src/settle/revenue/entity/grove-payments.json': '3d1e30ff3e598d9024b79a876dc9cd20d55b8a7db40c0fbb5bcdd12a5bfbe773',
     })
+    # Spark PSM3 ownership. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/balance_sheet.py': '03fe7d9da051f6b15f82421533c4096c64c8528d698ef0ba9145d3db9761b152',
+        'src/settle/revenue/balance_sheet_accounting.py': 'b996a16581c95b5e8031cbe0409ec504326a8e2a8360908a9fd79a0cec52d060',
+        'src/settle/revenue/balance_sheet_job.py': 'fa6f02110708c6a0d938f4e99dfab356dd1647c18300dadb7f29cbf30b634022',
+        'src/settle/revenue/balance_sheet_store.py': '9e9c41eefbeeb26c65dd83a2116b1f51000774bec6d4e5d5650f2950b315d5a3',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
