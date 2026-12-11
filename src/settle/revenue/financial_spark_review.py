@@ -85,6 +85,7 @@ def prepare(statement, supplements=()):
             funding["values"][month] = combine([("existing_funding", 1, funding["values"][month]), (charge["id"], 1, charge["values"][month])])
             if p["state"] == "future":
                 funding["values"][month].update(value=None, known_value=None, status="future")
+    apply_funding_correction(statement, lookup, supplements)
     if any(row['id'].startswith('fees.curator.') for row in statement['lines']):
         from .spark_curator_attribution import apply as attribute_fees
         attribute_fees(statement, supplements)
@@ -138,6 +139,44 @@ def prepare(statement, supplements=()):
         'eth': 'Exclude matched Savings-funded principal FX; retain daily translated interest and residual Spark-owned reserve FX',
         'hidden_dust': 'Retained in API allocation revenue and totals; excluded only from statement rows',
     }
+
+
+def apply_funding_correction(statement, lookup, supplements):
+    from .financial import metric
+    from .financial_spark import saved_component
+
+    if not any(row and row["document"].get("sky_funding_reconciliation_iv") for row in supplements):
+        return
+    funding = lookup["funding.sky.net"]
+    row = {
+        "id": "audit.funding.sky.reconciliation_iv",
+        "label": "Reconciliation IV funding correction",
+        "aggregation": "leaf",
+        "values": {},
+    }
+    for period, saved in zip(statement["periods"], supplements, strict=True):
+        month = period["key"]
+        raw = saved["document"].get("sky_funding_reconciliation_iv") if saved else None
+        if raw and saved["cutoff"] == period["expected_cutoff"]:
+            correction = saved_component(
+                raw, "value", saved, recognition="accrual", expected=period["expected_cutoff"]
+            )
+            funding["values"][month] = combine([
+                ("existing_funding", 1, funding["values"][month]),
+                (row["id"], 1, correction),
+            ])
+        elif period["state"] == "future":
+            correction = {**metric(reason="future_period"), "status": "future"}
+        elif saved:
+            correction = saved_component(
+                {"status": "available", "value": "0", "basis": "No Reconciliation IV entry selected"},
+                "value", saved, expected=period["expected_cutoff"],
+            )
+        else:
+            correction = metric(reason="no Reconciliation IV entry selected")
+        row["values"][month] = correction
+    funding["components"].append({"id": row["id"], "sign": 1})
+    statement["lines"].append(row)
 
 
 def presentation(statement):
