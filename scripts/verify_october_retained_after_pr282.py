@@ -645,6 +645,11 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/balance_sheet_store.py': 'f1f05add3bcd8a065671640b7c81e56142c7697523e9f90dcbdb7d94f91361b6',
         'src/settle/revenue/spark_subproxy_fee_stocks.py': '5a8e955222a2aa273d6b02c1307eebfa5152316981678885349f63eb74e50fe7',
     })
+    # Grove fixed-only January Sky-direct replay. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/entity/build.py': 'd619169f861e7e23341c3987f05876baa8f1300e79ade0bc75338498843c0258',
+        'src/settle/revenue/entity/grove-payments.json': '812ad240cf1a0d7205c3eb732afeeb8df5d72b2f6a4357279b2667ef77962603',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

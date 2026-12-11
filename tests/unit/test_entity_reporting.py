@@ -358,3 +358,23 @@ def test_partner_receivable_collection_is_a_grove_operating_receipt_only():
     assert find(rows, "external-receipts")["value"] == "0"
     assert find(rows, "net-operating")["value"] == "15"
     assert find(rows, "net-income")["value"] is None
+
+
+def test_reviewed_centrifuge_cash_updates_sky_direct_financing_only():
+    c = config()
+    receipt = event(1, OTHER, OWNER, 15)
+    payment = {
+        "Tx hash": receipt["tx_hash"],
+        "Log index": "1",
+        "Receiving wallet": OWNER,
+        "Sending wallet": OTHER,
+        "Amount": "15",
+        "Token": TOKEN,
+        "Kind": "other",
+        "reporting_classification": "sky_direct_cash",
+    }
+    rows, events, _ = cash_rows(evidence(c, [receipt]), income(), c, {"records": [payment]})
+    assert events[0]["line_id"] == "sky-direct-cash"
+    assert find(rows, "usds-drawn.gross")["value"] == "0"
+    assert find(rows, "usds-drawn")["value"] == "15"
+    assert find(rows, "external-receipts")["value"] == "0"
