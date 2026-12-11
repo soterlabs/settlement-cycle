@@ -127,7 +127,7 @@ def decode(token, prime, year, kind):
             or prime not in SUPPORTED
             or v["year"] != year
             or v["kind"] != kind
-            or v["policy_version"] not in _policies(prime)
+            or v["policy_version"] != prime + "-entity.events.v1"
             or not isinstance(v["revisions"], list)
             or len(v["revisions"]) != 12
             or any(
@@ -147,31 +147,9 @@ def decode(token, prime, year, kind):
         raise ValueError("Invalid entity report selection") from None
 
 
-def _policies(prime):
-    # Month documents stay on events.v1; the grove reward split is a
-    # projection-level policy so v1 selections replay without it.
-    policies = {prime + "-entity.events.v1"}
-    if prime == "grove":
-        policies.add(prime + "-entity.events.v2")
-    return policies
-
-
-def annual(prime, year, as_of, rows, kind, selection=None, *, policy_version=None):
+def annual(prime, year, as_of, rows, kind, selection=None):
     if prime not in SUPPORTED or year != 2026 or kind not in {"income", "cash", "balance"}:
         raise ValueError("Unsupported entity report")
-    from . import grove_external_rewards
-
-    # The v2 projection splits retained Merkl rewards out of the frozen
-    # reference allocation revenue; v1 selections and other views replay as-is.
-    default_policy = (
-        prime + "-entity.events.v2"
-        if grove_external_rewards.applies(prime, kind)
-        else prime + "-entity.events.v1"
-    )
-    policy = selection["policy_version"] if selection else policy_version or default_policy
-    if policy not in _policies(prime):
-        raise ValueError("Unsupported entity report policy")
-    split = policy == prime + "-entity.events.v2"
     periods, chosen, manifest = [], [], {}
     for m in range(1, 13):
         first = date(year, m, 1)
@@ -256,11 +234,6 @@ def annual(prime, year, as_of, rows, kind, selection=None, *, policy_version=Non
     for canonical_id, native_id in grove_aliases.items():
         if canonical_id in definitions:
             definitions.pop(native_id, None)
-    if split:
-        # Reward rows exist in native month documents only; seed them so the
-        # split also covers selections built purely from reference months.
-        for spec in grove_external_rewards.row_definitions():
-            definitions.setdefault(spec["id"], spec)
     # Reference retained earnings are inception-to-date. Later bundles keep an
     # opening/current-year split internally; present the same single closing
     # retained-earnings row across the year without changing stored snapshots.
@@ -349,8 +322,6 @@ def annual(prime, year, as_of, rows, kind, selection=None, *, policy_version=Non
         values = {}
         for p, item in zip(periods, chosen, strict=True):
             cell = observed(item, spec["id"])
-            if split and item and item["document"].get("accounting_reference"):
-                cell = grove_external_rewards.adjust(cell, spec["id"], item["cutoff"][:7])
             if p["state"] == "future":
                 cell = {**known(reason="future_period"), "status": "future"}
             elif p["stale"] and amount(cell) is not None:
@@ -393,7 +364,7 @@ def annual(prime, year, as_of, rows, kind, selection=None, *, policy_version=Non
         prime=prime,
         year=year,
         as_of=str(as_of),
-        policy_version=policy,
+        policy_version=prime + "-entity.events.v1",
         kind=kind,
         revisions=[x["revision_id"] if x else None for x in chosen],
     )
@@ -448,8 +419,46 @@ def annual(prime, year, as_of, rows, kind, selection=None, *, policy_version=Non
                 for r in lines
                 if r["id"].startswith("investment.") and r["id"] not in displayed
             ]
-            if split:
-                additions += grove_external_rewards.layout_rows(displayed)
+            # Native months carry allocation-linked reward rows (Grove's
+            # replayed Merkl/Agora split); the inherited reference layout
+            # predates them, so splice display rows the same way. Values are
+            # never touched — this only makes already-measured rows render.
+            if prime == "grove":
+                family = next(
+                    (r for r in lines if r["id"] == "statement.family.allocation_rewards"),
+                    None,
+                )
+                rewards = [
+                    r
+                    for r in lines
+                    if r["id"].startswith(
+                        ("rewards.lending.", "rewards.issuer.", "rewards.allocations.")
+                    )
+                ]
+                if family and family["id"] not in displayed:
+                    additions.append(
+                        dict(
+                            id=family["id"],
+                            label=family["label"],
+                            parent="interest",
+                            depth=2,
+                            kind=None,
+                            metric_id=family["id"],
+                        )
+                    )
+                if family:
+                    additions += [
+                        dict(
+                            id=r["id"],
+                            label=r["label"],
+                            parent=family["id"],
+                            depth=3,
+                            kind=None,
+                            metric_id=r["id"],
+                        )
+                        for r in rewards
+                        if r["id"] not in displayed
+                    ]
             position = next((i for i, r in enumerate(layout) if r["id"] == "funding"), len(layout))
             layout[position:position] = additions
             result["statement_rows"] = layout

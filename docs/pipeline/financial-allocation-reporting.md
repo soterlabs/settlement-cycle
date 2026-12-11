@@ -188,26 +188,22 @@ Summary records leave member identity fields empty. Financial members' IDs are
 also visible on the positions screen. Legacy venue rows retain source venue IDs
 without inventing unapproved economic-position IDs.
 
-## Grove reference-month reward split — entity events.v2
+## Grove allocation-linked reward display
 
-The frozen accounting-reference months (January–September 2026) folded the
-off-pool Aave aToken reward claims — Merkl distributor `Claimed` events
-delivered as aTokens to the Grove Ethereum ALM — into allocation revenue, so
-`investment.aave.*` overstated native lending yield and the allocation-linked
-reward rows stayed empty. Projection policy `grove-entity.events.v2` applies
-the same split rule to those months using the retained MSC settlement
-`venue_breakdown.external_revenue` figures
-([`entity/grove-external-rewards-2026.v1.json`](../../src/settle/revenue/entity/grove-external-rewards-2026.v1.json)):
-`native investment income = reference venue revenue − external_revenue` and
-`external lending distributions = external_revenue`, recognised on receipt.
+Grove's replayed native months (published 2026-12-11 from main's entity job)
+carry the allocation-linked reward split measured by this policy's own rule:
+Merkl distributor `Claimed` events delivered as Aave aTokens to the Grove
+Ethereum ALM land in `rewards.lending.aave.*` on a receipt basis, and the
+venue income rows are net of them. Claims total $7,643,860.08 across February
+(E1 821,306.03 + E3 2,963,561.64), April (E1 978,913.67 + E3 1,411,897.31)
+and July (E1 1,468,181.44); the folded figures previously visible in the
+frozen reference months are superseded by these native publications.
 
-Claims total $7,643,860.08 across February (E1 821,306.03 + E3 2,963,561.64),
-April (E1 978,913.67 + E3 1,411,897.31) and July (E1 1,468,181.44); every
-other reference month is a supported zero. Allocation revenue is conserved —
-the split is reclassification between reviewed investment income and the new
-"Allocation-linked incentives and rewards" group, never new income. The
-projection seeds the reward rows and splices the display layout, so the group
-renders without frontend changes; native months keep their own split.
-Month documents, the frozen reference and MSC outputs are untouched, and v1
-selections replay unchanged — new dashboard publications are produced by the
-regular publication job under the v2 policy.
+The inherited reference layout predates those reward rows, so the annual
+projection splices the "Allocation-linked incentives and rewards" family and
+its `rewards.lending.*` / `rewards.issuer.*` / `rewards.allocations.*`
+leaves into `statement_rows` under Allocation revenue — the same mechanism
+as the existing `investment.*` additions
+([`entity/project.py`](../../src/settle/revenue/entity/project.py)). This is
+display-only: values always come from the month documents, nothing is
+recomputed, and selections without reward rows get no new layout rows.

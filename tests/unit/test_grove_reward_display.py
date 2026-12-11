@@ -1,0 +1,165 @@
+"""Grove allocation-linked reward rows must render in the income statement."""
+
+from datetime import date
+from decimal import Decimal
+
+from settle.revenue.entity.build import row
+from settle.revenue.entity.project import annual, known
+from settle.revenue.verification import digest
+
+FEB_REWARD = Decimal("2963561.635045723390973932")
+FEB_INCOME = Decimal("189321.353836988556975493")
+
+
+def reference_document(cutoff, statement_rows):
+    return dict(
+        schema_version="entity-month.v1",
+        prime="grove",
+        cutoff=cutoff,
+        policy_version="grove-entity.events.v1",
+        configuration_revision="c" * 64,
+        accounting_reference="0fa4450dfabfe816147c463e9105f7be079f7765",
+        income=[row("statement.investment_income", "Allocation revenue", known("120000"))],
+        cash=[],
+        balance=[],
+        events=[],
+        event_digest=digest([]),
+        cash_evidence={},
+        coverage={},
+        statement_rows=statement_rows,
+    )
+
+
+LAYOUT = [
+    dict(
+        id="interest",
+        label="Allocation revenue",
+        parent=None,
+        depth=1,
+        kind=None,
+        metric_id="interest",
+    ),
+    dict(
+        id="investment.aave.eth_rlusd",
+        label="Aave v3 RLUSD (Ethereum)",
+        parent="interest",
+        depth=2,
+        kind=None,
+        metric_id="investment.aave.eth_rlusd",
+    ),
+    dict(
+        id="funding", label="Cost of capital", parent=None, depth=1, kind=None, metric_id="funding"
+    ),
+]
+
+
+def native_document(cutoff):
+    """A replayed native month: investment rows net of rewards, reward rows filled."""
+    income = [
+        row(
+            "statement.investment_income", "Allocation revenue", known(str(FEB_INCOME + FEB_REWARD))
+        ),
+        row("investment.aave.eth_rlusd", "Aave v3 RLUSD (Ethereum)", known(str(FEB_INCOME))),
+        row(
+            "rewards.lending.aave.eth_rlusd",
+            "Aave Ethereum RLUSD external rewards received",
+            known(str(FEB_REWARD)),
+        ),
+        row("rewards.issuer.agora", "Agora incentive receipts", known("25")),
+        row(
+            "statement.family.allocation_rewards",
+            "Allocation-linked incentives and rewards",
+            known(str(FEB_REWARD + Decimal("25"))),
+        ),
+    ]
+    return dict(
+        schema_version="entity-month.v1",
+        prime="grove",
+        cutoff=cutoff,
+        policy_version="grove-entity.events.v1",
+        configuration_revision="c" * 64,
+        income=income,
+        cash=[],
+        balance=[],
+        events=[],
+        event_digest=digest([]),
+        cash_evidence={},
+        coverage={},
+    )
+
+
+def record(document, order):
+    return dict(
+        prime="grove",
+        cutoff=document["cutoff"],
+        policy_version="grove-entity.events.v1",
+        document=document,
+        document_hash=digest(document),
+        revision_id=digest(document)[:64],
+        publication_order=order,
+        computed_at="2026-12-11T00:00:00Z",
+        code_version="test",
+    )
+
+
+def rows_for(*documents):
+    return [record(d, i) for i, d in enumerate(documents, 1)]
+
+
+def test_reward_rows_render_under_allocation_revenue():
+    result = annual(
+        "grove",
+        2026,
+        date(2026, 2, 28),
+        rows_for(reference_document("2026-01-31", LAYOUT), native_document("2026-02-28")),
+        "income",
+    )
+    lines = {line["id"]: line for line in result["lines"]}
+
+    # Display rows are spliced into the inherited layout, before Cost of capital.
+    ids = [r["id"] for r in result["statement_rows"]]
+    assert "statement.family.allocation_rewards" in ids
+    assert "rewards.lending.aave.eth_rlusd" in ids
+    assert "rewards.issuer.agora" in ids
+    assert (
+        ids.index("interest")
+        < ids.index("statement.family.allocation_rewards")
+        < ids.index("funding")
+    )
+    layout = {r["id"]: r for r in result["statement_rows"]}
+    assert layout["statement.family.allocation_rewards"]["parent"] == "interest"
+    assert layout["statement.family.allocation_rewards"]["depth"] == 2
+    assert layout["rewards.lending.aave.eth_rlusd"]["parent"] == (
+        "statement.family.allocation_rewards"
+    )
+    assert layout["rewards.lending.aave.eth_rlusd"]["depth"] == 3
+
+    # Values are untouched: exactly what the month documents published.
+    assert (
+        Decimal(lines["rewards.lending.aave.eth_rlusd"]["values"]["2026-02"]["value"]) == FEB_REWARD
+    )
+    assert Decimal(lines["investment.aave.eth_rlusd"]["values"]["2026-02"]["value"]) == FEB_INCOME
+    assert lines["rewards.lending.aave.eth_rlusd"]["values"]["2026-01"]["reason"] == (
+        "Not part of this approved reference statement"
+    )
+
+
+def test_projection_is_deterministic():
+    records = rows_for(reference_document("2026-01-31", LAYOUT), native_document("2026-02-28"))
+    first = annual("grove", 2026, date(2026, 2, 28), records, "income")
+    second = annual("grove", 2026, date(2026, 2, 28), records, "income")
+    assert first == second
+
+
+def test_selections_without_reward_rows_get_no_new_layout_rows():
+    result = annual(
+        "grove",
+        2026,
+        date(2026, 1, 31),
+        rows_for(reference_document("2026-01-31", LAYOUT)),
+        "income",
+    )
+    ids = {r["id"] for r in result["statement_rows"]}
+    assert not [i for i in ids if i.startswith(("rewards.lending.", "rewards.issuer."))]
+    assert "statement.family.allocation_rewards" not in ids
+    assert not [k for k in {line["id"] for line in result["lines"]} if k.startswith("rewards.")]
