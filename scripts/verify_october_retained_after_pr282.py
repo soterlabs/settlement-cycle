@@ -677,6 +677,11 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/build.py': '8fa02c8cadcf57350ccb9fd0337e1c2714939c7e293ad75870f99911b44abfad',
         'src/settle/revenue/entity/grove-payments.json': 'dc0d7ad83149d617097a16066c73f982f5f2a831c11af592da99e46cdc9d41a0',
     })
+    # Grove January Centrifuge financing cash. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/entity/build.py': '4904a3977e792509616bd36b509631fc5a1f474ef36c7e22708482d199952655',
+        'src/settle/revenue/entity/grove-payments.json': '5d15cb4f57ed3fbe423742a861993369b72ada70a9a222721e6495e8c1dc509c',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
