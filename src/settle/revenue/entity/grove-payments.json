@@ -345,6 +345,19 @@
       "Source": "PLUME incentive proceeds",
       "Token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
       "reporting_classification": "external_operating_receipt"
+    },
+    {
+      "Cast date": "2026-02-13",
+      "Amount": "78394",
+      "Kind": "other",
+      "Receiving wallet": "0x1369f7b2b38c76b6478c0f0e66d94923421891ba",
+      "Sending wallet": "0x3300f198988e4c9c63f75df86de36421f06af8c4",
+      "Token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "Tx hash": "0x3d3bc8343cd0b21fa080fc62c2c877b9fd79c61d8c8a7b281b005c3ce87b1158",
+      "Log index": "228",
+      "Reference": "https://github.com/soterlabs/accounting-reference/blob/0fa4450dfabfe816147c463e9105f7be079f7765/Build/raw/grove_revenue_share.json",
+      "Source": "Verified payment of previously accrued partner revenue share from Spark",
+      "reporting_classification": "partner_revenue_share_collection"
     }
   ]
 }
