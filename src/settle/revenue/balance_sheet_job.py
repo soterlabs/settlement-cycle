@@ -45,6 +45,20 @@ def replay_closing_evidence(conn, cutoff, code, field):
         raise ValueError(f"No retained Spark closing stocks at {cutoff}")
     document = row["document"]
     accounting = document.get("accounting", {})
+    if field == "psm_ownership":
+        from ..domain.config import load_prime_by_id
+        from .balance_sheet_accounting import PSMS, collect_psm_ownership
+        from .balance_sheet_sources import Reader
+
+        if all(accounting.get("sde", {}).get(key, {}).get("status") == "available" for key in PSMS):
+            return row["revision_id"], document
+        reader = Reader(document["pins"])
+        evidence = collect_psm_ownership(reader, load_prime_by_id("spark"), document, cutoff)
+        if set(evidence) != set(PSMS) or any(row["status"] != "available" for row in evidence.values()):
+            raise ValueError(f"PSM ownership evidence unavailable at {cutoff}")
+        document = {**document, field: evidence, "reads": [*document["reads"], *reader.reads]}
+        document["proof_hash"] = digest({k: v for k, v in document.items() if k != "proof_hash"})
+        return publish(conn, document, code), document
     if field == "arkis_investment":
         prior = accounting.get("investments", {}).get("arkis_safe", {})
         collect = collect_arkis
@@ -75,6 +89,7 @@ def main():
     replay = parser.add_mutually_exclusive_group()
     replay.add_argument("--replay-arkis", action="store_true", help="Replay only the equity investment")
     replay.add_argument("--replay-genesis", action="store_true", help="Replay only proven genesis capital")
+    replay.add_argument("--replay-psm-ownership", action="store_true", help="Replay only PSM3 USDC ownership")
     parser.add_argument("--workers", type=int, choices=[1, 2, 3], default=1)
     args = parser.parse_args()
     if (
@@ -100,8 +115,12 @@ def main():
                 return process(worker_conn, cutoff)
 
         def process(worker_conn, cutoff):
-            if args.replay_arkis or args.replay_genesis:
-                field = "arkis_investment" if args.replay_arkis else "genesis_capital"
+            if args.replay_arkis or args.replay_genesis or args.replay_psm_ownership:
+                field = (
+                    "arkis_investment" if args.replay_arkis
+                    else "genesis_capital" if args.replay_genesis
+                    else "psm_ownership"
+                )
                 revision, doc = replay_closing_evidence(worker_conn, cutoff, code, field)
             else:
                 revision, doc = refresh(

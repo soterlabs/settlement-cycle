@@ -483,6 +483,18 @@ def annual(year, as_of, inputs, *, selection=None):
             )
             if evidence["status"] == "available":
                 rows["investment.arkis_safe"][month] = stock(evidence["value"], ref=closing_ref)
+        if v2 and closing and "psm_ownership" in document:
+            from decimal import localcontext
+            from .balance_sheet_accounting import validate_psm_offset
+
+            for key, evidence in document["psm_ownership"].items():
+                validate_psm_offset(document, key, evidence, date.fromisoformat(document["cutoff"]))
+                if evidence["status"] == "available":
+                    gross = document["extra_assets"][key]["value"]
+                    with localcontext() as context:
+                        context.prec = 100
+                        spark = Decimal(gross) - Decimal(evidence["value"])
+                    rows["position." + key][month] = stock(spark, ref=closing_ref)
         if v2 and closing and "genesis_capital" in document:
             from .spark_genesis_capital import validate as validate_genesis
 
