@@ -115,6 +115,20 @@ def validate(document):
         validate_arkis(
             document["arkis_investment"], document["pins"]["ethereum"]["block"], confirmed=True
         )
+    if "psm_ownership" in document:
+        from .balance_sheet_accounting import PSMS, validate_psm_offset
+
+        offsets = document["psm_ownership"]
+        if set(offsets) != set(PSMS):
+            raise ValueError("Incomplete PSM closing ownership")
+        for key, row in offsets.items():
+            validate_psm_offset(document, key, row, cutoff)
+    if "sky_direct_debt_replayed" in document:
+        from .balance_sheet_accounting import project_retained_debt
+
+        if document["sky_direct_debt_replayed"] is not True:
+            raise ValueError("Invalid Sky-direct debt replay marker")
+        project_retained_debt(document)
     if "opening_equity" in document:
         from .spark_opening_equity import validate as validate_opening_equity
 

@@ -31,22 +31,47 @@ def refresh(conn, cutoff, code, progress=None):
     return revision, document
 
 
-def replay_arkis(conn, cutoff, code):
-    """Add the independently replayable investment to an existing closing document."""
+def replay_closing_evidence(conn, cutoff, code, field):
+    """Add independently verifiable evidence to a retained closing document."""
     from .balance_sheet_accounting import collect_arkis
     from .balance_sheet_sources import rpc
 
-    row = next((r for r in year_rows(conn, cutoff.year, as_of=cutoff) if r["cutoff"] == cutoff.isoformat()), None)
+    row = next(
+        (r for r in year_rows(conn, cutoff.year, as_of=cutoff) if r["cutoff"] == cutoff.isoformat()),
+        None,
+    )
     if row is None:
         raise ValueError(f"No retained Spark closing stocks at {cutoff}")
     document = row["document"]
-    existing = document.get("accounting", {}).get("investments", {}).get("arkis_safe", {})
-    if existing.get("status") == "available" or "arkis_investment" in document:
+    accounting = document.get("accounting", {})
+    if field == "sky_direct_debt_replayed":
+        from ..domain.config import load_prime_by_id
+        from .balance_sheet_accounting import PSMS, collect_psm_ownership
+        from .balance_sheet_sources import Reader
+
+        if document.get(field) or all(
+            accounting.get("sde", {}).get(key, {}).get("status") == "available" for key in PSMS
+        ):
+            return row["revision_id"], document
+        reader = Reader(document["pins"])
+        evidence = collect_psm_ownership(reader, load_prime_by_id("spark"), document, cutoff)
+        if set(evidence) != set(PSMS) or any(row["status"] != "available" for row in evidence.values()):
+            raise ValueError(f"PSM ownership evidence unavailable at {cutoff}")
+        document = {
+            **document, field: True, "psm_ownership": evidence,
+            "reads": [*document["reads"], *reader.reads],
+        }
+        document["proof_hash"] = digest({k: v for k, v in document.items() if k != "proof_hash"})
+        return publish(conn, document, code), document
+    if field != "arkis_investment":
+        raise ValueError(f"Unknown closing evidence replay: {field}")
+    prior = accounting.get("investments", {}).get("arkis_safe", {})
+    if prior.get("status") == "available" or field in document:
         return row["revision_id"], document
     evidence = collect_arkis(document["pins"]["ethereum"]["block"], rpc)
     if evidence["status"] != "available":
-        raise ValueError(f"Arkis receipt not verified at {cutoff}")
-    document = {**document, "arkis_investment": evidence}
+        raise ValueError(f"{field} receipt evidence unavailable at {cutoff}")
+    document = {**document, field: evidence}
     document["proof_hash"] = digest({k: v for k, v in document.items() if k != "proof_hash"})
     return publish(conn, document, code), document
 
@@ -62,7 +87,9 @@ def main():
         default=datetime.now(UTC).date() - timedelta(days=1),
     )
     parser.add_argument("--output-dir")
-    parser.add_argument("--replay-arkis", action="store_true", help="Replay only the equity investment")
+    replay = parser.add_mutually_exclusive_group()
+    replay.add_argument("--replay-arkis", action="store_true", help="Replay only the equity investment")
+    replay.add_argument("--replay-sky-direct-debt", action="store_true", help="Replay net Sky debt from retained ownership")
     parser.add_argument("--workers", type=int, choices=[1, 2, 3], default=1)
     args = parser.parse_args()
     if (
@@ -88,8 +115,12 @@ def main():
                 return process(worker_conn, cutoff)
 
         def process(worker_conn, cutoff):
-            if args.replay_arkis:
-                revision, doc = replay_arkis(worker_conn, cutoff, code)
+            if args.replay_arkis or args.replay_sky_direct_debt:
+                field = (
+                    "arkis_investment" if args.replay_arkis
+                    else "sky_direct_debt_replayed"
+                )
+                revision, doc = replay_closing_evidence(worker_conn, cutoff, code, field)
             else:
                 revision, doc = refresh(
                     worker_conn,
