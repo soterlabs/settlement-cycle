@@ -133,6 +133,10 @@ def validate(document):
         from .spark_subproxy_fee_stocks import validate as validate_subproxy_fees
 
         validate_subproxy_fees(document)
+    if "genesis_capital" in document:
+        from .spark_genesis_capital import validate as validate_genesis
+
+        validate_genesis(document["genesis_capital"], document["pins"]["ethereum"]["block"])
     if "opening_equity" in document:
         from .spark_opening_equity import validate as validate_opening_equity
 

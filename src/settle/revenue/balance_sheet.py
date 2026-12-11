@@ -519,6 +519,13 @@ def annual(year, as_of, inputs, *, selection=None):
             if cell["status"] == "unavailable" and any(v is not None for v in reported):
                 cell.update(status="partial", known_value=str(fees))
             rows["other.subproxy_stable_fees"][month] = cell
+        if v2 and closing and "genesis_capital" in document:
+            from .spark_genesis_capital import validate as validate_genesis
+
+            proof = document["genesis_capital"]
+            validate_genesis(proof, document["pins"]["ethereum"]["block"])
+            if proof["status"] == "available":
+                rows["contributed_capital"][month] = stock(proof["value"], ref=closing_ref)
         comp = selected_rows["components"]
         if v2 and comp:
             # New reporting-only receipt-period publications supersede formula
