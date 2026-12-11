@@ -658,6 +658,11 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/balance_sheet_store.py': '6b6db4d9a7b6841fb3c1bf43ed8db3783481cfdeaf76db0f63b00e0dffea0ef2',
         'src/settle/revenue/spark_subproxy_fee_stocks.py': '5a8e955222a2aa273d6b02c1307eebfa5152316981678885349f63eb74e50fe7',
     })
+    # Spark pinned Arbitrum cash. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/cash_flow/balance_replay.py': '8b6766c3a07012d8c84eef776d753cb45d0b23b079f4bf959ab09261ce5a4bc1',
+        'src/settle/revenue/cash_flow/classify.py': 'daebd64fed8dc7c70000499633fde081b6c817c431d6c07ea7458c14417cfd4a',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
