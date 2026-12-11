@@ -726,6 +726,19 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/cash_flow/spark-xlayer-cctp-2026.v1.json': '961876492d2bbe6883ae4a229af7f8a9bbe0092dd6c345e5551179ef4a7b9591',
         'src/settle/revenue/cash_flow/xlayer_replay.py': 'eb224ea8864f5da2f7559e7e15481fa9d176257a1f4b0fcda2a479735fde75a3',
     })
+    # Bind Spark allocation-revenue corrections on top of the verified X Layer release. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/cash_flow/accounting_bridge.py': '565e96343adbacfd6e2ee6b9e4733958fc70c1b924803987030f51d780002e86',
+        'src/settle/revenue/cash_flow/classify.py': '33da98e9b43dbc7d1843a771e55976d49877e869a2a7f5fcca57880c6c745359',
+        'src/settle/revenue/financial_spark_review.py': '58630e935503ba312aaabd5ca6f9dc63bab4b15d1f1140d0c12024c5119cc5cd',
+        'src/settle/revenue/spark_anchorage_receipt_interest.py': 'd845527bb58dc9f80645730ed596985fe557c218bf2b5c5ab4df2f14245ec683',
+        'src/settle/revenue/spark_anchorage_receipt_interest.v1.json': '31c369b9f220ab3e346def6d5a76edcfa0e992eaa13eb3ce2877f09a8cb59082',
+        'src/settle/revenue/spark_maple_direct.py': '202d341ce3f1728be1f1eb56db98cb814e59d352cbe891a8daa322868a3e977c',
+        'src/settle/revenue/spark_reporting_job.py': 'ecb28246a9437203dd6fb8e3317784b1d48e699d2fed416765011db4ff9c2d4a',
+        'src/settle/revenue/spark_reporting_store.py': 'c745715878f333b450198f1dd8b61e70f261bd4d5f2f8b2e9f1b6b26fba95f99',
+        'src/settle/revenue/spark_rlusd_conversion.py': '8d30c42da80b94b3622c2e8dc73a73c31247d6748bc55664a517a088153e96ff',
+        'src/settle/revenue/spark_rlusd_conversion_transfers.v1.json': 'cb62d159e0c1a2282e445c1731326670c041600cc45275efb54cc4fb7f05fdc5',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

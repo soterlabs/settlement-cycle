@@ -128,6 +128,29 @@ def prepare(statement, supplements=()):
                     dict(cash, month=period["key"], source_ref=saved["revision_id"])
                     for cash in raw.get("cash_events", []))
         statement["lines"].append(row)
+    if any(saved and "anchorage_receipt_interest" in saved["document"] for saved in supplements):
+        from .financial import metric
+
+        # The retained source reports the remaining Anchorage payments.
+        # This exact remittance was entirely booked as principal in MSC.
+        for p, saved in zip(statement["periods"], supplements, strict=True):
+            raw = saved["document"].get("anchorage_receipt_interest") if saved else None
+            if raw and p["state"] != "future":
+                month = p["key"]
+                cells = lookup["investment.anchorage"]["values"]
+                original = cells[month]
+                correction = metric(raw["value"], basis=raw["basis"], source_paths=raw["source_paths"])
+                correction["recognition"] = "receipt"
+                updated = combine([
+                    ("other_anchorage_interest", 1, original),
+                    ("reviewed_remittance_interest", 1, correction),
+                ])
+                cells[month] = {
+                    **original, "status": updated["status"],
+                    "value": updated["value"], "known_value": updated["known_value"],
+                    "source_paths": [*original["source_paths"], *raw["source_paths"]],
+                }
+    attach_receipt_and_conversion_rows(statement, supplements)
     if any(saved and "launch_liquidity" in saved["document"] for saved in supplements):
         from .financial import metric
         from .financial_spark import saved_component
@@ -139,6 +162,37 @@ def prepare(statement, supplements=()):
         'eth': 'Exclude matched Savings-funded principal FX; retain daily translated interest and residual Spark-owned reserve FX',
         'hidden_dust': 'Retained in API allocation revenue and totals; excluded only from statement rows',
     }
+
+
+def attach_receipt_and_conversion_rows(statement, supplements):
+    from .financial import metric
+    from .financial_spark import saved_component
+    from .spark_maple_direct import METRIC as maple_direct
+    from .spark_rlusd_conversion import METRIC as rlusd_conversion
+
+    variants = (
+        ("maple_direct_receipt", maple_direct, "Maple payments to the ALM", "Maple", "receipt"),
+        ("rlusd_conversion", rlusd_conversion, "RLUSD conversion result", "RLUSD", "investment_return"),
+    )
+    for source, key, label, family, recognition in variants:
+        if not any(saved and source in saved["document"] for saved in supplements):
+            continue
+        row = dict(id=key, label=label, family=family, aggregation="leaf", values={})
+        for period, saved in zip(statement["periods"], supplements, strict=True):
+            raw = saved["document"].get(source) if saved else None
+            if period["state"] == "future":
+                cell = {**metric(reason="future_period"), "status": "future"}
+            elif saved:
+                cell = saved_component(
+                    raw or {"status": "available", "value": "0", "basis": "Outside reviewed adjustment scope"},
+                    "value", saved, recognition=recognition, expected=period["expected_cutoff"],
+                )
+                if raw:
+                    cell["source_paths"] += raw["source_paths"]
+            else:
+                cell = metric(reason="Reviewed allocation adjustment source unavailable")
+            row["values"][period["key"]] = cell
+        statement["lines"].append(row)
 
 
 def apply_funding_correction(statement, lookup, supplements):
@@ -202,6 +256,18 @@ def presentation(statement):
         host = next(row for row in rows if row.get("metric_id") == "statement.family.morpho_vaults")
         rows.insert(rows.index(host) + 1, dict(id="investment.steakhouse_usdc", label="3F x Steakhouse USDC",
             parent=host["id"], depth=host["depth"] + 1, kind=None, metric_id="investment.steakhouse_usdc"))
+    from .spark_maple_direct import METRIC as maple_direct
+
+    if any(row["id"] == maple_direct for row in statement["lines"]):
+        host = next(row for row in rows if row.get("metric_id") == "statement.family.maple")
+        rows.insert(rows.index(host) + 1, dict(id=maple_direct, label="Maple payments to the ALM",
+            parent=host["id"], depth=host["depth"] + 1, kind=None, metric_id=maple_direct))
+    from .spark_rlusd_conversion import METRIC as rlusd_conversion
+
+    if any(row["id"] == rlusd_conversion for row in statement["lines"]):
+        host = next(row for row in rows if row.get("metric_id") == "statement.interest")
+        rows.insert(rows.index(host) + 1, dict(id=rlusd_conversion, label="RLUSD conversion result",
+            parent=host["id"], depth=host["depth"] + 1, kind=None, metric_id=rlusd_conversion))
     if any(r['id'] == 'expenses.launch_liquidity' for r in statement['lines']):
         rows.append(dict(id='launch-liquidity', label='Launch liquidity (net of returns)', parent='other-expenses', depth=2, kind=None, metric_id='expenses.launch_liquidity'))
     statement['statement_rows'] = rows

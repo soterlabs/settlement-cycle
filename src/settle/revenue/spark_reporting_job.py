@@ -102,6 +102,19 @@ def add_review_inputs(document, source):
     correction = funding_correction(document["cutoff"])
     if correction:
         document["sky_funding_reconciliation_iv"] = correction
+    from .spark_anchorage_receipt_interest import monthly as anchorage_month
+
+    from .spark_maple_direct import monthly as maple_month
+    from .spark_rlusd_conversion import monthly as rlusd_month
+
+    for key, collect in (
+        ("anchorage_receipt_interest", anchorage_month),
+        ("maple_direct_receipt", maple_month),
+        ("rlusd_conversion", rlusd_month),
+    ):
+        result = collect(document["cutoff"])
+        if result:
+            document[key] = result
     wallets = cash_config(review=True)["wallets"]
     document["curator_attribution"] = {}
     document["curator_attribution_errors"] = {}
