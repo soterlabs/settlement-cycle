@@ -207,6 +207,10 @@ def annual(year, as_of, inputs, *, selection=None):
         r.get("document", {}).get("sky_direct_debt_replayed") and r["revision_id"] in selected_stocks
         for r in inputs.get("stocks", [])
     )
+    has_subproxy_fees = v2 and any(
+        "subproxy_fee_stocks" in r.get("document", {}) and r["revision_id"] in selected_stocks
+        for r in inputs.get("stocks", [])
+    )
     has_opening_equity = any(r.get("document", {}).get("opening_equity") and r["revision_id"] in selected_stocks for r in inputs.get("stocks", []))
     has_bridge_stocks = any("bridge_stocks" in r.get("document", {}) and r["revision_id"] in selected_stocks for r in inputs.get("stocks", []))
 
@@ -253,6 +257,8 @@ def annual(year, as_of, inputs, *, selection=None):
             "Equity investments" if has_accounting_v2 or has_arkis_replay else "Arkis SAFE — provisional cost",
             "assets",
         )
+    if has_subproxy_fees:
+        add("other.subproxy_stable_fees", "Swept SparkLend fee tokens at SubProxy", "assets")
     add("total_assets", "Total assets", kind="total")
     add("liabilities", "Liabilities", kind="section")
     add("sky_debt", "Debt to Sky", "liabilities")
@@ -504,6 +510,15 @@ def annual(year, as_of, inputs, *, selection=None):
 
             for key, value in project_retained_debt(document).items():
                 rows[key][month] = stock(value, ref=closing_ref)
+        if v2 and closing and "subproxy_fee_stocks" in document:
+            from .spark_subproxy_fee_stocks import validate as validate_subproxy_fees
+
+            fees = validate_subproxy_fees(document)
+            reported = list(document["subproxy_fee_stocks"].values())
+            cell = stock(fees if all(v is not None for v in reported) else None, ref=closing_ref)
+            if cell["status"] == "unavailable" and any(v is not None for v in reported):
+                cell.update(status="partial", known_value=str(fees))
+            rows["other.subproxy_stable_fees"][month] = cell
         comp = selected_rows["components"]
         if v2 and comp:
             # New reporting-only receipt-period publications supersede formula

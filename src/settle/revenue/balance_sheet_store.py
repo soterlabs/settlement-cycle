@@ -129,6 +129,10 @@ def validate(document):
         if document["sky_direct_debt_replayed"] is not True:
             raise ValueError("Invalid Sky-direct debt replay marker")
         project_retained_debt(document)
+    if "subproxy_fee_stocks" in document:
+        from .spark_subproxy_fee_stocks import validate as validate_subproxy_fees
+
+        validate_subproxy_fees(document)
     if "opening_equity" in document:
         from .spark_opening_equity import validate as validate_opening_equity
 
