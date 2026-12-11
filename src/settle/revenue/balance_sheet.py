@@ -203,6 +203,10 @@ def annual(year, as_of, inputs, *, selection=None):
         "arkis_investment" in r.get("document", {}) and r["revision_id"] in selected_stocks
         for r in inputs.get("stocks", [])
     )
+    has_sky_debt_replay = v2 and any(
+        r.get("document", {}).get("sky_direct_debt_replayed") and r["revision_id"] in selected_stocks
+        for r in inputs.get("stocks", [])
+    )
     has_opening_equity = any(r.get("document", {}).get("opening_equity") and r["revision_id"] in selected_stocks for r in inputs.get("stocks", []))
     has_bridge_stocks = any("bridge_stocks" in r.get("document", {}) and r["revision_id"] in selected_stocks for r in inputs.get("stocks", []))
 
@@ -272,7 +276,7 @@ def annual(year, as_of, inputs, *, selection=None):
         add("buybacks_equity", "Token buybacks, at cost", "equity")
     add("total_equity", "Total equity", kind="total")
     add("liabilities_equity", "Total liabilities and equity", kind="total")
-    if has_accounting:
+    if has_accounting or has_sky_debt_replay:
         add("sky_debt_memo", "Sky debt reconciliation", kind="section")
         add("sky_debt_gross", "On-chain debt to Sky", "sky_debt_memo")
         add("sky_debt_sde", "Less: Sky direct exposure", "sky_debt_memo")
@@ -483,6 +487,23 @@ def annual(year, as_of, inputs, *, selection=None):
             )
             if evidence["status"] == "available":
                 rows["investment.arkis_safe"][month] = stock(evidence["value"], ref=closing_ref)
+        if v2 and closing and "psm_ownership" in document:
+            from decimal import localcontext
+            from .balance_sheet_accounting import validate_psm_offset
+
+            for key, evidence in document["psm_ownership"].items():
+                validate_psm_offset(document, key, evidence, date.fromisoformat(document["cutoff"]))
+                if evidence["status"] == "available":
+                    gross = document["extra_assets"][key]["value"]
+                    with localcontext() as context:
+                        context.prec = 100
+                        spark = Decimal(gross) - Decimal(evidence["value"])
+                    rows["position." + key][month] = stock(spark, ref=closing_ref)
+        if v2 and closing and document.get("sky_direct_debt_replayed"):
+            from .balance_sheet_accounting import project_retained_debt
+
+            for key, value in project_retained_debt(document).items():
+                rows[key][month] = stock(value, ref=closing_ref)
         comp = selected_rows["components"]
         if v2 and comp:
             # New reporting-only receipt-period publications supersede formula
