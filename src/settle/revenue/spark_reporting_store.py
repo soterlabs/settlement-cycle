@@ -20,7 +20,8 @@ def validate_document(document):
             raise ValueError("Sky funding correction differs from the approved earning schedule")
     if "launch_liquidity" in document:
         from .spark_launch_liquidity import monthly as launch_month
-        if document["launch_liquidity"] != launch_month(document["cutoff"]):
+        saved_launch = document["launch_liquidity"]
+        if saved_launch != launch_month(document["cutoff"], include_reviewed_returns=saved_launch.get("returns_policy") == 2):
             raise ValueError("Launch-liquidity evidence differs")
     from .spark_steakhouse import validate_document as validate_steakhouse
     validate_steakhouse(document)
