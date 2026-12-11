@@ -109,6 +109,12 @@ def validate(document):
         from .balance_sheet_accounting import validate as validate_accounting
 
         validate_accounting(document)
+    if "arkis_investment" in document:
+        from .balance_sheet_accounting import validate_arkis
+
+        validate_arkis(
+            document["arkis_investment"], document["pins"]["ethereum"]["block"], confirmed=True
+        )
     if "opening_equity" in document:
         from .spark_opening_equity import validate as validate_opening_equity
 
