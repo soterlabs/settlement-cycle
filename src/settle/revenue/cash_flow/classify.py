@@ -722,11 +722,20 @@ def cash_metrics(evidence, ledger, config=None):
         metrics["cash-in-transit"] = metric(
             reason="Authenticated bridge message matching is incomplete; no zero assumed"
         )
+        metrics.update(cash_measurements(evidence["chains"], config))
+        return metrics
+
+
+def cash_measurements(chains, config):
+    """Project measured cash from the same pinned balances used in collection."""
+    metrics = {}
+    with localcontext() as ctx:
+        ctx.prec = 100
         for side, key in [("opening", "opening-cash"), ("closing", "closing-cash")]:
             known = Decimal(0)
             observed = False
             incomplete = []
-            for chain, source in evidence["chains"].items():
+            for chain, source in chains.items():
                 if not source.get("balances") and not source.get("absence_proof"):
                     incomplete.append(chain)
                     continue
@@ -760,7 +769,7 @@ def cash_metrics(evidence, ledger, config=None):
                 ("opening-cash", -1, metrics["opening-cash"]),
             ]
         )
-        return metrics
+    return metrics
 
 
 def reclassify_sde(entries, sde_principal, config):
