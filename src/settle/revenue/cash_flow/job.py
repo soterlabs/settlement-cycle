@@ -94,6 +94,8 @@ def main():
     )
     parser.add_argument("--output-dir", help="Write a reviewable public-data preview")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--replay-arbitrum-balances", action="store_true",
+                        help="Recover missing Arbitrum reads and identical retained boundary balances")
     parser.add_argument("--review", action="store_true", default=None, help="Use reviewed Spark accounting, expanded Safes and authenticated SDE principal")
     args = parser.parse_args()
     load_dotenv(args.env_file)
@@ -125,36 +127,58 @@ def main():
         if args.review and args.start is None:
             dates |= pending_issuer_replays(conn, args.end, config["policy"])
             dates |= pending_expense_replays(conn, args.end, config["policy"])
+        from .balance_replay import replay_balances, verified_balance_index
+
+        recovered_balances = {}
+        retained_balances = (
+            verified_balance_index(store.year_rows(conn, "spark", 2026, as_of=args.end), config["revision"])
+            if args.replay_arbitrum_balances else {}
+        )
         for cutoff in sorted(dates, reverse=True):
             try:
-                path = Path(args.evidence_dir) / f"{cutoff}.json.gz" if args.evidence_dir else None
-                if path and path.exists():
-                    with gzip.open(path, "rt") as f:
-                        evidence = json.load(f)
-                    if evidence["cutoff"] != str(cutoff):
-                        raise ValueError("Evidence cutoff differs")
+                if args.replay_arbitrum_balances:
+                    retained = next(
+                        (row for row in store.year_rows(conn, "spark", 2026, as_of=cutoff)
+                         if row["cutoff"] == cutoff.isoformat()
+                         and row["policy_version"] == config["policy"]),
+                        None,
+                    )
+                    if retained is None:
+                        raise ValueError(f"No retained cash flow for {cutoff}")
+                    document = replay_balances(retained["document"], config, cache=recovered_balances, retained=retained_balances)
+                    events = conn.execute(
+                        "SELECT evidence FROM reporting_cash_flow_publications WHERE revision_id=%s",
+                        (retained["revision_id"],),
+                    ).fetchone()[0]
                 else:
-                    evidence = collector.collect(
-                        cutoff,
-                        cache_dir=args.cache_dir, config=config,
+                    path = Path(args.evidence_dir) / f"{cutoff}.json.gz" if args.evidence_dir else None
+                    if path and path.exists():
+                        with gzip.open(path, "rt") as f:
+                            evidence = json.load(f)
+                        if evidence["cutoff"] != str(cutoff):
+                            raise ValueError("Evidence cutoff differs")
+                    else:
+                        evidence = collector.collect(
+                            cutoff,
+                            cache_dir=args.cache_dir, config=config,
+                            progress=lambda ch, n, cutoff=cutoff: print(
+                                json.dumps({"cutoff": str(cutoff), "chain": ch, "stage": n}), flush=True
+                            ),
+                        )
+                    evidence["accuracy"] = accuracy.collect(
+                        evidence,
+                        config,
+                        args.cache_dir,
                         progress=lambda ch, n, cutoff=cutoff: print(
-                            json.dumps({"cutoff": str(cutoff), "chain": ch, "stage": n}), flush=True
+                            json.dumps({"cutoff": str(cutoff), "accuracy_chain": ch, "events": n}),
+                            flush=True,
                         ),
                     )
-                evidence["accuracy"] = accuracy.collect(
-                    evidence,
-                    config,
-                    args.cache_dir,
-                    progress=lambda ch, n, cutoff=cutoff: print(
-                        json.dumps({"cutoff": str(cutoff), "accuracy_chain": ch, "events": n}),
-                        flush=True,
-                    ),
-                )
-                income = income_report(conn, cutoff, review=args.review)
-                if args.review:
-                    from .sde import complete as complete_sde
-                    income = complete_sde(conn, cutoff, income)
-                document, events = build(evidence, income, config=config)
+                    income = income_report(conn, cutoff, review=args.review)
+                    if args.review:
+                        from .sde import complete as complete_sde
+                        income = complete_sde(conn, cutoff, income)
+                    document, events = build(evidence, income, config=config)
                 revision = None if args.dry_run else store.publish(conn, document, events, code)
                 if args.output_dir:
                     out = Path(args.output_dir)
