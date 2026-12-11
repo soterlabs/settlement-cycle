@@ -483,6 +483,13 @@ def annual(year, as_of, inputs, *, selection=None):
             )
             if evidence["status"] == "available":
                 rows["investment.arkis_safe"][month] = stock(evidence["value"], ref=closing_ref)
+        if v2 and closing and "genesis_capital" in document:
+            from .spark_genesis_capital import validate as validate_genesis
+
+            proof = document["genesis_capital"]
+            validate_genesis(proof, document["pins"]["ethereum"]["block"])
+            if proof["status"] == "available":
+                rows["contributed_capital"][month] = stock(proof["value"], ref=closing_ref)
         comp = selected_rows["components"]
         if v2 and comp:
             # New reporting-only receipt-period publications supersede formula

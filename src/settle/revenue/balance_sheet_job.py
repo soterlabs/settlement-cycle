@@ -31,22 +31,32 @@ def refresh(conn, cutoff, code, progress=None):
     return revision, document
 
 
-def replay_arkis(conn, cutoff, code):
-    """Add the independently replayable investment to an existing closing document."""
+def replay_closing_evidence(conn, cutoff, code, field):
+    """Add independently verifiable evidence to a retained closing document."""
     from .balance_sheet_accounting import collect_arkis
     from .balance_sheet_sources import rpc
+    from .spark_genesis_capital import collect as collect_genesis
 
-    row = next((r for r in year_rows(conn, cutoff.year, as_of=cutoff) if r["cutoff"] == cutoff.isoformat()), None)
+    row = next(
+        (r for r in year_rows(conn, cutoff.year, as_of=cutoff) if r["cutoff"] == cutoff.isoformat()),
+        None,
+    )
     if row is None:
         raise ValueError(f"No retained Spark closing stocks at {cutoff}")
     document = row["document"]
-    existing = document.get("accounting", {}).get("investments", {}).get("arkis_safe", {})
-    if existing.get("status") == "available" or "arkis_investment" in document:
+    accounting = document.get("accounting", {})
+    if field == "arkis_investment":
+        prior = accounting.get("investments", {}).get("arkis_safe", {})
+        collect = collect_arkis
+    else:
+        prior = accounting.get("genesis_capital", {})
+        collect = collect_genesis
+    if prior.get("status") == "available" or field in document:
         return row["revision_id"], document
-    evidence = collect_arkis(document["pins"]["ethereum"]["block"], rpc)
+    evidence = collect(document["pins"]["ethereum"]["block"], rpc)
     if evidence["status"] != "available":
-        raise ValueError(f"Arkis receipt not verified at {cutoff}")
-    document = {**document, "arkis_investment": evidence}
+        raise ValueError(f"{field} receipt evidence unavailable at {cutoff}")
+    document = {**document, field: evidence}
     document["proof_hash"] = digest({k: v for k, v in document.items() if k != "proof_hash"})
     return publish(conn, document, code), document
 
@@ -62,7 +72,9 @@ def main():
         default=datetime.now(UTC).date() - timedelta(days=1),
     )
     parser.add_argument("--output-dir")
-    parser.add_argument("--replay-arkis", action="store_true", help="Replay only the equity investment")
+    replay = parser.add_mutually_exclusive_group()
+    replay.add_argument("--replay-arkis", action="store_true", help="Replay only the equity investment")
+    replay.add_argument("--replay-genesis", action="store_true", help="Replay only proven genesis capital")
     parser.add_argument("--workers", type=int, choices=[1, 2, 3], default=1)
     args = parser.parse_args()
     if (
@@ -88,8 +100,9 @@ def main():
                 return process(worker_conn, cutoff)
 
         def process(worker_conn, cutoff):
-            if args.replay_arkis:
-                revision, doc = replay_arkis(worker_conn, cutoff, code)
+            if args.replay_arkis or args.replay_genesis:
+                field = "arkis_investment" if args.replay_arkis else "genesis_capital"
+                revision, doc = replay_closing_evidence(worker_conn, cutoff, code, field)
             else:
                 revision, doc = refresh(
                     worker_conn,
