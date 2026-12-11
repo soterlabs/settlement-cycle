@@ -718,6 +718,14 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/cash_flow/offchain-funds.spark-2026.v1.json': '6c781e39d2f4f055ccdbd7e802a882ca8eb0142c898a6837eb212dcf9bcb6811',
         'src/settle/revenue/cash_flow/reviewed.py': 'a07168df2cf710420e349fe1694ea86dc3226fcb1ae92e8943217c9588b33aa7',
     })
+    # Verify Spark X Layer CCTP and ERC-4626 replay through the retained December cutoff. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/extract/hypersync.py': 'f681bb16b52ae392821daca705f67b8dd13ed5625690dfe545dfe5ac2394b130',
+        'src/settle/revenue/cash_flow/collector.py': 'a7f14d5c15c5b4cc88769a41a8d0295472e3d1a3c7d436b2bebf056ca4d49b50',
+        'src/settle/revenue/cash_flow/job.py': '30b5b361112eee597db5ee3ee704adcba9bd13a7209687c2ece20aa481141efe',
+        'src/settle/revenue/cash_flow/spark-xlayer-cctp-2026.v1.json': '961876492d2bbe6883ae4a229af7f8a9bbe0092dd6c345e5551179ef4a7b9591',
+        'src/settle/revenue/cash_flow/xlayer_replay.py': 'eb224ea8864f5da2f7559e7e15481fa9d176257a1f4b0fcda2a479735fde75a3',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

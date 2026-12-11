@@ -41,8 +41,14 @@ RPC_KEYS = {
 }
 
 
+def cash_rpc_url(chain):
+    return os.environ.get(RPC_KEYS[chain]) or (
+        "https://rpc.xlayer.tech" if chain == "xlayer" else None
+    )
+
+
 def rpc(chain, method, params):
-    url = os.environ.get(RPC_KEYS[chain])
+    url = cash_rpc_url(chain)
     if not url:
         raise ValueError("RPC configuration unavailable")
     for _ in range(3):
@@ -93,6 +99,16 @@ def event(row, chain):
 
 def boundaries(chain, cutoff):
     first = cutoff.replace(day=1) - timedelta(days=1)
+    if chain == "xlayer":
+        from ..balance_sheet_sources import boundary
+
+        def pinned(day):
+            target = int(datetime.combine(day, time.max, UTC).timestamp())
+            candidate = hypersync.find_block_at_or_before(chain, target)
+            proof = boundary(chain, day, candidate)
+            return {"block": proof["block"], "before_genesis": proof.get("before_first_block", False)}
+
+        return {"opening": pinned(first), "closing": pinned(cutoff)}
     origin, _ = chain_origin(chain)
 
     def pin(day):
@@ -311,7 +327,7 @@ def collect_chain(chain, cutoff, config, cache_dir, progress=None):
                     for i, t, o, k, p in active
                 ]
                 try:
-                    response = requests.post(os.environ[RPC_KEYS[chain]], json=payload, timeout=35)
+                    response = requests.post(cash_rpc_url(chain), json=payload, timeout=35)
                     data = response.json()
                     if isinstance(data, list):
                         raw = {r["id"]: r.get("result") for r in data if isinstance(r, dict)}
