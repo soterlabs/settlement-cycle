@@ -681,6 +681,10 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/spark_reporting_job.py': '87c208003f00e4c7bfdaf200a676ac16cfd37bfad773ee92fd00751fe9a4e85a',
         'src/settle/revenue/spark_reporting_store.py': 'd24c8a35d14051244fe9aef27e5749839e4b40ed10cce645bd082f76331fb269',
     })
+    # Spark funding correction audit row uses dashboard source contract. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/financial_spark_review.py': 'eb3bae66a29b4d455a5a0e04f6455a07f8ad9ff4bc3700fe8db7638309d8e83e',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

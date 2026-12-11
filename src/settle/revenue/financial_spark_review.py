@@ -148,7 +148,7 @@ def apply_funding_correction(statement, funding, supplements):
     if not any(row and row["document"].get("sky_funding_reconciliation_iv") for row in supplements):
         return
     row = {
-        "id": "funding.sky.reconciliation_iv",
+        "id": "audit.funding.sky.reconciliation_iv",
         "label": "Reconciliation IV funding correction",
         "aggregation": "leaf",
         "values": {},
@@ -166,8 +166,13 @@ def apply_funding_correction(statement, funding, supplements):
             ])
         elif period["state"] == "future":
             correction = {**metric(reason="future_period"), "status": "future"}
+        elif saved:
+            correction = saved_component(
+                {"status": "available", "value": "0", "basis": "No Reconciliation IV entry selected"},
+                "value", saved, expected=period["expected_cutoff"],
+            )
         else:
-            correction = metric("0", basis="no Reconciliation IV entry selected")
+            correction = metric(reason="no Reconciliation IV entry selected")
         row["values"][month] = correction
     funding["components"].append({"id": row["id"], "sign": 1})
     statement["lines"].append(row)
