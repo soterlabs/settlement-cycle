@@ -17,6 +17,7 @@ from .config import load
 from .liability import ZERO, address
 from .liability import split as savings_split
 from .model import metric, total
+from ..spark_genesis_capital import GRANT_REASON, grant_event
 from .reviewed import conversion_complete, identity, index as reviewed_index, match as reviewed_match
 
 CASH_LEAVES = (
@@ -68,6 +69,7 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
         redemption_index[(item["chain"], item["tx_hash"], item["vault"])].append(item)
     used_redemptions = set()
     reviewed, reviewed_revision = reviewed_index(config)
+    approved_grant = grant_event()
     income_index = {identity(r): r for r in income_receipts}
     if len(income_index) != len(income_receipts):
         raise ValueError("Duplicate income cash receipt witness")
@@ -281,6 +283,9 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
                             "history_digest": vault_record["history_digest"],
                             "semantic_log_index": vault_record["semantic_log_index"],
                         }
+                    continue
+                if reviewed and reviewed_match(approved_grant, e, value * sign):
+                    append(e, "sky-contributions", value * sign, reason=GRANT_REASON)
                     continue
                 reviewed_record = reviewed.get(identity(e))
                 if reviewed_record and not conversion_complete(
@@ -683,7 +688,7 @@ def cash_metrics(evidence, ledger, config=None):
                 reason.append("Some Savings principal/interest histories are incomplete")
             observed = any(ch not in missing for ch in required)
             if key == "sky-contributions":
-                observed = False
+                observed = bool(matching)
                 complete = False
                 reason.append("Sky-funded direct seed attribution is not reconciled")
             metrics[key] = metric(

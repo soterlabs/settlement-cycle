@@ -87,6 +87,21 @@ def replay_closing_evidence(conn, cutoff, code, field):
         }
         document["proof_hash"] = digest({k: v for k, v in document.items() if k != "proof_hash"})
         return publish(conn, document, code), document
+    if field == "genesis_capital":
+        from .spark_genesis_capital import GRANT_BLOCK, collect as collect_genesis
+
+        block = document["pins"]["ethereum"]["block"]
+        prior = document.get(field, accounting.get("genesis_capital", {}))
+        if prior.get("status") == "available" and (
+            block < GRANT_BLOCK or prior.get("includes_grant")
+        ):
+            return row["revision_id"], document
+        proof = collect_genesis(block, rpc)
+        if proof["status"] != "available":
+            raise ValueError(f"Genesis capital receipt evidence unavailable at {cutoff}")
+        document = {**document, field: proof}
+        document["proof_hash"] = digest({k: v for k, v in document.items() if k != "proof_hash"})
+        return publish(conn, document, code), document
     if field != "arkis_investment":
         raise ValueError(f"Unknown closing evidence replay: {field}")
     prior = accounting.get("investments", {}).get("arkis_safe", {})
@@ -116,6 +131,7 @@ def main():
     replay.add_argument("--replay-sky-direct-debt", action="store_true", help="Replay net Sky debt from retained ownership")
     replay.add_argument("--replay-gross-msc", action="store_true", help="Replay gross settlement receivables and payables")
     replay.add_argument("--replay-subproxy-fee-stocks", action="store_true", help="Replay SubProxy stable fee token holdings")
+    replay.add_argument("--replay-genesis", action="store_true", help="Replay only proven genesis capital")
     parser.add_argument("--workers", type=int, choices=[1, 2, 3], default=1)
     args = parser.parse_args()
     if (
@@ -141,11 +157,12 @@ def main():
                 return process(worker_conn, cutoff)
 
         def process(worker_conn, cutoff):
-            if args.replay_arkis or args.replay_sky_direct_debt or args.replay_gross_msc or args.replay_subproxy_fee_stocks:
+            if args.replay_arkis or args.replay_sky_direct_debt or args.replay_gross_msc or args.replay_subproxy_fee_stocks or args.replay_genesis:
                 field = (
                     "arkis_investment" if args.replay_arkis
                     else "sky_direct_debt_replayed" if args.replay_sky_direct_debt
                     else "msc_ledger" if args.replay_gross_msc
+                    else "genesis_capital" if args.replay_genesis
                     else "subproxy_fee_stocks"
                 )
                 revision, doc = replay_closing_evidence(worker_conn, cutoff, code, field)

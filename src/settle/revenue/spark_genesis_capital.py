@@ -1,4 +1,4 @@
-"""Spark's fixed genesis funding, supported by exact USDS transfer receipts.
+"""Spark’s reviewed capital contributions, supported by exact USDS transfer receipts.
 
 Atlas classifies the advances as part of the $25m genesis allocation. Receipt
 evidence proves payment, not a general rule that treasury inflows are capital.
@@ -33,14 +33,35 @@ TRANSFERS = (
     ),
 )
 
+GRANT = (
+    "0x9be6e89f5f17b6a2af52ba8978d8b410bc0c4a9d3820ff009bfcf8a4a07a93c0",
+    "0xf0e22ba1368f90e54dfd68b1442aa5aecdf6ce6a",
+    "0x92e4629a4510af5819d7d1601464c233599ff5ec",
+    300_000,
+)
+GRANT_LOG = 800
+GRANT_BLOCK = 25250255
+GRANT_TIMESTAMP = 1780651355
+GRANT_REASON = "June 5 Sky Frontier Foundation capital grant under D-175"
 
-def amount(proofs, closing_block):
+
+def grant_event():
+    tx, sender, recipient, value = GRANT
+    return dict(
+        chain="ethereum", tx_hash=tx, log_index=GRANT_LOG, block=GRANT_BLOCK,
+        timestamp=GRANT_TIMESTAMP, token=USDS, amount_usd=str(value),
+        **{"from": sender, "to": recipient},
+    )
+
+
+def amount(proofs, closing_block, *, includes_grant=False):
     from .cash_flow.collector import TRANSFER
 
-    if len(proofs) != len(TRANSFERS):
+    transfers = (*TRANSFERS, GRANT) if includes_grant else TRANSFERS
+    if len(proofs) != len(transfers):
         raise ValueError("Incomplete genesis evidence")
     total = 0
-    for (tx, sender, recipient, value), proof in zip(TRANSFERS, proofs, strict=True):
+    for (tx, sender, recipient, value), proof in zip(transfers, proofs, strict=True):
         receipt, block = proof["receipt"], proof["block"]
         if (
             receipt["transactionHash"].lower() != tx
@@ -61,6 +82,12 @@ def amount(proofs, closing_block):
         ]
         if len(logs) != 1:
             raise ValueError("Exact genesis transfer missing or duplicated")
+        if tx == GRANT[0] and (
+            int(logs[0]["logIndex"], 16) != GRANT_LOG
+            or int(block["number"], 16) != GRANT_BLOCK
+            or int(block["timestamp"], 16) != GRANT_TIMESTAMP
+        ):
+            raise ValueError("June grant differs from its reviewed chain event")
         if int(block["number"], 16) <= closing_block:
             total += value
     return total
@@ -69,17 +96,21 @@ def amount(proofs, closing_block):
 def collect(closing_block, rpc):
     try:
         proofs = []
-        for tx, *_ in TRANSFERS:
+        includes_grant = closing_block >= GRANT_BLOCK
+        transfers = (*TRANSFERS, GRANT) if includes_grant else TRANSFERS
+        for tx, *_ in transfers:
             receipt = rpc("ethereum", "eth_getTransactionReceipt", [tx])
             block = rpc("ethereum", "eth_getBlockByNumber", [receipt["blockNumber"], False])
             block = {key: block[key] for key in ("number", "hash", "timestamp")}
             proofs.append(dict(receipt=receipt, block=block))
         return dict(
             status="available",
-            value=str(amount(proofs, closing_block)),
+            value=str(amount(proofs, closing_block, includes_grant=includes_grant)),
+            includes_grant=includes_grant,
             quality="supported",
             proofs=proofs,
-            basis="Genesis allocation including Atlas advances A.2.8.2.2.2.7.4.1 and .2",
+            basis="Atlas genesis allocation plus the June grant under D-175" if includes_grant
+            else "Genesis allocation including Atlas advances A.2.8.2.2.2.7.4.1 and .2",
         )
     except Exception as error:
         return dict(status="unavailable", value=None, reason=type(error).__name__)
@@ -91,6 +122,8 @@ def validate(row, closing_block):
     if (
         row["status"] != "available"
         or row.get("quality") != "supported"
-        or Decimal(row["value"]) != amount(row["proofs"], closing_block)
+        or Decimal(row["value"]) != amount(
+            row["proofs"], closing_block, includes_grant=row.get("includes_grant", False)
+        )
     ):
         raise ValueError("Genesis amount differs from transfer evidence")

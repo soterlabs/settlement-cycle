@@ -666,6 +666,14 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/cash_flow/classify.py': 'daebd64fed8dc7c70000499633fde081b6c817c431d6c07ea7458c14417cfd4a',
         'src/settle/revenue/cash_flow/job.py': '8d5cb4b9854bfba231e10af89544daf4b1d0f44489bf6a67947b8c450b8a1699',
     })
+    # Spark verified genesis and June capital contribution under D-175. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/balance_sheet.py': '2b5485def1a81217ef2dbc679e2ebd07b204d6f802f8b9ef7d30171da4c35f0e',
+        'src/settle/revenue/balance_sheet_job.py': 'bbcffef61ae7ed618064c6ce913a66f3a9677c9de7fb13976f3498c431ce0d2d',
+        'src/settle/revenue/balance_sheet_store.py': '6b6db4d9a7b6841fb3c1bf43ed8db3783481cfdeaf76db0f63b00e0dffea0ef2',
+        'src/settle/revenue/cash_flow/classify.py': '7262eb1427d70d57ea442a138cb977e00aaf376bf324e9743bceadc74a65f9a6',
+        'src/settle/revenue/spark_genesis_capital.py': '38fc8e31f926b2c1d584aedbe2935400ac7c02019a63a3b46899fdc9fc0ffcbe',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
