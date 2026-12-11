@@ -1,0 +1,68 @@
+{
+  "schema_version": "grove-external-rewards.v1",
+  "prime": "grove",
+  "year": 2026,
+  "family_row": {
+    "id": "statement.family.allocation_rewards",
+    "label": "Allocation-linked incentives and rewards"
+  },
+  "venues": {
+    "E1": {
+      "reward_row": "rewards.lending.aave.horizon_rlusd",
+      "investment_row": "investment.aave.horizon_rlusd",
+      "investment_label": "Aave Horizon RWA RLUSD",
+      "label": "Aave Horizon RLUSD external rewards received"
+    },
+    "E2": {
+      "reward_row": "rewards.lending.aave.horizon_usdc",
+      "investment_row": "investment.aave.horizon_usdc",
+      "investment_label": "Aave Horizon RWA USDC",
+      "label": "Aave Horizon USDC external rewards received"
+    },
+    "E3": {
+      "reward_row": "rewards.lending.aave.eth_rlusd",
+      "investment_row": "investment.aave.eth_rlusd",
+      "investment_label": "Aave v3 RLUSD (Ethereum)",
+      "label": "Aave Ethereum RLUSD external rewards received"
+    }
+  },
+  "months": {
+    "2026-01": {"E1": "0", "E2": "0", "E3": "0"},
+    "2026-02": {
+      "E1": "821306.031708030049765073",
+      "E2": "0",
+      "E3": "2963561.635045723390973932"
+    },
+    "2026-03": {"E1": "0", "E2": "0", "E3": "0"},
+    "2026-04": {
+      "E1": "978913.670671502534892758",
+      "E2": "0",
+      "E3": "1411897.309885636179598609"
+    },
+    "2026-05": {"E1": "0", "E2": "0", "E3": "0"},
+    "2026-06": {"E1": "0", "E2": "0", "E3": "0"},
+    "2026-07": {
+      "E1": "1468181.435598047048904025",
+      "E2": "0",
+      "E3": "0"
+    },
+    "2026-08": {"E1": "0", "E2": "0", "E3": "0"},
+    "2026-09": {"E1": "0", "E2": "0", "E3": "0"}
+  },
+  "settlement_sources": {
+    "2026-01": "settlements/grove/2026-01/grove_settlement_january_2026.xlsx#Venues.external_revenue",
+    "2026-02": "settlements/grove/2026-02/grove_settlement_february_2026.xlsx#Venues.external_revenue",
+    "2026-03": "settlements/grove/2026-03/grove_settlement_march_2026.xlsx#Venues.external_revenue",
+    "2026-04": "settlements/grove/2026-04/grove_settlement_april_2026.xlsx#Venues.external_revenue",
+    "2026-05": "settlements/grove/2026-05/grove_settlement_may_2026.xlsx#Venues.external_revenue",
+    "2026-06": "settlements/grove/2026-06/grove_settlement_june_2026.xlsx#Venues.external_revenue",
+    "2026-07": "settlements/grove/2026-07/grove_settlement_july_2026.xlsx#Venues.external_revenue",
+    "2026-08": "settlements/grove/2026-08/grove_settlement_august_2026.xlsx#Venues.external_revenue",
+    "2026-09": "settlements/grove/2026-09/grove_settlement_september_2026.xlsx#Venues.external_revenue"
+  },
+  "verification": [
+    "reconciliation/2026-01_to_2026-09/atoken-replay.json#results.external_revenue"
+  ],
+  "split_rule": "native investment income = saved venue revenue - saved external_revenue; external lending distributions = saved external_revenue, recognised on receipt",
+  "basis": "Retained MSC settlement venue external_revenue for the frozen accounting-reference months (Merkl distributor Claimed events delivered as Aave aTokens to the Grove Ethereum ALM). Reporting-only projection split under policy grove-entity.events.v2; month documents, the frozen reference and MSC outputs are unchanged."
+}
