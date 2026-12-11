@@ -2,3 +2,4 @@
 reconciliation/2026-10/retained-close/grove/summary.md whitespace=-blank-at-eof
 # Byte-for-byte hash-bound release payloads: never let EOL conversion touch them.
 reporting-publications/** -text
+reconciliation/** -text
