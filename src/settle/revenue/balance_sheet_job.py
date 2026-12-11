@@ -45,6 +45,19 @@ def replay_closing_evidence(conn, cutoff, code, field):
         raise ValueError(f"No retained Spark closing stocks at {cutoff}")
     document = row["document"]
     accounting = document.get("accounting", {})
+    if field == "subproxy_fee_stocks":
+        from .balance_sheet_sources import Reader
+        from .spark_subproxy_fee_stocks import collect as collect_subproxy_fees
+
+        if field in document and all(value is not None for value in document[field].values()):
+            return row["revision_id"], document
+        reader = Reader(document["pins"])
+        evidence = collect_subproxy_fees(reader)
+        if all(value is None for value in evidence.values()):
+            raise ValueError(f"SubProxy fee stocks unavailable at {cutoff}")
+        document = {**document, field: evidence, "reads": [*document["reads"], *reader.reads]}
+        document["proof_hash"] = digest({k: v for k, v in document.items() if k != "proof_hash"})
+        return publish(conn, document, code), document
     if field == "msc_ledger":
         from .msc_gross_ledger import collect as collect_msc
 
@@ -109,6 +122,7 @@ def main():
     replay.add_argument("--replay-psm-ownership", action="store_true", help="Replay only PSM3 USDC ownership")
     replay.add_argument("--replay-sky-direct-debt", action="store_true", help="Replay net Sky debt from retained ownership")
     replay.add_argument("--replay-gross-msc", action="store_true", help="Replay gross settlement receivables and payables")
+    replay.add_argument("--replay-subproxy-fee-stocks", action="store_true", help="Replay SubProxy stable fee token holdings")
     parser.add_argument("--workers", type=int, choices=[1, 2, 3], default=1)
     args = parser.parse_args()
     if (
@@ -134,13 +148,14 @@ def main():
                 return process(worker_conn, cutoff)
 
         def process(worker_conn, cutoff):
-            if args.replay_arkis or args.replay_genesis or args.replay_psm_ownership or args.replay_sky_direct_debt or args.replay_gross_msc:
+            if args.replay_arkis or args.replay_genesis or args.replay_psm_ownership or args.replay_sky_direct_debt or args.replay_gross_msc or args.replay_subproxy_fee_stocks:
                 field = (
                     "arkis_investment" if args.replay_arkis
                     else "genesis_capital" if args.replay_genesis
                     else "psm_ownership" if args.replay_psm_ownership
                     else "sky_direct_debt_replayed" if args.replay_sky_direct_debt
-                    else "msc_ledger"
+                    else "msc_ledger" if args.replay_gross_msc
+                    else "subproxy_fee_stocks"
                 )
                 revision, doc = replay_closing_evidence(worker_conn, cutoff, code, field)
             else:
