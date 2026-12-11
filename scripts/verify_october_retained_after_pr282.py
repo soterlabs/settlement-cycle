@@ -739,6 +739,15 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/spark_rlusd_conversion.py': '8d30c42da80b94b3622c2e8dc73a73c31247d6748bc55664a517a088153e96ff',
         'src/settle/revenue/spark_rlusd_conversion_transfers.v1.json': 'cb62d159e0c1a2282e445c1731326670c041600cc45275efb54cc4fb7f05fdc5',
     })
+    # Bind Spark cash-perimeter evidence and projection for reporting. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/balance_sheet.py': '5f1bf68a9185d802fa3aa207c6c75a09ce575c0afb06aa23ba236f6452dd1180',
+        'src/settle/revenue/cash_flow/balance_replay.py': '197b82090227a40fda01cb911155704e2f87400815a838812429a1c4de5afcdb',
+        'src/settle/revenue/cash_flow/cash_perimeter.py': '13e729729cffe65e7f59a76ab54a70cc8e7f6956ce4e10d315bc3459ef0d452a',
+        'src/settle/revenue/cash_flow/job.py': '23734f5fee1de4bd69d2fc101c9a2a806cb6df34725a350c6d9baf5a88d8b399',
+        'src/settle/revenue/cash_flow/store.py': '6a7387ea9f6ef6ffad2c0820517990f9bb9f9b1d96dc68694c29a791db0626da',
+        'src/settle/revenue/cash_flow/xlayer_replay.py': '35001b8100dae54e4512eef2197011f1a878483e2eaf93cc54eee88cb5e1155a',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

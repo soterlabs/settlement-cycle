@@ -155,6 +155,10 @@ def replay(document, existing_events, source, config):
         metrics[key] = revised
     subtotals(metrics)
     metrics.update(cash_measurements(witnesses, config))
+    if proof := candidate.get("cash_perimeter"):
+        from .cash_perimeter import metrics_with_perimeter
+
+        metrics.update(metrics_with_perimeter(metrics, candidate, proof))
     metrics["reconciliation-gap"] = total([
         ("measured-change", 1, metrics["measured-change"]),
         ("net-cash-change", -1, metrics["net-cash-change"]),

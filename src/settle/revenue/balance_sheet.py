@@ -5,7 +5,7 @@ import calendar
 import json
 from copy import deepcopy
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, localcontext
 
 from .cash_flow.config import REVIEW_POLICY
 from .cash_flow.model import amount, metric, total
@@ -624,6 +624,7 @@ def annual(year, as_of, inputs, *, selection=None):
     )
     cash = cash_annual("spark", year, as_of, inputs["cash"], selection=cash_selection)
     cash_lines = {r["id"]: r for r in cash["lines"]}
+    cash_documents = {r["revision_id"]: r.get("document", {}) for r in inputs["cash"]}
     earnings = []
     offchain_funds = []
     has_gross_msc = False
@@ -677,11 +678,27 @@ def annual(year, as_of, inputs, *, selection=None):
         if "bridge_stocks" in selected_document:
             from .spark_bridge_stocks import validate as bridge_validate
             bridge = bridge_validate(selected_document["bridge_stocks"], selected_document["cutoff"])
-            rows["bridge_transit"][month] = {
-                **stock(reason=bridge["scope"]), "status": "partial" if bridge["known_value"] is not None else "unavailable",
-                "known_value": bridge["known_value"], "value": None,
-                "source_refs": ["stocks:" + selected["stocks"]],
-            }
+            selected_cash = cash_documents.get(selected["cash"], {})
+            in_cash = selected_cash.get("cash_perimeter", {}).get("closing", {}).get("bridge")
+            routes = bridge["routes"]
+            value = bridge["known_value"]
+            if in_cash is not None:
+                in_cash = bridge_validate(in_cash, selected_document["cutoff"])
+                for key in routes.keys() & in_cash["routes"].keys():
+                    if routes[key] != in_cash["routes"][key]:
+                        raise ValueError("Cash and balance sheet bridge claims differ")
+                routes = {key: route for key, route in routes.items() if key not in in_cash["routes"]}
+                with localcontext() as ctx:
+                    ctx.prec = 100
+                    value = str(sum((Decimal(route["value"]) for route in routes.values()), Decimal(0))) if routes else None
+            if in_cash is not None and not routes and bridge["known_value"] is not None:
+                rows["bridge_transit"][month] = stock("0", ref=ref)
+            else:
+                rows["bridge_transit"][month] = {
+                    **stock(reason=bridge["scope"]), "status": "partial" if value is not None else "unavailable",
+                    "known_value": value, "value": None,
+                    "source_refs": ["stocks:" + selected["stocks"]],
+                }
         ledger = (chosen_stock or {}).get("document", {}).get("msc_ledger")
         if ledger is not None:
             has_gross_msc = True
@@ -807,7 +824,11 @@ def annual(year, as_of, inputs, *, selection=None):
     if has_opening_equity:
         result['methodology']['equity'] = 'Approved provisional December 2025 opening, then selected monthly income, token compensation and buybacks. Missing monthly evidence stays partial; no balancing plug.'
     if has_bridge_stocks:
-        result['methodology']['bridge_transit'] = 'Authenticated canonical USDS and CCTP v1 ALM claims shown separately from cash and deployed positions; other routes remain unverified.'
+        result['methodology']['bridge_transit'] = (
+            'Authenticated ALM bridge claims are shown here only when excluded from measured cash; other routes remain unverified.'
+            if any(doc.get("cash_perimeter") for doc in cash_documents.values())
+            else 'Authenticated canonical USDS and CCTP v1 ALM claims shown separately from cash and deployed positions; other routes remain unverified.'
+        )
     selected_components = {s.get("components") for s in chosen if s}
     if any(r["revision_id"] in selected_components and any(
             p.get("basis") == "issuer_observed_payment_period_daily_accrual.v1"
