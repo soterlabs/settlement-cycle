@@ -468,11 +468,29 @@ def replay(wallet_inputs=None):
     # Published MSC #15 summaries feed reporting projections only.
     reporting_sources['src/settle/revenue/monthly_reports.py'] = '4ed5b108924fab06db924183772fb9cec194a3b9fdaee7d57ea9468de8a0dbad'
     reporting_sources['src/settle/revenue/published_monthly/2fab8be04c2eb9199cb433b8725c23a250c5bbdd.json'] = '5f7827cb0541edd8b60798580646ba22caae03ee9f399b8e1326594be909fd4a'
-    # Sky Core reporting: create_app wires the new /v3/reporting/sky-core/*
-    # routes (imports, reader mixin, registration, startup DDL for the new
-    # tables). Purely additive — no existing route, response, or October
-    # computation is touched, and no sealed output depends on the new paths.
-    reporting_sources['src/settle/api/app.py'] = '495e5520f8235f6684103a2be8ef53aa49844372f562c5dad7adcae2b5eebb6e'
+    # Sky Core reporting (new statement family, workbook-fed): the whole
+    # settle.revenue.sky_core package, its committed inputs and the route
+    # wiring in create_app are reporting-only. Nothing imports them from
+    # monthly computation, the daily worker or the settlement writer; no
+    # MSC formula, input or sealed October output depends on them. Pin every
+    # changed path so the completeness check stays exact.
+    reporting_sources.update({
+        'src/settle/api/app.py': '495e5520f8235f6684103a2be8ef53aa49844372f562c5dad7adcae2b5eebb6e',
+        'src/settle/api/sky_core.py': '23e448404ecaf704527635fc9c614d1dad1c266bc1d54d1e83d23fd3f9c186ea',
+        'src/settle/revenue/sky_core/__init__.py': 'be209301dc25c1ea7dcdba5ba402d5f44871f56d15a1d5a8552a4306b7647e0f',
+        'src/settle/revenue/sky_core/importer.py': '8321ac88e63d5f09c8767f4c8a765dd11fb9b9b00a97f0f180754b8278ef5b24',
+        'src/settle/revenue/sky_core/job.py': 'f24aed6663a4d3f7f9cdea2021612c8e82d0cf88ea4b32f064d1efa20e986ab4',
+        'src/settle/revenue/sky_core/parse.py': '18e68839d24b11b85a5da45f736c2327208c53b90b2c2909a8c420d71646426b',
+        'src/settle/revenue/sky_core/project.py': 'b0d9477f616d3036196cfb6b01110413a58c67f137bdee5c55c66a57790f1a5e',
+        'src/settle/revenue/sky_core/store.py': 'f334d3cbb6983dbe3b5b28d5131a3601bcd7af1f57dec414788bd56531cd9dbb',
+        'src/settle/revenue/sky_core/taxonomy.py': 'b3c65a0b20742a8998a727e2b714197a7a4206be4c84a09afffcce9756e3d317',
+        'src/settle/revenue/sky_core/inputs/sky-core-financial-reporting.v1.xlsx': 'a8c5a83a965f500015dd3e0d060b3fca49038959a554d2952dc4ead411ecb825',
+        'src/settle/revenue/sky_core/inputs/sky-core-income-statement.v1.json': 'd5f494a254a7d25fcf1a126aaf6ab37dde557d92c324c91a5ba957a6feecc833',
+        'src/settle/revenue/sky_core/inputs/sky-core-balance-sheet.v1.json': '4e83150dd8cbab58b45577ef57d87d2cf5121a36052fb17d72bb9270ac7f3131',
+        'src/settle/revenue/sky_core/inputs/sky-core-cash-flow.v1.json': 'edbd29ee63904659dda17e12bc6f5765667f7010f20787a71451dfce0349bf0a',
+        'src/settle/revenue/sky_core/inputs/sky-core-cluster.v1.json': 'f91cbf6cc1222c460e250ee22d014861872c4de239ea5afe0c2cffa6408eccd0',
+        'src/settle/revenue/sky_core/inputs/sky-core-workbook.v1.source.json': '70bd59d3c6815b22e014012ad3c68b76e0b610d579a0dfef77f567b41e83246e',
+    })
     # Native accounting port: exact reporting-only sources and explicit artifact removals.
     reporting_sources.update({
         '.railwayignore': '15fe682cf226aeebd32c2f042bffe21060bb7717b33a4a1ed0aec730345688fd',
