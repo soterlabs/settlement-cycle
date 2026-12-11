@@ -101,7 +101,11 @@ def main():
     parser.add_argument("--replay-arbitrum-balances", action="store_true",
                         help="Recover missing Arbitrum reads and identical retained boundary balances")
     parser.add_argument("--review", action="store_true", default=None, help="Use reviewed Spark accounting, expanded Safes and authenticated SDE principal")
+    parser.add_argument("--replay-xlayer", action="store_true",
+                        help="Backfill the complete X Layer savings cash history on retained statements")
     args = parser.parse_args()
+    if args.replay_xlayer and args.replay_arbitrum_balances:
+        parser.error("Choose one scoped cash replay")
     load_dotenv(args.env_file)
     if args.review is None:
         args.review = os.environ.get("SPARK_REPORTING_REVIEW_ENABLED") == "1"
@@ -140,7 +144,7 @@ def main():
         )
         for cutoff in sorted(dates, reverse=True):
             try:
-                if args.replay_arbitrum_balances:
+                if args.replay_arbitrum_balances or args.replay_xlayer:
                     retained = next(
                         (row for row in store.year_rows(conn, "spark", 2026, as_of=cutoff)
                          if row["cutoff"] == cutoff.isoformat()
@@ -149,11 +153,23 @@ def main():
                     )
                     if retained is None:
                         raise ValueError(f"No retained cash flow for {cutoff}")
-                    document = replay_balances(retained["document"], config, cache=recovered_balances, retained=retained_balances)
+                    document = retained["document"]
                     events = conn.execute(
                         "SELECT evidence FROM reporting_cash_flow_publications WHERE revision_id=%s",
                         (retained["revision_id"],),
                     ).fetchone()[0]
+                    if args.replay_xlayer:
+                        from .xlayer_replay import replay as replay_xlayer
+
+                        source = collector.collect_chain(
+                            "xlayer", cutoff, config,
+                            args.cache_dir or os.environ.get("CASH_FLOW_CACHE_DIR", "/tmp/settle-cash-flow"),
+                        )
+                        document, events = replay_xlayer(document, events, source, config)
+                    else:
+                        document = replay_balances(
+                            document, config, cache=recovered_balances, retained=retained_balances
+                        )
                 else:
                     path = Path(args.evidence_dir) / f"{cutoff}.json.gz" if args.evidence_dir else None
                     if path and path.exists():
