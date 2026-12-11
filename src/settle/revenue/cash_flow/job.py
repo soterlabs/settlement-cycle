@@ -95,7 +95,7 @@ def main():
     parser.add_argument("--output-dir", help="Write a reviewable public-data preview")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--replay-arbitrum-balances", action="store_true",
-                        help="Retry missing Arbitrum balance reads on retained cash publications")
+                        help="Recover missing Arbitrum reads and identical retained boundary balances")
     parser.add_argument("--review", action="store_true", default=None, help="Use reviewed Spark accounting, expanded Safes and authenticated SDE principal")
     args = parser.parse_args()
     load_dotenv(args.env_file)
@@ -127,12 +127,16 @@ def main():
         if args.review and args.start is None:
             dates |= pending_issuer_replays(conn, args.end, config["policy"])
             dates |= pending_expense_replays(conn, args.end, config["policy"])
+        from .balance_replay import replay_balances, verified_balance_index
+
         recovered_balances = {}
+        retained_balances = (
+            verified_balance_index(store.year_rows(conn, "spark", 2026, as_of=args.end), config["revision"])
+            if args.replay_arbitrum_balances else {}
+        )
         for cutoff in sorted(dates, reverse=True):
             try:
                 if args.replay_arbitrum_balances:
-                    from .balance_replay import replay_arbitrum
-
                     retained = next(
                         (row for row in store.year_rows(conn, "spark", 2026, as_of=cutoff)
                          if row["cutoff"] == cutoff.isoformat()
@@ -141,7 +145,7 @@ def main():
                     )
                     if retained is None:
                         raise ValueError(f"No retained cash flow for {cutoff}")
-                    document = replay_arbitrum(retained["document"], config, cache=recovered_balances)
+                    document = replay_balances(retained["document"], config, cache=recovered_balances, retained=retained_balances)
                     events = conn.execute(
                         "SELECT evidence FROM reporting_cash_flow_publications WHERE revision_id=%s",
                         (retained["revision_id"],),

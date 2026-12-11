@@ -667,6 +667,11 @@ def replay(wallet_inputs=None):
     reporting_sources.update({
         'src/settle/revenue/cash_flow/job.py': '3c3c92e7157ce1ee06531fb7dbf5c6fc4a44de7cbf240fba1145d42842d0527a',
     })
+    # Spark pinned cash boundary reconciliation. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/cash_flow/balance_replay.py': 'd7fde03be8a563332f0b6a9aa00cfdc2cb6d0b9fed042d3eb90228911a8b61b4',
+        'src/settle/revenue/cash_flow/job.py': '8d5cb4b9854bfba231e10af89544daf4b1d0f44489bf6a67947b8c450b8a1699',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
