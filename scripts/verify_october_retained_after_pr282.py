@@ -739,6 +739,11 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/spark_rlusd_conversion.py': '8d30c42da80b94b3622c2e8dc73a73c31247d6748bc55664a517a088153e96ff',
         'src/settle/revenue/spark_rlusd_conversion_transfers.v1.json': 'cb62d159e0c1a2282e445c1731326670c041600cc45275efb54cc4fb7f05fdc5',
     })
+    # Bind the Grove allocation-linked reward display and mixed native/reference
+    # subtotal derivation. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/entity/project.py': 'cd4e731480a372da6a81c4188306f4c0bc59501b374cf7ca1b599baa531d8678',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

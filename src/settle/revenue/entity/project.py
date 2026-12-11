@@ -222,9 +222,15 @@ def annual(prime, year, as_of, rows, kind, selection=None):
                 definitions[row["id"]] = {k: v for k, v in row.items() if k != "metric"}
     # Native Grove uses the financial rollup IDs; reference publications use
     # statement IDs. Keep one visible total and resolve its native counterpart.
-    grove_aliases = {"statement.investment_income": "statement.interest",
-                     "statement.cost_of_capital": "statement.funding",
-                     "statement.net_interest_income": "statement.net_interest"} if prime == "grove" else {}
+    grove_aliases = (
+        {
+            "statement.investment_income": "statement.interest",
+            "statement.cost_of_capital": "statement.funding",
+            "statement.net_interest_income": "statement.net_interest",
+        }
+        if prime == "grove"
+        else {}
+    )
     for canonical_id, native_id in grove_aliases.items():
         if canonical_id in definitions:
             definitions.pop(native_id, None)
@@ -272,6 +278,31 @@ def annual(prime, year, as_of, rows, kind, selection=None):
                     cell["recognition"] = "closing_balance"
                     return cell
             return deepcopy(row["metric"])
+        spec = definitions.get(ident) or {}
+        components = spec.get("components") or []
+        if (
+            components
+            and ident not in visiting
+            and all(term["id"] in definitions for term in components)
+        ):
+            # A subtotal absent from this month's document is still the sum of
+            # its declared components. Mixed native/reference selections
+            # (Grove's replayed months) otherwise publish "row not published"
+            # cells next to valued components, which the dashboard's entity
+            # contract rejects as broken subtotal arithmetic.
+            cell = combine(
+                [
+                    term
+                    for term in (
+                        signed(observed(item, t["id"], (*visiting, ident)), t["sign"])
+                        for t in components
+                    )
+                    if term.get("applicability") != "not_applicable"
+                ]
+            )
+            if kind == "balance":
+                cell["recognition"] = "closing_balance"
+            return cell
         if item["document"].get("accounting_reference"):
             return inactive("Not part of this approved reference statement")
         present = {r["id"] for r in item["document"][kind]}
@@ -413,6 +444,46 @@ def annual(prime, year, as_of, rows, kind, selection=None):
                 for r in lines
                 if r["id"].startswith("investment.") and r["id"] not in displayed
             ]
+            # Native months carry allocation-linked reward rows (Grove's
+            # replayed Merkl/Agora split); the inherited reference layout
+            # predates them, so splice display rows the same way. Values are
+            # never touched — this only makes already-measured rows render.
+            if prime == "grove":
+                family = next(
+                    (r for r in lines if r["id"] == "statement.family.allocation_rewards"),
+                    None,
+                )
+                rewards = [
+                    r
+                    for r in lines
+                    if r["id"].startswith(
+                        ("rewards.lending.", "rewards.issuer.", "rewards.allocations.")
+                    )
+                ]
+                if family and family["id"] not in displayed:
+                    additions.append(
+                        dict(
+                            id=family["id"],
+                            label=family["label"],
+                            parent="interest",
+                            depth=2,
+                            kind=None,
+                            metric_id=family["id"],
+                        )
+                    )
+                if family:
+                    additions += [
+                        dict(
+                            id=r["id"],
+                            label=r["label"],
+                            parent=family["id"],
+                            depth=3,
+                            kind=None,
+                            metric_id=r["id"],
+                        )
+                        for r in rewards
+                        if r["id"] not in displayed
+                    ]
             position = next((i for i, r in enumerate(layout) if r["id"] == "funding"), len(layout))
             layout[position:position] = additions
             result["statement_rows"] = layout

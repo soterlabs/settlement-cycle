@@ -187,3 +187,23 @@ business labels across the S11/S65 vault deployments remain distinguishable.
 Summary records leave member identity fields empty. Financial members' IDs are
 also visible on the positions screen. Legacy venue rows retain source venue IDs
 without inventing unapproved economic-position IDs.
+
+## Grove allocation-linked reward display
+
+Grove's replayed native months (published 2026-12-11 from main's entity job)
+carry the allocation-linked reward split measured by this policy's own rule:
+Merkl distributor `Claimed` events delivered as Aave aTokens to the Grove
+Ethereum ALM land in `rewards.lending.aave.*` on a receipt basis, and the
+venue income rows are net of them. Claims total $7,643,860.08 across February
+(E1 821,306.03 + E3 2,963,561.64), April (E1 978,913.67 + E3 1,411,897.31)
+and July (E1 1,468,181.44); the folded figures previously visible in the
+frozen reference months are superseded by these native publications.
+
+The inherited reference layout predates those reward rows, so the annual
+projection splices the "Allocation-linked incentives and rewards" family and
+its `rewards.lending.*` / `rewards.issuer.*` / `rewards.allocations.*`
+leaves into `statement_rows` under Allocation revenue — the same mechanism
+as the existing `investment.*` additions
+([`entity/project.py`](../../src/settle/revenue/entity/project.py)). This is
+display-only: values always come from the month documents, nothing is
+recomputed, and selections without reward rows get no new layout rows.

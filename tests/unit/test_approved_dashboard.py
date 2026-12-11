@@ -121,5 +121,13 @@ def test_grove_net_income_memo_preserves_direct_cash_flows(released):
     net_income = next(line for line in source["lines"] if line["id"] == "statement.net_income")
     assert memo["values"]["2026-09"]["value"] == net_income["values"]["2026-09"]["value"]
     assert income[0]["revision"] in memo["values"]["2026-09"]["source_paths"]
-    assert memo["values"]["2026-12"]["applicability"] == "not_applicable"
+    # The December MTD month now has the same cutoff as the cash flow, so the
+    # memo carries the income statement's partial December cell (known value
+    # only) instead of an inactive marker.
+    assert (
+        memo["values"]["2026-12"]["known_value"]
+        == net_income["values"]["2026-12"]["known_value"]
+    )
+    assert memo["values"]["2026-12"]["value"] is None
+    assert income[0]["revision"] in memo["values"]["2026-12"]["source_paths"]
     assert lines == {line["id"]: line for line in before["lines"] if line["id"] != "net-income"}
