@@ -184,9 +184,11 @@ def attach_susds_evidence(statement, lookup, supplements):
             transit["values"][month] = {**metric(reason="future_period"), "status": "future"}
             continue
         evidence = saved["document"].get("susds_evidence") if saved else None
+        neutral = {"status": "available", "value": "0", "basis": "No reviewed historical sUSDS adjustment selected"}
         cell = (
-            saved_component(evidence, "value", saved, recognition="accrual", expected=period["expected_cutoff"])
-            if evidence else metric("0", basis="No reviewed historical sUSDS adjustment selected")
+            saved_component(evidence or neutral, "value", saved, recognition="accrual",
+                            expected=period["expected_cutoff"])
+            if saved else metric(reason="No sUSDS publication selected")
         )
         if evidence:
             cell["source_paths"] += evidence["source_paths"]
@@ -197,7 +199,8 @@ def attach_susds_evidence(statement, lookup, supplements):
                 **old, "value": adjusted["value"], "known_value": adjusted["known_value"],
                 "status": adjusted["status"], "source_paths": [*old["source_paths"], *cell["source_paths"]],
             }
-            cell = metric("0", basis="No reviewed historical sUSDS transit adjustment selected")
+            cell = saved_component(neutral, "value", saved, recognition="accrual",
+                                   expected=period["expected_cutoff"])
         transit["values"][month] = cell
         total["values"][month] = combine([
             (c["id"], c["sign"], lookup[c["id"]]["values"][month])

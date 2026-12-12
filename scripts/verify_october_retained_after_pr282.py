@@ -750,7 +750,7 @@ def replay(wallet_inputs=None):
     })
     # Bind verified Spark sUSDS swap and transit accounting evidence for reporting. Reporting replay only. Retained MSC inputs are unchanged.
     reporting_sources.update({
-        'src/settle/revenue/financial_spark_review.py': '1357503867231c36933b66056794fef172c4ae05d25b3b41e77f51229a94e6a2',
+        'src/settle/revenue/financial_spark_review.py': 'd8a172de7a412e3203521a819521b02c89ab4353d96ed34545c09f26d90b5af0',
         'src/settle/revenue/spark_reporting_job.py': '4f64303f3c6e5932cbb484796ce0ad72c03f1004dbfd91e63a4125a18e6d675a',
         'src/settle/revenue/spark_reporting_store.py': '908d3be04388d5d94b0d7ab71d6e9720eaa21d163f375530322885017527d908',
         'src/settle/revenue/spark_susds_evidence.py': '16c1cf88924952425bae83d9a8066f87a82980f87f3137d9193d00113dd63491',

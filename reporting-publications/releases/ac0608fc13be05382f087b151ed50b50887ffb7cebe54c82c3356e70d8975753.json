@@ -125,24 +125,24 @@
     {
       "as_of": "2026-12-09",
       "prime": "spark",
-      "published_at": "2026-12-12 14:09:09.707317+00:00",
-      "revision": "ade80501cf5924d5c351e9ee7de013117619d2df58e9f7873235fd8972c4c840",
+      "published_at": "2026-12-12 15:39:35.206941+00:00",
+      "revision": "6a2ed7a3e6e689ad5a470ae821309a2a7be33d89a20d7dae457fad5925e8d054",
       "view": "balance-sheet",
       "year": 2026
     },
     {
       "as_of": "2026-12-09",
       "prime": "spark",
-      "published_at": "2026-12-12 14:09:09.742697+00:00",
-      "revision": "eb92514c010d28ab67d5a8804f523f53b1ba9886a13b7e3b3b37c10c1e5d898d",
+      "published_at": "2026-12-12 15:39:35.234541+00:00",
+      "revision": "505574fe76a3ee2c0e6c71112aa4bdba1c3a4a12a584e182db39ea7ced43e8da",
       "view": "cash-flow",
       "year": 2026
     },
     {
       "as_of": "2026-12-09",
       "prime": "spark",
-      "published_at": "2026-12-12 14:09:09.774235+00:00",
-      "revision": "7563c82942d99deabf39734602b4a0b49aeec9a32981a5412194df9d93a52e34",
+      "published_at": "2026-12-12 15:39:35.266922+00:00",
+      "revision": "29365725b81807b2d120146e790096fc3a51f2e70c505c661e29150e01fbee3e",
       "view": "income",
       "year": 2026
     }
