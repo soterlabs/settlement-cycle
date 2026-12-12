@@ -138,6 +138,7 @@ def main():
         from .balance_replay import replay_balances, verified_balance_index
 
         recovered_balances = {}
+        perimeter_cache = {}
         retained_balances = (
             verified_balance_index(store.year_rows(conn, "spark", 2026, as_of=args.end), config["revision"])
             if args.replay_arbitrum_balances else {}
@@ -199,6 +200,11 @@ def main():
                         from .sde import complete as complete_sde
                         income = complete_sde(conn, cutoff, income)
                     document, events = build(evidence, income, config=config)
+                if args.review and not (args.replay_arbitrum_balances or args.replay_xlayer):
+                    from . import cash_perimeter
+
+                    proof = cash_perimeter.collect(document, config, cache=perimeter_cache)
+                    document = cash_perimeter.apply(document, config, proof)
                 revision = None if args.dry_run else store.publish(conn, document, events, code)
                 if args.output_dir:
                     out = Path(args.output_dir)

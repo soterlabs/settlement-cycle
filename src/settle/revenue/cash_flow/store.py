@@ -147,6 +147,8 @@ def balances(conn, prime, month, revision):
         "revision": revision,
         "document_hash": row["document_hash"],
         "balance_witnesses": row["document"].get("balance_witnesses", {}),
+        **({"cash_perimeter": row["document"]["cash_perimeter"]}
+           if "cash_perimeter" in row["document"] else {}),
         **({"sde_principal_witnesses": row["document"]["sde_principal_witnesses"]}
            if "sde_principal_witnesses" in row["document"] else {}),
         "coverage": row["document"]["coverage"],
