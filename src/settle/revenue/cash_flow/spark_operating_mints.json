@@ -1,0 +1,56 @@
+[
+  {
+    "tx": "0x6f60c2b06a8dfc25fd7e63f7ae0b813c4b0bace5a754a0dfa7ac34a9ca49dee1",
+    "log": 293,
+    "sender": "0x19891541842162ad4311f14055e7221406213d67",
+    "recipient": "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd",
+    "raw": "127600970000000000000000",
+    "mint": 295,
+    "shares": "117800142072889132235408"
+  },
+  {
+    "tx": "0xf843a34afdcd52cfb9c2ed2fb9277abf4ed1880821e95dbff21bcfe210bab114",
+    "log": 612,
+    "sender": "0xdfbc82d27aa60e9f55bdfe043a881c18520b71f1",
+    "recipient": "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd",
+    "raw": "15000000000000000000000",
+    "mint": 614,
+    "shares": "13800277492058497157664"
+  },
+  {
+    "tx": "0x2882c77d487fa5f3546bf1f2423e5ed0057bd99bd16fc9bc67f1869c4ffbb9f7",
+    "log": 321,
+    "sender": "0x92e4629a4510af5819d7d1601464c233599ff5ec",
+    "recipient": "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd",
+    "raw": "250000000000000000000000",
+    "mint": 323,
+    "shares": "229961501377187910036840"
+  },
+  {
+    "tx": "0xe82108e17189e02b04afc9bedccb518fcd168feee2c28312e2a8e9d25a0a1ce6",
+    "log": 746,
+    "sender": "0x92e4629a4510af5819d7d1601464c233599ff5ec",
+    "recipient": "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd",
+    "raw": "400000000000000000000000",
+    "mint": 748,
+    "shares": "367338854101628807130028"
+  },
+  {
+    "tx": "0x29bb4b0f07ec4b4e704fa48dfc34b56aaeeb97b77070801a633b856c67883d2a",
+    "log": 147,
+    "sender": "0x92e4629a4510af5819d7d1601464c233599ff5ec",
+    "recipient": "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd",
+    "raw": "400000000000000000000000",
+    "mint": 149,
+    "shares": "365895003409472176417361"
+  },
+  {
+    "tx": "0xc721adc33af40d9b662f61a35ecbbcee9aeac433f1001388d4640a4988269ddc",
+    "log": 788,
+    "sender": "0x92e4629a4510af5819d7d1601464c233599ff5ec",
+    "recipient": "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd",
+    "raw": "1400000000000000000000000",
+    "mint": 790,
+    "shares": "1276297898269611166672441"
+  }
+]
