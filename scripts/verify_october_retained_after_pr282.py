@@ -756,6 +756,10 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/spark_susds_evidence.py': '16c1cf88924952425bae83d9a8066f87a82980f87f3137d9193d00113dd63491',
         'src/settle/revenue/spark_susds_evidence.v1.json': '76a265069566b33c52073f859ec88d8a062993605552e4df2dd6faa6afd134a1',
     })
+    # Separate approved Grove Merkl receipts from Aave yield. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/entity/project.py': 'f12021a7c50b756a26c5894678ab2793e1acddeec7b73eecad6f515bf652f8f9',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
