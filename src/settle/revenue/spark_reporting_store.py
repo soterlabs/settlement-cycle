@@ -36,6 +36,12 @@ def validate_document(document):
         expected = rlusd_month(document["cutoff"])
         if expected is None or document["rlusd_conversion"] != expected:
             raise ValueError("Reviewed RLUSD conversion result differs")
+    if "susds_evidence" in document:
+        from .spark_susds_evidence import monthly as susds_month
+
+        expected = susds_month(document["cutoff"])
+        if expected is None or document["susds_evidence"] != expected:
+            raise ValueError("Reviewed sUSDS result differs")
     if "launch_liquidity" in document:
         from .spark_launch_liquidity import monthly as launch_month
         saved_launch = document["launch_liquidity"]

@@ -748,6 +748,14 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/cash_flow/store.py': '6a7387ea9f6ef6ffad2c0820517990f9bb9f9b1d96dc68694c29a791db0626da',
         'src/settle/revenue/cash_flow/xlayer_replay.py': '35001b8100dae54e4512eef2197011f1a878483e2eaf93cc54eee88cb5e1155a',
     })
+    # Bind verified Spark sUSDS swap and transit accounting evidence for reporting. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/financial_spark_review.py': '1357503867231c36933b66056794fef172c4ae05d25b3b41e77f51229a94e6a2',
+        'src/settle/revenue/spark_reporting_job.py': '4f64303f3c6e5932cbb484796ce0ad72c03f1004dbfd91e63a4125a18e6d675a',
+        'src/settle/revenue/spark_reporting_store.py': '908d3be04388d5d94b0d7ab71d6e9720eaa21d163f375530322885017527d908',
+        'src/settle/revenue/spark_susds_evidence.py': '16c1cf88924952425bae83d9a8066f87a82980f87f3137d9193d00113dd63491',
+        'src/settle/revenue/spark_susds_evidence.v1.json': '76a265069566b33c52073f859ec88d8a062993605552e4df2dd6faa6afd134a1',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
