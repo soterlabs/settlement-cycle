@@ -187,3 +187,22 @@ business labels across the S11/S65 vault deployments remain distinguishable.
 Summary records leave member identity fields empty. Financial members' IDs are
 also visible on the positions screen. Legacy venue rows retain source venue IDs
 without inventing unapproved economic-position IDs.
+
+## Grove allocation-linked reward display
+
+Native Grove monthly publications record Merkl Aave aToken claims on a receipt
+basis in `rewards.lending.aave.*`. Native Aave venue income excludes those
+claims. The annual income projection displays the allocation-linked incentives
+and rewards group inside Allocation revenue, even when the annual layout comes
+from the older reference statements. A published monthly allocation subtotal
+takes precedence over a subtotal inferred from another month's layout.
+
+The approved reference-based 2026 release includes the same claims in gross Aave
+venue income. Use `scripts/approved_dashboard_release.py stage-grove-merkl` to split
+those receipts from an unsplit approved release. The command checks gross Aave
+income against the committed
+[aToken replay](../../reconciliation/2026-01_to_2026-09/atoken-replay.json)
+and moves the exact receipts into the reward rows. February, April and July
+total $7,643,860.08. Allocation revenue, net income, the approved cutoff and all
+other statements are preserved. Future native publications use their own
+monthly claim and yield rows.

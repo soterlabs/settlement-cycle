@@ -147,6 +147,30 @@ def decode(token, prime, year, kind):
         raise ValueError("Invalid entity report selection") from None
 
 
+def grove_reward_layout(lines, displayed):
+    family_id = "statement.family.allocation_rewards"
+    family = next((line for line in lines if line["id"] == family_id), None)
+    if family is None:
+        return []
+    rewards = [
+        line
+        for line in lines
+        if line["id"].startswith(("rewards.lending.", "rewards.issuer.", "rewards.allocations."))
+    ]
+    return [
+        dict(
+            id=line["id"],
+            label=line["label"],
+            parent="interest" if line is family else family_id,
+            depth=2 if line is family else 3,
+            kind=None,
+            metric_id=line["id"],
+        )
+        for line in [family, *rewards]
+        if line["id"] not in displayed
+    ]
+
+
 def annual(prime, year, as_of, rows, kind, selection=None):
     if prime not in SUPPORTED or year != 2026 or kind not in {"income", "cash", "balance"}:
         raise ValueError("Unsupported entity report")
@@ -222,12 +246,28 @@ def annual(prime, year, as_of, rows, kind, selection=None):
                 definitions[row["id"]] = {k: v for k, v in row.items() if k != "metric"}
     # Native Grove uses the financial rollup IDs; reference publications use
     # statement IDs. Keep one visible total and resolve its native counterpart.
-    grove_aliases = {"statement.investment_income": "statement.interest",
-                     "statement.cost_of_capital": "statement.funding",
-                     "statement.net_interest_income": "statement.net_interest"} if prime == "grove" else {}
+    grove_aliases = (
+        {
+            "statement.investment_income": "statement.interest",
+            "statement.cost_of_capital": "statement.funding",
+            "statement.net_interest_income": "statement.net_interest",
+        }
+        if prime == "grove"
+        else {}
+    )
     for canonical_id, native_id in grove_aliases.items():
         if canonical_id in definitions:
             definitions.pop(native_id, None)
+            if any(
+                item
+                and any(row["id"] == native_id for row in item["document"][kind])
+                and not any(row["id"] == canonical_id for row in item["document"][kind])
+                for item in chosen
+            ):
+                # A reference component list cannot describe a native aggregate.
+                spec = definitions[canonical_id]
+                if spec.pop("components", None):
+                    spec["source_aggregation"] = "subtotal"
     # Reference retained earnings are inception-to-date. Later bundles keep an
     # opening/current-year split internally; present the same single closing
     # retained-earnings row across the year without changing stored snapshots.
@@ -272,16 +312,39 @@ def annual(prime, year, as_of, rows, kind, selection=None):
                     cell["recognition"] = "closing_balance"
                     return cell
             return deepcopy(row["metric"])
-        if item["document"].get("accounting_reference"):
-            return inactive("Not part of this approved reference statement")
         present = {r["id"] for r in item["document"][kind]}
         aliases = {
             **grove_aliases,
             "demand.total": "statement.demand",
             "statement.noninterest_expense": "expenses.total",
         }
-        if ident in aliases and aliases[ident] in present:
+        reference = item["document"].get("accounting_reference")
+        if (
+            ident in aliases
+            and aliases[ident] in present
+            and (not reference or ident in grove_aliases)
+        ):
             return observed(item, aliases[ident], (*visiting, ident))
+        spec = definitions[ident]
+        components = spec.get("components") or []
+        if (
+            prime == "grove"
+            and kind == "income"
+            and ident.startswith("statement.family.")
+            and ident not in visiting
+            and components
+            and all(term["id"] in definitions for term in components)
+        ):
+            terms = [
+                signed(observed(item, term["id"], (*visiting, ident)), term["sign"])
+                for term in components
+            ]
+            active = [cell for cell in terms if cell.get("applicability") != "not_applicable"]
+            if active:
+                return combine(active)
+            return inactive("No applicable subtotal components")
+        if reference:
+            return inactive("Not part of this approved reference statement")
         if (
             kind == "income"
             and item["document"].get("business_model") == "demand_only"
@@ -413,6 +476,8 @@ def annual(prime, year, as_of, rows, kind, selection=None):
                 for r in lines
                 if r["id"].startswith("investment.") and r["id"] not in displayed
             ]
+            if prime == "grove":
+                additions.extend(grove_reward_layout(lines, displayed))
             position = next((i for i, r in enumerate(layout) if r["id"] == "funding"), len(layout))
             layout[position:position] = additions
             result["statement_rows"] = layout

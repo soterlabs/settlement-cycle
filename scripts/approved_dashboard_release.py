@@ -5,12 +5,13 @@ import gzip
 import json
 import subprocess
 from datetime import date
+from decimal import Decimal, localcontext
 from itertools import chain
 from pathlib import Path
 
 from settle.revenue import approved_dashboard as approved
 from settle.revenue import dashboard_publications as candidates
-from settle.revenue.entity.project import amount, combine, inactive
+from settle.revenue.entity.project import amount, combine, grove_reward_layout, inactive, known
 from settle.revenue.verification import digest
 
 PREFIX = "reporting-publications"
@@ -215,6 +216,136 @@ def grove_cash_with_approved_income(cash, income):
     return {**cash_meta, "revision": revision}, gzip.decompress(compressed)
 
 
+def grove_income_with_merkl(income, replay_path, replay):
+    """Split claims out of frozen Grove Aave income using the reviewed aToken replay."""
+    meta, body = income
+    report = approved.validate_statement(body, meta)
+    if (meta["prime"], meta["view"]) != ("grove", "income"):
+        raise ValueError("Merkl split requires approved Grove income")
+    if replay.get("status") != "production_component_replay_complete":
+        raise ValueError("Merkl split requires a complete production replay")
+
+    venue_ids = {"E1": "aave.horizon_rlusd", "E3": "aave.eth_rlusd"}
+    lines = {line["id"]: line for line in report["lines"]}
+    periods = {period["key"]: period for period in report["periods"]}
+    aave = lines["reference.income.L7.fam.Aave v3"]
+    rewards = lines["statement.family.allocation_rewards"]
+    changed = {}
+    seen = set()
+    for entry in replay["results"]:
+        venue = entry["venue"]
+        if entry["prime"] != "grove" or venue not in venue_ids:
+            continue
+        month = entry["month"]
+        amount_received = Decimal(entry["new"]["external_revenue"])
+        if amount_received == 0:
+            continue
+        period = periods[month]
+        source = period["revision"]
+        split_key = month, venue
+        if (
+            split_key in seen
+            or amount_received < 0
+            or entry["chain"] != "ethereum"
+            or entry["old"]["external_revenue"] != entry["new"]["external_revenue"]
+            or period["state"] != "complete"
+            or period["stale"]
+            or not report["source_manifest"][source].get("accounting_reference")
+        ):
+            raise ValueError(f"Unexpected Grove Merkl evidence for {month} {venue}")
+        seen.add(split_key)
+        investment = lines[f"investment.{venue_ids[venue]}"]
+        reward = lines[f"rewards.lending.{venue_ids[venue]}"]
+        gross = investment["values"][month]
+        receipt = reward["values"][month]
+        if (
+            gross["status"] != "available"
+            or gross["source_ref"] != source
+            or amount(gross) != Decimal(entry["new"]["revenue"]).quantize(Decimal("0.01"))
+            or amount(gross) < amount_received
+            or receipt.get("applicability") != "not_applicable"
+        ):
+            raise ValueError(f"Approved Grove Aave figures do not match {month} {venue}")
+        proof = f"{replay_path}#{month}-{venue}"
+        with localcontext() as ctx:
+            ctx.prec = 100
+            gross["value"] = str(amount(gross) - amount_received)
+        gross["source_paths"] = sorted({*gross["source_paths"], proof})
+        reward["values"][month] = {
+            **known(amount_received, recognition="receipt", refs=[proof]),
+            "source_ref": source,
+        }
+        changed[investment["id"]] = investment
+        changed[reward["id"]] = reward
+
+    if not seen:
+        raise ValueError("No matching Grove Merkl receipts found")
+    for month in sorted({month for month, _ in seen}):
+        period = periods[month]
+        aave_cell = aave["values"][month]
+        reward_cell = rewards["values"][month]
+        if (
+            aave_cell["status"] != "available"
+            or aave_cell["source_ref"] != period["revision"]
+            or reward_cell.get("applicability") != "not_applicable"
+        ):
+            raise ValueError(f"Unexpected Grove subtotal status for {month}")
+        receipts = [
+            lines[f"rewards.lending.{venue_ids[venue]}"]["values"][month]
+            for venue in venue_ids
+            if (month, venue) in seen
+        ]
+        new_rewards = combine(receipts)
+        new_rewards["source_ref"] = period["revision"]
+        rewards["values"][month] = new_rewards
+        with localcontext() as ctx:
+            ctx.prec = 100
+            aave_cell["value"] = str(amount(aave_cell) - amount(new_rewards))
+        aave_cell["source_paths"] = sorted(
+            {*aave_cell["source_paths"], *new_rewards["source_paths"]}
+        )
+
+    changed.update({aave["id"]: aave, rewards["id"]: rewards})
+    for line in changed.values():
+        cells = [
+            line["values"][period["key"]]
+            for period in report["periods"]
+            if period["state"] != "future"
+            and (
+                "totals_through" not in report
+                or (
+                    report["totals_through"]
+                    and period["expected_cutoff"] <= report["totals_through"]
+                )
+            )
+            and line["values"][period["key"]].get("applicability") != "not_applicable"
+        ]
+        line["total"] = combine(cells) if cells else inactive("No applicable elapsed period")
+    layout = report["statement_rows"]
+    displayed = {row["metric_id"] for row in layout}
+    position = next(i for i, row in enumerate(layout) if row["id"] == "funding")
+    layout[position:position] = grove_reward_layout(report["lines"], displayed)
+    report.pop("report_hash")
+    report["report_hash"] = digest(report)
+    revision, compressed = candidates.project(
+        report, "grove", meta["year"], "income", date.fromisoformat(meta["as_of"])
+    )
+    return {**meta, "revision": revision}, gzip.decompress(compressed)
+
+
+def stage_grove_merkl(root, base):
+    path = "reconciliation/2026-01_to_2026-09/atoken-replay.json"
+    replay = json.loads(git("show", f"{base}:{path}"))
+    scope = {("grove", "income")}
+    (income,) = retained_statements(root, scope)
+    entries = [
+        *retained_statements(root, approved.SCOPES - scope),
+        grove_income_with_merkl(income, path, replay),
+    ]
+    entries.sort(key=lambda entry: (entry[0]["prime"], entry[0]["view"]))
+    write_release(root, entries, "Approved Grove income split using the aToken replay", base)
+
+
 def stage_entries(entries, retained):
     statements = {}
     for row, body in entries:
@@ -278,6 +409,8 @@ def main():
         metavar="PRIME:VIEW",
         help="Keep a statement at its current approved revision instead of staging a candidate.",
     )
+    merkl = commands.add_parser("stage-grove-merkl")
+    merkl.add_argument("--base", default="origin/main")
     rollback = commands.add_parser("rollback")
     rollback.add_argument("release")
     rollback.add_argument("--base", default="origin/main")
@@ -305,6 +438,8 @@ def main():
             source,
             args.base,
         )
+    elif args.command == "stage-grove-merkl":
+        stage_grove_merkl(root, args.base)
     elif args.command == "rollback":
         pointer, _ = approved.release_pointer(root)
         pointer["commits"] = merged_ids(
