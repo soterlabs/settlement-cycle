@@ -590,7 +590,10 @@ def annual(year, as_of, inputs, *, selection=None):
                         else stock(reason="Other controlled-wallet ETH unavailable"),
                     )
                 )
-            for key in ["other_token.LINK", "other_token.EURC"]:
+            for key in [
+                "other_token.LINK", "other_token.EURC", "staked_sky",
+                "devco_sky", "controlled_wsteth", "ops_underlyings",
+            ]:
                 evidence = closing.get("extra_assets", {}).get(key)
                 if evidence is not None:
                     next(r for r in layout if r["id"] == "nonstable")["label"] = (
@@ -602,6 +605,7 @@ def annual(year, as_of, inputs, *, selection=None):
                             1,
                             stock(
                                 evidence["value"],
+                                quality=evidence.get("quality", "supported"),
                                 ref="stocks:" + selected_rows["stocks"]["revision_id"],
                             )
                             if evidence["status"] == "available"
