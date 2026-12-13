@@ -662,7 +662,8 @@ def annual(year, as_of, inputs, *, selection=None):
             from .spark_payables import project as payable_project
 
             cell = payable_project(month, periods, cash_lines, selected_document["operating_payables"])
-            cell.setdefault("source_refs", []).append("stocks:" + selected["stocks"])
+            cell["source_paths"].extend(cell.get("source_refs", []))
+            cell["source_refs"] = ["stocks:" + selected["stocks"]]
             rows["payables"][month] = cell
         if selected_document.get("opening_equity"):
             from .spark_opening_equity import project as equity_project
