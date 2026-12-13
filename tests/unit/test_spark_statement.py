@@ -72,6 +72,20 @@ def test_api_layout_every_nonsection_row_resolves_and_old_selection_replays():
     assert len(ids) == len(new["lines"])
 
 
+def test_issuer_incentive_rows_group_under_allocation_linked_rewards():
+    # Issuer compensation accrues on balances across SparkLend and transferred
+    # positions, so those rows must render inside the linked-rewards subtotal,
+    # not as standalone allocation revenue lines next to single venues.
+    new = statements("spark", 2026, date(2026, 10, 27), [source()], spark_statement=True)
+    rows = {row["id"]: row for row in new["statement_rows"]}
+    host = rows["statement.family.allocation_rewards"]
+    subtotal = next(line for line in new["lines"] if line["id"] == "statement.family.allocation_rewards")
+    for key in ("rewards.issuer.pyusd", "rewards.issuer.rlusd", "rewards.issuer.usdg"):
+        assert rows[key]["parent"] == "statement.family.allocation_rewards"
+        assert rows[key]["depth"] == host["depth"] + 1
+        assert key in {c["id"] for c in subtotal["components"]}
+
+
 def test_savings_cost_enters_funding_once_and_no_deposits_enter_income():
     raw = source()
     row = {

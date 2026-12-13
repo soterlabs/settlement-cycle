@@ -16,9 +16,14 @@ nonstable-revaluation perimeter. Deposits, withdrawals and other principal flows
 are excluded. RWA revenue uses the authenticated saved reporting view. Standalone
 sUSDS income uses shares and net NAV changes, avoiding the old MSC's distinct
 funding adjustments. Sentora RLUSD and SparkLend WETH supply revenue are separate
-from issuer incentives and asset-price gains. Sampled daily share/NAV or scaled
-balance/index returns retain estimate quality. All family and statement totals
-sum disjoint leaf metrics; they do not add a subtotal to its own children.
+from issuer incentives and asset-price gains. Issuer incentive compensation
+(PYUSD, RLUSD, USDG) accrues on balances held across multiple allocations
+(SparkLend markets and transferred positions), so those rows are children of
+`Allocation-linked incentives and rewards`, not standalone allocation revenue
+lines; their metrics are unchanged components of that subtotal. Sampled daily
+share/NAV or scaled balance/index returns retain estimate quality. All family
+and statement totals sum disjoint leaf metrics; they do not add a subtotal to
+its own children.
 
 Anchorage is aggregate verified interest cash received from the reviewed escrow,
 with principal returns excluded by the saved receipt attribution. Its recognition
