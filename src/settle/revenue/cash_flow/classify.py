@@ -21,6 +21,21 @@ from .model import metric, total
 from ..spark_genesis_capital import GRANT_REASON, grant_event
 from .reviewed import conversion_complete, identity, index as reviewed_index, match as reviewed_match
 
+def converter_subscription(chain, src, dst, token, tx, index, signed_value):
+    """Match the cash leg only. The opposite RLUSD leg is outside measured cash."""
+    if (chain != "ethereum" or src != "0x1601843c5e9bc251a3272907010afa41fa18347e"
+            or dst != "0xd001ae433f254283fece51d4acce8c53263aa186"):
+        return False
+    from ..spark_rlusd_conversion import proof
+
+    return any(
+        pair["tx_hash"] == tx and pair["pool"] == dst
+        and pair["sent"]["log_index"] == index and pair["sent"]["token"] == token
+        and Decimal(pair["sent"]["amount_usd"]) == signed_value
+        for pair in proof()[0]
+    )
+
+
 CASH_LEAVES = (
     "sky-allocation-receipts",
     "sky-demand-receipts",
@@ -468,6 +483,11 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
                 ):
                     append(e, "treasury-disposals", value,
                            reason="Verified treasury token disposal cash proceeds; reward income recognized separately")
+                elif reviewed_revision and converter_subscription(
+                    chain, src, dst, e["address"], e["tx_hash"], e["log_index"], value * sign
+                ):
+                    append(e, "allocation-changes", -value,
+                           reason="Spark USDC deployed through the RLUSD converter")
                 elif rule.get("kind") == "borrowing":
                     append(
                         e,
