@@ -4,6 +4,8 @@ New publications use the approved provisional inputs until an independent replay
 supersedes them. No generated statement or assets-minus-debt residual is read.
 """
 
+from decimal import Decimal
+
 from .cash_flow.model import metric, total
 from .verification import digest
 
@@ -11,7 +13,7 @@ from .verification import digest
 LEGACY_POLICY_HASH = "fe5bb40dc3dbec2d90c9eefa9d380b73d9041333cc7f2d15ec225437bce112b9"
 UNRECONSTRUCTED_POLICY_HASH = "0f3a531d577067aa52ad18b8590c39bba484ee7fe8a867a7b430357a99db7777"
 
-POLICY = {
+V3 = {
     "version": "spark-opening-equity.approved-provisional.v3",
     "source": "https://github.com/soterlabs/settlement-cycle/pull/324#issuecomment-7586779399",
     "approval": "https://github.com/soterlabs/settlement-cycle/pull/298",
@@ -26,8 +28,36 @@ POLICY = {
 }
 
 
+# December 2025 movements only. The campaigns are an expense and an equal
+# equity credit, so only the other four items change total opening equity.
+CAMPAIGNS = {"user_incentives": "1361872.30", "listing": "3230334.21"}
+MOVEMENTS = {
+    "prelaunch_net_assets_D221": "-372870.55",
+    "grove_usde_share": "-1735329.00",
+    "funding_cost": "-710076.78",
+    "sparklend_weth": "103750.71",
+}
+awards = sum(map(Decimal, CAMPAIGNS.values()))
+POLICY = {
+    **V3,
+    "version": "spark-opening-equity.2025-restatement.v4",
+    "source": "https://github.com/soterlabs/accounting-reference/compare/abce5e9...6806b3b",
+    "approval": V3["approval"],
+    "basis": "Provisional December 2025 restatement, including D-221 and D-256",
+    "campaigns": CAMPAIGNS,
+    "movements": MOVEMENTS,
+    "opening_earnings": str(
+        Decimal(V3["opening_earnings"]) + sum(map(Decimal, MOVEMENTS.values())) - awards
+    ),
+    "token_awards": str(Decimal(V3["token_awards"]) + awards),
+}
+
+
 def validate(policy):
-    if policy != POLICY and digest(policy) not in (LEGACY_POLICY_HASH, UNRECONSTRUCTED_POLICY_HASH):
+    if policy not in (POLICY, V3) and digest(policy) not in (
+        LEGACY_POLICY_HASH,
+        UNRECONSTRUCTED_POLICY_HASH,
+    ):
         raise ValueError("Unreviewed opening equity")
     return policy
 
@@ -44,11 +74,16 @@ def project(month, periods, cash_lines, policy=None):
             reason=policy["basis"],
             refs=[policy["source"]],
         )
-        if policy == POLICY:
+        if policy == V3:
             result.update(
                 basis=policy["basis"],
                 reason="User-approved provisional opening (2026-12-05); independent replay pending",
                 source_paths=[policy["approval"], policy["source"]],
+            )
+        elif policy == POLICY:
+            result.update(
+                basis=policy["basis"],
+                source_paths=[V3["source"], policy["approval"], policy["source"]],
             )
         return result
 
