@@ -152,6 +152,25 @@ def prepare(statement, supplements=()):
                 }
     attach_receipt_and_conversion_rows(statement, supplements)
     attach_susds_evidence(statement, lookup, supplements)
+    for period, saved in zip(statement["periods"], supplements):
+        if not saved or saved["cutoff"] != period["expected_cutoff"]:
+            continue
+        month = period["key"]
+        for venue, evidence in saved["document"].get("indexed_supply", {}).items():
+            key = "investment.venue." + venue
+            cell = lookup[key]["values"][month]
+            cell.update(
+                value=evidence["value"], known_value=None, status="available", reason=None,
+                basis="scaled_position_event_replay_net_of_principal", quality="supported",
+                source_ref=saved["revision_id"], source_paths=[evidence["source"], evidence["sha256"]],
+            )
+            for row in statement["lines"]:
+                terms = row.get("components") or []
+                if row["id"].startswith("investment.sparklend.") and any(t["id"] == key for t in terms):
+                    row["values"][month] = {
+                        **combine([(t["id"], t["sign"], lookup[t["id"]]["values"][month]) for t in terms]),
+                        "component_ids": [t["id"] for t in terms],
+                    }
     if any(saved and "launch_liquidity" in saved["document"] for saved in supplements):
         from .financial import metric
         from .financial_spark import saved_component

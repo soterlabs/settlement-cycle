@@ -12,6 +12,13 @@ from .verification import canonical, digest
 
 
 def validate_document(document):
+    if "indexed_supply" in document:
+        from .spark_indexed_replay import monthly
+
+        expected = monthly(document["cutoff"])
+        if not expected or document["indexed_supply"] != expected:
+            raise ValueError("SparkLend evidence differs from the indexed replay")
+
     if "sky_funding_reconciliation_iv" in document:
         from .msc_gross_ledger import funding_correction
 

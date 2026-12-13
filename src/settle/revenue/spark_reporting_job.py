@@ -108,7 +108,10 @@ def add_review_inputs(document, source):
     from .spark_rlusd_conversion import monthly as rlusd_month
     from .spark_susds_evidence import monthly as susds_month
 
+    from .spark_indexed_replay import monthly as indexed_month
+
     for key, collect in (
+        ("indexed_supply", indexed_month),
         ("anchorage_receipt_interest", anchorage_month),
         ("maple_direct_receipt", maple_month),
         ("rlusd_conversion", rlusd_month),
