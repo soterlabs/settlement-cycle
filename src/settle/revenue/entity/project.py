@@ -249,6 +249,7 @@ def annual(prime, year, as_of, rows, kind, selection=None):
     grove_aliases = (
         {
             "statement.investment_income": "statement.interest",
+            "reference.income.L15d": "expenses.launch_penalty",
             "statement.cost_of_capital": "statement.funding",
             "statement.net_interest_income": "statement.net_interest",
         }

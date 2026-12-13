@@ -768,6 +768,11 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/spark_reporting_job.py': '487801269d9dc4413d2c63a88ce494392a30ac3e95058b2e38a9227934da66e5',
         'src/settle/revenue/spark_reporting_store.py': '04d8b4d9313e8a0c29e014e248998134cac23311f1fc52d7d128ad453d5234e0',
     })
+    # Tie Grove launch expense to genesis withholding. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/entity/grove_penalty.py': '60b22740a96e8477110ffb6ec8f2ce7fe24a061a700710f7e47fab5085c66c20',
+        'src/settle/revenue/entity/project.py': '32bce39afd98cee7b034d08faaf219d8279003079494911d08912f93aefcdba7',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
