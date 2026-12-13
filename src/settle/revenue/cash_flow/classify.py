@@ -80,6 +80,10 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
         amendments = reviewed_returns() + records() + offchain_funds() + anchorage_remittances()
         amendments_by_event = {identity(r): r for r in amendments}
         reviewed.update(amendments_by_event)
+    from . import spark_payees
+
+    mints = spark_payees.operating_mints() if reviewed_revision else {}
+    payees = spark_payees.reviewed_payees() if reviewed_revision else {}
     approved_grant = grant_event()
     income_index = {identity(r): r for r in income_receipts}
     if len(income_index) != len(income_receipts):
@@ -176,6 +180,19 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
                 value = units / 10 ** meta["decimals"]
                 if value == 0:
                     continue
+                if payees and chain == "ethereum":
+                    mint = mints.get((e["tx_hash"], e["log_index"]))
+                    if mint:
+                        reason = spark_payees.conversion(mint, e["address"], src, dst, units)
+                        append(e, "internal-routing", -value, reason=reason)
+                        continue
+                    payment = spark_payees.classify(
+                        payees, e["tx_hash"], e["log_index"], e["address"], src, dst, units, wallets
+                    )
+                    if payment:
+                        line, signed, reason = payment
+                        append(e, line, signed, reason=reason)
+                        continue
                 # Issuer tokens at ALM are allocations, including rewards.
                 # Income/accrual settlement is independent of cash eligibility.
                 cash_from, cash_to = (
