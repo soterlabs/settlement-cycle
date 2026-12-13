@@ -109,9 +109,18 @@ def add_review_inputs(document, source):
     from .spark_susds_evidence import monthly as susds_month
 
     from .spark_indexed_replay import monthly as indexed_month
+    from .spark_stable_scope import monthly as stable_month
+    from .spark_reserve_replay import monthly as reserve_month
+
+    if document.get("treasury") and not document["treasury"].get("errors"):
+        replay = reserve_month(document)
+        if replay:
+            document["reserve_replay"] = replay
+
 
     for key, collect in (
         ("indexed_supply", indexed_month),
+        ("stable_scope", stable_month),
         ("anchorage_receipt_interest", anchorage_month),
         ("maple_direct_receipt", maple_month),
         ("rlusd_conversion", rlusd_month),

@@ -38,11 +38,20 @@ def prepare(statement, supplements=()):
     lookup['rewards.unattributed_sparklend_receipts']['statement_hidden'] = True
     funding = lookup['funding.savings']
     funding['components'] = [c for c in funding['components'] if c['id'] != 'funding.savings.revaluation']
+    reviewed_eth = {saved['cutoff'][:7] for saved in supplements if saved
+                    and 'eth_usd' in saved['document'].get('reserve_replay', {})}
     for period in statement['periods']:
         month = period['key']
         retained['values'][month] = combine([(c['id'], c['sign'], lookup[c['id']]['values'][month]) for c in retained['components']])
         other['values'][month] = combine([('revaluation.ops_reserves', 1, lookup['revaluation.ops_reserves']['values'][month])])
-        old['values'][month] = combine([(free['id'], 1, free['values'][month]), (retained['id'], 1, retained['values'][month])])
+        # D-121 and D-191 exclude the Savings ETH vault and its deployed WETH
+        # from FX gains. Keep both underlying FX series and their net for audit.
+        parts = [(free['id'], 1, free['values'][month])]
+        if month not in reviewed_eth:
+            parts.append((retained['id'], 1, retained['values'][month]))
+        old['values'][month] = combine(parts)
+        if month in reviewed_eth:
+            old['values'][month]['component_ids'] = [free['id']]
         funding['values'][month] = combine([(c['id'], c['sign'], lookup[c['id']]['values'][month]) for c in funding['components']])
         if period['state'] == 'future':
             for row in (retained, old, funding, other):

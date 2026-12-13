@@ -9,6 +9,7 @@ from copy import deepcopy
 from .expense_inputs import contributor_input
 from .financial import metric, number
 from .financial_spark import saved_component
+from .spark_reserve_replay import projected
 from .statement_rollups import combine
 
 
@@ -72,7 +73,7 @@ def extend(statement, supplements, *, expense_revision=None):
             name = "reserve_nonstable" if key.startswith("fees.") else key.rsplit(".", 1)[-1]
             family = "fees" if key.startswith("fees.") else "rewards"
             raw = (
-                saved["document"].get("treasury", {}).get(family, {}).get(name, {}) if saved else {}
+                projected(saved["document"], family, name) if saved else {}
             )
             row["values"][p["key"]] = (
                 {**metric(reason="future_period"), "status": "future"}
@@ -156,15 +157,15 @@ def extend(statement, supplements, *, expense_revision=None):
             ):
                 lookup[k]["values"][month] = {**metric(reason="future_period"), "status": "future"}
             continue
-        treasury = saved["document"].get("treasury", {}) if saved else {}
+        document = saved["document"] if saved else {}
         for kind in ("morpho", "avax"):
-            raw = treasury.get("gains", {}).get(kind, {})
+            raw = projected(document, "gains", kind)
             lookup["gains." + kind]["values"][month] = (
                 saved_component(raw, "value", saved, expected=p["expected_cutoff"])
                 if saved
                 else metric(reason="full_cluster_treasury_gains_not_published")
             )
-        extra = treasury.get("gains", {}).get("reserve_nonstable", {})
+        extra = projected(document, "gains", "reserve_nonstable")
         asset = lookup.get("revaluation.sparklend_assets")
         if asset:
             extra_cell = (
