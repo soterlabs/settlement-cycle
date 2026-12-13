@@ -19,7 +19,7 @@ POLICY = {
 def project(month, periods, cash_lines, policy):
     if policy != POLICY or not month.startswith("2026-"):
         raise ValueError("Unsupported operating payable policy")
-    terms = [("opening", 1, metric(policy["opening"], refs=[policy["source"]]))]
+    terms = [("opening", 1, metric(policy["opening"], quality="estimate", refs=[policy["source"]]))]
     refs = set()
     for i in range(1, int(month[-2:]) + 1):
         key = f"2026-{i:02}"
