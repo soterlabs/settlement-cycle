@@ -793,6 +793,10 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/spark_staked_sky.json': '1fce142e9d708b05a783f9510bf302a65066d9df5aec0a051f938506d6747576',
         'src/settle/revenue/spark_staked_sky.py': 'e4ae2adb15741f7f8aea653a66d5a093307cb03d013609a0a31d3353c97d02b1',
     })
+    # Reporting only. Retained MSC inputs unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/spark_opening_equity.py': '4d88db78222edc9cf4b220b5ffd39404e1555eeeafbce9ada1fdd37f5ba07cf7',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
