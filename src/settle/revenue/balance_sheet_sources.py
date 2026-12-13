@@ -713,6 +713,9 @@ def collect(cutoff, *, candidates=None, progress=None, include_entity_controls=F
         )
         from .balance_sheet_controls import collect as collect_control
 
+        from .spark_staked_sky import attach
+
+        attach(doc)
         extra["other_controlled_eth"] = attempt(
             "other_controlled_eth",
             lambda: other_controlled_eth(
