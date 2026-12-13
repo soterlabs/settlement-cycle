@@ -12,6 +12,20 @@ from .verification import canonical, digest
 
 
 def validate_document(document):
+    if "reserve_replay" in document:
+        from .spark_reserve_replay import monthly as reserve_month
+
+        expected = reserve_month(document)
+        if not expected or document["reserve_replay"] != expected:
+            raise ValueError("Treasury remeasurement differs from the verified inventory")
+
+    if "stable_scope" in document:
+        from .spark_stable_scope import monthly as stable_month
+
+        expected = stable_month(document["cutoff"])
+        if not expected or document["stable_scope"] != expected:
+            raise ValueError("Invalid reviewed Savings coverage")
+
     if "indexed_supply" in document:
         from .spark_indexed_replay import monthly
 

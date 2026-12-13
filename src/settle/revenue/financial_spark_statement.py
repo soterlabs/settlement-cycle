@@ -13,6 +13,7 @@ from .financial import metric, number
 from .financial_spark import saved_component
 from .spark_completion import SUSDS
 from .spark_savings import VAULTS
+from .spark_reserve_replay import translate_interest
 from .statement_rollups import combine
 
 SAVINGS = {
@@ -117,6 +118,8 @@ def extend(statement, chosen, supplemental):
             doc = saved["document"]
             for venue in VAULTS:
                 source = doc.get("savings_interest", {}).get(venue, {})
+                if venue == "S58":
+                    source = translate_interest(source, doc.get("reserve_replay"))
                 key = "funding.savings.venue." + venue
                 lookup[key]["values"][month] = saved_component(
                     source, "value", saved, expected=period["expected_cutoff"]
@@ -130,8 +133,11 @@ def extend(statement, chosen, supplemental):
                 ("morpho.sentora_rlusd", "investment.morpho.sentora_rlusd"),
                 *((venue, "investment.susds." + chain) for venue, chain in SUSDS_KEYS.items()),
             ]:
+                raw_source = doc.get("statement_allocations", {}).get(source_id, {})
+                if source_id == "sparklend.weth":
+                    raw_source = translate_interest(raw_source, doc.get("reserve_replay"), supply=True)
                 lookup[key]["values"][month] = saved_component(
-                    doc.get("statement_allocations", {}).get(source_id, {}),
+                    raw_source,
                     "value",
                     saved,
                     expected=period["expected_cutoff"],
@@ -271,7 +277,48 @@ def extend(statement, chosen, supplemental):
                     )
                 lookup[key]["values"][month] = item
     for asset, venues in SAVINGS.items():
-        subtotal("funding.savings." + asset, ["funding.savings.venue." + v for v in venues])
+        ids = ["funding.savings.venue." + v for v in venues]
+        subtotal("funding.savings." + asset, ids)
+        if asset not in ("usdc", "usdt"):
+            continue
+        key = "funding.savings.venue.scope." + asset
+        cells = {}
+        for period, saved in zip(statement["periods"], supplemental, strict=True):
+            scope = saved and saved["document"].get("stable_scope")
+            if not scope or not number(scope["adjustments"][asset]):
+                continue
+            month = period["key"]
+            raw = dict(
+                value=scope["adjustments"][asset],
+                status="available",
+                quality="estimate",
+                basis="External depositor adjustment from share claims and satellite vault cash flows",
+            )
+            cell = saved_component(raw, "value", saved, expected=period["expected_cutoff"])
+            cell["source_paths"].extend(["spark_stable_scope.json", scope["proof"]])
+            cells[month] = cell
+        if cells:
+            for period in statement["periods"]:
+                cells.setdefault(
+                    period["key"], metric(reason="No reviewed adjustment for this period")
+                )
+            leaf = dict(
+                id=key,
+                label=asset.upper() + " depositor scope adjustment",
+                aggregation="leaf",
+                values=cells,
+                statement_hidden=True,
+            )
+            statement["lines"].append(leaf)
+            lookup[key] = leaf
+            parent = lookup["funding.savings." + asset]
+            parent["components"].append({"id": key, "sign": 1})
+            for month, cell in cells.items():
+                if cell.get("source_ref"):
+                    parent["values"][month] = {
+                        **combine([(i, 1, lookup[i]["values"][month]) for i in [*ids, key]]),
+                        "component_ids": [*ids, key],
+                    }
     subtotal("funding.savings", ["funding.savings." + a for a in SAVINGS])
     subtotal("investment.susds", ["investment.susds." + chain for chain in SUSDS_KEYS.values()])
 
@@ -327,6 +374,8 @@ def attach_rows(statement):
         revenue_perimeter="configured_Spark_allocations_fees_rewards_and_net_nonstable_revaluation",
         limitations=[
             "Anchorage is aggregate cash-basis interest; individual loan accrual terms remain unconfirmed",
-            "Savings ETH interest is exact in WETH and translated at daily closing USD prices",
+            ("Savings ETH and SparkLend WETH interest use month-end Chainlink prices for reviewed periods and daily prices otherwise"
+             if "funding.savings.venue.scope.usdc" in lookup else
+             "Savings ETH interest is exact in WETH and translated at daily closing USD prices"),
         ],
     )

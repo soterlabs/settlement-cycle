@@ -554,6 +554,8 @@ def annual(year, as_of, inputs, *, selection=None):
             for key in ["morpho", "morpho_base", "avax", "reserve_nonstable"]:
                 evidence = treasury.get(key, {})
                 value = evidence.get("inventory_bridge", {}).get("closing_value")
+                replay = comp["document"].get("reserve_replay", {})
+                value = replay.get("closing", {}).get(key, value)
                 pieces.append(
                     (
                         key,
