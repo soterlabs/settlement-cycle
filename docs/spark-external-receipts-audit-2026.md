@@ -24,3 +24,7 @@ The [January Maple transfer](https://etherscan.io/tx/0xe8e9fa97ba936198cb147decc
 Re-read each approved cash-flow revision from the retained reporting database and verified its full evidence digest. In the attached CSV, group by period and sum the ERC4626, Steakhouse and LSSKY categories. Loan and Maple are shown as separate control amounts. This reproduces the current external-receipts row in every month. The comparable row in accounting-reference afd038b remains zero. This answers which receipts are present. Matching presentation would also require moving the corresponding income and retained-yield offsets. Zeroing this row alone would lose cash.
 
 The baseline is [settlement-cycle release 71d2bd3e](../reporting-publications/releases/71d2bd3e10af02a1539dc408e3a5039308e84a45aeecff40e6a9019ee700a2fe.json). The comparison control is [accounting-reference 0fa4450, cash flow row 14 and D-272](https://github.com/soterlabs/accounting-reference/tree/0fa4450dfabfe816147c463e9105f7be079f7765).
+
+## Check after operating-payment reclassification
+
+[Updated ledger hashes and monthly controls](../reconciliation/spark-2026/external-receipts-after-payees.csv) correspond to cash-flow statement `358cb0323136b76cdea4ab0d8039f7a0dd7b1966739fe9a66ad837a83ad0f5e1`. Recomputed the full event digests after the sUSDS changes. The counts and amounts in every external-receipts category are identical to the earlier audit in each of the nine months. No further adjustment is required for finding 15.
