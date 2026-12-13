@@ -748,6 +748,9 @@ def collect(cutoff, *, candidates=None, progress=None, include_entity_controls=F
 
         doc["subproxy_fee_stocks"] = collect_subproxy_fees(reader)
         doc["opening_equity"] = opening_equity
+        if str(cutoff).startswith("2026-"):
+            from .spark_payables import POLICY as payables_policy
+            doc["operating_payables"] = payables_policy
         doc["bridge_stocks"] = collect_bridges(cutoff, doc["pins"])
         errors["bridge_transit_coverage"] = doc["bridge_stocks"]["scope"]
         from .msc_gross_ledger import collect as collect_msc
