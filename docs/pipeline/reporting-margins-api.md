@@ -96,3 +96,35 @@ from investment yield (investment income / average allocated assets). The other
 ratios use average allocated assets. `balance_evidence` exposes component averages
 and limitations. New selection tokens pin the balance publication; old selection
 tokens continue to reproduce their original missing-denominator results.
+
+## September–November 2026 denominator replay
+
+Run the following command separately for Grove, Obex, Osero and Spark, replacing
+the prime and month. Without `--publish` the job only verifies and checkpoints.
+It skips existing publications, including Spark's original September snapshot.
+
+```sh
+python -m settle.revenue.margin_history_job --prime grove --month 2026-09 --cache-dir /data/margins --publish
+```
+
+The job reads daily reporting revisions and supplements missing historical
+venues using archive calls. Grove includes Galaxy Warehouse dated principal,
+Robinhood balances and the Diamond PAU positions. Osero includes the Base
+vault from its launch. Spark uses verified month-end Anchorage movements
+truncated at each daily block, removes PSM3 USDC owned by Sky and excludes
+Sky's designated pool principal and fees. Cash and accounting receivables
+are outside the operational book. Each UTC day receives equal weight.
+
+Read a stored revision with `margin_balances.read(conn, month, prime=prime)`.
+The v2 document contains these USD amounts.
+
+- `average_allocated_assets` covers the prime's investment positions.
+- `average_funding` includes gross Vat debt across all configured ilks and,
+  for Spark, the six Savings balances corresponding to October and November
+  expense series. `average_all_funding` adds three satellite Savings balances.
+- `average_sky_direct` is the deduction to apply for a net debt comparison.
+  Choose the same ownership scope for the expense and the funding denominator.
+
+The original Spark September release remains v1. The two versions have
+different coverage. The replay does not publish margin ratios to the
+dashboard, change any financial statement, or update settlement results.
