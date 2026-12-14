@@ -48,6 +48,7 @@ SPARK_NOV_ROWS = {
     "reward_advance.S69", "funds_from_offchain", "token_awards",
     "reward_receivables", "reward_advances", "allocations.morpho", "allocations",
     "total_assets", "total_liabilities", "total_equity", "liabilities_equity",
+    "current_earnings",
 }
 
 
@@ -210,6 +211,7 @@ def amend_spark(body, claims):
         "msc_receivable": ["stocks"], "msc_payable": ["stocks"], "payables": ["stocks"],
         "reward_receivable.S69": ["components"], "reward_advance.S69": ["components"],
         "funds_from_offchain": ["cash"], "token_awards": ["cash"],
+        "current_earnings": ["cash"],
     }
     for row_id, entry in entries.items():
         if row_id not in lines:
@@ -306,8 +308,22 @@ def amend_spark(body, claims):
         [cell(lines["total_liabilities"], "2026-11"), cell(lines["total_equity"], "2026-11")]))
     stamp_financial(cell(lines["liabilities_equity"], "2026-11"), family_refs(
         ["total_liabilities", "total_equity"]))
-    return body
 
+    # The equity contract (test_spark_equity_uses_approved_cash_months) ties
+    # BS current_earnings to the cumulative cash-flow net-income. December's
+    # cumulative matches November's (December CF net-income is zero so far),
+    # so the December earnings cell and its equity aggregates follow, along
+    # with their totals (the latest elapsed stock).
+    dec_delta = (amount(cell(lines["current_earnings"], "2026-11"))
+                 - amount(cell(lines["current_earnings"], "2026-12")))
+    for row_id in ("current_earnings", "total_equity", "liabilities_equity"):
+        dec_cell = lines[row_id]["values"].get("2026-12")
+        if dec_cell is not None and dec_delta:
+            bump(dec_cell, dec_delta)
+            if isinstance(lines[row_id].get("total"), dict):
+                bump(lines[row_id]["total"], dec_delta)
+
+    return body
 
 SPARK_CF_NOV_ROWS = {
     "token-incentives", "funds-from-offchain", "sky-settlement-noncash",
@@ -349,10 +365,21 @@ def amend_spark_cash_flow(body, claims):
     set_sum("net-cash-change", ("net-operating", "net-investing", "net-financing"))
     bump(cell(lines["closing-cash"], "2026-11"), inflow)
 
-    # The reconciliation-gap and cumulative-gap rows are diagnostics derived
-    # from the statement rows; the native pipeline recomputes them. Leaving
-    # them untouched keeps the chain consistent (the original values chain
-    # correctly) while the filled statement rows drive the dashboard numbers.
+    # Recompute the reconciliation-gap diagnostic (measured-change minus
+    # net-cash-change, the row's own component definition) and roll the
+    # November delta into the cumulative-gap for November and December.
+    # decimal.js validates at 100-digit precision; 300 exceeds it so the
+    # subtraction is exact on both sides.
+    with localcontext() as context:
+        context.prec = 300
+        delta = (amount(cell(lines["measured-change"], "2026-11"))
+                 - amount(cell(lines["net-cash-change"], "2026-11"))
+                 - amount(cell(lines["reconciliation-gap"], "2026-11")))
+    bump(cell(lines["reconciliation-gap"], "2026-11"), delta)
+    for month in ("2026-11", "2026-12"):
+        cum_cell = lines["cumulative-gap"]["values"].get(month)
+        if cum_cell is not None:
+            bump(cum_cell, delta)
     elapsed = [p["key"] for p in report["periods"] if p["state"] != "future"]
 
     def refresh_total(row_id):
@@ -368,7 +395,8 @@ def amend_spark_cash_flow(body, claims):
     for row_id in ("payables", "net-operating", "net-financing",
                    "net-cash-change", "closing-cash",
                    "expenses-booked", "sky-settlement-noncash",
-                   "token-incentives", "funds-from-offchain"):
+                   "token-incentives", "funds-from-offchain", "net-income",
+                   "reconciliation-gap", "cumulative-gap"):
         if row_id in lines:
             refresh_total(row_id)
     rehash(report)
@@ -414,9 +442,13 @@ def main():
 
         old, new = diff_months(spark_before, spark_after,
                                {f"2026-{m:02d}" for m in range(1, 11)} | {"2026-12"})
-        # New lines legitimately carry cells in every month, and the Morpho
-        # family's December stock follows its not-yet-observed new child.
-        tolerated = {("allocations.morpho", "2026-12")}
+        # New lines legitimately carry cells in every month, the Morpho
+        # family's December stock follows its not-yet-observed new child, and
+        # the equity contract rolls November's earnings into December.
+        tolerated = {("allocations.morpho", "2026-12"),
+                     ("current_earnings", "2026-12"),
+                     ("total_equity", "2026-12"),
+                     ("liabilities_equity", "2026-12")}
         if any(old[k] != new[k] for k in old.keys() & new.keys() - tolerated) or any(
             k[0] != "position.S73" for k in new.keys() - old.keys()
         ):

@@ -4,9 +4,9 @@
   "statements": [
     {
       "as_of": "2026-12-14",
-      "candidate_inputs": "a4730861e844539329813193b37668b0aafa83cad6eb9d9645d02fa324d3e0e7",
+      "candidate_inputs": "7b167f2de696b5474e72fb68026acf28135d4b1f871f372b4931c1738e4929e4",
       "prime": "grove",
-      "published_at": "2026-12-14T16:50:06.572784+00:00",
+      "published_at": "2026-12-14T17:15:51.478538+00:00",
       "revision": "be73ca942ee2f0161e1a4c8e19b6473fa783012f1d58c1b9e7a4a2205e30e66b",
       "view": "balance-sheet",
       "year": 2026
@@ -125,19 +125,19 @@
     },
     {
       "as_of": "2026-12-09",
-      "candidate_inputs": "18fd22ac57c0c6e8f4567aebdcaa4f627824ece16f7a4d713c2419db954cafee",
+      "candidate_inputs": "68351dd45b687090925dc16e685d1c641192622a61fc9ada2a4f5857760d79e4",
       "prime": "spark",
-      "published_at": "2026-12-14T16:50:06.572784+00:00",
-      "revision": "08a989ee21af844efeda8ce5c5b23d32bbdb4e27ea84ae89afba6cdea399cc73",
+      "published_at": "2026-12-14T17:15:51.478538+00:00",
+      "revision": "63aa095ed56f561dc400ba3edda0cff144830b55dfe1b516863e3bec62103123",
       "view": "balance-sheet",
       "year": 2026
     },
     {
       "as_of": "2026-12-09",
-      "candidate_inputs": "03ed1c8b7ef19373eca749d5ef3de554b37bb0ddae8b241eba142b95bd4d1586",
+      "candidate_inputs": "ae9792f1aef00f975658db3446a6df7a1d7ef16dfc67ffb344c3a66b734d5aee",
       "prime": "spark",
-      "published_at": "2026-12-14T16:50:06.572784+00:00",
-      "revision": "e5ee068082c994e4e8516140662ef5fa3e83c900d1bb869a25ea477782045e37",
+      "published_at": "2026-12-14T17:15:51.478538+00:00",
+      "revision": "b8950044fb4f3f9008964782e916d0bd00afc3049aa511f938a45442047f4a17",
       "view": "cash-flow",
       "year": 2026
     },
