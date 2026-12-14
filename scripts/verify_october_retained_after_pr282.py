@@ -821,6 +821,10 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/margin_history.py': '9cf293a90c5600db4345f7bf00a1532ce423e1ef400c75b60ca90e9a87d4457d',
         'src/settle/revenue/margin_history_job.py': 'd54ccfc9f302f7d13d99d9fe790499f8aea8d8ba83be25a48d5842419eab2b79',
     })
+    # Reporting only. Retained MSC inputs unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/margin_balances.py': '7b3a13ec547dcb77e7953811166f7933c50e46ced193d0e6e3bdfe95c824c413',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
