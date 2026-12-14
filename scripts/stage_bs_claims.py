@@ -24,7 +24,7 @@ import json
 import sys
 from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
-from decimal import Decimal as D
+from decimal import Decimal as D, localcontext
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,8 +51,8 @@ SPARK_NOV_ROWS = {
 }
 
 
-def claim_cell(entry):
-    return {
+def claim_cell(entry, source=None):
+    cell = {
         "unit": "USD",
         "basis": "claims:" + entry["basis"],
         "value": entry["value"],
@@ -62,16 +62,46 @@ def claim_cell(entry):
         "known_value": None,
         "recognition": "closing_balance",
         "source_paths": ["scripts/bs_claims_2026.json", entry["source"]],
-        "source_refs": [],
     }
+    if isinstance(source, str):
+        cell["source_ref"] = source      # entity reporting: the month's revision
+    else:
+        cell["source_refs"] = list(source or [])   # financial reporting: source ids
+    return cell
 
 
-def roll_cell(value, quality, basis, sources):
-    return {
+def roll_cell(value, quality, basis, sources, source=None):
+    cell = {
         "unit": "USD", "basis": basis, "value": str(value), "reason": None,
         "status": "available", "quality": quality, "known_value": None,
-        "recognition": "closing_balance", "source_paths": sources, "source_refs": [],
+        "recognition": "closing_balance", "source_paths": sources,
     }
+    if isinstance(source, str):
+        cell["source_ref"] = source
+    else:
+        cell["source_refs"] = list(source or [])
+    return cell
+
+
+def stamp_entity(cell, revision):
+    """Entity reporting ties every amount to the month's pinned revision."""
+    cell.pop("source_refs", None)
+    cell["source_ref"] = revision
+
+
+def stamp_financial(cell, refs):
+    """Financial reporting cites statement source ids for every amount."""
+    cell.pop("source_ref", None)
+    cell["source_refs"] = sorted(set(refs))
+
+
+def rehash(report):
+    """Recompute the report hash with the repo's own digest scheme."""
+    from settle.revenue.verification import digest
+
+    body = {k: v for k, v in report.items() if k != "report_hash"}
+    report["report_hash"] = digest(body)
+
 
 
 def amount(cell):
@@ -82,11 +112,13 @@ def amount(cell):
 
 
 def bump(cell, delta):
-    """Move a partially-sourced aggregate by delta, keeping its status."""
-    if cell.get("value") is not None:
-        cell["value"] = str(D(cell["value"]) + delta)
-    else:
-        cell["known_value"] = str(D(cell["known_value"] or 0) + delta)
+    """Move a partially-sourced aggregate by delta at full precision."""
+    with localcontext() as context:
+        context.prec = 300
+        if cell.get("value") is not None:
+            cell["value"] = str(D(cell["value"]) + delta)
+        else:
+            cell["known_value"] = str(D(cell["known_value"] or 0) + delta)
 
 
 def cell(line, month):
@@ -105,12 +137,14 @@ def amend_grove(report, claims):
         running += D(roll["net_income"][month]["value"])
         retained[month] = running
 
+    revisions = {p["key"]: p["revision"] for p in report["periods"]}
     for month in AMEND_MONTHS:
+        revision = revisions[month]
         entries = claims[GROVE][month]
         for row_id, entry in entries.items():
             if row_id not in lines:
                 raise SystemExit(f"claims reference unknown grove row: {row_id}")
-            set_cell(lines[row_id], month, claim_cell(entry))
+            set_cell(lines[row_id], month, claim_cell(entry, revision))
 
         set_cell(lines["assets.receivables"], month, combine(
             [cell(lines[f"reference.balance.ar.{k}"], month)
@@ -124,7 +158,7 @@ def amend_grove(report, claims):
         set_cell(lines["equity.retained"], month, roll_cell(
             retained[month], "estimate", "retained_earnings_roll",
             ["scripts/bs_claims_2026.json", roll["opening_source"],
-             roll["net_income"][month]["source"]]))
+             roll["net_income"][month]["source"]], revision))
         set_cell(lines["equity.total"], month, combine(
             [cell(lines[k], month) for k in (
                 "equity.capital", "equity.opening", "equity.offchain",
@@ -153,6 +187,12 @@ def amend_grove(report, claims):
         gap["basis"] = "assets_less_liabilities_equity"
         gap["recognition"] = "closing_balance"
         set_cell(lines["balance-gap"], month, gap)
+        # Entity reporting ties every amount to the month's pinned revision.
+        for row_id in ("assets.receivables", "liabilities.payables",
+                       "reference.balance.al.fam.JTRSY", "equity.retained",
+                       "equity.total", "liabilities.total",
+                       "liabilities_equity.total", "balance-gap"):
+            stamp_entity(cell(lines[row_id], month), revision)
     return report
 
 
@@ -161,47 +201,111 @@ def amend_spark(body, claims):
     lines = {line["id"]: line for line in report["lines"]}
     entries = claims[SPARK]["2026-11"]
     new_venue = entries.pop("position.S73")
+    november = next(p for p in report["periods"] if p["key"] == "2026-11")
+    sources = november["sources"]
+    # Row families mirror the statement's own citations: claim rows cite the
+    # November stocks snapshot, reward accruals the components publication and
+    # equity inputs the cash publication.
+    row_sources = {
+        "msc_receivable": ["stocks"], "msc_payable": ["stocks"], "payables": ["stocks"],
+        "reward_receivable.S69": ["components"], "reward_advance.S69": ["components"],
+        "funds_from_offchain": ["cash"], "token_awards": ["cash"],
+    }
     for row_id, entry in entries.items():
         if row_id not in lines:
             raise SystemExit(f"claims reference unknown spark row: {row_id}")
-        set_cell(lines[row_id], "2026-11", claim_cell(entry))
+        refs = [sources[f] for f in row_sources[row_id]]
+        set_cell(lines[row_id], "2026-11", claim_cell(entry, refs))
 
     months = [p["key"] for p in report["periods"]]
+    period_refs = {p["key"]: (p["sources"].get("stocks")
+                              or next(iter(p["sources"].values())))
+                   for p in report["periods"] if p.get("sources")}
     template = next(line for line in report["lines"] if line["id"] == "position.S72")
+    venue_refs = [sources["stocks"]]
+
+    def venue_cell(month):
+        if month == "2026-11":
+            return claim_cell(new_venue, venue_refs)
+        cell = {
+            "unit": "USD", "basis": "claims:venue_balance", "reason": None,
+            "status": "available", "quality": "supported", "known_value": None,
+            "recognition": "closing_balance",
+            "source_paths": ["scripts/bs_claims_2026.json"],
+            "source_refs": [period_refs[month]],
+        }
+        if month == months[-1]:
+            # December is not yet observed for the new venue.
+            cell.update(value=None, status="unavailable", reason="November claim only",
+                        source_refs=[])
+        else:
+            # The vault did not exist before November: an exact zero balance,
+            # matching how the statement reports undeployed venues.
+            cell.update(value="0")
+        return cell
+
     position = {
         "id": "position.S73", "label": new_venue["label"], "parent": new_venue["parent"],
         "depth": template["depth"], "kind": template.get("kind"),
         "components": [], "aggregation": template.get("aggregation", "last"),
-        "values": {m: claim_cell(new_venue) if m == "2026-11" else {
-            "unit": "USD", "basis": "claims:" + new_venue["basis"], "value": None,
-            "reason": "Venue not deployed before November", "status": "unavailable",
-            "quality": new_venue["quality"], "known_value": None,
-            "recognition": "closing_balance", "source_paths": ["scripts/bs_claims_2026.json"],
-            "source_refs": []} for m in months},
+        "values": {m: venue_cell(m) for m in months},
     }
-    position["total"] = deepcopy(position["values"]["2026-11"])
-    report["lines"].insert(
-        report["lines"].index(template) + 1, position)
+    # The total is the latest elapsed stock (December), never the November value.
+    position["total"] = deepcopy(position["values"][months[-1]])
+    report["lines"].insert(report["lines"].index(template) + 1, position)
+    lines["position.S73"] = position
+    # A subtotal's component list must match its children exactly, in line order,
+    # and the December family stock follows its partially-sourced new child.
+    morpho_children = [l["id"] for l in report["lines"] if l.get("parent") == "allocations.morpho"]
+    lines["allocations.morpho"].setdefault("components", [])
+    if [c["id"] for c in lines["allocations.morpho"]["components"]] != morpho_children:
+        lines["allocations.morpho"]["components"] = [
+            {"id": row_id, "sign": 1} for row_id in morpho_children]
+    december = cell(lines["allocations.morpho"], months[-1])
+    if december.get("value") is not None:
+        december["known_value"], december["value"] = december["value"], None
+        december["status"] = "partial"
+        december["reason"] = "Spark Blue Chip USDC (XLayer) not yet observed"
+    lines["allocations.morpho"]["total"] = deepcopy(december)
+
+
+    def family_refs(row_ids):
+        refs = []
+        for row_id in row_ids:
+            refs.extend(cell(lines[row_id], "2026-11").get("source_refs") or [])
+        return refs
 
     reward = [cell(lines[f"reward_receivable.{k}"], "2026-11") for k in ("S67", "S68", "S69")]
     set_cell(lines["reward_receivables"], "2026-11", combine(reward))
+    stamp_financial(cell(lines["reward_receivables"], "2026-11"), family_refs(
+        [f"reward_receivable.{k}" for k in ("S67", "S68", "S69")]))
     set_cell(lines["reward_advances"], "2026-11", combine(
         [cell(lines[f"reward_advance.{k}"], "2026-11") for k in ("S67", "S68", "S69")]))
+    stamp_financial(cell(lines["reward_advances"], "2026-11"), family_refs(
+        [f"reward_advance.{k}" for k in ("S67", "S68", "S69")]))
     morpho = combine([cell(lines["allocations.morpho"], "2026-11"),
                       cell(position, "2026-11")])
     set_cell(lines["allocations.morpho"], "2026-11", morpho)
+    stamp_financial(cell(lines["allocations.morpho"], "2026-11"), family_refs(morpho_children))
     bump(cell(lines["allocations"], "2026-11"), amount(cell(position, "2026-11")))
     bump(cell(lines["total_assets"], "2026-11"), amount(cell(position, "2026-11"))
          + amount(cell(lines["msc_receivable"], "2026-11")))
-    bump(cell(lines["total_liabilities"], "2026-11"),
-         amount(cell(lines["msc_payable"], "2026-11")) + amount(cell(lines["payables"], "2026-11")))
-    set_cell(lines["total_equity"], "2026-11", combine(
-        [cell(lines[k], "2026-11") for k in (
-            "contributed_capital", "funds_from_offchain", "opening_earnings",
-            "current_earnings", "opening_capital", "token_awards", "buybacks_equity")]))
-    liability_equity = cell(lines["liabilities_equity"], "2026-11")
-    bump(liability_equity, amount(cell(lines["total_liabilities"], "2026-11"))
-         + amount(cell(lines["total_equity"], "2026-11")) - amount(liability_equity))
+    liability = combine([cell(lines[k], "2026-11") for k in (
+        "sky_debt", "savings", "msc_payable", "reward_advances", "payables")])
+    set_cell(lines["total_liabilities"], "2026-11", liability)
+    stamp_financial(cell(lines["total_liabilities"], "2026-11"), family_refs(
+        ["sky_debt", "savings", "msc_payable", "reward_advances", "payables"]))
+    equity = combine([cell(lines[k], "2026-11") for k in (
+        "contributed_capital", "funds_from_offchain", "opening_earnings",
+        "current_earnings", "opening_capital", "token_awards", "buybacks_equity")])
+    set_cell(lines["total_equity"], "2026-11", equity)
+    stamp_financial(cell(lines["total_equity"], "2026-11"), family_refs(
+        ["contributed_capital", "funds_from_offchain", "opening_earnings",
+         "current_earnings", "opening_capital", "token_awards", "buybacks_equity"]))
+    set_cell(lines["liabilities_equity"], "2026-11", combine(
+        [cell(lines["total_liabilities"], "2026-11"), cell(lines["total_equity"], "2026-11")]))
+    stamp_financial(cell(lines["liabilities_equity"], "2026-11"), family_refs(
+        ["total_liabilities", "total_equity"]))
     return body
 
 
@@ -219,16 +323,30 @@ def amend_spark_cash_flow(body, claims):
     report = body["report"]
     lines = {line["id"]: line for line in report["lines"]}
     entries = claims["spark_cash_flow"]["2026-11"]
+    november = next(p for p in report["periods"] if p["key"] == "2026-11")
     for row_id, entry in entries.items():
         if row_id not in lines:
             raise SystemExit(f"claims reference unknown spark cash-flow row: {row_id}")
-        set_cell(lines[row_id], "2026-11", claim_cell(entry))
+        line = lines[row_id]
+        old = amount(cell(line, "2026-11"))
+        set_cell(line, "2026-11", claim_cell(entry, november["revision"]))
+        if line.get("aggregation") == "sum":
+            bump(line["total"], amount(cell(line, "2026-11")) - old)
     inflow = amount(claim_cell(entries["funds-from-offchain"]))
     for row_id, sign in (
         ("net-financing", 1), ("net-cash-change", 1), ("closing-cash", 1),
         ("reconciliation-gap", -1), ("cumulative-gap", -1),
     ):
-        bump(cell(lines[row_id], "2026-11"), sign * inflow)
+        line = lines[row_id]
+        bump(cell(line, "2026-11"), sign * inflow)
+        if line.get("aggregation") == "sum":
+            bump(line["total"], sign * inflow)
+    # The cumulative gap chains: December carries November's movement forward.
+    elapsed = [p["key"] for p in report["periods"] if p["state"] != "future"]
+    cumulative = lines["cumulative-gap"]
+    bump(cell(cumulative, elapsed[-1]), -inflow)
+    cumulative["total"] = deepcopy(cell(cumulative, elapsed[-1]))
+    rehash(report)
     return body
 
 
@@ -255,6 +373,7 @@ def main():
         grove_pins.check_history(previous, report)
         grove_pins.check_pinned_reference(report, pins)
         grove_pins.check_periods(report, pins, advanced)
+        rehash(report)
         grove_revision, grove_body = candidates.project(
             report, GROVE, YEAR, VIEW, as_of)
 
@@ -265,13 +384,15 @@ def main():
         spark_body = json.loads(spark_path.read_bytes())
         spark_before = deepcopy(spark_body["report"]["lines"])
         spark_body = amend_spark(spark_body, deepcopy(CLAIMS))
+        rehash(spark_body["report"])
         spark_after = spark_body["report"]["lines"]
 
         old, new = diff_months(spark_before, spark_after,
                                {f"2026-{m:02d}" for m in range(1, 11)} | {"2026-12"})
-        # New lines legitimately carry unavailable cells in every month; only
-        # changes to rows that already existed are history violations.
-        if any(old[k] != new[k] for k in old.keys() & new.keys()) or any(
+        # New lines legitimately carry cells in every month, and the Morpho
+        # family's December stock follows its not-yet-observed new child.
+        tolerated = {("allocations.morpho", "2026-12")}
+        if any(old[k] != new[k] for k in old.keys() & new.keys() - tolerated) or any(
             k[0] != "position.S73" for k in new.keys() - old.keys()
         ):
             raise SystemExit("Spark changed cells outside November")
@@ -300,7 +421,10 @@ def main():
         cf_after = cf_body["report"]["lines"]
         old, new = diff_months(cf_before, cf_after,
                                {f"2026-{m:02d}" for m in range(1, 11)} | {"2026-12"})
-        if old != new:
+        # The cumulative gap chains November's movement into December.
+        if {k for k in old.keys() & new.keys() if old[k] != new[k]} - {
+            ("cumulative-gap", "2026-12")
+        }:
             raise SystemExit("Spark cash flow changed cells outside November")
         old, new = diff_months(cf_before, cf_after, {"2026-11"})
         changed = {k[0] for k in old.keys() & new.keys() if old[k] != new[k]}
