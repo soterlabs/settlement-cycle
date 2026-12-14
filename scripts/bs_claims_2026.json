@@ -87,5 +87,11 @@
         "parent": "allocations.morpho"
       }
     }
+  },
+  "spark_cash_flow": {
+    "2026-11": {
+      "token-incentives": {"value": "0", "quality": "supported", "basis": "income_statement_accrual", "source": "spark income fe265ce8: no SPK incentive accrual in November"},
+      "funds-from-offchain": {"value": "90000.00", "quality": "estimate", "basis": "offchain_funding_increment", "source": "workbook: Cash Flow Statement - Spark, Funds from off-chain accounts (+90000 November increment)"}
+    }
   }
 }

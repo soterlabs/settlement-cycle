@@ -41,7 +41,7 @@ GROVE, SPARK, YEAR, VIEW = "grove", "spark", 2026, "balance-sheet"
 AMEND_MONTHS = ("2026-10", "2026-11")
 CLAIMS = json.loads(Path(__file__).with_name("bs_claims_2026.json").read_text())
 PUBLICATIONS = ROOT / "reporting-publications"
-RETAINED = SCOPES - {(GROVE, VIEW), (SPARK, VIEW)}
+RETAINED = SCOPES - {(GROVE, VIEW), (SPARK, VIEW), (SPARK, "cash-flow")}
 
 SPARK_NOV_ROWS = {
     "msc_receivable", "msc_payable", "payables", "reward_receivable.S69",
@@ -205,6 +205,33 @@ def amend_spark(body, claims):
     return body
 
 
+SPARK_CF_NOV_ROWS = {
+    "token-incentives", "funds-from-offchain", "net-financing", "net-cash-change",
+    "closing-cash", "reconciliation-gap", "cumulative-gap",
+}
+
+
+def amend_spark_cash_flow(body, claims):
+    """Fill only cash-flow rows derivable without classification: the November
+    token-incentive add-back from the income statement and the +90,000
+    off-chain funding increment. Statement-side aggregates move by exactly the
+    increment; measured rows stay untouched and the gap absorbs it."""
+    report = body["report"]
+    lines = {line["id"]: line for line in report["lines"]}
+    entries = claims["spark_cash_flow"]["2026-11"]
+    for row_id, entry in entries.items():
+        if row_id not in lines:
+            raise SystemExit(f"claims reference unknown spark cash-flow row: {row_id}")
+        set_cell(lines[row_id], "2026-11", claim_cell(entry))
+    inflow = amount(claim_cell(entries["funds-from-offchain"]))
+    for row_id, sign in (
+        ("net-financing", 1), ("net-cash-change", 1), ("closing-cash", 1),
+        ("reconciliation-gap", -1), ("cumulative-gap", -1),
+    ):
+        bump(cell(lines[row_id], "2026-11"), sign * inflow)
+    return body
+
+
 def diff_months(old_lines, new_lines, months):
     def cells(lines):
         return {(line["id"], m): (c.get("status"), c.get("value"), c.get("known_value"))
@@ -263,19 +290,46 @@ def main():
         spark_revision = hashlib.sha256(spark_bytes).hexdigest()
         spark_gz = gzip.compress(spark_bytes, compresslevel=5, mtime=0)
 
+        cf_row = next(r for r in grove_pins.release_manifest(
+            PUBLICATIONS, release_key)["statements"]
+            if (r["prime"], r["view"]) == (SPARK, "cash-flow"))
+        cf_path = PUBLICATIONS / "statements" / f"{cf_row['revision']}.json"
+        cf_body = json.loads(cf_path.read_bytes())
+        cf_before = deepcopy(cf_body["report"]["lines"])
+        cf_body = amend_spark_cash_flow(cf_body, deepcopy(CLAIMS))
+        cf_after = cf_body["report"]["lines"]
+        old, new = diff_months(cf_before, cf_after,
+                               {f"2026-{m:02d}" for m in range(1, 11)} | {"2026-12"})
+        if old != new:
+            raise SystemExit("Spark cash flow changed cells outside November")
+        old, new = diff_months(cf_before, cf_after, {"2026-11"})
+        changed = {k[0] for k in old.keys() & new.keys() if old[k] != new[k]}
+        if changed - SPARK_CF_NOV_ROWS:
+            raise SystemExit(f"Unexpected Spark cash-flow rows changed: {sorted(changed)}")
+        if {line["id"] for line in cf_after} != {line["id"] for line in cf_before}:
+            raise SystemExit("Spark cash-flow line set changed")
+        cf_bytes = json.dumps(
+            cf_body, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()
+        cf_revision = hashlib.sha256(cf_bytes).hexdigest()
+        cf_gz = gzip.compress(cf_bytes, compresslevel=5, mtime=0)
+
         published = {}
         if args.publish:
             code = grove_pins.git("rev-parse", "HEAD")
             grove_inputs = candidates.fingerprint(conn, GROVE, VIEW, as_of, code, None)
             spark_as_of = date.fromisoformat(spark_body["report"]["as_of"])
             spark_inputs = candidates.fingerprint(conn, SPARK, VIEW, spark_as_of, code, None)
-            # Append-only record of the amended candidates. The Spark statement
-            # is based on the reviewed release revision, not the store's latest
-            # candidate, so the release is staged directly below.
+            cf_as_of = date.fromisoformat(cf_body["report"]["as_of"])
+            cf_inputs = candidates.fingerprint(conn, SPARK, "cash-flow", cf_as_of, code, None)
+            # Append-only record of the amended candidates. The Spark statements
+            # are based on the reviewed release revisions, not the store's
+            # latest candidates, so the release is staged directly below.
             candidates.publish(conn, GROVE, YEAR, VIEW, as_of, grove_revision,
                                grove_body, grove_inputs)
             candidates.publish(conn, SPARK, YEAR, VIEW, spark_as_of, spark_revision,
                                spark_gz, spark_inputs)
+            candidates.publish(conn, SPARK, YEAR, "cash-flow", cf_as_of, cf_revision,
+                               cf_gz, cf_inputs)
             now = datetime.now(timezone.utc).isoformat()
             entries = list(release_tool.retained_statements(PUBLICATIONS, RETAINED)) + [
                 (dict(prime=GROVE, view=VIEW, year=YEAR, as_of=str(as_of),
@@ -286,14 +340,20 @@ def main():
                       as_of=spark_body["report"]["as_of"], revision=spark_revision,
                       published_at=now, candidate_inputs=spark_inputs),
                  spark_bytes),
+                (dict(prime=SPARK, view="cash-flow", year=YEAR,
+                      as_of=cf_body["report"]["as_of"], revision=cf_revision,
+                      published_at=now, candidate_inputs=cf_inputs),
+                 cf_bytes),
             ]
             release_tool.write_release(
                 PUBLICATIONS, release_tool.stage_entries(entries, set()),
-                "Amended Grove and Spark balance sheets: October-November claims from "
-                "registered MSC instructions and reviewed inputs; history pinned",
+                "Amended Grove and Spark balance sheets and Spark cash flow: "
+                "October-November claims from registered MSC instructions and "
+                "reviewed inputs; history pinned",
                 "origin/main",
             )
-            published = {GROVE: grove_revision, SPARK: spark_revision}
+            published = {GROVE: grove_revision, SPARK: spark_revision,
+                         "spark-cash-flow": cf_revision}
 
     lines = {line["id"]: line for line in report["lines"]}
     summary = dict(
