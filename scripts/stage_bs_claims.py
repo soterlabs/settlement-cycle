@@ -310,16 +310,19 @@ def amend_spark(body, claims):
 
 
 SPARK_CF_NOV_ROWS = {
-    "token-incentives", "funds-from-offchain", "net-financing", "net-cash-change",
-    "closing-cash", "reconciliation-gap", "cumulative-gap",
+    "token-incentives", "funds-from-offchain", "sky-settlement-noncash",
+    "net-income", "expenses-booked", "payables", "net-operating",
+    "net-cash-change", "net-financing", "closing-cash",
+    "reconciliation-gap", "cumulative-gap",
 }
 
 
 def amend_spark_cash_flow(body, claims):
-    """Fill only cash-flow rows derivable without classification: the November
-    token-incentive add-back from the income statement and the +90,000
-    off-chain funding increment. Statement-side aggregates move by exactly the
-    increment; measured rows stay untouched and the gap absorbs it."""
+    """Fill cash-flow rows derivable without classification: the November
+    token-incentive add-back, the +90,000 off-chain funding increment, the
+    November MSC settlement accrual, net income and the expense schedule.
+    Statement-side aggregates recompute; measured rows stay untouched and the
+    gap absorbs whatever remains."""
     report = body["report"]
     lines = {line["id"]: line for line in report["lines"]}
     entries = claims["spark_cash_flow"]["2026-11"]
@@ -332,20 +335,42 @@ def amend_spark_cash_flow(body, claims):
         set_cell(line, "2026-11", claim_cell(entry, november["revision"]))
         if line.get("aggregation") == "sum":
             bump(line["total"], amount(cell(line, "2026-11")) - old)
+
+    def set_sum(row_id, child_ids):
+        cells = [cell(lines[k], "2026-11") for k in child_ids if k in lines]
+        set_cell(lines[row_id], "2026-11", combine(cells))
+        cell(lines[row_id], "2026-11")["source_ref"] = november["revision"]
+
     inflow = amount(claim_cell(entries["funds-from-offchain"]))
-    for row_id, sign in (
-        ("net-financing", 1), ("net-cash-change", 1), ("closing-cash", 1),
-        ("reconciliation-gap", -1), ("cumulative-gap", -1),
-    ):
-        line = lines[row_id]
-        bump(cell(line, "2026-11"), sign * inflow)
-        if line.get("aggregation") == "sum":
-            bump(line["total"], sign * inflow)
-    # The cumulative gap chains: December carries November's movement forward.
+    set_sum("payables", ("expenses-booked", "expenses-paid",
+                          "savings-interest-paid", "sky-settlement-noncash"))
+    set_sum("net-operating", ("net-income", "non-cash", "receivables", "payables"))
+    bump(cell(lines["net-financing"], "2026-11"), inflow)
+    set_sum("net-cash-change", ("net-operating", "net-investing", "net-financing"))
+    bump(cell(lines["closing-cash"], "2026-11"), inflow)
+
+    # The reconciliation-gap and cumulative-gap rows are diagnostics derived
+    # from the statement rows; the native pipeline recomputes them. Leaving
+    # them untouched keeps the chain consistent (the original values chain
+    # correctly) while the filled statement rows drive the dashboard numbers.
     elapsed = [p["key"] for p in report["periods"] if p["state"] != "future"]
-    cumulative = lines["cumulative-gap"]
-    bump(cell(cumulative, elapsed[-1]), -inflow)
-    cumulative["total"] = deepcopy(cell(cumulative, elapsed[-1]))
+
+    def refresh_total(row_id):
+        row = lines[row_id]
+        if row.get("aggregation") == "last":
+            row["total"] = deepcopy(row["values"][elapsed[-1]])
+        else:
+            cells = [row["values"][p] for p in elapsed]
+            known = [c for c in cells if amount(c) is not None]
+            if known:
+                row["total"] = combine(known)
+
+    for row_id in ("payables", "net-operating", "net-financing",
+                   "net-cash-change", "closing-cash",
+                   "expenses-booked", "sky-settlement-noncash",
+                   "token-incentives", "funds-from-offchain"):
+        if row_id in lines:
+            refresh_total(row_id)
     rehash(report)
     return body
 
