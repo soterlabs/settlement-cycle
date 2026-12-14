@@ -99,6 +99,8 @@ def test_daily_scope_keeps_savings_idle_assets_and_savings_liabilities_separate(
         "quality": "supported",
         "read_indices": [],
     }
+    for key in ("staked_sky", "ops_underlyings", "controlled_wsteth", "devco_sky"):
+        raw["extra_assets"][key] = dict(raw["extra_assets"]["alm_eth"], value="100")
     raw["proof_hash"] = digest({k: v for k, v in raw.items() if k != "proof_hash"})
     extra = {
         "values": {
@@ -114,6 +116,8 @@ def test_daily_scope_keeps_savings_idle_assets_and_savings_liabilities_separate(
     }
     row = daily_row(raw, extra)
     assert row["assets"]["idle.S56"] == "7"
+    assert row["assets"]["sky_staking"] == "0"
+    assert "staked_sky" not in row["assets"]
     assert "S56" not in row["assets"]
     assert row["funding"]["S56"] == raw["liabilities"]["S56"]["value"]
     assert "xlayer_usdc" not in row["funding"]  # Its interest is not in the statement.
@@ -181,3 +185,18 @@ print(digest(build("2026-09", daily, "3", source_refs={"source":"b"*64}, univers
         for seed in (1, 2, 3)
     ]
     assert len(set(results)) == 1
+
+
+def test_collateral_in_vat_not_farm_balance():
+    from unittest.mock import Mock
+
+    from settle.revenue.margin_balance_job import ILK, URN, staked_units
+
+    reader = Mock()
+    reader.number.side_effect = [1, int(URN, 16), ILK] * 2
+    reader.call.return_value = "0x" + f"{4132137 * 10**18:064x}" + "0" * 64
+    assert staked_units(reader) == 4132137 * 10**18
+    reader.balance.assert_not_called()
+    reader.call.return_value = reader.call.return_value[:-1] + "1"
+    with pytest.raises(ValueError, match="debt"):
+        staked_units(reader)
