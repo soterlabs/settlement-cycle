@@ -17,6 +17,7 @@ from . import balance_sheet_store
 from . import margin_balances as model
 from . import margin_history as history
 from .margin_balance_job import atomic_json
+from .verification import digest
 
 
 def inputs(conn, prime, month):
@@ -55,6 +56,10 @@ def inputs(conn, prime, month):
         }
         if days[-1] not in retained or "anchorage_principal" not in retained[days[-1]]:
             raise ValueError("Missing verified month-end Anchorage event ledger")
+        facility = retained[days[-1]]["anchorage_principal"]
+        for day, source in sources.items():
+            source["facility_hash"] = digest(facility)
+            source["retained_hash"] = retained.get(day, {}).get("proof_hash")
     return sources, retained
 
 
@@ -85,13 +90,15 @@ def run(prime, month, cache, workers, publish):
         for attempt in range(3):
             try:
                 raw = None
-                if path.exists():
+                if not attempt and path.exists():
                     with gzip.open(path, "rt") as f:
-                        raw = json.load(f)
+                        checkpoint = json.load(f)
+                        if digest(checkpoint["raw"]) == checkpoint["hash"]:
+                            raw = checkpoint["raw"]
                 if not raw or raw["source"] != sources[day]:
                     raw = capture(sources[day], retained)
                 row = history.derive(raw)
-                atomic_json(path, raw)
+                atomic_json(path, {"raw": raw, "hash": row["evidence_hash"]})
                 print(prime, day, "verified", flush=True)
                 return raw, row
             except Exception as exc:

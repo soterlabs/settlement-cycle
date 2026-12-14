@@ -48,6 +48,8 @@ def perimeter(prime):
 def positions(source):
     """September's legacy publications predate explicit reporting views."""
     if source["views"] is not None:
+        if any(r["enabled"] and r.get("status") != "available" for r in source["views"]):
+            raise ValueError("Incomplete daily reporting view")
         rows = [(r["venue_id"], r["position_value_usd"]) for r in source["views"] if r["enabled"]]
     else:
         rows = [(r["venue_id"], r["value_eom"]) for r in source["legacy"]]
@@ -203,12 +205,13 @@ def derive(raw):
         )
 
 
-def build(prime, month, daily):
+def build(prime, month, daily, *, frozen_universe=None):
     if prime not in PRIMES or not "2026-09" <= month <= "2026-11":
         raise ValueError("Unsupported margin history")
     if [r["date"] for r in daily] != model.days(month):
         raise ValueError("Incomplete daily coverage")
-    required = perimeter(prime)
+    # Historical reads must not pick up a subsequently launched venue.
+    required = perimeter(prime) if frozen_universe is None else frozen_universe
     with localcontext() as ctx:
         ctx.prec = 100
         sums = {f: {k: D(0) for k in keys} for f, keys in required.items()}

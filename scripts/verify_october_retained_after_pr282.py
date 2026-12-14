@@ -816,10 +816,10 @@ def replay(wallet_inputs=None):
     })
     # Reporting only. Retained MSC inputs unchanged.
     reporting_sources.update({
-        'src/settle/revenue/margin_balances.py': '88584126027d4c9e435727e7f5570aad33826d395d251c3576a3f10b55e038e9',
+        'src/settle/revenue/margin_balances.py': '17211a018cf3223a8ad1c98d39e11c22ae2f0fbacf7cdb02612ad504f79056f8',
         'src/settle/revenue/margin_balance_job.py': 'f39d8323a5418c3b59f1201b6b80b3397770f4c76cf6d7981a53f90e7b8d7258',
-        'src/settle/revenue/margin_history.py': '5411a9091985777521aefa3aa4192fc4d50505d910923993ac615b9adad1ef0a',
-        'src/settle/revenue/margin_history_job.py': '09fcb0c55818a6d8674452fc166e97cf92dd0273f06853771d4d963df1f23127',
+        'src/settle/revenue/margin_history.py': '9cf293a90c5600db4345f7bf00a1532ce423e1ef400c75b60ca90e9a87d4457d',
+        'src/settle/revenue/margin_history_job.py': 'd54ccfc9f302f7d13d99d9fe790499f8aea8d8ba83be25a48d5842419eab2b79',
     })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:

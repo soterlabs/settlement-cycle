@@ -59,7 +59,9 @@ def build(month, daily, facility, *, source_refs, universe):
         raise ValueError("Facility must not also appear in daily assets")
     with localcontext() as ctx:
         ctx.prec = 100
-        averages = {family: {key: Decimal(0) for key in sorted(keys)} for family, keys in required.items()}
+        averages = {
+            family: {key: Decimal(0) for key in sorted(keys)} for family, keys in required.items()
+        }
         for row in daily:
             if not re.fullmatch(r"[a-f0-9]{64}", row["evidence_hash"]):
                 raise ValueError("Daily evidence identity required")
@@ -104,7 +106,12 @@ def validate(doc):
     from . import margin_history
 
     if doc.get("schema_version") == margin_history.POLICY:
-        if margin_history.build(doc["prime"], doc["month"], doc["daily"]) != doc:
+        if (
+            margin_history.build(
+                doc["prime"], doc["month"], doc["daily"], frozen_universe=doc["universe"]
+            )
+            != doc
+        ):
             raise ValueError("Margin balance arithmetic or scope differs")
         return doc
     if doc.get("schema_version") != POLICY or doc.get("prime") != "spark":
@@ -138,6 +145,11 @@ def validate_evidence(document, evidence):
 
 def publish(conn, document, code, evidence):
     validate(document)
+    if document["schema_version"] != POLICY:
+        from .margin_history import perimeter
+
+        if document["universe"] != perimeter(document["prime"]):
+            raise ValueError("Publication scope differs")
     validate_evidence(document, evidence)
     conn.execute(DDL)
     for row in document["daily"]:

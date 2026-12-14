@@ -67,7 +67,10 @@ def test_osero_base_vault_not_in_legacy_source():
     source = dict(
         prime="osero",
         date="2026-11-26",
-        views=[dict(enabled=True, venue_id=k, position_value_usd="10") for k in ("O1", "O3")],
+        views=[
+            dict(enabled=True, status="available", venue_id=k, position_value_usd="10")
+            for k in ("O1", "O3")
+        ],
     )
     raw = dict(source=source, vat=[vat(1)], extra={})
     assert history.derive(raw)["assets"]["O4"] == "0"
@@ -95,3 +98,23 @@ def test_revalidate_obex_evidence():
     evidence[days[0]]["vat"] = [vat(40)]
     with pytest.raises(ValueError):
         model.validate_evidence(doc, evidence)
+
+
+def test_partial_is_not_an_observed_zero():
+    with pytest.raises(ValueError, match="Incomplete daily"):
+        history.positions(
+            {"views": [dict(enabled=True, status="partial", venue_id="V1", position_value_usd="0")]}
+        )
+
+
+def test_pinned_read_does_not_depend_on_future_venue_configuration(monkeypatch):
+    rows = [sample("obex", d) for d in model.days("2026-09")]
+    doc = history.build("obex", "2026-09", rows)
+    monkeypatch.setattr(
+        history,
+        "perimeter",
+        lambda prime: {"assets": ["V1", "V2"], "funding": ["sky_debt"], "satellite": []},
+    )
+    assert model.validate(doc) == doc
+    with pytest.raises(ValueError, match="scope differs"):
+        model.publish(None, doc, "code", {})
