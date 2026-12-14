@@ -78,6 +78,9 @@ def supplement(document):
         )
         for v in prime.venues
         if str(v.pricing_category) == "S2"
+    ] + [
+        (key, ch, vault, asset, decimals, "USDC" if "usdc" in key else "USDT")
+        for key, ch, vault, asset, decimals, _ in stocks.EXTRA_SAVINGS
     ]
     for key, ch, vault, asset, decimals, symbol in savings:
         if document["extra_assets"]["idle." + key].get("basis") == "cash_perimeter_exclusion":
@@ -117,7 +120,11 @@ def daily_row(document, extra):
         return str(model.number(cell["value"]))
 
     assets = {k: value(v) for k, v in document["positions"].items() if k != "S23"}
-    assets.update({k: value(v) for k, v in document["extra_assets"].items()})
+    # Full month-end controls also cover non-invested treasury holdings.
+    assets.update({
+        k: value(v) for k, v in document["extra_assets"].items()
+        if k != "other_controlled_eth" and not k.startswith("other_token.")
+    })
     expected_supplement = {"steakhouse", "sky_staking"} | {
         k
         for k, v in document["extra_assets"].items()

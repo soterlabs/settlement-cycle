@@ -101,6 +101,12 @@ def build(month, daily, facility, *, source_refs, universe):
 
 
 def validate(doc):
+    from . import margin_history
+
+    if doc.get("schema_version") == margin_history.POLICY:
+        if margin_history.build(doc["prime"], doc["month"], doc["daily"]) != doc:
+            raise ValueError("Margin balance arithmetic or scope differs")
+        return doc
     if doc.get("schema_version") != POLICY or doc.get("prime") != "spark":
         raise ValueError("Margin balance policy differs")
     rebuilt = build(
@@ -116,6 +122,10 @@ def validate(doc):
 
 
 def validate_evidence(document, evidence):
+    from . import margin_history
+
+    if document.get("schema_version") == margin_history.POLICY:
+        return margin_history.validate_evidence(document, evidence)
     from .margin_balance_job import daily_row
 
     if set(evidence) != {r["date"] for r in document["daily"]}:
@@ -139,27 +149,28 @@ def publish(conn, document, code, evidence):
     revision = digest({"document_hash": hashed, "code_version": code})
     conn.execute(
         "INSERT INTO reporting_margin_balances(revision_id,prime,month,document,document_hash,code_version) VALUES(%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
-        (revision, "spark", document["month"], Jsonb(document), hashed, code),
+        (revision, document["prime"], document["month"], Jsonb(document), hashed, code),
     )
     return revision
 
 
-def read(conn, month, revision=None):
+def read(conn, month, revision=None, *, prime="spark"):
     if not conn.execute("SELECT to_regclass('reporting_margin_balances')").fetchone()[0]:
         return None
     with conn.cursor(row_factory=dict_row) as cur:
         cur.execute(
-            "SELECT * FROM reporting_margin_balances WHERE prime='spark' AND month=%s"
+            "SELECT * FROM reporting_margin_balances WHERE prime=%s AND month=%s"
             + (" AND revision_id=%s" if revision else "")
             + " ORDER BY publication_order DESC LIMIT 1",
-            (month, revision) if revision else (month,),
+            (prime, month, revision) if revision else (prime, month),
         )
         row = cur.fetchone()
     if row:
         row = canonical(row)
         validate(row["document"])
         if (
-            row["document"]["month"] != month
+            row["document"]["prime"] != prime
+            or row["document"]["month"] != month
             or digest(row["document"]) != row["document_hash"]
             or row["revision_id"]
             != digest({"document_hash": row["document_hash"], "code_version": row["code_version"]})
