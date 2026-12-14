@@ -228,6 +228,13 @@ def test_pinned_future_allocation_is_not_silently_discarded(monkeypatch):
         ).status_code
         == 200
     )
+    selection["policy"] = "spark-reporting-margins.v1"
+    pinned = client.get(
+        "/v3/reporting/margins",
+        params={"prime": "spark", "year": 2026, "revision": encode(selection)},
+    )
+    assert pinned.json()["policy_version"] == selection["policy"]
+    assert "average_gross_funding" not in pinned.json()["months"][8]["denominators"]
     selection["allocations"][11] = "b" * 64
     response = client.get(
         "/v3/reporting/margins",

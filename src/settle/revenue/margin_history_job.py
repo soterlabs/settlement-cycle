@@ -73,11 +73,23 @@ def capture(source, retained):
         return history.entity_evidence(source)
 
 
-def run(prime, month, cache, workers, publish):
+def should_capture(current, upgrade_from):
+    if upgrade_from is None:
+        return current is None
+    if (
+        not current
+        or current["revision_id"] != upgrade_from
+        or current["document"]["schema_version"] != model.POLICY
+    ):
+        raise ValueError("Upgrade requires the current v1 balance revision")
+    return True
+
+
+def run(prime, month, cache, workers, publish, *, upgrade_from=None):
     if prime not in history.PRIMES or not "2026-09" <= month <= "2026-11":
         raise ValueError("Unsupported margin history")
     with connect(autocommit=True) as conn:
-        if model.read(conn, month, prime=prime):
+        if not should_capture(model.read(conn, month, prime=prime), upgrade_from):
             print(prime, month, "already published", flush=True)
             return
         sources, retained = inputs(conn, prime, month)
@@ -116,7 +128,7 @@ def run(prime, month, cache, workers, publish):
             conn.execute(
                 "SELECT pg_advisory_xact_lock(hashtext(%s))", ("margins:" + prime + month,)
             )
-            if model.read(conn, month, prime=prime):
+            if not should_capture(model.read(conn, month, prime=prime), upgrade_from):
                 return
             revision = model.publish(conn, doc, code, evidence)
             if model.read(conn, month, revision, prime=prime)["document"] != doc:
@@ -132,9 +144,19 @@ def main():
     parser.add_argument("--cache-dir", required=True)
     parser.add_argument("--workers", type=int, choices=range(1, 13), default=3)
     parser.add_argument("--publish", action="store_true")
+    parser.add_argument(
+        "--upgrade-from", help="Append a v2 snapshot only if this v1 revision is still current"
+    )
     args = parser.parse_args()
     load_dotenv()
-    run(args.prime, args.month, args.cache_dir, args.workers, args.publish)
+    run(
+        args.prime,
+        args.month,
+        args.cache_dir,
+        args.workers,
+        args.publish,
+        upgrade_from=args.upgrade_from,
+    )
 
 
 if __name__ == "__main__":

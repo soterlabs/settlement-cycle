@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytest
 
 from settle.revenue.margin_balances import build, days, validate
-from settle.revenue.margins import decode, project
+from settle.revenue.margins import LEGACY_POLICY, decode, project
 from settle.revenue.reporting_expenses import snapshot
 from tests.unit.test_reporting_margins import statement
 
@@ -61,7 +61,19 @@ def test_margins_use_statement_numerators_and_actual_liabilities():
     s["review_policy"] = {"enabled": True}
     balances = [None] * 12
     balances[8] = {"revision_id": "b" * 64, "document": evidence()}
-    result = project(s, [None] * 12, snapshot("spark", 2026), balances)
+    # Freeze the original expense input as well as the balances for the pre-v2 hash.
+    original = snapshot(
+        "spark", 2026, "b992e11693a56a7ffee7a5afa4af1234cccc14a52c9f7e283e251f1aabdd14a9"
+    )
+    result = project(s, [None] * 12, original, balances, policy=LEGACY_POLICY)
+    assert (
+        result["report_hash"] == "8dc98395f8e5d5d069e37d857191b5df080420d0d9fea027cab57a4a57b29eb0"
+    )
+    current = project(s, [None] * 12, snapshot("spark", 2026), balances)["months"][8]
+    assert current["denominators"]["average_funding"]["reason"] == "sky_direct_not_published"
+    assert current["metrics"]["nis"]["value"] is None
+    assert current["metrics"]["funding_rate"]["value"] is None
+    assert current["metrics"]["nim"] == result["months"][8]["metrics"]["nim"]
     month = result["months"][8]
     assert all(c["status"] == "available" for c in month["metrics"].values())
     assert Decimal(month["metrics"]["funding_rate"]["value"]) == Decimal(300) / 90 or abs(
