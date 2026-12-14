@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "decision": "D-278: money paid towards an investment before it is made is a deposit; cash flow row 22 (Purchases of (proceeds from) investments)",
+  "records": [
+    {
+      "chain": "ethereum",
+      "tx_hash": "0x6cab854375801dc9d27355d5dc878c2bbefc21010ccc033c96c600351be364b9",
+      "log_index": 78,
+      "block": 26523471,
+      "timestamp": 1795986095,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0x46dce51a3f4cbea91f3a1bbd48ca5079397d5847",
+      "to": "0x856b110ac7924468be69d1eef378e74f1d593717",
+      "amount_usd": "-1",
+      "forwarded_by": "0x1da8482308d4f07455da58d0985266aead13916f9929c5846717065919be0e89",
+      "parts": [
+        {
+          "line_id": "investments",
+          "amount_usd": "-1",
+          "quality": "estimate",
+          "reason": "D-278: Spark's 3,000,000 USDC deposit for SKY through Galaxy (30 Nov 2026); test leg of the funding paid through 0x856b110a"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0xe1089227b9271c4422ae4eeac9489818b36978de1cb1a1f410408e979410e356",
+      "log_index": 12,
+      "block": 26523495,
+      "timestamp": 1795986383,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0x46dce51a3f4cbea91f3a1bbd48ca5079397d5847",
+      "to": "0x856b110ac7924468be69d1eef378e74f1d593717",
+      "amount_usd": "-2999999",
+      "forwarded_by": "0x1da8482308d4f07455da58d0985266aead13916f9929c5846717065919be0e89",
+      "parts": [
+        {
+          "line_id": "investments",
+          "amount_usd": "-2999999",
+          "quality": "estimate",
+          "reason": "D-278: Spark's 3,000,000 USDC deposit for SKY through Galaxy (30 Nov 2026); 0x856b110a forwarded exactly 3,000,000 USDC to Galaxy's collection address 0xc2444fd8 on 30 Nov"
+        }
+      ]
+    }
+  ]
+}

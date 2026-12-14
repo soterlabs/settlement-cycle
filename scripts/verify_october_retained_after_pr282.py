@@ -846,6 +846,24 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/margin_history_job.py': '18e1f0085415b6d68f96d634fdf74baaa1c6711e0ff4b2a1df59645447532e88',
         'src/settle/revenue/margins.py': 'e880adf754525e04cdbe14126e20f594fa7f45dc3ed0d24f89587e3f10a06e42',
     })
+    # Native Oct–Nov cash classification: reporting registries and the cash-flow
+    # bridge only. Executed MSC records are read for cash, never to compute MSC.
+    reporting_sources.update({
+        'src/settle/revenue/cash_flow/accounting_bridge.py': '1609c3ea64fb723d594343f428dc870eb2559b5e442c4bc432d975fd1d8ae0c0',
+        'src/settle/revenue/cash_flow/build.py': '0369136373e1d56fb37177b5c4e26e4840f1179c55238eb5a1a3aa75e29291ad',
+        'src/settle/revenue/cash_flow/classify.py': '240e1905e0656a9beb29cc59624a5b672ca21ad45170a4f4c2607628523920b7',
+        'src/settle/revenue/cash_flow/investment-deposits.spark-2026.v1.json': 'a5530221cf9cbc86a964d93476aec239c198f4973edd49bd5c1844f4dff2c5a5',
+        'src/settle/revenue/cash_flow/offchain-funds.spark-2026.v1.json': '4a0a7ce5a57c921fab6bbf6797708bb87d162ed43c428aa658183480839b8054',
+        'src/settle/revenue/cash_flow/receivable.py': '5dc527eb7f5d857c6e4d782ccbd9b061274b2407ab0de052420f59abd43161d3',
+        'src/settle/revenue/cash_flow/reviewed.py': '1c4c7fee303772df45e47d6da80f22f6f73f3779d2ade7ab894de3cd73681461',
+        'src/settle/revenue/cash_flow/settlements.json': '87898f9150777b19539e474d0be97daa438ac88a4a41b2accee3bbdfc3828b0c',
+        'src/settle/revenue/entity/build.py': '3580b6303a1442c4da2caa2d05719179472052c72a44a177031eca6fdc448444',
+        'src/settle/revenue/entity/grove-payments.json': '1552d0482fdeb300acbe93949f61ed2dd1bd07809ee9f773756dae5ca68b1df3',
+        'src/settle/revenue/entity/grove_venue_cash.py': '31d615b8bd7cdae3624967a61ac5ff8b21d2bc81324fe8e9b936d25b972c220d',
+        'src/settle/revenue/msc_gross_ledger.py': 'c1c316d38d0bc04efc0c890a0fd7bbdc0d2d71781fed31e1baf0b3d9f7641bca',
+        'src/settle/revenue/spark_bridge_stocks.py': '524d0333618bd49be46e72e109e8d3e73b42cd5651ca343ba2f79643789b619c',
+        'src/settle/revenue/spark_msc_pending.v1.json': 'd95e90d491a184c7bc68bb67fa032dd8dc724b423483ceb910673b3a386c2f86',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

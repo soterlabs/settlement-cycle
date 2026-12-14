@@ -1,0 +1,204 @@
+"""October–November 2026 cash classification and the pending MSC #15 accruals."""
+
+import json
+from collections import defaultdict
+from datetime import date
+from decimal import Decimal as D
+from importlib.resources import files
+
+import pytest
+
+from settle.extract.transfer_logs import TRANSFER_TOPIC0
+from settle.revenue import msc_gross_ledger
+from settle.revenue.cash_flow.accounting_bridge import sky_obligation
+from settle.revenue.cash_flow.model import amount
+from settle.revenue.cash_flow.receivable import earned_entitlement
+from settle.revenue.entity import grove_venue_cash as cash
+from settle.revenue.entity.transaction_scan import POLICY
+from settle.revenue.verification import digest
+
+OWNER = cash.agora.HOLDER
+
+
+def transfer(index, token, sender, receiver, amount, timestamp=None):
+    return dict(
+        id=f"event:{index}",
+        chain="ethereum",
+        block=1,
+        log_index=index,
+        timestamp=10 + index if timestamp is None else timestamp,
+        address=token,
+        sender=sender,
+        receiver=receiver,
+        topic0=TRANSFER_TOPIC0,
+        topic3=None,
+        data=f"0x{amount * 10**6:064x}",
+    )
+
+
+def scan(events):
+    report = dict(
+        schema_version=POLICY,
+        chains={"ethereum": {"status": "available"}},
+        summary={"financial_postings": 0},
+        events=events,
+        candidates=[],
+    )
+    return dict(report, evidence_hash=digest(report))
+
+
+def test_post_rotation_agora_subscription_and_redemption_pair_exactly():
+    events = [
+        transfer(1, cash.USDC, OWNER, cash.AGORA_MINT_2026_11, 10),
+        transfer(2, cash.AUSD, cash.AGORA_DELIVERER_2026_11, OWNER, 10),
+        transfer(3, cash.AUSD, OWNER, cash.AGORA_REDEEM_2026_11, 25),
+        transfer(4, cash.USDC, cash.AGORA_PAYER_2026_11, OWNER, 25),
+    ]
+    assert cash.match_agora(scan(events)) == {
+        "event:1": {"amount": "-10", "position_events": ["event:2"]},
+        "event:4": {"amount": "25", "position_events": ["event:3"]},
+    }
+
+
+def test_agora_address_generations_never_pair_with_each_other():
+    events = [
+        transfer(1, cash.USDC, OWNER, cash.agora.WALLET, 10),
+        transfer(2, cash.AUSD, cash.AGORA_DELIVERER_2026_11, OWNER, 10),
+        transfer(3, cash.USDC, OWNER, cash.AGORA_MINT_2026_11, 20),
+        transfer(4, cash.AUSD, "0xbe009e220f0c8fc5749ac4632a3e51706f1dca4f", OWNER, 20),
+    ]
+    assert cash.match_agora(scan(events)) == {}
+
+
+def test_reporting_issuer_payouts_are_pinned_and_do_not_replace_settlement_groups():
+    for tx, (block, value, label) in cash.REPORTING_ISSUER_PAYOUTS.items():
+        assert cash.ISSUER_PAYOUTS[tx] == (block, value, label)
+    # A subscription leaves cash; a redemption brings it back.
+    assert cash.REPORTING_ISSUER_PAYOUTS[
+        "0x9910feaa5bc3e335dd1dd3227300953c449b7bf67a1460fcafa0991c02a50e19"
+    ][1] == D("-1230727.060456")
+    apollo = [v for _, v, label in cash.REPORTING_ISSUER_PAYOUTS.values() if label.startswith("Apollo")]
+    assert sum(apollo) == D("5365945.37")
+
+
+def test_matched_post_rotation_cash_is_an_allocation_change():
+    event = dict(
+        id="event:4", chain="ethereum", line_id="unclassified", token=cash.USDC,
+        amount_usd="25", tx_hash="0x" + "4" * 64, block=1,
+        **{"from": cash.AGORA_PAYER_2026_11, "to": OWNER},
+    )
+    proof = {"amount": "25", "position_events": ["event:3"]}
+    cash.classify([event], {}, {"venues": []}, lambda *a: False, {"event:4": proof})
+    assert event["line_id"] == "allocation-changes"
+
+
+def test_reviewed_october_november_records_net_to_the_reviewed_totals():
+    payments = json.loads(files("settle.revenue.entity").joinpath("grove-payments.json").read_text())
+    keys = [(r["Tx hash"].lower(), r["Log index"]) for r in payments["records"] if r["Log index"]]
+    assert len(keys) == len(set(keys))
+    totals = defaultdict(D)
+    for r in payments["records"]:
+        if r["Cast date"][:7] in {"2026-10", "2026-11"} and r.get("reporting_classification"):
+            totals[r["Cast date"][:7], r["reporting_classification"]] += D(r.get("Amount") or r["USDS"])
+        assert r.get("Chain", "ethereum") in {"ethereum", "monad"}
+    assert totals["2026-10", "operating_expenses_paid"] == D("-648021.272063")
+    assert totals["2026-10", "partner_revenue_share_collection"] == D("2057003")
+    assert totals["2026-10", "external_operating_receipt"] == D("1484740.589999")
+    assert totals["2026-11", "operating_expenses_paid"] == D("-548272")
+
+
+def test_pending_msc_cycle_feeds_only_its_earning_month_accruals():
+    receivable = earned_entitlement(date(2026, 11, 30))
+    assert amount(receivable) == D("2042585")
+    assert receivable["basis"] == msc_gross_ledger.PENDING_BASIS
+    assert receivable["quality"] == "estimate"
+    payable = sky_obligation(date(2026, 11, 30))
+    assert amount(payable) == D("11301039")
+    assert payable["quality"] == "estimate"
+    # Recognized at the earning month end only; nothing after it.
+    assert amount(sky_obligation(date(2026, 11, 15))) is None
+    assert amount(sky_obligation(date(2026, 12, 31))) is None
+    # The executed ledger still covers October unchanged.
+    assert earned_entitlement(date(2026, 10, 31))["basis"] == "approved_msc_earned_month_v2"
+    # The proof-backed gross ledger never projects a pending cycle.
+    assert msc_gross_ledger.project(date(2026, 11, 30), {})["status"] == "unavailable"
+
+
+def test_pending_cycle_must_leave_once_it_joins_the_executed_ledger(monkeypatch):
+    executed = msc_gross_ledger.manifest("v2")
+    executed["records"].append(dict(executed["records"][-1], cycle=15))
+    monkeypatch.setattr(msc_gross_ledger, "manifest", lambda version="v2": executed)
+    with pytest.raises(ValueError, match="overlaps"):
+        msc_gross_ledger.pending()
+
+
+def test_executed_msc_14_splits_the_november_subproxy_mint():
+    from settle.revenue.cash_flow.receivable import entitlement
+    records = json.loads(
+        files("settle.revenue.cash_flow").joinpath("settlements.json").read_text())["records"]
+    (cycle,) = [r for r in records if r["cycle"] == 14]
+    assert (cycle["execution_date"], cycle["expected_send_usds"]) == ("2026-11-23", "4188099")
+    assert D(cycle["expected_send_usds"]) - D(cycle["demand_usds"]) == 3287879
+    # Like cycle 13, the supply correction and rounding true up in the execution month.
+    assert entitlement(date(2026, 11, 30))["known_value"] == str(249142 - 1)
+
+
+def test_reviewed_deposit_and_offchain_records_are_exact_november_events():
+    from settle.revenue.cash_flow.reviewed import investment_deposits, offchain_funds
+    deposits = investment_deposits()
+    assert sum(D(r["amount_usd"]) for r in deposits) == -3000000
+    assert {r["to"] for r in deposits} == {"0x856b110ac7924468be69d1eef378e74f1d593717"}
+    received = [r for r in offchain_funds() if r["from"] == "0xcd531ae9efcce479654c4926dec5f6209531ca7b"]
+    assert sum(D(r["amount_usd"]) for r in received) == 90000
+    for record in deposits + received:
+        assert sum(D(p["amount_usd"]) for p in record["parts"]) == D(record["amount_usd"])
+
+
+def test_reviewed_deposits_reject_inflows_and_other_lines(monkeypatch):
+    from settle.revenue.cash_flow import reviewed
+    bad = {"records": [{"amount_usd": "5", "forwarded_by": "0x1",
+                        "parts": [{"line_id": "investments", "amount_usd": "5"}]}]}
+
+    class Fake:
+        def joinpath(self, _):
+            return self
+
+        def read_text(self):
+            return json.dumps(bad)
+
+    monkeypatch.setattr(reviewed, "files", lambda _: Fake())
+    with pytest.raises(ValueError, match="investment deposit"):
+        reviewed.investment_deposits()
+
+
+def test_reviewed_cctp_v2_claims_are_only_messages_spanning_the_cutoff():
+    from settle.revenue.spark_bridge_stocks import reviewed_cctp_v2_claims, seal, validate
+    claims = reviewed_cctp_v2_claims("2026-11-30")
+    assert sum(D(c["amount_usdc"]) for c in claims) == D("281212.93802")
+    end = 1796083199
+    assert all(c["sent_at"] <= end < c["received_at"] for c in claims)
+    assert reviewed_cctp_v2_claims("2026-10-31") == []
+    row = seal(dict(cutoff="2026-11-30", status="partial", errors={}, pins={},
+                    routes={"cctp_v2_reviewed": dict(value=str(sum(D(c["amount_usdc"]) for c in claims)),
+                                                     claims=claims)}))
+    assert validate(row, "2026-11-30")["known_value"] == "281212.93802"
+    row["routes"]["cctp_v2_reviewed"]["claims"] = claims[:-1]
+    with pytest.raises(ValueError):
+        validate(seal(row), "2026-11-30")
+
+
+def test_allocation_yield_kept_reverses_only_the_supplied_issuer_claim():
+    from settle.revenue.cash_flow.accounting_bridge import allocation_yield_kept
+    from settle.revenue.cash_flow.model import metric
+    cells = {"statement.interest": metric(100), "investment.anchorage": metric(10),
+             "fees.curator": metric(5), "fees.sparklend": metric(3),
+             "fees.sparklend.nonstable": metric(2)}
+
+    def source(key):
+        return cells.get(key, metric(0))
+
+    result = allocation_yield_kept(source, set(cells), metric(-7))
+    assert amount(result) == -100 + 10 - 5 - 3 + 2 + 7
+    missing = allocation_yield_kept(lambda key: metric() if key == "statement.interest" else metric(0),
+                                    set(), metric(0))
+    assert missing["status"] == "unavailable"

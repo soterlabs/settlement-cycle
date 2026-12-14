@@ -305,11 +305,10 @@ def cash_rows(evidence, income, config, payments, native=None):
                     if token.get("cash_vault") and event_units
                     else Decimal(event_units) / 10 ** token["decimals"]
                 ) * (1 if inside_to else -1)
-                payment = (
-                    payment_map.get((event["tx_hash"].lower(), event["log_index"]))
-                    if ch == "ethereum"
-                    else None
-                )
+                payment = payment_map.get((event["tx_hash"].lower(), event["log_index"]))
+                # A reviewed record names its chain; records without one are Ethereum.
+                if payment and payment.get("Chain", "ethereum") != ch:
+                    payment = None
                 if value == 0:
                     # Retain raw spam evidence, without inventing a missing cash flow.
                     line = "internal-routing"

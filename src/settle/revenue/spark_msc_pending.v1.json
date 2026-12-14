@@ -1,0 +1,33 @@
+{
+  "schema": "spark-msc-pending.v1",
+  "basis": "Approved-cycle earned-month obligations whose MSC spell has not yet executed. The figures are this repository's settlement for the earning month, whole USDS as instructed. Reporting accruals only: never a gross-ledger execution record and never cash. When the spell executes, move the cycle into the gross ledger with its execution proof and remove it here.",
+  "records": [
+    {
+      "cycle": 15,
+      "earned_month": "2026-11",
+      "recognition_date": "2026-11-30",
+      "recognition_review": "derived_pending_execution",
+      "expected_send_usds": "2042585",
+      "expected_mint_usds": "11301039",
+      "source": "settlements/sky_total/2026-11/summary.md; settlements/spark/2026-11/summary.md",
+      "components": {
+        "receivable": [
+          {
+            "recognition_date": "2026-11-30",
+            "amount": "2042585",
+            "kind": "current_month_and_execution_rounding",
+            "source": "settlements/sky_total/2026-11/summary.md (send 2,042,585 = demand 575,388.68 + supply 1,467,196.61, whole USDS)"
+          }
+        ],
+        "payable": [
+          {
+            "recognition_date": "2026-11-30",
+            "amount": "11301039",
+            "kind": "current_month_and_execution_rounding",
+            "source": "settlements/sky_total/2026-11/summary.md (mint 11,301,039 = cost of funds 9,816,340.44 + Sky direct exposure 17,501.92 + prime supply share 1,467,196.61, whole USDS)"
+          }
+        ]
+      }
+    }
+  ]
+}

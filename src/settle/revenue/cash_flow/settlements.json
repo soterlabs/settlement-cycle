@@ -130,6 +130,19 @@
       "expected_send_usds": "4218121",
       "source_url": "https://forum.skyeco.com/t/28274/1",
       "source_post_sha256": "2c21f79a3e4cee92d2847ac0f41b70d2db7887c1cd0447c1b32eb89eebcab69e"
+    },
+    {
+      "cycle": 14,
+      "earned_month": "2026-10",
+      "execution_date": "2026-11-23",
+      "demand_usds": "900220",
+      "spark_share_usds": "3038738",
+      "demand_correction_usds": "0",
+      "supply_correction_usds": "+249142",
+      "pass_through_usds": "0",
+      "expected_send_usds": "4188099",
+      "source_url": "https://forum.skyeco.com/t/28406/1",
+      "source_post_sha256": "b4f39a0315963245e13c7ffaffcf3126f4903d3d302c6ce41eea73ac13aa7d39"
     }
   ]
 }

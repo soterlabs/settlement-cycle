@@ -406,6 +406,22 @@ Cross-ref **PRD §17.13 item 8**.
 
 ### P2 — sanity checks / confirmations
 
+#### G31. Oct–Nov 2026 — confirm cash payments classified as expenses by type
+The October–November cash-flow reclassification books these Grove cash
+payments as **expenses paid** by payment type. There is no Grove decision
+for each payee yet. Records are in `entity/grove-payments.json`. None of
+this moves the reconciliation gap; it only decides the expenses-paid line.
+
+1. **FalconX wallet USDT payouts** (`0x134e2d2c…` log 528, 10.01 USDT;
+   `0x23bca964…` log 541, 56,016.28 USDT, October). Classified under
+   D-270 by type. Are these operating payments, or a transfer to a Grove
+   account at FalconX (which would make them internal cash)?
+2. **`0x50c60026…` / `0xc26acafc…`** (October, 10 + 10,057.86 USDC), classified
+   under D-168 by type. Please name the payee.
+3. **Foundation → `0xd94f…`** (November, 1.30 + 99,998.70). That address also
+   relays E36 allocation principal from the ALM. We treat this Foundation
+   cash as an operating outflow, not as ALM principal. Please confirm.
+
 #### G26. July 2026 — Maple redemption routed via Spark, Galaxy payout size
 **a. Maple redemption routed through Spark's ALM proxy — how do we
 handle it?** On 2026-07-20 Grove's entire syrupUSDC position
@@ -1063,6 +1079,22 @@ venue + a within-month end_date.
 
 
 ### P2 — sanity checks / confirmations
+
+#### S63. November 2026 — off-chain funds receipt and the SKY deposit intermediary
+Two November cash movements are classified under decisions already on
+file. Each still needs Spark to confirm the counterparty.
+
+1. **D-257, 90,000 USDC.** Coinbase Prime hot wallet `0xcd531ae9…` paid the
+   Spark Foundation 5 + 89,995 USDC on 2026-11-24
+   (`offchain-funds.spark-2026.v1.json`). Is this Spark's own money coming
+   back on-chain from its exchange account, like the September 1.2M?
+2. **D-278, 3,000,000 USDC.** The SPK long-term treasury (`0x46dce51a…`) sent
+   1 + 2,999,999 USDC to `0x856b110a…` on 2026-11-29. That wallet forwarded
+   exactly 3,000,000 USDC to Galaxy's collection address `0xc2444fd8…` on
+   2026-11-30 (`0x1da84823…`). We book this as the D-278 SKY deposit
+   (`investment-deposits.spark-2026.v1.json`). `0x856b110a` also received
+   the treasury's 600M SPK. Is it a Spark-controlled Safe? If so, should it
+   join the cash perimeter?
 
 #### S32. July 2026 — Grove's Maple redemption at Spark's ALM, Anchorage ±$10M transfers
 **a. Grove's Maple redemption arrived in Spark's ALM proxy — how do we

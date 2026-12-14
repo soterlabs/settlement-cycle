@@ -27,6 +27,55 @@ def manifest(version="v2"):
     return json.loads(files(__package__).joinpath(f"spark_msc_gross.{version}.json").read_text())
 
 
+PENDING_BASIS = "approved_msc_pending_execution_v1"
+
+
+def pending():
+    """Approved earning months whose MSC spell has not executed yet.
+
+    Reporting accruals only. These records never enter ``project``: the gross
+    ledger stays proof-backed, and a cycle must leave this file when its
+    executed record joins the ledger.
+    """
+    data = json.loads(files(__package__).joinpath("spark_msc_pending.v1.json").read_text())
+    ledger = manifest("v2")
+    executed = {r["cycle"] for r in ledger["records"]}
+    for r in data["records"]:
+        if r["cycle"] in executed or r["recognition_date"] <= ledger["coverage_end"]:
+            raise ValueError("Pending MSC cycle overlaps the executed gross ledger")
+        for leg, expected in (("receivable", "expected_send_usds"), ("payable", "expected_mint_usds")):
+            rows = r["components"][leg]
+            if any(c["recognition_date"][:7] != r["earned_month"] for c in rows):
+                raise ValueError("Pending MSC component is outside its earning month")
+            if sum((D(c["amount"]) for c in rows), D(0)) != D(r[expected]):
+                raise ValueError("Pending MSC components differ from the instructed total")
+    return data
+
+
+def earned_components(leg, cutoff):
+    """Components recognized in the cutoff's earning month, with their basis.
+
+    Executed cycles come from the gross ledger. Beyond its coverage, only an
+    approved cycle awaiting execution is used. None outside both.
+    """
+    policy = manifest("v2")
+    if policy["coverage_start"] <= str(cutoff) <= policy["coverage_end"]:
+        records, basis = policy["records"], "approved_msc_earned_month_v2"
+    else:
+        policy = pending()
+        records = [r for r in policy["records"] if r["earned_month"] == str(cutoff)[:7]]
+        if not records:
+            return None
+        basis = PENDING_BASIS
+    rows = [
+        c
+        for r in records
+        for c in r["components"][leg]
+        if c["recognition_date"][:7] == str(cutoff)[:7] and c["recognition_date"] <= str(cutoff)
+    ]
+    return rows, basis, policy
+
+
 def funding_correction(cutoff):
     """The D-037 portion of MSC #14, recognized at each earned month end."""
     policy = manifest("v2")

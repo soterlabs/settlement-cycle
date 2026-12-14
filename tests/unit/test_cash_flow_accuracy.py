@@ -131,8 +131,10 @@ def test_msc_receivable_uses_net_entitlement_and_explicit_correction_periods():
     july = entitlement(date(2026, 7, 31))
     assert july["value"] == "9567225"  # regular July + executed corrections for prior periods
     oct = entitlement(date(2026, 10, 31))
-    assert oct["status"] == "partial" and oct["known_value"] == "2392355"
-    assert entitlement(date(2026, 10, 1))["status"] == "unavailable"
+    # MSC #14 (earned October, executed Nov 23) plus cycle 13's October true-up.
+    assert oct["status"] == "available" and oct["value"] == str(900220 + 3038738 + 2392355)
+    # Retrospective: the regular October entitlement, before the Oct 12 execution true-up.
+    assert entitlement(date(2026, 10, 1))["value"] == str(900220 + 3038738)
     assert entitlement(date(2026, 11, 4))["status"] == "unavailable"
 
 
