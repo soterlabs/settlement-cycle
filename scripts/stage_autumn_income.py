@@ -350,7 +350,7 @@ def amend(report, view, income=None):
             and (view != "income" or p["expected_cutoff"] <= report["totals_through"])
             and row["values"][m].get("applicability") != "not_applicable"
         ]
-        if elapsed and any(amount(c) is not None for c in elapsed):
+        if elapsed:
             row["total"] = combine(elapsed)
 
 
