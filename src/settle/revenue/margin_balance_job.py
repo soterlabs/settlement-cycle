@@ -25,7 +25,8 @@ from . import balance_sheet_sources as stocks
 from . import margin_balances as model
 from .cash_flow.config import load as cash_config
 from .spark_onchain import market_price
-from .spark_sky_staking import FARM, URN
+from .spark_sky_staking import URN
+from .spark_staked_sky import ENGINE, ILK, OWNER
 from .spark_steakhouse import USDC, VAULT
 from .verification import digest
 
@@ -55,6 +56,20 @@ def universe():
             [v.id for v in prime.venues if str(v.pricing_category) == "S2"] + ["sky_debt"]
         ),
     }
+
+
+def staked_units(reader):
+    """The rewards farm may be empty while collateral remains in the Vat."""
+    if (
+        reader.number("ethereum", ENGINE, "ownerUrnsCount(address)", OWNER) != 1
+        or reader.number("ethereum", ENGINE, "ownerUrns(address,uint256)", OWNER, 0) != int(URN, 16)
+        or reader.number("ethereum", ENGINE, "ilk()") != ILK
+    ):
+        raise ValueError("Unexpected Spark staking urn")
+    state = reader.call("ethereum", stocks.VAT, "urns(bytes32,address)", ILK, int(URN, 16))
+    if len(state) != 130 or int(state[66:], 16):
+        raise ValueError("Invalid staking collateral or unexpected debt")
+    return int(state[2:66], 16)
 
 
 def supplement(document):
@@ -101,7 +116,10 @@ def supplement(document):
                 D(reader.number("ethereum", VAULT, "previewRedeem(uint256)", shares)) / 10**6
             )
     result["steakhouse"] = str(sum(values, D(0)))
-    units = reader.balance("ethereum", FARM, URN) if reader.code("ethereum", FARM) != "0x" else 0
+    units = staked_units(reader)
+    closing = document["extra_assets"].get("staked_sky")
+    if closing and D(closing["units"]) * 10**18 != units:
+        raise ValueError("SKY collateral differs from closing stock")
     quote = (
         market_price("ethereum:" + SKY, document["pins"]["ethereum"]["timestamp"])
         if units
@@ -120,11 +138,22 @@ def daily_row(document, extra):
         return str(model.number(cell["value"]))
 
     assets = {k: value(v) for k, v in document["positions"].items() if k != "S23"}
-    # Full month-end controls also cover non-invested treasury holdings.
-    assets.update({
-        k: value(v) for k, v in document["extra_assets"].items()
-        if k != "other_controlled_eth" and not k.startswith("other_token.")
-    })
+    # Treasury-only assets sit outside the allocation book. Staked SKY is
+    # already measured by the daily supplement, including on month ends.
+    excluded = {
+        "other_controlled_eth",
+        "controlled_wsteth",
+        "devco_sky",
+        "ops_underlyings",
+        "staked_sky",
+    }
+    assets.update(
+        {
+            k: value(v)
+            for k, v in document["extra_assets"].items()
+            if k not in excluded and not k.startswith("other_token.")
+        }
+    )
     expected_supplement = {"steakhouse", "sky_staking"} | {
         k
         for k, v in document["extra_assets"].items()
