@@ -848,7 +848,9 @@ def replay(wallet_inputs=None):
     })
     # Native Oct–Nov cash classification: reporting registries and the cash-flow
     # bridge only. Executed MSC records are read for cash, never to compute MSC.
+    # balance_sheet.py drops a shadowing import that broke the Spark projection.
     reporting_sources.update({
+        'src/settle/revenue/balance_sheet.py': 'e3fa6ee813947c51dfac5192d643a19f054cd248bdeb16c4487fb53d4835f495',
         'src/settle/revenue/cash_flow/accounting_bridge.py': '1609c3ea64fb723d594343f428dc870eb2559b5e442c4bc432d975fd1d8ae0c0',
         'src/settle/revenue/cash_flow/build.py': '0369136373e1d56fb37177b5c4e26e4840f1179c55238eb5a1a3aa75e29291ad',
         'src/settle/revenue/cash_flow/classify.py': '240e1905e0656a9beb29cc59624a5b672ca21ad45170a4f4c2607628523920b7',

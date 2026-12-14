@@ -360,13 +360,17 @@ def amend_spark(report, income, evidence, ref):
     finish(lines, periods, changed)
 
 
-def bs_shift(cell, delta, ref):
+def bs_shift(cell, delta):
+    """Move a balance-sheet amount, keeping its manifest-backed source refs.
+
+    The dashboard accepts only refs listed in the statement's source_manifest,
+    so the evidence file is cited on the cash-flow cells, not here.
+    """
     result = deepcopy(cell)
     with localcontext() as ctx:
         ctx.prec = 100
         value = str(amount(cell) + delta)
     result["value" if result["status"] == "available" else "known_value"] = value
-    result["source_refs"] = sorted({*result.get("source_refs", []), ref})
     return result
 
 
@@ -375,7 +379,7 @@ def cells(statement, key):
             next(r for r in statement["lines"] if r["id"] == key)["values"].items()}
 
 
-def amend_spark_balance(report, before, after, ref):
+def amend_spark_balance(report, before, after):
     """Carry the cash-flow amendments into the balance sheet lines derived from them.
 
     current_earnings and funds_from_offchain accumulate the cash-flow months;
@@ -383,10 +387,10 @@ def amend_spark_balance(report, before, after, ref):
     """
     with localcontext() as ctx:
         ctx.prec = 100
-        carry(report, before, after, ref)
+        carry(report, before, after)
 
 
-def carry(report, before, after, ref):
+def carry(report, before, after):
     lines = {r["id"]: r for r in report["lines"]}
     periods = [p for p in report["periods"] if p["state"] != "future"]
     months = [p["key"] for p in periods if p["key"] >= "2026-10"]
@@ -404,7 +408,7 @@ def carry(report, before, after, ref):
         moves["liabilities_equity"] = moves["total_equity"]
         for key, delta in moves.items():
             if delta:
-                lines[key]["values"][month] = bs_shift(lines[key]["values"][month], delta, ref)
+                lines[key]["values"][month] = bs_shift(lines[key]["values"][month], delta)
         for key in ("total_assets", "total_equity", "liabilities_equity"):
             parts = lines[key]["components"]
             known = sum((amount(lines[c["id"]]["values"][month]) or D(0)) * c["sign"] for c in parts)
@@ -444,7 +448,7 @@ def stage():
             amend_spark(report, income, evidence["spark"], ref)
             bs_meta, bs_body = entries["spark", "balance-sheet"]
             balance = approved.validate_statement(bs_body, bs_meta)
-            amend_spark_balance(balance, before, report, ref)
+            amend_spark_balance(balance, before, report)
             publish("spark", "balance-sheet", balance, bs_meta)
         publish(prime, "cash-flow", report, meta)
     write_release(
