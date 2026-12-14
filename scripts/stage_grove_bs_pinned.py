@@ -153,6 +153,41 @@ def status_counts(lines):
     return {f"{month}:{status}": n for (month, status), n in sorted(counts.items())}
 
 
+def pinned_months():
+    """January-September revision pins recorded in the approved statement."""
+    _, _, previous = approved_statement()
+    selection = decode(previous["selection"], PRIME, YEAR, KIND)
+    pins = {f"2026-{m:02d}": r for m, r in enumerate(selection["revisions"][:9], start=1)}
+    if any(r is None for r in pins.values()):
+        raise SystemExit("The approved release does not pin all January-September months")
+    return pins
+
+
+def pinned_report(conn, as_of, allow_unmerged, pins=None):
+    """Annual Grove balance-sheet report with January-September pinned to the
+    approved release's reference revisions and October-December advanced to the
+    latest eligible merged-code publications."""
+    pins = pins or pinned_months()
+    with conn.transaction():
+        conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+        advanced = advanced_revisions(conn, as_of, allow_unmerged)
+        revisions = [pins[m] for m in PINNED_MONTHS] + [
+            advanced[m][0] for m in ADVANCED_MONTHS
+        ]
+        rows = entity_store.year_rows(conn, PRIME, YEAR, as_of, revisions, balance=True)
+        try:
+            report = annual(
+                PRIME, YEAR, as_of, rows, KIND,
+                dict(
+                    prime=PRIME, year=YEAR, as_of=str(as_of),
+                    policy_version=POLICY, kind=KIND, revisions=revisions,
+                ),
+            )
+        except LookupError as exc:
+            raise SystemExit(f"Pin resolution failed: {exc}") from None
+    return report, advanced, pins
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--as-of", type=date.fromisoformat, default=None)
@@ -169,35 +204,14 @@ def main():
         raise SystemExit("as-of must be a completed UTC day")
 
     release_key, row, previous = approved_statement()
-    selection = decode(previous["selection"], PRIME, YEAR, KIND)
-    pins = {f"2026-{m:02d}": r for m, r in enumerate(selection["revisions"][:9], start=1)}
-    if any(r is None for r in pins.values()):
-        raise SystemExit("The approved release does not pin all January-September months")
+    pins = pinned_months()
     print(
         f"approved release {release_key[:12]}: grove balance-sheet {row['revision'][:12]} "
         f"as_of {row['as_of']}"
     )
 
     with connect(autocommit=True) as conn:
-        with conn.transaction():
-            conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
-            advanced = advanced_revisions(conn, as_of, args.allow_unmerged)
-            revisions = [pins[m] for m in PINNED_MONTHS] + [
-                advanced[m][0] for m in ADVANCED_MONTHS
-            ]
-            rows = entity_store.year_rows(
-                conn, PRIME, YEAR, as_of, revisions, balance=True
-            )
-            try:
-                report = annual(
-                    PRIME, YEAR, as_of, rows, KIND,
-                    dict(
-                        prime=PRIME, year=YEAR, as_of=str(as_of),
-                        policy_version=POLICY, kind=KIND, revisions=revisions,
-                    ),
-                )
-            except LookupError as exc:
-                raise SystemExit(f"Pin resolution failed: {exc}") from None
+        report, advanced, pins = pinned_report(conn, as_of, args.allow_unmerged, pins)
         check_history(previous, report)
         check_pinned_reference(report, pins)
         check_periods(report, pins, advanced)

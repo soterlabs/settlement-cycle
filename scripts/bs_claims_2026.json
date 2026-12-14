@@ -1,0 +1,91 @@
+{
+  "schema_version": "bs-claims-2026.v1",
+  "source": "October/November balance-sheet claim, accrual and provisional rows for the Grove and Spark dashboard statements. MSC-instruction figures cite the registered settlement instructions; workbook-only cells are estimate quality and cite the reviewed workbook cell.",
+  "grove": {
+    "retained_roll": {
+      "opening": "4283876.03",
+      "opening_source": "approved grove balance-sheet b223187d9424, 2026-09 equity.retained (available)",
+      "net_income": {
+        "2026-10": {
+          "value": "-158930.8082906984084721345429800",
+          "source": "grove income e5daf45bfba2, statement.net_income"
+        },
+        "2026-11": {
+          "value": "-1167475.4570082480795304448845700",
+          "source": "grove income e5daf45bfba2, statement.net_income"
+        }
+      }
+    },
+    "2026-10": {
+      "assets.venue.E41": {"value": "100000000.00", "quality": "supported", "basis": "onchain_escrow", "source": "settlements/grove/2026-11/summary.md per-venue E41; workbook JTRSY Basin"},
+      "reference.balance.ar.sky": {"value": "2170826.00", "quality": "supported", "basis": "msc_settlement_instruction", "source": "settlements/grove/2026-10/summary.md#msc-settlement-instructions"},
+      "reference.balance.ar.loans": {"value": "0", "quality": "supported", "basis": "published_figure", "source": "workbook: Balance Sheet - Grove"},
+      "reference.balance.ar.rewards": {"value": "0", "quality": "supported", "basis": "published_figure", "source": "workbook: Balance Sheet - Grove"},
+      "reference.balance.ar.other": {"value": "0", "quality": "estimate", "basis": "workbook_estimate", "source": "workbook: Balance Sheet - Grove (red cell)"},
+      "reference.balance.cash.0": {"value": "27699382.96", "quality": "supported", "basis": "onchain_wallet_balance", "source": "workbook: Balance Sheet - Grove, SubProxy"},
+      "reference.balance.cash.1": {"value": "60.18", "quality": "supported", "basis": "onchain_wallet_balance", "source": "workbook: Balance Sheet - Grove, ALM Proxies"},
+      "reference.balance.cash.2": {"value": "800060.14", "quality": "supported", "basis": "onchain_wallet_balance", "source": "workbook: Balance Sheet - Grove, Foundation wallets"},
+      "reference.balance.cash.3": {"value": "0", "quality": "supported", "basis": "onchain_wallet_balance", "source": "workbook: Balance Sheet - Grove, DevCo wallets"},
+      "reference.balance.cash.4": {"value": "0", "quality": "supported", "basis": "onchain_wallet_balance", "source": "workbook: Balance Sheet - Grove, Other cluster wallets"},
+      "assets.nonstable": {"value": "7328059.03", "quality": "supported", "basis": "onchain_token_balances", "source": "workbook: Balance Sheet - Grove, Non-stable assets"},
+      "assets.other": {"value": "52618.35", "quality": "supported", "basis": "onchain_balances", "source": "workbook: Balance Sheet - Grove, Other"},
+      "reference.balance.oa.eq": {"value": "0", "quality": "supported", "basis": "published_figure", "source": "workbook: Balance Sheet - Grove"},
+      "reference.balance.oa.other": {"value": "52618.35", "quality": "supported", "basis": "onchain_balances", "source": "workbook: Balance Sheet - Grove, Other"},
+      "reference.balance.ap.sky": {"value": "8866792.00", "quality": "supported", "basis": "msc_settlement_instruction", "source": "settlements/grove/2026-10/summary.md#msc-settlement-instructions"},
+      "reference.balance.ap.exp": {"value": "1899384.88", "quality": "estimate", "basis": "workbook_estimate", "source": "workbook: Balance Sheet - Grove (red cell)"},
+      "liabilities.deposits": {"value": "0", "quality": "supported", "basis": "published_figure", "source": "workbook: Balance Sheet - Grove"},
+      "liabilities.other": {"value": "0", "quality": "supported", "basis": "published_figure", "source": "workbook: Balance Sheet - Grove"},
+      "reference.balance.cc.sky": {"value": "24999999.79", "quality": "supported", "basis": "published_contribution", "source": "workbook: Balance Sheet - Grove, Contributions from Sky"},
+      "equity.capital": {"value": "24999999.79", "quality": "supported", "basis": "published_contribution", "source": "workbook: Balance Sheet - Grove, Contributed capital"},
+      "equity.token_awards": {"value": "5589303.82", "quality": "estimate", "basis": "award_schedule", "source": "workbook: Balance Sheet - Grove (red cell)"},
+      "equity.opening": {"value": "0", "quality": "supported", "basis": "published_figure", "source": "workbook: Balance Sheet - Grove"},
+      "equity.offchain": {"value": "0", "quality": "supported", "basis": "published_figure", "source": "workbook: Balance Sheet - Grove"},
+      "equity.buybacks": {"value": "0", "quality": "supported", "basis": "published_figure", "source": "workbook: Balance Sheet - Grove"}
+    },
+    "2026-11": {
+      "assets.venue.E41": {"value": "100000000.00", "quality": "supported", "basis": "onchain_escrow", "source": "settlements/grove/2026-11/summary.md per-venue E41; workbook JTRSY Basin"},
+      "reference.balance.ar.sky": {"value": "2024753.00", "quality": "supported", "basis": "msc_settlement_instruction", "source": "settlements/grove/2026-11/summary.md#msc-settlement-instructions"},
+      "reference.balance.ar.loans": {"value": "0", "quality": "supported", "basis": "published_figure", "source": "workbook: Balance Sheet - Grove"},
+      "reference.balance.ar.rewards": {"value": "0", "quality": "supported", "basis": "published_figure", "source": "workbook: Balance Sheet - Grove"},
+      "reference.balance.ar.other": {"value": "0", "quality": "estimate", "basis": "workbook_estimate", "source": "workbook: Balance Sheet - Grove (red cell)"},
+      "reference.balance.cash.0": {"value": "28770208.96", "quality": "supported", "basis": "onchain_wallet_balance", "source": "workbook: Balance Sheet - Grove, SubProxy"},
+      "reference.balance.cash.1": {"value": "60.19", "quality": "supported", "basis": "onchain_wallet_balance", "source": "workbook: Balance Sheet - Grove, ALM Proxies"},
+      "reference.balance.cash.2": {"value": "1351788.14", "quality": "supported", "basis": "onchain_wallet_balance", "source": "workbook: Balance Sheet - Grove, Foundation wallets"},
+      "reference.balance.cash.3": {"value": "0", "quality": "supported", "basis": "onchain_wallet_balance", "source": "workbook: Balance Sheet - Grove, DevCo wallets"},
+      "reference.balance.cash.4": {"value": "0", "quality": "supported", "basis": "onchain_wallet_balance", "source": "workbook: Balance Sheet - Grove, Other cluster wallets"},
+      "assets.nonstable": {"value": "4975763.43", "quality": "supported", "basis": "onchain_token_balances", "source": "workbook: Balance Sheet - Grove, Non-stable assets"},
+      "assets.other": {"value": "5294568.35", "quality": "supported", "basis": "onchain_balances", "source": "workbook: Balance Sheet - Grove, Other"},
+      "reference.balance.oa.eq": {"value": "0", "quality": "supported", "basis": "published_figure", "source": "workbook: Balance Sheet - Grove"},
+      "reference.balance.oa.other": {"value": "5294568.35", "quality": "supported", "basis": "onchain_balances", "source": "workbook: Balance Sheet - Grove, Other"},
+      "reference.balance.ap.sky": {"value": "6611941.00", "quality": "supported", "basis": "msc_settlement_instruction", "source": "settlements/grove/2026-11/summary.md#msc-settlement-instructions"},
+      "reference.balance.ap.exp": {"value": "1926895.88", "quality": "estimate", "basis": "workbook_estimate", "source": "workbook: Balance Sheet - Grove (red cell)"},
+      "liabilities.deposits": {"value": "0", "quality": "supported", "basis": "published_figure", "source": "workbook: Balance Sheet - Grove"},
+      "liabilities.other": {"value": "0", "quality": "supported", "basis": "published_figure", "source": "workbook: Balance Sheet - Grove"},
+      "reference.balance.cc.sky": {"value": "24999999.79", "quality": "supported", "basis": "published_contribution", "source": "workbook: Balance Sheet - Grove, Contributions from Sky"},
+      "equity.capital": {"value": "24999999.79", "quality": "supported", "basis": "published_contribution", "source": "workbook: Balance Sheet - Grove, Contributed capital"},
+      "equity.token_awards": {"value": "5890448.52", "quality": "estimate", "basis": "award_schedule", "source": "workbook: Balance Sheet - Grove (red cell)"},
+      "equity.opening": {"value": "0", "quality": "supported", "basis": "published_figure", "source": "workbook: Balance Sheet - Grove"},
+      "equity.offchain": {"value": "0", "quality": "supported", "basis": "published_figure", "source": "workbook: Balance Sheet - Grove"},
+      "equity.buybacks": {"value": "0", "quality": "supported", "basis": "published_figure", "source": "workbook: Balance Sheet - Grove"}
+    }
+  },
+  "spark": {
+    "2026-11": {
+      "msc_receivable": {"value": "2042585", "quality": "supported", "basis": "msc_settlement_instruction", "source": "settlements/spark/2026-11/summary.md#msc-settlement-instructions"},
+      "msc_payable": {"value": "11301039", "quality": "supported", "basis": "msc_settlement_instruction", "source": "settlements/spark/2026-11/summary.md#msc-settlement-instructions"},
+      "payables": {"value": "1109881.61", "quality": "estimate", "basis": "workbook_estimate", "source": "workbook: Balance Sheet - Spark (red cell)"},
+      "reward_receivable.S69": {"value": "0", "quality": "supported", "basis": "published_figure", "source": "workbook: Balance Sheet - Spark"},
+      "reward_advance.S69": {"value": "0", "quality": "supported", "basis": "published_figure", "source": "workbook: Balance Sheet - Spark"},
+      "funds_from_offchain": {"value": "1290001.00", "quality": "estimate", "basis": "offchain_funding_increment", "source": "workbook: Balance Sheet - Spark (red cell, +90000 November increment)"},
+      "token_awards": {"value": "106652806.62", "quality": "estimate", "basis": "award_schedule", "source": "workbook: Balance Sheet - Spark (red cell, final November award)"},
+      "position.S73": {
+        "value": "49228306.79",
+        "quality": "estimate",
+        "basis": "workbook_estimate",
+        "source": "workbook: Balance Sheet - Spark, Spark Blue Chip USDC (XLayer) (red cell)",
+        "label": "Spark Blue Chip USDC (XLayer)",
+        "parent": "allocations.morpho"
+      }
+    }
+  }
+}
