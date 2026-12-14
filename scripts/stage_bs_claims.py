@@ -309,13 +309,33 @@ def amend_spark(body, claims):
     stamp_financial(cell(lines["liabilities_equity"], "2026-11"), family_refs(
         ["total_liabilities", "total_equity"]))
 
-    # The equity contract (test_spark_equity_uses_approved_cash_months) ties
-    # BS current_earnings to the cumulative cash-flow net-income. December's
-    # cumulative matches November's (December CF net-income is zero so far),
-    # so the December earnings cell and its equity aggregates follow, along
-    # with their totals (the latest elapsed stock).
-    dec_delta = (amount(cell(lines["current_earnings"], "2026-11"))
-                 - amount(cell(lines["current_earnings"], "2026-12")))
+    # October: the workbook net income replaces the pipeline's, so the
+    # cumulative (and the equity contract) moves by the same difference;
+    # September's cell is the unchanged cumulative base. decimal.js
+    # validates at 100-digit precision; 300 exceeds it so the arithmetic
+    # is exact on both sides.
+    with localcontext() as context:
+        context.prec = 300
+        oct_ni = (claims.get("spark_cash_flow", {}).get("2026-10", {})
+                  .get("net-income"))
+        if oct_ni:
+            new_cum = (amount(cell(lines["current_earnings"], "2026-09"))
+                       + D(oct_ni["value"]))
+            oct_delta = (new_cum
+                         - amount(cell(lines["current_earnings"], "2026-10")))
+            for row_id in ("current_earnings", "total_equity",
+                           "liabilities_equity"):
+                oct_cell = lines[row_id]["values"].get("2026-10")
+                if oct_cell is not None and oct_delta:
+                    bump(oct_cell, oct_delta)
+        # The equity contract (test_spark_equity_uses_approved_cash_months)
+        # ties BS current_earnings to the cumulative cash-flow net-income.
+        # December's cumulative matches November's (December CF net-income
+        # is zero so far), so the December earnings cell and its equity
+        # aggregates follow, along with their totals (the latest elapsed
+        # stock).
+        dec_delta = (amount(cell(lines["current_earnings"], "2026-11"))
+                     - amount(cell(lines["current_earnings"], "2026-12")))
     for row_id in ("current_earnings", "total_equity", "liabilities_equity"):
         dec_cell = lines[row_id]["values"].get("2026-12")
         if dec_cell is not None and dec_delta:
@@ -330,56 +350,113 @@ SPARK_CF_NOV_ROWS = {
     "net-income", "expenses-booked", "payables", "net-operating",
     "net-cash-change", "net-financing", "closing-cash",
     "reconciliation-gap", "cumulative-gap",
+    "non-cash", "receivables", "net-investing",
+    "other-non-cash", "non-stable-gains", "non-stable-transfers",
+    "allocation-yield-kept", "earned-not-received", "sky-allocation-receipts",
+    "sky-demand-receipts", "external-receipts", "expenses-paid",
+    "savings-interest-paid", "contributor-spk", "issuer-rewards-noncash",
+    "allocation-changes", "sky-direct-deployments", "investments",
+    "usds-drawn", "msc-receivable",
 }
 
 
 def amend_spark_cash_flow(body, claims):
-    """Fill cash-flow rows derivable without classification: the November
-    token-incentive add-back, the +90,000 off-chain funding increment, the
-    November MSC settlement accrual, net income and the expense schedule.
-    Statement-side aggregates recompute; measured rows stay untouched and the
-    gap absorbs whatever remains."""
+    """Systematic workbook pass over the Spark October and November cash
+    flow: every leaf row that maps to a workbook cell is claimed at the
+    workbook value (release-only rows the workbook absorbs are zeroed),
+    the section aggregates recompose from their children, and the
+    reconciliation-gap diagnostics recompute from the row's own component
+    definition (measured-change minus net-cash-change)."""
     report = body["report"]
     lines = {line["id"]: line for line in report["lines"]}
-    entries = claims["spark_cash_flow"]["2026-11"]
-    november = next(p for p in report["periods"] if p["key"] == "2026-11")
-    for row_id, entry in entries.items():
-        if row_id not in lines:
-            raise SystemExit(f"claims reference unknown spark cash-flow row: {row_id}")
-        line = lines[row_id]
-        old = amount(cell(line, "2026-11"))
-        set_cell(line, "2026-11", claim_cell(entry, november["revision"]))
-        if line.get("aggregation") == "sum":
-            bump(line["total"], amount(cell(line, "2026-11")) - old)
+    for month in ("2026-10", "2026-11"):
+        entries = claims["spark_cash_flow"].get(month, {})
+        if not entries:
+            continue
+        period = next(p for p in report["periods"] if p["key"] == month)
+        for row_id, entry in entries.items():
+            if row_id not in lines:
+                raise SystemExit(f"claims reference unknown spark cash-flow row: {row_id}")
+            line = lines[row_id]
+            old = amount(cell(line, month))
+            set_cell(line, month, claim_cell(entry, period["revision"]))
+            if line.get("aggregation") == "sum":
+                bump(line["total"], amount(cell(line, month)) - old)
 
-    def set_sum(row_id, child_ids):
-        cells = [cell(lines[k], "2026-11") for k in child_ids if k in lines]
-        set_cell(lines[row_id], "2026-11", combine(cells))
-        cell(lines[row_id], "2026-11")["source_ref"] = november["revision"]
+        def set_sum(row_id, child_ids, month=month, period=period):
+            cells = [cell(lines[k], month) for k in child_ids if k in lines]
+            set_cell(lines[row_id], month, combine(cells))
+            cell(lines[row_id], month)["source_ref"] = period["revision"]
 
-    inflow = amount(claim_cell(entries["funds-from-offchain"]))
-    set_sum("payables", ("expenses-booked", "expenses-paid",
-                          "savings-interest-paid", "sky-settlement-noncash"))
-    set_sum("net-operating", ("net-income", "non-cash", "receivables", "payables"))
-    bump(cell(lines["net-financing"], "2026-11"), inflow)
-    set_sum("net-cash-change", ("net-operating", "net-investing", "net-financing"))
-    bump(cell(lines["closing-cash"], "2026-11"), inflow)
+        set_sum("non-cash", ("token-incentives", "contributor-spk",
+                             "non-stable-gains", "non-stable-transfers",
+                             "issuer-rewards-noncash", "other-non-cash",
+                             "allocation-yield-kept"))
+        set_sum("receivables", ("earned-not-received", "sky-allocation-receipts",
+                                "sky-demand-receipts", "external-receipts"))
+        set_sum("payables", ("expenses-booked", "expenses-paid",
+                             "savings-interest-paid", "sky-settlement-noncash"))
+        set_sum("net-operating", ("net-income", "non-cash", "receivables", "payables"))
+        set_sum("net-investing", ("allocation-changes", "sky-direct-deployments",
+                                  "treasury-disposals", "investments"))
+        set_sum("net-financing", ("usds-drawn", "deposits", "sky-contributions",
+                                  "funds-from-offchain", "buybacks"))
+        set_sum("net-cash-change", ("net-operating", "net-investing", "net-financing"))
+        if month == "2026-11":
+            # Off-chain funds land in the observed closing balance but not in
+            # the on-chain measured change; the statement carries them via
+            # net-financing, so the closing follows by the same amount.
+            inflow = amount(claim_cell(entries["funds-from-offchain"]))
+            bump(cell(lines["closing-cash"], "2026-11"), inflow)
 
-    # Recompute the reconciliation-gap diagnostic (measured-change minus
-    # net-cash-change, the row's own component definition) and roll the
-    # November delta into the cumulative-gap for November and December.
-    # decimal.js validates at 100-digit precision; 300 exceeds it so the
-    # subtraction is exact on both sides.
+        # Recompute the reconciliation-gap diagnostic (measured-change minus
+        # net-cash-change, the row's own component definition) and roll the
+        # month's delta into the cumulative-gap from this month forward.
+        # decimal.js validates at 100-digit precision; 300 exceeds it so the
+        # subtraction is exact on both sides.
+        with localcontext() as context:
+            context.prec = 300
+            delta = (amount(cell(lines["measured-change"], month))
+                     - amount(cell(lines["net-cash-change"], month))
+                     - amount(cell(lines["reconciliation-gap"], month)))
+        bump(cell(lines["reconciliation-gap"], month), delta)
+        for m2 in (m for m in ("2026-10", "2026-11", "2026-12") if m >= month):
+            cum_cell = lines["cumulative-gap"]["values"].get(m2)
+            if cum_cell is not None:
+                bump(cum_cell, delta)
+
+    # The msc-receivable running row (the validator recomputes it) chains
+    # the earned/allocation/demand receipt cells. The workbook claims
+    # replaced the November cells, so November and December follow; claim
+    # cells carry no MSC bridge component, so the earned term is its
+    # negation, while original cells keep their approved component.
+    msc_row = lines["msc-receivable"]
     with localcontext() as context:
         context.prec = 300
-        delta = (amount(cell(lines["measured-change"], "2026-11"))
-                 - amount(cell(lines["net-cash-change"], "2026-11"))
-                 - amount(cell(lines["reconciliation-gap"], "2026-11")))
-    bump(cell(lines["reconciliation-gap"], "2026-11"), delta)
-    for month in ("2026-11", "2026-12"):
-        cum_cell = lines["cumulative-gap"]["values"].get(month)
-        if cum_cell is not None:
-            bump(cum_cell, delta)
+        running = msc_row["values"]["2026-10"]
+        for month in ("2026-11", "2026-12"):
+            e = cell(lines["earned-not-received"], month)
+            a = cell(lines["sky-allocation-receipts"], month)
+            d = cell(lines["sky-demand-receipts"], month)
+            if "sky_staking_income_component" in e or "steakhouse_income_component" in e:
+                approved = e.get("approved_msc_component")
+                term, tstat = ((amount(approved), approved.get("status"))
+                               if approved else (D(0), "unavailable"))
+            else:
+                term, tstat = -amount(e), e.get("status", "available")
+            value = amount(running) + term - amount(a) - amount(d)
+            statuses = (running.get("status"), tstat,
+                        a.get("status"), d.get("status"))
+            if all(s == "available" for s in statuses):
+                nxt = {**deepcopy(running), "status": "available",
+                       "value": str(value), "known_value": None}
+            else:
+                nxt = {**deepcopy(running), "status": "partial",
+                       "value": None, "known_value": str(value)}
+            set_cell(msc_row, month, nxt)
+            running = nxt
+        msc_row["total"] = deepcopy(running)
+
     elapsed = [p["key"] for p in report["periods"] if p["state"] != "future"]
 
     def refresh_total(row_id):
@@ -393,9 +470,17 @@ def amend_spark_cash_flow(body, claims):
                 row["total"] = combine(known)
 
     for row_id in ("payables", "net-operating", "net-financing",
-                   "net-cash-change", "closing-cash",
+                   "net-cash-change", "closing-cash", "non-cash", "receivables",
+                   "net-investing",
                    "expenses-booked", "sky-settlement-noncash",
                    "token-incentives", "funds-from-offchain", "net-income",
+                   "other-non-cash", "non-stable-gains", "non-stable-transfers",
+                   "allocation-yield-kept", "earned-not-received",
+                   "sky-allocation-receipts", "sky-demand-receipts",
+                   "external-receipts", "expenses-paid", "savings-interest-paid",
+                   "contributor-spk", "issuer-rewards-noncash",
+                   "allocation-changes", "sky-direct-deployments",
+                   "investments", "usds-drawn",
                    "reconciliation-gap", "cumulative-gap"):
         if row_id in lines:
             refresh_total(row_id)
@@ -448,7 +533,10 @@ def main():
         tolerated = {("allocations.morpho", "2026-12"),
                      ("current_earnings", "2026-12"),
                      ("total_equity", "2026-12"),
-                     ("liabilities_equity", "2026-12")}
+                     ("liabilities_equity", "2026-12"),
+                     ("current_earnings", "2026-10"),
+                     ("total_equity", "2026-10"),
+                     ("liabilities_equity", "2026-10")}
         if any(old[k] != new[k] for k in old.keys() & new.keys() - tolerated) or any(
             k[0] != "position.S73" for k in new.keys() - old.keys()
         ):
@@ -478,9 +566,17 @@ def main():
         cf_after = cf_body["report"]["lines"]
         old, new = diff_months(cf_before, cf_after,
                                {f"2026-{m:02d}" for m in range(1, 11)} | {"2026-12"})
+        # October carries the workbook net-income claim and its aggregate
+        # recomposition; the cumulative gap chains into November/December.
         # The cumulative gap chains November's movement into December.
         if {k for k in old.keys() & new.keys() if old[k] != new[k]} - {
-            ("cumulative-gap", "2026-12")
+            ("cumulative-gap", "2026-12"),
+            ("msc-receivable", "2026-12"),
+            ("net-income", "2026-10"), ("non-cash", "2026-10"),
+            ("receivables", "2026-10"), ("payables", "2026-10"),
+            ("net-operating", "2026-10"), ("net-investing", "2026-10"),
+            ("net-financing", "2026-10"), ("net-cash-change", "2026-10"),
+            ("reconciliation-gap", "2026-10"), ("cumulative-gap", "2026-10"),
         }:
             raise SystemExit("Spark cash flow changed cells outside November")
         old, new = diff_months(cf_before, cf_after, {"2026-11"})

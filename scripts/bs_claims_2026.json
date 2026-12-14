@@ -362,7 +362,7 @@
         "parent": "allocations.morpho"
       },
       "current_earnings": {
-        "value": "-7689584.23857430320924381729872534276194593166550168717245240",
+        "value": "-7092984.90392473427157254692357955978593583093742808020533645",
         "quality": "supported",
         "basis": "cumulative_cash_net_income",
         "source": "cash-flow net-income roll: cumulative through 2026-11 (BS/CF contract invariant; workbook retained-earnings roll ties at -2829359.35)"
@@ -400,6 +400,110 @@
         "quality": "estimate",
         "basis": "workbook_pnl",
         "source": "workbook: Income Statement - Spark, Net income; November 2026 (row 128, col 2026-11)"
+      },
+      "other-non-cash": {
+        "value": "3677244.35",
+        "quality": "estimate",
+        "basis": "workbook_cf",
+        "source": "workbook: Cash Flow Statement - Spark, Other non-cash items"
+      },
+      "non-stable-gains": {
+        "value": "1975597.42",
+        "quality": "estimate",
+        "basis": "workbook_cf",
+        "source": "workbook: Cash Flow Statement - Spark, Gains (losses) on non-stable assets"
+      },
+      "non-stable-transfers": {
+        "value": "-1152368.51",
+        "quality": "estimate",
+        "basis": "workbook_cf",
+        "source": "workbook: Cash Flow Statement - Spark, Non-stable assets received (spent)"
+      },
+      "allocation-yield-kept": {
+        "value": "-12175331.28",
+        "quality": "estimate",
+        "basis": "workbook_cf",
+        "source": "workbook: Cash Flow Statement - Spark, Allocation yield kept in positions"
+      },
+      "earned-not-received": {
+        "value": "-2042585.02",
+        "quality": "estimate",
+        "basis": "workbook_cf",
+        "source": "workbook: Cash Flow Statement - Spark, Revenue earned, not yet received"
+      },
+      "sky-allocation-receipts": {
+        "value": "3287879.00",
+        "quality": "estimate",
+        "basis": "workbook_cf",
+        "source": "workbook: Cash Flow Statement - Spark, Cash received from Sky: allocation sync"
+      },
+      "sky-demand-receipts": {
+        "value": "900220.00",
+        "quality": "estimate",
+        "basis": "workbook_cf",
+        "source": "workbook: Cash Flow Statement - Spark, Cash received from Sky: demand-side revenue"
+      },
+      "external-receipts": {
+        "value": "0.00",
+        "quality": "estimate",
+        "basis": "workbook_cf",
+        "source": "workbook: Cash Flow Statement - Spark, Cash received from External Parties"
+      },
+      "expenses-paid": {
+        "value": "-6316989.87",
+        "quality": "estimate",
+        "basis": "workbook_cf",
+        "source": "workbook: Cash Flow Statement - Spark, Expenses paid (savings interest absorbed)"
+      },
+      "savings-interest-paid": {
+        "value": "0.00",
+        "quality": "estimate",
+        "basis": "workbook_cf_absorbed",
+        "source": "workbook: Cash Flow Statement - Spark, Expenses paid includes savings interest"
+      },
+      "contributor-spk": {
+        "value": "0.00",
+        "quality": "estimate",
+        "basis": "workbook_cf_absorbed",
+        "source": "workbook: no separate contributor-SPK row; included in Other non-cash items"
+      },
+      "issuer-rewards-noncash": {
+        "value": "0.00",
+        "quality": "estimate",
+        "basis": "workbook_cf_absorbed",
+        "source": "workbook: no separate issuer-rewards row; included in Other non-cash items"
+      },
+      "allocation-changes": {
+        "value": "1502454387.34",
+        "quality": "estimate",
+        "basis": "workbook_cf",
+        "source": "workbook: Cash Flow Statement - Spark, Net change in allocations (incl. Sky direct deployments)"
+      },
+      "sky-direct-deployments": {
+        "value": "0.00",
+        "quality": "estimate",
+        "basis": "workbook_cf_absorbed",
+        "source": "workbook: included in Net change in allocations"
+      },
+      "investments": {
+        "value": "-3000000.00",
+        "quality": "estimate",
+        "basis": "workbook_cf",
+        "source": "workbook: Cash Flow Statement - Spark, Purchases of (proceeds from) investments"
+      },
+      "usds-drawn": {
+        "value": "-1298722854.80",
+        "quality": "estimate",
+        "basis": "workbook_cf",
+        "source": "workbook: Cash Flow Statement - Spark, Net change in USDS drawn"
+      }
+    },
+    "2026-10": {
+      "net-income": {
+        "value": "-268449.51",
+        "quality": "estimate",
+        "basis": "workbook_pnl",
+        "source": "workbook: Income Statement - Spark, Net income; October 2026 (row 128, col 2026-10)"
       }
     }
   }
