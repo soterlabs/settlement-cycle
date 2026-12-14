@@ -218,3 +218,21 @@ Reported income below is excluded from MSC settlement totals. Negative accrued b
 | S68 | PYUSD issuer incentives — accrued / prepaid | -$3,073,484.08 | -$3,048,935.16 | $1,260,162.92 | $1,235,614.00 |
 | S69 | USDG issuer incentives — receipts (8-hour payments) | $0.00 | $0.00 | $24,346.79 | $24,346.79 |
 | S71 | Spark USDG (SparkLend spToken — reporting only) | $0.00 | $0.00 | $0.00 | $0.00 |
+
+## MSC settlement instructions — November 2026
+
+These payment instructions include the approved adjustments once; the operating revenue above remains November-earned revenue.
+
+| Component | USDS |
+|---|---:|
+| Ordinary Sky revenue | 9,833,842.36 |
+| Ordinary demand-side revenue | 575,388.68 |
+| Ordinary supply-side share | 1,467,196.61 |
+| Sky adjustment (historical plus approved ordinary) | 0.00 |
+| Supply adjustment (historical plus approved ordinary) | 0.00 |
+| Demand adjustment | 0.00 |
+| Send-only credit | 0.00 |
+| Mint USDS (whole tokens) | 11,301,039.00 |
+| Send USDS (whole tokens) | 2,042,585.00 |
+
+Independent daily asset checks: **skipped**. ALM transfer review retained. No payment executed.

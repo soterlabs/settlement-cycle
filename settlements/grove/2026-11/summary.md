@@ -118,3 +118,20 @@ Reported income below is excluded from MSC settlement totals. Negative accrued b
 | E35 | USDC raw (Monad, alt holder idle) | $0.00 | $0.00 | $0.00 | $0.00 |
 | E36 | OOB principal via 0xd94f (relay to Monad ALM EOA → AUSD acquisition) | -$119,746.47 | -$119,746.47 | $0.00 | $0.00 |
 
+## MSC settlement instructions — November 2026
+
+These payment instructions include the approved adjustments once; the operating revenue above remains November-earned revenue.
+
+| Component | USDS |
+|---|---:|
+| Ordinary Sky revenue | 4,703,659.06 |
+| Ordinary demand-side revenue | 116,471.21 |
+| Ordinary supply-side share | 1,908,281.71 |
+| Sky adjustment (historical plus approved ordinary) | 0.00 |
+| Supply adjustment (historical plus approved ordinary) | 0.00 |
+| Demand adjustment | 0.00 |
+| Send-only credit | 0.00 |
+| Mint USDS (whole tokens) | 6,611,941.00 |
+| Send USDS (whole tokens) | 2,024,753.00 |
+
+Independent daily asset checks: **skipped**. ALM transfer review retained. No payment executed.

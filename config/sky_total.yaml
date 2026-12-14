@@ -117,6 +117,20 @@ msc_preview:
     grove: {dv_adj: '0', sv_adj: '822268.24', sky_adj: '1135869.94', send_credit: '0'}
     osero: {dv_adj: '0', sv_adj: '0', sky_adj: '0', send_credit: '5514.00'}
     obex: {dv_adj: '0', sv_adj: '-273508.90', sky_adj: '0', send_credit: '0'}
+  # November (MSC #15): whole-token figures derived from the committed
+  # monthly reports and cross-checked to the cent against
+  # settlements/sky_total/2026-11/summary.md and the reviewed accounting
+  # workbook. No corrections ride the November settlement — the
+  # January-September reconciliations were applied once in October — so
+  # every adjustment stays zero. Pinned ahead of the MSC post; re-check
+  # the pinned values against the post when it publishes.
+  '2026-11':
+    spark: {mint: '11301039', send: '2042585'}
+    grove: {mint: '6611941', send: '2024753'}
+    obex: {mint: '1446925', send: '423662'}
+    osero: {mint: '50689', send: '35295'}
+    keel: {mint: '0', send: '33317'}
+    skybase: {mint: '0', send: '127474'}
 
 # ── Step 1 Capital actually PAID to the Core Council Buffer, per execution
 # month. Source: each MSC post's BA capital-allocations section (20% of the
