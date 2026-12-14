@@ -286,19 +286,23 @@ def amend(report, view, income=None):
         if prime == "grove":
             # The pinned layout predates the native grant child. Add it once at
             # each level of the budget and leave the staff breakdown unchanged.
-            grant = accrued(load(prime)["contributor_grant"], date(2026, 11, 30))
-            for k in ("expenses.compensation", "expenses.operating", "expenses.total"):
-                lines[k]["values"][MONTH] = total(
-                    [("budget", 1, lines[k]["values"][MONTH]), ("grant", 1, grant)]
-                )
-        lines["statement.noninterest_expense"]["values"][MONTH] = lines["expenses.total"]["values"][
-            MONTH
-        ]
-        if prime == "grove":
             data = json.loads(DATA.read_text())
             for month in months:
                 amend_grove(lines, month, data)
+                grant = accrued(
+                    load(prime)["contributor_grant"],
+                    date.fromisoformat(periods[month]["actual_cutoff"]),
+                )
+                budget = {r["id"]: r["values"][month] for r in schedule["snapshot"]["lines"]}
+                for key in ("expenses.compensation", "expenses.operating", "expenses.total"):
+                    base = lines[key]["values"][month]
+                    if cents(amount(base)) != cents(D(budget[key])):
+                        raise ValueError(f"Check existing contributor expense for {month} {key}")
+                    lines[key]["values"][month] = total([("budget", 1, base), ("grant", 1, grant)])
         for month in months:
+            lines["statement.noninterest_expense"]["values"][month] = lines["expenses.total"][
+                "values"
+            ][month]
             lines["statement.net_income"]["values"][month] = total(
                 [
                     (k, sign, lines[k]["values"][month])

@@ -58,6 +58,9 @@ def test_reporting_expenses_and_cash(prime, operating, incentives):
         assert amount(rows["net-income"][NOV]) == amount(cells["statement.net_income"])
         assert abs(amount(rows["net-cash-change"][NOV]) - before) < D(".000001")
         if prime == "grove":
+            october = {row["id"]: row["values"]["2026-10"] for row in income["lines"]}
+            assert amount(october["expenses.operating"]) == D("886965.86")
+            assert amount(october["statement.net_income"]).quantize(D(".01")) == D("-158930.81")
             retired = next(
                 row for row in income["lines"] if row["id"] == "investment.reviewed_income"
             )
