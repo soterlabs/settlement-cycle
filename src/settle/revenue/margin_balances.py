@@ -151,6 +151,10 @@ def publish(conn, document, code, evidence):
         if document["universe"] != perimeter(document["prime"]):
             raise ValueError("Publication scope differs")
     validate_evidence(document, evidence)
+    # CREATE INDEX IF NOT EXISTS still takes a share lock on the table.
+    # Serialize writers across primes/months before taking that lock. Both
+    # workers publish within a transaction, after parallel collection.
+    conn.execute("SELECT pg_advisory_xact_lock(hashtext('reporting_margin_balances:publish'))")
     conn.execute(DDL)
     for row in document["daily"]:
         conn.execute(

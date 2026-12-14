@@ -118,3 +118,20 @@ def test_pinned_read_does_not_depend_on_future_venue_configuration(monkeypatch):
     assert model.validate(doc) == doc
     with pytest.raises(ValueError, match="scope differs"):
         model.publish(None, doc, "code", {})
+
+
+def test_publication_locks_before_schema_setup(monkeypatch):
+    from unittest.mock import Mock
+
+    conn = Mock()
+    monkeypatch.setattr(model, "validate_evidence", lambda *_: None)
+    for prime in ("obex", "osero"):
+        rows = [sample(prime, d) for d in model.days("2026-09")]
+        doc = history.build(prime, "2026-09", rows)
+        conn.reset_mock()
+        model.publish(conn, doc, "code", {day: {} for day in model.days("2026-09")})
+        first, second = conn.execute.call_args_list[:2]
+        assert (
+            "pg_advisory_xact_lock(hashtext('reporting_margin_balances:publish'))" in first.args[0]
+        )
+        assert second.args[0] == model.DDL
