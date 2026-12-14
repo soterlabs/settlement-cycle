@@ -196,6 +196,74 @@ def amend_grove(lines, month, data):
     add("statement.net_revenue", "statement.noninterest_income", "statement.net_interest_income")
 
 
+def reconcile_spark_october(lines):
+    """Retain the original fee valuation. Recheck coverage against all swept tokens."""
+    from types import SimpleNamespace
+
+    from settle.revenue.spark_onchain import (
+        ETH_ALM,
+        OTHER_NONSTABLE_RESERVES,
+        SPWETH,
+        STABLE_RESERVES,
+        TREASURIES,
+        WETH,
+    )
+    from settle.revenue.spark_treasury import OPS, uncovered_fees
+
+    proof = json.loads(DATA.with_name("spark_oct_reserves.json").read_text())
+    logs = proof["transfers"]
+    if (
+        (proof["chain_id"], proof["start_block"], proof["end_block"]) != (1, 26093738, 26316188)
+        or len({(r["block"], r["index"]) for r in logs}) != 40
+        or len(logs) != 40
+    ):
+        raise ValueError("October sweep evidence incomplete")
+    if any(
+        r["sender"] not in TREASURIES
+        or r["recipient"] not in {ETH_ALM, OPS}
+        or not 26093738 <= r["block"] <= 26316188
+        for r in logs
+    ):
+        raise ValueError("Receipt outside reviewed scope")
+    unknown, savings = uncovered_fees(
+        [
+            SimpleNamespace(
+                data=hex(int(r["raw"])),
+                address=r["token"],
+                topic2=r["recipient"],
+                block_number=r["block"],
+                log_index=r["index"],
+            )
+            for r in logs
+        ],
+        {*STABLE_RESERVES, *OTHER_NONSTABLE_RESERVES, SPWETH, WETH["ethereum"]},
+    )
+    if unknown or len(savings) != 1 or savings[0]["symbol"] != "spsDAI":
+        raise ValueError("Unexpected October treasury receipt")
+    fee = "fees.sparklend.nonstable"
+    leaf = lines[fee]["values"]["2026-10"]
+    if leaf["reason"] != "unvalued_reserve_fee_tokens" or leaf["known_value"] is None:
+        raise ValueError("Recheck fee coverage before amending")
+    for key in (
+        fee,
+        "fees.sparklend",
+        "statement.noninterest_income",
+        "statement.net_revenue",
+        "statement.net_income",
+    ):
+        line = lines[key]
+        cell = line["values"]["2026-10"]
+        if key != fee:
+            cell["missing_components"].remove(fee)
+        if not cell.get("missing_components"):
+            cell.update(
+                status="available", value=cell["known_value"], known_value=None, reason=None
+            )
+        cell["source_paths"].append("scripts/spark_oct_reserves.json#" + digest(proof))
+    # Other partial periods still contribute the same missing component to YTD.
+    lines[fee]["total"]["missing_components"].remove("2026-10")
+
+
 def amend(report, view, income=None):
     prime = report["prime"]
     lines = {r["id"]: r for r in report["lines"]}
@@ -204,6 +272,7 @@ def amend(report, view, income=None):
     if any(periods[m]["state"] != "complete" or periods[m]["stale"] for m in months):
         raise ValueError("Require closed, current periods")
     if prime == "spark":
+        reconcile_spark_october(lines)
         report["shared_expense_input"] = snapshot(prime, 2026)
         return
     if view == "income":

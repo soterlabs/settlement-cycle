@@ -68,3 +68,42 @@ def test_reporting_expenses_and_cash(prime, operating, incentives):
     assert amount(cells["expenses.operating"]) == D(operating)
     assert amount(cells["expenses.incentives"]) == D(incentives)
     assert cells["expenses.total"]["quality"] == "estimate"
+
+
+def test_spark_market_margin_and_savings_exclusion():
+    from settle.revenue.spk_margin import margin_statement
+
+    income = read("spark")
+    amend(income, "income")
+    source = income["shared_expense_input"]
+    management = margin_statement(income, source)
+    for i, expected in enumerate(["515618.63", "527732.88", "349932.33"], 8):
+        period = income["periods"][i]
+        cells = monthly(management, period, source)
+        assert amount(cells["expenses.compensation.spk"]) == D(expected)
+    assert amount(monthly(income, income["periods"][10], source)["expenses.compensation.spk"]) == D(
+        "1575789.04"
+    )
+    lines = {row["id"]: row for row in income["lines"]}
+    assert lines["fees.sparklend.nonstable"]["values"]["2026-10"]["status"] == "available"
+    assert lines["statement.net_revenue"]["values"]["2026-10"]["status"] == "available"
+    assert lines["statement.net_income"]["values"]["2026-10"]["status"] == "partial"
+
+
+def test_exclusion_only_applies_to_reviewed_savings_at_ops():
+    from types import SimpleNamespace
+
+    from settle.revenue.spark_treasury import ETH_ALM, OPS, OPS_SAVINGS, uncovered_fees
+
+    token = next(iter(OPS_SAVINGS))
+
+    def event(address, recipient):
+        return SimpleNamespace(
+            address=address, topic2=recipient, data="0x1", block_number=1, log_index=2
+        )
+
+    unknown, excluded = uncovered_fees(
+        [event(token, OPS), event(token, ETH_ALM), event("unreviewed", OPS)], set()
+    )
+    assert unknown == sorted([token, "unreviewed"])
+    assert len(excluded) == 1

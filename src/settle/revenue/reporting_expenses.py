@@ -87,6 +87,13 @@ def snapshot(prime, year, revision=None):
         ref = hashlib.sha256(
             json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
         ).hexdigest()
+    if revision != ref:
+        from .spk_margin import market_inputs
+
+        data["source"]["spk_margin_monthly_close_mean"] = market_inputs()
+        ref = hashlib.sha256(
+            json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
+        ).hexdigest()
     if revision is not None and revision != ref:
         raise ValueError("Unknown expense input revision")
     lookup = {r["id"]: r for r in data["lines"]}

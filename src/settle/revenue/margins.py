@@ -12,6 +12,7 @@ from decimal import Decimal, localcontext
 
 from .financial import metric
 from .reporting_expenses import monthly as expenses_month
+from .spk_margin import margin_statement
 from .statement_rollups import combine
 from .verification import digest
 
@@ -168,6 +169,7 @@ def project(statement, allocations, expense_input, balances=None):
     if balances is not None and len(balances) != 12:
         raise ValueError("Twelve balance selections required")
     lookup = {row["id"]: row for row in statement["lines"]}
+    management = margin_statement(statement, expense_input)
     months, allocation_refs = [], []
     for index, (period, doc) in enumerate(zip(statement["periods"], allocations, strict=True)):
         month = period["key"]
@@ -177,7 +179,7 @@ def project(statement, allocations, expense_input, balances=None):
         ):
             raise ValueError("Allocation and statement periods differ")
         allocation_refs.append(doc["revision_id"] if doc else None)
-        expense = expenses_month(statement, period, expense_input)
+        expense = expenses_month(management, period, expense_input)
 
         def cell(key, month=month):
             return (
@@ -347,5 +349,9 @@ def project(statement, allocations, expense_input, balances=None):
             ),
         ),
     )
+    if management is not statement:
+        result["methodology"]["spk_compensation"] = (
+            "Sep-Nov 2026 complete months use vested units at the mean daily Binance SPK/USDT UTC close. Other periods retain statement values."
+        )
     result["report_hash"] = digest(result)
     return result
