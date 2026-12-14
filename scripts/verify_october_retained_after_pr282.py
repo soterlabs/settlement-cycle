@@ -829,6 +829,17 @@ def replay(wallet_inputs=None):
     reporting_sources.update({
         'src/settle/revenue/margin_balance_job.py': 'bd9469f6b39c4fb1e52292583c9ffa460146fef298b4002f54686a8081b24804',
     })
+    # PR 374: November expense estimates, SPK margin inputs and Ops savings classification.
+    reporting_sources.update({
+        'src/settle/revenue/cash_flow/job.py': '049139feac8302590f7c4ecced709f3a7aae0524e0d4e6fd544f6cdb25b7b9a5',
+        'src/settle/revenue/entity/config.py': '20153da5fbe1f52edeab651534007d4066978d53d328728a0cf98d396db347c6',
+        'src/settle/revenue/margins.py': '43790082d3756e23841adf6a509c03e5662fff932e295560a9174a695ae6a567',
+        'src/settle/revenue/november_expenses.py': 'eb8f958faeaba7d15aabc5fa6c6476d82e50b837402f3c3d526f2045e2b3815f',
+        'src/settle/revenue/reporting_expenses.py': 'e20b7ca924aff5ef0ff0e61209bfdec41ddf621701202b024af3a84a40ca175c',
+        'src/settle/revenue/spark_treasury.py': '99937c56189f0ed5ea7efb06c2dabbbdf54d8dd65f0f72ed604099234e8edca3',
+        'src/settle/revenue/spk_daily_closes_2026.json': 'e3f2bfb60c3c362238f009efe50573b1f93972f6a1d58b83ae27bcd992dd60c3',
+        'src/settle/revenue/spk_margin.py': 'ceacb74f93f4cd7bd45386ab9a42486995605414e30a05c9d6edacb381e0e325',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

@@ -32,6 +32,35 @@ from .spark_onchain import (
 from .verification import digest
 
 OPS = "0x2e1b01adabb8d4981863394bea23a1263cbaedfc"
+# D-116: savings-token receipts at Ops are disclosed separately, outside
+# stable and non-stable fee totals. No blanket dust or unknown-token exemption.
+OPS_SAVINGS = {
+    "0x78f897f0fe2d3b5690ebae7f19862deacedf10a7": "spsDAI",
+    "0x6715bc100a183cc65502f05845b589c1919ca3d3": "spsUSDS",
+}
+
+
+def uncovered_fees(receipts, valued):
+    unknown, savings = set(), []
+    for row in receipts:
+        raw = int(row.data, 16)
+        if not raw or row.address in valued:
+            continue
+        if row.address in OPS_SAVINGS and row.topic2[-40:].lower() == OPS[2:]:
+            savings.append(
+                dict(
+                    token=row.address,
+                    symbol=OPS_SAVINGS[row.address],
+                    raw=str(raw),
+                    block=row.block_number,
+                    index=row.log_index,
+                )
+            )
+        else:
+            unknown.add(row.address)
+    return sorted(unknown), savings
+
+
 ZERO = "0x" + "0" * 40
 
 
@@ -386,9 +415,9 @@ def collect(source):
             ],
         )
         valued = set(STABLE_RESERVES) | {t for t, _, _ in tokens}
-        unknown = sorted(
-            {r.address for r in receipts if r.address not in valued and int(r.data, 16)}
-        )
+        unknown, savings = uncovered_fees(receipts, valued)
+        if savings:
+            fees["excluded_savings_receipts"] = savings
         if unknown:
             fees.update(
                 status="partial", reason="unvalued_reserve_fee_tokens", unknown_tokens=unknown
