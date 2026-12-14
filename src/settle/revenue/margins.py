@@ -16,7 +16,8 @@ from .spk_margin import margin_statement
 from .statement_rollups import combine
 from .verification import digest
 
-POLICY = "spark-reporting-margins.v1"
+LEGACY_POLICY = "spark-reporting-margins.v1"
+POLICY = "spark-reporting-margins.v2"
 
 
 def encode(value):
@@ -36,7 +37,7 @@ def decode(value, prime, year):
                 {"policy", "prime", "year", "statement", "allocations", "expenses"},
                 {"policy", "prime", "year", "statement", "allocations", "expenses", "balances"},
             )
-            or d["policy"] != POLICY
+            or d["policy"] not in (LEGACY_POLICY, POLICY)
             or d["prime"] != prime
             or d["year"] != year
         ):
@@ -159,7 +160,21 @@ def allocation_slice(doc, month):
     )
 
 
-def project(statement, allocations, expense_input, balances=None):
+def net_funding(evidence):
+    """Match the net Sky charge. Keep all in-scope Savings liabilities."""
+    if "average_sky_direct" not in evidence:
+        return metric(reason="sky_direct_not_published")
+    with localcontext() as ctx:
+        ctx.prec = 100
+        direct = Decimal(evidence["average_sky_direct"])
+        if not 0 <= direct <= Decimal(evidence["averages"]["funding"]["sky_debt"]):
+            raise ValueError("Sky-direct deduction exceeds the Sky debt perimeter")
+        return metric(str(Decimal(evidence["average_funding"]) - direct))
+
+
+def project(statement, allocations, expense_input, balances=None, *, policy=POLICY):
+    if policy not in (LEGACY_POLICY, POLICY):
+        raise ValueError("Unknown margins policy")
     if (
         statement["prime"] != "spark"
         or statement["year"] != 2026
@@ -210,13 +225,20 @@ def project(statement, allocations, expense_input, balances=None):
         if covered.get("amounts"):
             a.update(status="partial", known_value=covered["amounts"]["assets"]["value"])
         f = metric(reason="average_actual_Sky_debt_plus_savings_liabilities_not_published")
+        details = {}
+        if policy == POLICY:
+            details = dict(
+                average_gross_funding=f,
+                average_sky_direct=metric(reason="sky_direct_not_published"),
+            )
         balance = balances[index] if balances else None
         if balance:
             from .margin_balances import validate
 
             evidence = validate(balance["document"])
             if (
-                evidence["month"] != month
+                evidence["prime"] != "spark"
+                or evidence["month"] != month
                 or evidence["period"]["end"] != end
                 or (period.get("expected_cutoff") or "") < end
                 or period["state"] == "future"
@@ -238,11 +260,25 @@ def project(statement, allocations, expense_input, balances=None):
                     for key in evidence["averages"]["funding"]
                     if key != "sky_debt"
                 }
-                if funding_leaves("funding.savings") != required_savings:
+                leaves = funding_leaves("funding.savings")
+                if policy == POLICY:
+                    # These are reviewed adjustments to interest, not additional venue IDs.
+                    leaves -= {
+                        "funding.savings.venue.scope.usdc",
+                        "funding.savings.venue.scope.usdt",
+                    }
+                if leaves != required_savings:
                     raise ValueError("Statement and average funding perimeters differ")
             a = metric(evidence["average_allocated_assets"])
             f = metric(evidence["average_funding"])
-            for value in (a, f):
+            if policy == POLICY:
+                details["average_gross_funding"] = f
+                if "average_sky_direct" in evidence:
+                    details["average_sky_direct"] = metric(evidence["average_sky_direct"])
+                f = net_funding(evidence)
+            for value in (a, f, *details.values()):
+                if value["value"] is None:
+                    continue
                 value.update(
                     quality="estimate",
                     basis=evidence["basis"],
@@ -289,7 +325,7 @@ def project(statement, allocations, expense_input, balances=None):
                 month=month,
                 period=period,
                 numerators=numerators,
-                denominators=dict(average_allocated_assets=a, average_funding=f),
+                denominators=dict(average_allocated_assets=a, average_funding=f, **details),
                 metrics=metrics,
                 allocation_slice=covered,
                 expense_basis=expense_input["snapshot"]["operating_basis"].get(month),
@@ -309,7 +345,7 @@ def project(statement, allocations, expense_input, balances=None):
         )
     selection = encode(
         dict(
-            policy=POLICY,
+            policy=policy,
             prime="spark",
             year=2026,
             statement=statement["selection"],
@@ -324,7 +360,7 @@ def project(statement, allocations, expense_input, balances=None):
     )
     result = dict(
         schema_version="reporting-margins.v1",
-        policy_version=POLICY,
+        policy_version=policy,
         prime="spark",
         year=2026,
         scope="individual_operational_prime_matching_reviewed_statement",
@@ -349,6 +385,12 @@ def project(statement, allocations, expense_input, balances=None):
             ),
         ),
     )
+    if policy == POLICY:
+        result["methodology"]["denominator"] = (
+            "Average allocated assets exclude Sky-owned positions. Funding rate and NIS use "
+            "average_funding = average_gross_funding less average_sky_direct, retaining the "
+            "six Savings series as a proxy where depositor scope adjustments apply. Missing deductions leave these rates unavailable."
+        )
     if management is not statement:
         result["methodology"]["spk_compensation"] = (
             "Sep-Nov 2026 complete months use vested units at the mean daily Binance SPK/USDT UTC close. Other periods retain statement values."

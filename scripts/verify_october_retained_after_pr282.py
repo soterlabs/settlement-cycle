@@ -840,6 +840,12 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/spk_daily_closes_2026.json': 'e3f2bfb60c3c362238f009efe50573b1f93972f6a1d58b83ae27bcd992dd60c3',
         'src/settle/revenue/spk_margin.py': 'ceacb74f93f4cd7bd45386ab9a42486995605414e30a05c9d6edacb381e0e325',
     })
+    # Net funding for reporting margins and opt-in legacy balance upgrade.
+    reporting_sources.update({
+        'src/settle/api/financial.py': 'fdbcf21f7a373e9dc1dff25bcc83a96089d0a8167662c819488f49c24be1b62b',
+        'src/settle/revenue/margin_history_job.py': '18e1f0085415b6d68f96d634fdf74baaa1c6711e0ff4b2a1df59645447532e88',
+        'src/settle/revenue/margins.py': 'e880adf754525e04cdbe14126e20f594fa7f45dc3ed0d24f89587e3f10a06e42',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

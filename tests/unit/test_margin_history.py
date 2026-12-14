@@ -135,3 +135,59 @@ def test_publication_locks_before_schema_setup(monkeypatch):
             "pg_advisory_xact_lock(hashtext('reporting_margin_balances:publish'))" in first.args[0]
         )
         assert second.args[0] == model.DDL
+
+
+def test_upgrade_only_appends_to_expected_legacy_revision():
+    from settle.revenue.margin_history_job import should_capture
+
+    legacy = dict(revision_id="old", document=dict(schema_version=model.POLICY))
+    assert should_capture(None, None)
+    assert not should_capture(legacy, None)
+    assert should_capture(legacy, "old")
+    with pytest.raises(ValueError):
+        should_capture(legacy, "changed")
+    with pytest.raises(ValueError):
+        should_capture(dict(revision_id="new", document=dict(schema_version=history.POLICY)), "new")
+
+
+@pytest.mark.parametrize("prime", history.PRIMES)
+def test_net_debt_retains_savings_and_excludes_satellites(prime):
+    from settle.revenue.margins import net_funding
+
+    rows = [sample(prime, d, 100) for d in model.days("2026-09")]
+    for row in rows:
+        row["sky_direct"] = "25" if prime in ("spark", "grove") else "0"
+    doc = history.build(prime, "2026-09", rows)
+    assert D(net_funding(doc)["value"]) == {"spark": 675, "grove": 75}.get(prime, 100)
+    with pytest.raises(ValueError):
+        net_funding({**doc, "average_sky_direct": "101"})
+
+
+def test_net_spread_is_distinct_from_cost_on_assets():
+    from settle.revenue.margins import POLICY, decode, project
+    from settle.revenue.reporting_expenses import snapshot
+    from tests.unit.test_reporting_margins import statement
+
+    rows = [sample("spark", d, 100) for d in model.days("2026-09")]
+    for row in rows:
+        row["sky_direct"] = "25"
+    balances = [None] * 12
+    balances[8] = dict(revision_id="a" * 64, document=history.build("spark", "2026-09", rows))
+    s = statement()
+    leaves = ["funding.savings.venue." + k for k in rows[0]["funding"] if k != "sky_debt"]
+    leaves.append("funding.savings.venue.scope.usdc")
+    s["lines"].append(dict(id="funding.savings", components=[dict(id=k) for k in leaves]))
+    result = project(s, [None] * 12, snapshot("spark", 2026), balances)
+    assert decode(result["selection"], "spark", 2026)["policy"] == POLICY
+    m = result["months"][8]
+    assert D(m["denominators"]["average_funding"]["value"]) == 675
+    assert D(m["denominators"]["average_gross_funding"]["value"]) == 700
+    assert D(m["denominators"]["average_sky_direct"]["value"]) == 25
+    rates = m["metrics"]
+    assert abs(D(rates["funding_rate"]["value"]) - D(300) / 675) < D("1e-25")
+    assert abs(
+        D(rates["nis"]["value"]) - (D(rates["allocation_yield"]["value"]) - D(300) / 675)
+    ) < D("1e-25")
+    s["lines"][-1]["components"].append(dict(id="funding.savings.venue.new"))
+    with pytest.raises(ValueError, match="perimeters"):
+        project(s, [None] * 12, snapshot("spark", 2026), balances)
