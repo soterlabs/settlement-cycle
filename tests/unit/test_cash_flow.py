@@ -86,7 +86,7 @@ def test_scope_and_expense_perimeter():
         == "operating"
     )
     assert expense_inputs("2026-10")[:3] == (Decimal("928282"), Decimal("928282"), Decimal("0"))
-    assert expense_inputs("2026-11")[:3] == (None, None, None)
+    assert expense_inputs("2026-11")[:3] == (Decimal("1263265.59"), Decimal("1263265.59"), Decimal("0"))
 
 
 def test_savings_cost_basis_follows_share_transfers_and_interest_is_not_financing():

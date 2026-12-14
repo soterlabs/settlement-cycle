@@ -189,13 +189,17 @@ def capture_config(config):
     return {**config, "revision": config.get("capture_revision", config["revision"])}
 
 
-def expenses(prime):
+def expenses(prime, *, original=False):
     config = load(prime)
     name = config.get("expense_snapshot")
     if not name:
         return None
     result = json.loads(files(__package__).joinpath(name).read_text())
     validate_expenses(result, prime)
+    if not original and prime in {"grove", "osero"}:
+        from ..november_expenses import supplement
+
+        return validate_expenses(supplement(result), prime)
     if prime == "skybase":
         # Sky Frontier-funded marketing is outside the entity's expense scope.
         lookup = {r["id"]: r for r in result["lines"]}

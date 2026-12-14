@@ -57,7 +57,9 @@ def test_campaigns_flow_through_expense_cash_addback_and_awards():
     previous_total, previous_cash, previous_addback, _ = expense_inputs("2026-06", reviewed=False)
     assert total - previous_total == cash - previous_cash == Decimal("650424")
     assert addback == previous_addback
-    for month in ("2026-09", "2026-10", "2026-11", "2026-12"):
+    assert expense_inputs("2026-11")[:3] == (Decimal("1263265.59"), Decimal("1263265.59"), Decimal("0"))
+    assert expense_inputs("2026-11", reviewed=False)[:3] == (None, None, None)
+    for month in ("2026-09", "2026-10", "2026-12"):
         assert expense_inputs(month)[:3] == expense_inputs(month, reviewed=False)[:3]
 
 

@@ -58,7 +58,7 @@ def pending_expense_replays(conn, end, policy):
     expense = snapshot("spark", end.year)
     sources = expense["snapshot"]["source"]
     months = {
-        month for name in ("user_campaigns", "stablecoin_incentives")
+        month for name in ("user_campaigns", "stablecoin_incentives", "november_2026")
         for month in sources.get(name, {}).get("months", ())
     }
     cutoffs = []

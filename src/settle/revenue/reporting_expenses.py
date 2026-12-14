@@ -53,6 +53,11 @@ def snapshot(prime, year, revision=None):
         ref = hashlib.sha256(
             json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
         ).hexdigest()
+        if revision is not None and revision != ref and prime in {"grove", "osero"}:
+            data = expenses(prime, original=True)
+            ref = hashlib.sha256(
+                json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
+            ).hexdigest()
         if revision is not None and revision != ref:
             raise ValueError("Unknown expense revision")
         return dict(schema_version="reporting-expenses.v1", revision_id=ref, snapshot=data)
@@ -72,6 +77,13 @@ def snapshot(prime, year, revision=None):
         from .spark_stablecoin_incentives import apply as apply_incentives
 
         data = apply_incentives(data)
+        ref = hashlib.sha256(
+            json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
+        ).hexdigest()
+    if revision != ref:
+        from .november_expenses import supplement
+
+        data = supplement(data)
         ref = hashlib.sha256(
             json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
         ).hexdigest()
@@ -154,7 +166,8 @@ def monthly(statement, period, source):
                     *(
                         [data["source"]["stablecoin_incentives"]["input"]]
                         if key == "expenses.stablecoin"
-                        and month in data["source"].get("stablecoin_incentives", {}).get("months", [])
+                        and month
+                        in data["source"].get("stablecoin_incentives", {}).get("months", [])
                         else []
                     ),
                     *(
