@@ -29,6 +29,7 @@ class Chain(StrEnum):
     PLUME = "plume"
     MONAD = "monad"
     ROBINHOOD = "robinhood"   # Robinhood Chain (Arbitrum-style L2, id 4663)
+    PLASMA = "plasma"         # Plasma (stablecoin L1, id 9745)
 
 
 @dataclass(frozen=True, slots=True)

@@ -40,9 +40,10 @@ def boundary_scope(prime):
         holder = v.holder_override or prime.alm.get(v.chain)
         if holder in owners and v.id != owners[holder]:
             covered[v.id] = owners[holder]
+    alm = {chain: holder for chain, holder in prime.alm.items() if holder not in owners}
     scoped = replace(prime,
-        venues=[v for v in prime.venues if v.id not in covered],
-        alm={chain: holder for chain, holder in prime.alm.items() if holder not in owners})
+        venues=[v for v in prime.venues if v.id not in covered], alm=alm,
+        alm_start_dates={c: d for c, d in prime.alm_start_dates.items() if c in alm})
     return scoped, covered
 
 

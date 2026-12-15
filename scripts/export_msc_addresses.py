@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import importlib
 import io
 import re
 import sys
@@ -27,8 +28,17 @@ CHAIN_IDS = {
     "plume": 98866,
     "monad": 143,
     "robinhood": 4663,
+    "plasma": 9745,
     "xlayer": 196,
 }
+# Addresses that MSC code defines rather than config (option (a) of the
+# monitoring question): imported, so the export cannot drift from the code.
+CODE_DEFINED = (
+    ("grove", "ethereum", "settle.compute.grove_buidl_subscriptions", "DEPOSIT_WALLET",
+     "subscription_deposit", "BlackRock BUIDL subscription deposit wallet"),
+    ("grove", "ethereum", "settle.normalize.allocation_paxos", "WALLET",
+     "bridge_entrypoint", "Paxos USDC entrypoint (Grove Robinhood USDG funding)"),
+)
 FIELDS = [
     "prime",
     "chain",
@@ -72,6 +82,7 @@ def role_for(path: str) -> str:
         ("external_alm_source_start_dates.", "external_yield_activation"),
         ("capital_income_sources.", "capital_income_source"),
         ("principal_return_overrides.", "principal_return_override"),
+        ("known_counterparties.", "known_counterparty"),
     ):
         if path.startswith(prefix):
             return role
@@ -158,6 +169,8 @@ def build_rows(config_dir: Path) -> list[dict[str, str]]:
                     )
             if node.get("symbol"):
                 ctx["symbol"] = node["symbol"]
+            if path.startswith("known_counterparties.") and node.get("label"):
+                ctx["symbol"] = node["label"]
             for key, value in node.items():
                 child = f"{path}.{key}" if path else str(key)
                 child_ctx = dict(ctx)
@@ -253,6 +266,21 @@ def build_rows(config_dir: Path) -> list[dict[str, str]]:
                 ),
             )
             walk(entry, f"venues[{index}]", context, "config/" + name)
+    for prime_id, chain, module, attribute, role, label in CODE_DEFINED:
+        if prime_id not in prime_by_id:
+            continue
+        address = str(getattr(importlib.import_module(module), attribute))
+        if not ADDRESS.fullmatch(address):
+            raise ValueError(f"Invalid code-defined address: {module}.{attribute}")
+        row = {key: "" for key in FIELDS}
+        row.update(
+            prime=prime_id, chain=chain, chain_id=str(CHAIN_IDS[chain]), address=address.lower(),
+            role=role, label=f"{label} — {role}", msc_enabled="true", reporting_enabled="true",
+            watch_alm="false", skip_position="false",
+            source_file="src/" + module.replace(".", "/") + ".py", source_path=attribute,
+            chain_basis="code-defined", is_zero_address=str(int(address, 16) == 0).lower(),
+        )
+        rows.append(row)
     return sorted(
         rows,
         key=lambda r: tuple(

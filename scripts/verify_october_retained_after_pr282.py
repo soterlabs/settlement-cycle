@@ -877,6 +877,18 @@ def replay(wallet_inputs=None):
     reporting_sources.update({
         'src/settle/revenue/cash_flow/collector.py': '0d5e5a87e172c3c0b0bc3fa4953b8a75bc1200bb0289143cc09e9cd4f5f46eb4',
     })
+    # MSC tracking gaps (Dec 2026): reporting-only Robinhood/Plasma venues, known counterparties, inflow capital exceptions. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/entity/stocks.py': 'bf765128b439eccff1c833a77c664b0cfe9f7ac8e7e4550bc20c6bcad7c6b910',
+        'src/settle/extract/hypersync.py': 'a2328a79e530e81dbc22bf91547b352beb8fc642030cbc9e8419c7a3dd6d3618',
+        'src/settle/revenue/entity/config.py': 'd99bacd94b20172ac07decc960b48cb404d311ca145e42fa5c9ff4de22b96dcc',
+        'src/settle/revenue/cash_flow/collector.py': '9638d612625576ae1e58718cde02630986e05cddb205bb0e589558f3c2b26ab4',
+        'config/spark.yaml': '266ed0ea32c94e9b30bb170b764d8448b58a4ed87839ee07bac5e4a82418b5c1',
+        'config/grove.yaml': 'b36d7ad5211e0acc47f919dc2a532f67616c8c84ed76fc1c973f40343567e6f9',
+        'src/settle/load/capital_exceptions.py': 'ccf9e7e231bfe60a769847e2d66d2eabb4b69775e03784f99dd5618a5caeb338',
+        'config/capital_exceptions.yaml': 'e37ead863b45b7ab33b3c06877ae338fcff183e6de7367bbcae3d010fecb00e7',
+        'src/settle/load/summary.py': '1683684f64b63d663c7cbb03c2be0c74947161be7fd8b89e42de1f02aaf2ee20',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

@@ -26,7 +26,7 @@ TODAY = date(2026, 10, 1)
 def example(*, subsidy=False, basin=False):
     prime = replace(load_prime_by_id('grove'),
                     subsidy=SubsidyConfig(enabled=subsidy, ref_rate_kind='sofr'))
-    period = Period.from_month(MONTH, {c: 200 for c in prime.chains})
+    period = Period.from_month(MONTH, {c: 200 for c in prime.chains_at(MONTH.last_day)})
     dates = [period.start + timedelta(days=i) for i in range(period.n_days)]
     # Changing debt crosses the subsidised tranche, then becomes fully idle.
     debt = pd.DataFrame({'block_date': dates,
@@ -61,7 +61,7 @@ def example(*, subsidy=False, basin=False):
                       susds_spread_reimbursement=D('2'))
     sky = interest + D('10') - D('2')
     pnl = MonthlyPnL(prime.id, MONTH, period, sky, D('3'), D('40'), D('43') - sky,
-                     [vr], {c: 100 for c in prime.chains}, sde_revenue=D('10'),
+                     [vr], {c: 100 for c in prime.chains_at(MONTH.last_day)}, sde_revenue=D('10'),
                      susds_spread_reimbursement=D('2'), sky_revenue_daily=rows,
                      sky_revenue_gross=sum(daily['daily_sky_rev_gross']), subsidy_summary=summary,
                      sde_daily_breakdown=[SDEDailyBreakdown(

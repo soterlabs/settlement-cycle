@@ -85,3 +85,31 @@ def test_e42_notional_includes_november_principal_but_not_the_exception():
     sched = {s.start_date: s.amount for s in e42.notional_principal_usd}
     assert sched[date(2026, 11, 12)] == Decimal("408500001")
     assert max(sched) == date(2026, 11, 12)
+
+
+def test_direction_is_optional_and_validated(tmp_path):
+    path = tmp_path / "x.yaml"
+    path.write_text(_ENTRY)
+    assert "direction" not in load_capital_exceptions("2026-11", "grove", path=path)[0]
+    path.write_text(_ENTRY.replace("      venue: E42\n", "      venue: E42\n      direction: inflow\n"))
+    assert load_capital_exceptions("2026-11", "grove", path=path)[0]["direction"] == "inflow"
+    path.write_text(_ENTRY.replace("      venue: E42\n", "      venue: E42\n      direction: sideways\n"))
+    with pytest.raises(ValueError, match="direction"):
+        load_capital_exceptions("2026-11", "grove", path=path)
+
+
+def test_grove_december_return_is_an_inflow_and_rendered_as_return():
+    prov = _prov("2026-12")
+    apply_capital_exceptions(prov)
+    (entry,) = prov["capital_exceptions"]
+    assert entry["direction"] == "inflow" and entry["amount"] == "5250000"
+    assert entry["counterparty"] == "0x69e1447d669f326cf2aa68e2c48c3514bb87234d"
+    out = render_summary(prov)
+    assert "Return: USDC returned" in out and "neither venue principal nor income" in out
+
+
+def test_november_rendering_is_unchanged_by_the_direction_option():
+    prov = _prov()
+    apply_capital_exceptions(prov)
+    out = render_summary(prov)
+    assert "Return:" not in out and "neither venue principal nor income" not in out

@@ -44,11 +44,12 @@ def test_complete_daily_series(prime):
 
 def test_grove_gross_debt_sky_ownership_and_warehouse():
     keys = history.perimeter("grove")["assets"]
+    launched = [k for k in keys if k != "E46"]  # E46 (Plasma) starts 2026-12-01
     source = dict(
         prime="grove",
         date="2026-09-30",
         views=None,
-        legacy=[dict(venue_id=k, value_eom="10") for k in keys],
+        legacy=[dict(venue_id=k, value_eom="10") for k in launched],
     )
     raw = dict(source=source, vat=[vat(1000), vat(200)], extra={"pau_ausd": "3"})
     row = history.derive(raw)

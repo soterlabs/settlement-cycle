@@ -64,6 +64,9 @@ PAR_STABLE_SYMBOLS: frozenset[str] = frozenset({
     # Robinhood Chain (Spark S63); without it the S2 position-only branch
     # skips the venue as "not a par-stable".
     "USDG",
+    # USDT0 — Tether's LayerZero OFT, redeemable 1:1 for USDT. Underlying of
+    # Grove's reporting-only Aave v3 instance on Plasma (E46).
+    "USDT0",
     # sUSDS treated as $1 par when used as the underlying of an outer 4626
     # vault (e.g. fsUSDS). The outer vault's ``convertToAssets`` has already
     # converted shares → sUSDS amount; the additional ~SSR-driven ~5% sUSDS

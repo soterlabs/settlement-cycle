@@ -105,6 +105,14 @@ addresses:
     alm:      '0x1db91ad50446a671e2231f77e00948e68876f812'    # Grove Plume ALM (per archive/docs/pricing/holding_addresses.csv)
   monad:
     alm:      '0x94b398acb2fce988871218221ea6a4a2b26cccbc'    # Grove Monad ALM EOA (per archive/docs/pricing/holding_addresses.csv)
+  # Tracked for reporting only (E39/E45 and E46 below are reporting-only).
+  # Dated 2026-12-01 so closed months keep their chain set and pin blocks.
+  robinhood:
+    alm:      '0x29626c2d8ca49a51e4deceec5499e52983c42bd5'    # Atlas A.6.1.1.2.2.6.1.2.1.1.1.2.6.5
+    start_date: '2026-12-01'
+  plasma:
+    alm:      '0x0c462fff7cc975bc9f2b0aeb8270feba5fd71e1b'    # Atlas A.6.1.1.2.2.6.1.2.1.1.1.2.4.5
+    start_date: '2026-12-01'
 
 # Phase 2.A — 12 yield-bearing venues.
 #
@@ -1363,6 +1371,9 @@ venues:
     # this watch is what substitutes for one.
     notional_counterparties:
       - '0x3E23311f9FF660E3c3d87E4b7c207b3c3D7e04f0'
+      # The relay forwarded the 2026-11-12 funding here, not to the July
+      # route. Watched so a repayment through it is not missed.
+      - '0x26c66c787e537c97bf5eab631b899c9c36f719ee'
 
   # Plume venues — held $0 throughout Q1 2026 (wound down Oct 2025) but
   # listed for completeness with Grove team's inventory. Bridged-token
@@ -1387,35 +1398,86 @@ venues:
   #     symbol: 'USDC'
   #     decimals: 6
 
-  # Grove USDG Morpho Vault on Robinhood Chain (id 4663) — Grove's side of
-  # the Spark–Grove two-Star spUSDG arrangement (forum.skyeco.com t/28031):
-  # Spark's spUSDG savings vault Takes USDG through Spark's ALM proxy
-  # (0xfD2fD4B0…dB24, ForeignController-driven) and deposits into this
-  # Steakhouse-curated Morpho vault. On-chain as of 2026-08-03 the vault
-  # held $1.97 total and Spark's ALM held ZERO shares — the deployment leg
-  # is not yet live, so Grove's July 2026 revenue from it is $0.00.
+  # Robinhood Chain (id 4663) — REPORTING ONLY, not booked for MSC.
+  # Grove funded its Robinhood ALM through its authorized Paxos entrypoint
+  # (15,000,100 USDC sent 2026-07-29 → the same USDG minted on Robinhood).
+  # MSC books that USDC as capital at the Paxos boundary and recognizes gains
+  # only when cash returns to Ethereum (normalize/allocation_paxos.py); the
+  # scope question is QUESTIONS.md G31. These venues show the position and its
+  # USDG holder rewards in the report's reporting-only section from December.
   #
-  # Left as a stub rather than a live venue for two reasons:
-  #   1. The shares (once funded) are held by SPARK's ALM proxy, not
-  #      Grove's — booking the position here would double-count it against
-  #      Spark's books. How the two-Star revenue split should be settled
-  #      (curator/performance fee to Grove vs vault yield to Spark) is not
-  #      specified in the technical-scope post → QUESTIONS.md G25;
-  #      activate once the counterparties confirm.
-  #   2. Robinhood has no archive RPC (see config/spark.yaml S63), so a
-  #      Cat B convertToAssets path can't run there yet anyway.
-  # - id: E39
-  #   chain: robinhood
-  #   label: 'Grove x Steakhouse USDG (Robinhood, Morpho 4626) — two-Star spUSDG deployment'
-  #   pricing_category: B
-  #   token:
-  #     address: '0xbeeff039907422219fb367e525954ddc092854d9'
-  #     symbol: 'grUSDG-morpho'
-  #     decimals: 18
-  #   underlying:
-  #     address: '0x5fc5360d0400a0fd4f2af552add042d716f1d168'
-  #     symbol: 'USDG'
-  #     decimals: 6
+  # Grove's own Morpho USDG vault. Grove's ALM holds the shares (99,875 on
+  # 2026-12-15, ~100,000 USDG); Spark's two-Star spUSDG leg (G25) is separate.
+  - id: E39
+    settlement:
+      enabled: false
+      method: existing
+    reporting:
+      enabled: true
+      method: existing
+    start_date: '2026-12-01'
+    event_source: hypersync
+    chain: robinhood
+    label: 'Grove x Steakhouse USDG (Robinhood, Morpho 4626)'
+    pricing_category: B
+    token:
+      address: '0xbeeff039907422219fb367e525954ddc092854d9'
+      symbol: 'grUSDG-morpho'
+      decimals: 18
+    underlying:
+      address: '0x5fc5360d0400a0fd4f2af552add042d716f1d168'
+      symbol: 'USDG'
+      decimals: 6
+
+  # USDG held directly by the Robinhood ALM (15.08M on 2026-12-15). Its yield
+  # is the daily USDG holder reward (~1,450 USDG/day) from 0x5b01…1a00.
+  # Paxos's minter 0x264b…97b5 is not listed as a payer: it also mints the
+  # principal, so its transfers are capital, not income.
+  - id: E45
+    settlement:
+      enabled: false
+      method: existing
+    reporting:
+      enabled: true
+      method: existing
+    start_date: '2026-12-01'
+    event_source: hypersync
+    chain: robinhood
+    label: 'USDG held (Robinhood ALM)'
+    pricing_category: A
+    token:
+      address: '0x5fc5360d0400a0fd4f2af552add042d716f1d168'
+      symbol: 'USDG'
+      decimals: 6
+    cash_distributions:
+      - payer: '0x5b01773138f17b38d1987558e576fa193db71a00'   # USDG holder rewards
+        token: '0x5fc5360d0400a0fd4f2af552add042d716f1d168'
+        chain: robinhood
+
+  # Plasma (id 9745) — REPORTING ONLY. Atlas lists Grove's Aave v3 USDT0
+  # instance as Active, but on 2026-12-15 the controller held no CONTROLLER
+  # role on the ALM proxy or the rate limits and the proxy held no funds.
+  # Tracked so the position shows the day the stack is wired.
+  - id: E46
+    settlement:
+      enabled: false
+      method: existing
+    reporting:
+      enabled: true
+      method: existing
+    start_date: '2026-12-01'
+    event_source: hypersync
+    chain: plasma
+    label: 'Aave v3 USDT0 (Plasma, aToken)'
+    pricing_category: C
+    token:
+      address: '0x5d72a9d9a9510cd8cbdba12ac62593a58930a948'   # Atlas A.6.1.1.2.2.6.1.3.4.1.1.2.2.1
+      symbol: 'aPlaUSDT0'
+      decimals: 6
+    underlying:
+      address: '0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb'   # USDT0
+      symbol: 'USDT0'
+      decimals: 6
 
 # Source dispatch (debt → Dune, prices → RPC + on-chain oracles, etc.) is
 # resolved by `src/settle/normalize/registry.py`, not by this file.
@@ -1432,6 +1494,22 @@ venues:
 # not via this allowlist.
 #
 # Active entries — known off-pool yield channels routed to the ALM:
+# Known counterparties: par-swap and bridge addresses whose flows are capital,
+# never income. Reference data for transfer review and monitoring (exported to
+# monitoring/msc_addresses.csv); no MSC calculation reads this block.
+known_counterparties:
+  ethereum:
+    - address: '0xc6a7d3662e7d38f8e3a1e991116f6c3628bd7edf'
+      label: 'Agora AUSD instance: mint'
+    - address: '0x080f646713bce0da8c08770d407818de47639cf5'
+      label: 'Agora AUSD instance: payout wallet'
+    - address: '0x748b66a6b3666311f370218bc2819c0bee13677e'
+      label: 'Agora AUSD instance: deposit'
+    - address: '0xab8306d9fefbe8183c3c59ca897a2e0eb5befe67'
+      label: 'Agora AUSD instance: withdrawal'
+    - address: '0x9307672c95c7b92e659da63ef5ee64b0c0d14619'
+      label: 'Agora AUSD instance: redeem'
+
 external_alm_sources:
   ethereum:
     # Merkl distributor (Angle Labs DistributionCreator proxy). Verified via

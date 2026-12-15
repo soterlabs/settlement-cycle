@@ -483,14 +483,19 @@ def render_summary(prov: dict) -> str:
 
     exceptions = prov.get("capital_exceptions") or []
     if exceptions:
-        lines.extend(["## Capital exceptions", "",
-                      "Outflows to a venue's principal counterparty that are not principal of that venue. "
-                      "They are excluded from the venue's capital (notional) and change no figure above: "
-                      "the USDS minted to fund them stays in utilized debt and pays the base rate.", "",
+        intro = ("Outflows to a venue's principal counterparty that are not principal of that venue. "
+                 "They are excluded from the venue's capital (notional) and change no figure above: "
+                 "the USDS minted to fund them stays in utilized debt and pays the base rate.")
+        if any(e.get("direction") == "inflow" for e in exceptions):
+            intro += (" Returns of such outflows are listed too: they are capital coming back, "
+                      "neither venue principal nor income.")
+        lines.extend(["## Capital exceptions", "", intro, "",
                       "| Venue | Date | Amount (USD) | Counterparty | Transactions | Reason |",
                       "|---|---|---:|---|---|---|"])
         for e in exceptions:
             reason = " ".join(str(e["reason"]).split()).replace("|", "／")
+            if e.get("direction") == "inflow":
+                reason = "Return: " + reason
             txs = ", ".join(f"`{tx[:12]}…`" for tx in e["txs"])
             lines.append(f"| {e['venue']} | {e['date']} | {_usd(e['amount'])} | `{e['counterparty']}` | {txs} | {reason} |")
         lines.append("")
