@@ -21,7 +21,12 @@ def load(prime):
         (Path(__file__).resolve().parents[4] / "config" / (prime + ".yaml")).read_text()
     )
     raw["venue_configuration_hash"] = digest(venue_config)
-    raw["venues"] = venue_config.get("venues", []) + raw.get("extra_reporting_venues", [])
+    # A typed reporting extension replaces the canonical venue with its ID
+    # (reporting_prime admits that only for reporting-only venues).
+    extended = {spec["id"] for spec in raw.get("extra_reporting_venues", [])}
+    raw["venues"] = [
+        v for v in venue_config.get("venues", []) if v["id"] not in extended
+    ] + raw.get("extra_reporting_venues", [])
     if prime == "grove":
         from .chronicle import SOURCE_PATH
         from .funding_corrections import grove as grove_funding

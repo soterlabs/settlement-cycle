@@ -879,9 +879,13 @@ def replay(wallet_inputs=None):
     })
     # MSC tracking gaps (Dec 2026): reporting-only Robinhood/Plasma venues, known counterparties, inflow capital exceptions. Reporting replay only. Retained MSC inputs are unchanged.
     reporting_sources.update({
+        'src/settle/domain/primes.py': 'eaf365b135ec5f2d83ff5a5d247a1623a1f76093e23d78bfddd61a048dbb0d77',
+        'src/settle/extract/rpc.py': 'f50ff70cf7816f45ad42fee9783bb46abdc5b41b7474ddf39003ccb72baf7ab5',
+        'src/settle/normalize/prices.py': '0d2796d18895e49c0ddd84bca3de0102f9365a6c793876f30c67ba24033bc183',
+        'src/settle/normalize/allocation_eoa.py': '18b8c6fd9129cea27e2428d39222bbc05c7cb644015b1533bc889fab131a7c67',
         'src/settle/revenue/entity/stocks.py': 'bf765128b439eccff1c833a77c664b0cfe9f7ac8e7e4550bc20c6bcad7c6b910',
         'src/settle/extract/hypersync.py': 'a2328a79e530e81dbc22bf91547b352beb8fc642030cbc9e8419c7a3dd6d3618',
-        'src/settle/revenue/entity/config.py': 'd99bacd94b20172ac07decc960b48cb404d311ca145e42fa5c9ff4de22b96dcc',
+        'src/settle/revenue/entity/config.py': '5d8cdf582ac4fbaf82a9c9c2581529fb039a8737caa65e1602d983b17d6d76e6',
         'src/settle/revenue/cash_flow/collector.py': '9638d612625576ae1e58718cde02630986e05cddb205bb0e589558f3c2b26ab4',
         'config/spark.yaml': '266ed0ea32c94e9b30bb170b764d8448b58a4ed87839ee07bac5e4a82418b5c1',
         'config/grove.yaml': 'b36d7ad5211e0acc47f919dc2a532f67616c8c84ed76fc1c973f40343567e6f9',
