@@ -93,15 +93,14 @@ def annual(kind: str, year: int, as_of: date, rows: list[dict], selection: dict 
         pre_inception = year < _INCEPTION_YEAR or (year == _INCEPTION_YEAR and m < _INCEPTION_MONTH)
         ref = revisions[m - 1] if revisions else None
         item = None
-        if not pre_inception and end <= as_of:
-            if ref is None:
-                item = documents.get(key)
-            elif ref:
-                item = next((r for r in rows if r["revision_id"] == ref), None)
-        elif ref is None and documents.get(key) is not None and end > as_of:
-            item = None  # a pinned selection may reference future months only via explicit refs
-        if ref and item is None and not pre_inception:
-            raise LookupError("Retained Sky Core month unavailable")
+        if ref is not None:
+            item = pinned[ref]
+            if pre_inception or end > as_of or item["month"] != key:
+                raise ValueError("Revision outside its selected period")
+        elif revisions is None and not pre_inception and end <= as_of:
+            item = documents.get(key)
+        if item and (item["document"]["month"] != key or item["document"]["kind"] != kind):
+            raise ValueError("Sky Core document perimeter differs")
         chosen.append(item)
         if item is not None and digest(item["document"]) != item["document_hash"]:
             raise ValueError("Stored Sky Core document changed")
@@ -177,7 +176,7 @@ def annual(kind: str, year: int, as_of: date, rows: list[dict], selection: dict 
                             summed_refs.append(ref)
                 else:
                     latest = (key, metric)
-            if periods[i]["state"] in ("complete", "partial"):
+            if periods[i]["state"] in ("complete", "partial", "unavailable"):
                 applicable += 1
         total = None
         if is_flow:
@@ -194,6 +193,10 @@ def annual(kind: str, year: int, as_of: date, rows: list[dict], selection: dict 
                 total = {"display": "Latest", **latest[1]}
             else:
                 total = {"display": "Latest", **_cell(status="unavailable", reason="not_published")}
+        if is_flow and any(c.get("quality") == "estimate" and c["status"] == "available" for c in cells.values()):
+            total["quality"] = "estimate"
+        if is_flow and known_months and any(p["state"] == "unavailable" for p in periods):
+            total["reason"] = "not_published"
         entry = {"id": ident, **{k: v for k, v in definition.items() if k in ("label", "parent", "depth", "kind", "region", "components", "notes")}, "values": cells, "total": total}
         (memos if definition.get("region") == "memo" else lines).append(entry)
 

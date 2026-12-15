@@ -39,6 +39,7 @@ def report(reader, kind, year, cutoff, revision):
     if revision:
         try:
             selection = decode(revision, year, kind)
+            cutoff = date.fromisoformat(selection["as_of"])
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from None
     as_of = cutoff or min(revenue.today() - timedelta(days=1), date(year, 12, 31))
@@ -62,12 +63,15 @@ def report(reader, kind, year, cutoff, revision):
 
 
 def register(app, get_reader, document_response):
-    for route, kind in KINDS.items():
+    def make_endpoint(kind):
 
         def endpoint(request: Request, year: int = Query(ge=_MIN_YEAR, le=9998),
                      cutoff: date | None = None, revision: str | None = Query(None, max_length=8192),
-                     _kind=kind, r=Depends(get_reader)):  # noqa: B008
-            return document_response(request, report(r, _kind, year, cutoff, revision), max_age=3600)
+                     r=Depends(get_reader)):  # noqa: B008
+            return document_response(request, report(r, kind, year, cutoff, revision), max_age=3600)
 
         endpoint.__name__ = f"sky_core_{kind}"
-        app.get(f"/v3/reporting/sky-core/{route}")(endpoint)
+        return endpoint
+
+    for route, kind in KINDS.items():
+        app.get(f"/v3/reporting/sky-core/{route}")(make_endpoint(kind))

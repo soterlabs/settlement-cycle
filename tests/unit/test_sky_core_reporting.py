@@ -260,3 +260,59 @@ def test_api_routes(rows):
         params={"year": 2026, "revision": body["selection"], "cutoff": "2026-11-30"},
     )
     assert both.status_code == 422
+
+
+def test_pinned_cutoff_and_missing_months_are_immutable(rows):
+    stored = rows("income", 2026)
+    client = TestClient(create_app(_Reader(stored)))
+    url = "/v3/reporting/sky-core/statements"
+    response = client.get(url, params={"year": 2026, "cutoff": "2026-03-31", "_kind": "balance"})
+    original = response.json()
+    assert original["kind"] == "income"
+    replay = client.get(url, params={"year": 2026, "revision": original["selection"]})
+    assert replay.json() == original
+    pin = project.decode(original["selection"], 2026, "income")
+    pin["revisions"][0] = None
+    assert project.annual("income", 2026, date(2026, 3, 31), stored, pin)["periods"][0]["revision"] is None
+    pin["revisions"][0] = pin["revisions"][1]
+    with pytest.raises(ValueError, match="selected period"):
+        project.annual("income", 2026, date(2026, 3, 31), stored, pin)
+
+
+def test_job_uses_managed_connection(monkeypatch):
+    from contextlib import contextmanager
+    from unittest.mock import MagicMock
+
+    from settle.revenue.sky_core import job, store
+    from settle.store import db
+
+    conn = MagicMock()
+    closed = []
+
+    @contextmanager
+    def connect():
+        try:
+            yield conn
+        finally:
+            closed.append(True)
+
+    monkeypatch.setattr(db, "connect", connect)
+    monkeypatch.setattr(store, "publish", lambda *_: "abc")
+    assert job.run(kinds=("income",), only_months=["2026-01"]) == 0
+    assert closed and conn.commit.called
+    with pytest.raises(ValueError):
+        job.months_arg("2026-13")
+
+
+def test_ytd_includes_estimate_marker_and_missing_closed_periods(rows):
+    from copy import deepcopy
+
+    stored = deepcopy(rows("income", 2026)[1:])
+    first = stored[0]
+    net = next(r for r in first["document"]["rows"] if r["id"] == "income.net_income")
+    net["metric"]["quality"] = "estimate"
+    first["document_hash"] = digest(first["document"])
+    result = project.annual("income", 2026, date(2026, 3, 31), stored)
+    total = next(r for r in result["lines"] if r["id"] == "income.net_income")["total"]
+    assert total["status"] == "partial" and total["quality"] == "estimate"
+    assert total["reason"] == "not_published"

@@ -476,12 +476,12 @@ def replay(wallet_inputs=None):
     # changed path so the completeness check stays exact.
     reporting_sources.update({
         'src/settle/api/app.py': '495e5520f8235f6684103a2be8ef53aa49844372f562c5dad7adcae2b5eebb6e',
-        'src/settle/api/sky_core.py': '23e448404ecaf704527635fc9c614d1dad1c266bc1d54d1e83d23fd3f9c186ea',
+        'src/settle/api/sky_core.py': 'eb6f0a79ed2a852f8bc5ecfd5377bd08b24242cf6d08023130ed7d04f1f69ecd',
         'src/settle/revenue/sky_core/__init__.py': 'be209301dc25c1ea7dcdba5ba402d5f44871f56d15a1d5a8552a4306b7647e0f',
         'src/settle/revenue/sky_core/importer.py': '8321ac88e63d5f09c8767f4c8a765dd11fb9b9b00a97f0f180754b8278ef5b24',
-        'src/settle/revenue/sky_core/job.py': 'f24aed6663a4d3f7f9cdea2021612c8e82d0cf88ea4b32f064d1efa20e986ab4',
+        'src/settle/revenue/sky_core/job.py': 'c911b17cd53d25a009f0eceb7d4125c2643142585080fccc0fe481e3a9a9cc2f',
         'src/settle/revenue/sky_core/parse.py': '18e68839d24b11b85a5da45f736c2327208c53b90b2c2909a8c420d71646426b',
-        'src/settle/revenue/sky_core/project.py': 'b0d9477f616d3036196cfb6b01110413a58c67f137bdee5c55c66a57790f1a5e',
+        'src/settle/revenue/sky_core/project.py': '919d11453b212f57dcca97069df0e47a1bb3e8296d50303fa2142e422c775a87',
         'src/settle/revenue/sky_core/store.py': 'f334d3cbb6983dbe3b5b28d5131a3601bcd7af1f57dec414788bd56531cd9dbb',
         'src/settle/revenue/sky_core/taxonomy.py': 'b3c65a0b20742a8998a727e2b714197a7a4206be4c84a09afffcce9756e3d317',
         'src/settle/revenue/sky_core/inputs/sky-core-financial-reporting.v1.xlsx': 'a8c5a83a965f500015dd3e0d060b3fca49038959a554d2952dc4ead411ecb825',

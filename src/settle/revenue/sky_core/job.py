@@ -17,6 +17,7 @@ import json
 import logging
 import os
 import sys
+from contextlib import ExitStack
 from pathlib import Path
 
 from .importer import import_statement
@@ -39,7 +40,7 @@ def months_arg(value: str | None) -> list[str] | None:
         return None
     months = [m.strip() for m in value.split(",") if m.strip()]
     for m in months:
-        if len(m) != 7 or m[4] != "-" or not m.replace("-", "").isdigit():
+        if len(m) != 7 or m[4] != "-" or not m[:4].isdigit() or m[5:] not in {f"{i:02}" for i in range(1, 13)}:
             raise ValueError(f"Bad month {m!r}; use YYYY-MM")
     return months
 
@@ -52,17 +53,16 @@ def run(*, dry_run: bool = False, output_dir: Path | None = None, kinds: tuple[s
     code = code_version()
     published = 0
     failures = 0
-    conn = None
-    if not dry_run:
-        from settle.store.db import connect
+    with ExitStack() as stack:
+        conn = None
+        if not dry_run:
+            from settle.store.db import connect
 
-        conn = next(connect())
-        conn.execute("SELECT pg_advisory_lock(%s)", (_lock_key(),))
-        from .store import DDL
+            conn = stack.enter_context(connect())
+            # The dedicated session releases the advisory lock on close, even on failure.
+            conn.execute("SELECT pg_advisory_lock(%s)", (_lock_key(),))
+            conn.execute(store.DDL)
 
-        conn.execute(DDL)
-
-    try:
         for kind in kinds:
             months = [m for _, m in sheets[kind].months]
             if only_months:
@@ -91,11 +91,6 @@ def run(*, dry_run: bool = False, output_dir: Path | None = None, kinds: tuple[s
                 print(json.dumps({"kind": kind, "month": month, "status": "published", "revision": revision}))
         if not sheets["cash_flow"].months:
             print(json.dumps({"kind": "cash_flow", "status": "placeholder", "note": "sheet not written yet (SC-001, SC-002)"}))
-    finally:
-        if conn is not None:
-            conn.execute("SELECT pg_advisory_unlock(%s)", (_lock_key(),))
-            conn.commit()
-            conn.close()
     print(json.dumps({"summary": {"published": published, "failed": failures, "dry_run": dry_run}}))
     return 1 if failures else 0
 
