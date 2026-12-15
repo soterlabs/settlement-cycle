@@ -1,0 +1,70 @@
+{
+ "schema_version": "sky-core-workbook-source.v1",
+ "source": {
+  "file": "sky-core-financial-reporting.v1.xlsx",
+  "sha256": "a8c5a83a965f500015dd3e0d060b3fca49038959a554d2952dc4ead411ecb825",
+  "size": 193876,
+  "source_workbook_url": null,
+  "exported_by": null
+ },
+ "workbook_properties": {
+  "creator": "openpyxl",
+  "created": "2026-12-11T16:13:35.438786",
+  "modified": "2026-12-11T16:13:35.438786"
+ },
+ "extracted_at_utc": "2026-12-11T16:13:35+00:00",
+ "extractor": {
+  "script": "scripts/extract_sky_core_workbook.py",
+  "openpyxl": "3.1.5"
+ },
+ "snapshots": [
+  {
+   "file": "sky-core-cluster.v1.json",
+   "sheet": "Cluster",
+   "rows": 41,
+   "cells": 348,
+   "values": 348,
+   "formulas": 0,
+   "notes": 2,
+   "font_colored": 0,
+   "fills": 9,
+   "sha256": "f91cbf6cc1222c460e250ee22d014861872c4de239ea5afe0c2cffa6408eccd0"
+  },
+  {
+   "file": "sky-core-balance-sheet.v1.json",
+   "sheet": "Balance Sheet - Sky Core",
+   "rows": 203,
+   "cells": 17499,
+   "values": 14324,
+   "formulas": 4601,
+   "notes": 136,
+   "font_colored": 262,
+   "fills": 1688,
+   "sha256": "4e83150dd8cbab58b45577ef57d87d2cf5121a36052fb17d72bb9270ac7f3131"
+  },
+  {
+   "file": "sky-core-income-statement.v1.json",
+   "sheet": "Income Statement - Sky Core",
+   "rows": 111,
+   "cells": 9464,
+   "values": 9291,
+   "formulas": 1190,
+   "notes": 108,
+   "font_colored": 7912,
+   "fills": 360,
+   "sha256": "d5f494a254a7d25fcf1a126aaf6ab37dde557d92c324c91a5ba957a6feecc833"
+  },
+  {
+   "file": "sky-core-cash-flow.v1.json",
+   "sheet": "Cash Flow Statement - Sky Core",
+   "rows": 2,
+   "cells": 2,
+   "values": 2,
+   "formulas": 0,
+   "notes": 0,
+   "font_colored": 0,
+   "fills": 0,
+   "sha256": "edbd29ee63904659dda17e12bc6f5765667f7010f20787a71451dfce0349bf0a"
+  }
+ ]
+}
