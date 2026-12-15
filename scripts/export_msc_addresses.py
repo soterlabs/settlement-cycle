@@ -269,6 +269,41 @@ def build_rows(config_dir: Path) -> list[dict[str, str]]:
                 ),
             )
             walk(entry, f"venues[{index}]", context, "config/" + name)
+    # Capital exceptions name the counterparty of a non-principal ALM flow;
+    # a monitor should recognise it rather than flag it as unknown.
+    exceptions = documents.get("capital_exceptions.yaml") or {}
+    for month, by_prime in exceptions.items():
+        for prime_id, entries in (by_prime or {}).items():
+            for index, entry in enumerate(entries or []):
+                key = (prime_id, entry["venue"])
+                if key not in venues:
+                    raise ValueError(f"Unknown capital-exception venue: {month}:{key}")
+                venue = venues[key]
+                address = str(entry["counterparty"])
+                if not ADDRESS.fullmatch(address):
+                    raise ValueError(f"Invalid capital-exception counterparty: {entry['id']}")
+                direction = entry.get("direction", "outflow")
+                if direction not in ("outflow", "inflow"):
+                    raise ValueError(f"Invalid capital-exception direction: {entry['id']}")
+                role = "capital_exception_counterparty"
+                row = {k: "" for k in FIELDS}
+                row.update(
+                    prime=prime_id, chain=venue["chain"], chain_id=str(CHAIN_IDS[venue["chain"]]),
+                    address=address.lower(), role=role,
+                    label=f"Capital exception {direction}: {entry['id']} — {role}",
+                    venue_id=venue["id"], venue_label=venue.get("label", venue["id"]),
+                    # Recorded as not venue principal and not income: never booked.
+                    msc_enabled="false",
+                    reporting_enabled=str(_parse_view(venue, "reporting").enabled).lower(),
+                    settlement_method=venue.get("settlement", {}).get("method", "existing"),
+                    watch_alm="false", skip_position=str(bool(venue.get("skip", False))).lower(),
+                    start_date=str(entry["date"]), end_date=str(entry["date"]),
+                    source_file="config/capital_exceptions.yaml",
+                    source_path=f"{month}.{prime_id}[{index}].counterparty",
+                    chain_basis="linked venue chain",
+                    is_zero_address=str(int(address, 16) == 0).lower(),
+                )
+                rows.append(row)
     for prime_id, chain, module, attribute, role, label in CODE_DEFINED:
         if prime_id not in prime_by_id:
             continue
