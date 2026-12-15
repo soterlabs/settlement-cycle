@@ -378,3 +378,57 @@ def test_reviewed_centrifuge_cash_updates_sky_direct_financing_only():
     assert find(rows, "usds-drawn.gross")["value"] == "0"
     assert find(rows, "usds-drawn")["value"] == "15"
     assert find(rows, "external-receipts")["value"] == "0"
+
+
+def test_balance_rows_first_published_later_stay_under_their_parent():
+    c = config()
+
+    def record(cutoff, balance, revision):
+        document = dict(
+            schema_version="entity-month.v1",
+            prime="grove",
+            cutoff=cutoff,
+            policy_version=c["policy"],
+            configuration_revision=c["revision"],
+            income=income(),
+            cash=income(),
+            balance=balance,
+            events=[],
+            event_digest=digest([]),
+            cash_evidence={**evidence(c), "cutoff": cutoff},
+            coverage={},
+        )
+        return dict(
+            prime="grove",
+            cutoff=cutoff,
+            policy_version=c["policy"],
+            document=document,
+            document_hash=digest(document),
+            revision_id=revision * 64,
+            publication_order=1,
+            computed_at=cutoff + "T00:00:00Z",
+            code_version="test",
+        )
+
+    september = [
+        row("assets.total", "Total assets", known("10", recognition="closing_balance")),
+        row("liabilities.sky", "Debt to Sky", known("8", recognition="closing_balance")),
+        row("balance-gap", "Gap", known("2", recognition="closing_balance")),
+    ]
+    october = deepcopy(september)
+    october.insert(2, row("liabilities.sky.gross", "Gross", known("9", recognition="closing_balance"), parent="liabilities.sky", depth=1))
+    october.insert(3, row("liabilities.sky.direct", "Direct", known("1", recognition="closing_balance"), parent="liabilities.sky", depth=1))
+    report = annual(
+        "grove",
+        2026,
+        date(2026, 10, 31),
+        [record("2026-09-30", september, "a"), record("2026-10-31", october, "b")],
+        "balance",
+    )
+    assert [line["id"] for line in report["lines"]] == [
+        "assets.total",
+        "liabilities.sky",
+        "liabilities.sky.gross",
+        "liabilities.sky.direct",
+        "balance-gap",
+    ]

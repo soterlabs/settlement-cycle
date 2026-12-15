@@ -171,6 +171,32 @@ def grove_reward_layout(lines, displayed):
     ]
 
 
+def subtree_order(definitions):
+    """Place every row inside its parent's subtree.
+
+    The layout follows first appearance, so a row that only later months
+    publish (for example a native split of a reference row) would otherwise
+    trail the statement. Rows without a known parent keep their order, and
+    children keep their relative order under the parent.
+    """
+    children = {}
+    for ident, spec in definitions.items():
+        parent = spec.get("parent")
+        children.setdefault(parent if parent in definitions else None, []).append(ident)
+    ordered = {}
+    stack = list(reversed(children.get(None, [])))
+    while stack:
+        ident = stack.pop()
+        if ident in ordered:
+            continue
+        ordered[ident] = definitions[ident]
+        stack.extend(reversed(children.get(ident, [])))
+    # A parent cycle has no root; keep such rows rather than drop them.
+    for ident, spec in definitions.items():
+        ordered.setdefault(ident, spec)
+    return ordered
+
+
 def annual(prime, year, as_of, rows, kind, selection=None):
     if prime not in SUPPORTED or year != 2026 or kind not in {"income", "cash", "balance"}:
         raise ValueError("Unsupported entity report")
@@ -277,6 +303,8 @@ def annual(prime, year, as_of, rows, kind, selection=None):
     )
     if closing_retained:
         definitions.pop("equity.current", None)
+    if kind == "balance":
+        definitions = subtree_order(definitions)
     # Even cold/empty stores have no invented numeric rows. The caller can
     # distinguish a missing publication (404) from a real all-zero month.
     if not definitions:

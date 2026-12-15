@@ -894,6 +894,10 @@ def replay(wallet_inputs=None):
         'config/capital_exceptions.yaml': 'e37ead863b45b7ab33b3c06877ae338fcff183e6de7367bbcae3d010fecb00e7',
         'src/settle/load/summary.py': 'cb4a14b20235b8c3fb7c70d26f61d832bcae24d2a88a137edf7366cdf75d5504',
     })
+    # Entity balance rows follow their parent's subtree (presentation order only).
+    reporting_sources.update({
+        'src/settle/revenue/entity/project.py': '0fb7a472e0aa24aae27d04fa8b2f4061f062d7b21b1ae8e90e9dc057979280aa',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
