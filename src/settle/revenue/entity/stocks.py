@@ -17,6 +17,9 @@ def collect(config, cutoff, raw, evidence, progress=None):
         if r.get("enabled")
     }
     excluded = set(config["cash_venue_ids"]) | set(config["noncash_venues"])
+    # Typed reporting extensions (see config.reporting_prime) report their own
+    # positions; a canonical reporting-only venue they replace has no stock here.
+    excluded |= {spec["id"] for spec in config.get("extra_reporting_venues", [])}
     candidates = [
         v
         for v in prime.venues

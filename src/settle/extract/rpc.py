@@ -60,6 +60,7 @@ RPC_ENV_VARS: dict[Chain, str] = {
     Chain.PLUME:       "PLUME_RPC",
     Chain.MONAD:       "MONAD_RPC",
     Chain.ROBINHOOD:   "ROBINHOOD_RPC",
+    Chain.PLASMA:      "PLASMA_RPC",
 }
 
 

@@ -225,6 +225,21 @@ flowing through ALM ingress or names a new source we need to plumb.
 
 ### P1 — methodology unknowns affecting accuracy
 
+#### G31. Robinhood USDG — should MSC book its yield before the cash returns to Ethereum?
+Grove funded its Robinhood ALM (`0x29626c2d…`) through its authorized Paxos
+entrypoint: 15,000,100 USDC sent 2026-07-29, the same amount minted as USDG
+on Robinhood, nothing returned since. MSC books the USDC as capital at the
+Paxos boundary and recognizes a gain only when cash comes back to Ethereum
+(`normalize/allocation_paxos.py`), so Grove pays the base rate on the
+~15M with no income booked. On-chain the position earns: 170,073 USDG of
+holder rewards from `0x5b01…1a00` (8 Aug–15 Dec; 41,012 in November,
+~1,450/day now), 11,534 USDG of small Paxos payments, and ~560 USDG of
+Morpho yield. From December it is tracked as reporting-only (E39, E45).
+
+**Q (internal / Grove):** is the Robinhood ALM inside the MSC accounting
+boundary? If yes, settle E39/E45 monthly (and decide how the Aug–Nov
+rewards are treated); if no, keep the deferral until cash returns.
+
 #### G27. Apr–Jul 2026 E22 ACRDX restatement — frozen Chronicle feed; acknowledge reconciliation
 The Chronicle feed MSC used for E22 (ACRDX, Plume) was
 `ChronicleVAO_Centrifuge_ACRDX_Consumer_2` (`0x51cc9463…`) — a consumer

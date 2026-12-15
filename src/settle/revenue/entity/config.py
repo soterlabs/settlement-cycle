@@ -21,7 +21,12 @@ def load(prime):
         (Path(__file__).resolve().parents[4] / "config" / (prime + ".yaml")).read_text()
     )
     raw["venue_configuration_hash"] = digest(venue_config)
-    raw["venues"] = venue_config.get("venues", []) + raw.get("extra_reporting_venues", [])
+    # A typed reporting extension replaces the canonical venue with its ID
+    # (reporting_prime admits that only for reporting-only venues).
+    extended = {spec["id"] for spec in raw.get("extra_reporting_venues", [])}
+    raw["venues"] = [
+        v for v in venue_config.get("venues", []) if v["id"] not in extended
+    ] + raw.get("extra_reporting_venues", [])
     if prime == "grove":
         from .chronicle import SOURCE_PATH
         from .funding_corrections import grove as grove_funding
@@ -97,7 +102,23 @@ def reporting_prime(prime, config):
     from ...domain.venue_views import VenueView
 
     extra = []
-    seen = {v.id for v in prime.venues}
+    canonical = {v.id: v for v in prime.venues}
+    # A canonical venue may also be listed here only when MSC itself tracks it
+    # as reporting-only on the same chain and token: the typed reporting
+    # extension then replaces it, so reporting sees one venue, unchanged.
+    upgraded = set()
+    for spec in config.get("extra_reporting_venues", []):
+        base = canonical.get(spec["id"])
+        if base is not None and (
+            base.settles
+            or not base.reporting_view.enabled
+            or base.chain.value != spec["chain"]
+            or base.token.address.hex.lower() != spec["token"]["address"].lower()
+        ):
+            raise ValueError("Unreviewed reporting-only vault extension")
+        if base is not None:
+            upgraded.add(spec["id"])
+    seen = {v.id for v in prime.venues} - upgraded
     for spec in config.get("extra_reporting_venues", []):
         chain = spec["chain"]
         if (
@@ -154,7 +175,7 @@ def reporting_prime(prime, config):
                 settlement_view=VenueView(enabled=False),
             )
         )
-    venues = [*prime.venues, *extra]
+    venues = [*(v for v in prime.venues if v.id not in upgraded), *extra]
     exact = config.get("exact_cash_capital_venues", [])
     if len(set(exact)) != len(exact) or not set(exact) <= {v.id for v in venues}:
         raise ValueError("Reporting cash-capital opt-ins must identify unique configured vaults")

@@ -6,7 +6,9 @@
 # movement out of the ALM, not venue revenue.
 #
 # Keyed by settlement month, then prime. Each entry: id, venue, date (UTC),
-# amount (USD), counterparty, txs, reason, approved_by, approved_on.
+# amount (USD), counterparty, txs, reason, approved_by, approved_on, and an
+# optional direction: outflow (default) or inflow, for cash returned for an
+# earlier exception.
 2026-11:
   grove:
     - id: grove-e42-galaxy-payment-2026-11-28
@@ -23,3 +25,21 @@
         E42 notional; Grove still pays the base rate on the USDS minted and sent.
       approved_by: operator
       approved_on: '2026-12-09'
+2026-12:
+  grove:
+    - id: grove-e42-galaxy-payment-return-2026-12-03
+      venue: E42
+      direction: inflow
+      date: '2026-12-03'
+      amount: '5250000'
+      counterparty: '0x69e1447d669f326cf2aa68e2c48c3514bb87234d'
+      txs:
+        - '0xbbee7ea6a2c0c9a5aec540eb79d8847554704b89f6bccc20c976a9295c34bdcb'   # 5.65 USDC (2026-12-02 22:31 UTC)
+        - '0x5fd8989d366864ebb8fb8064a912a27e150e608f4547cefc335ea2ac2ba72c6c'   # 5,249,994.35 USDC
+      reason: >-
+        USDC returned to the Grove Ethereum ALM for the 2026-11-28 payment
+        (grove-e42-galaxy-payment-2026-11-28), which the Galaxy relay paid
+        into the 2026-11-30 SKY sale. Capital coming back: not E42 principal
+        and not income.
+      approved_by: operator
+      approved_on: '2026-12-15'

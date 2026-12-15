@@ -2,7 +2,9 @@
 
 An exception is an ALM outflow to a venue's principal counterparty that is not
 principal of that venue. It is kept out of the venue's notional schedule and
-listed in the report. No MSC figure depends on it.
+listed in the report. An entry with ``direction: inflow`` records cash returned
+for such an outflow: capital coming back, neither venue principal nor income.
+No MSC figure depends on either.
 """
 from datetime import date
 from decimal import Decimal
@@ -12,6 +14,7 @@ import yaml
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _FIELDS = {'id', 'venue', 'date', 'amount', 'counterparty', 'txs', 'reason', 'approved_by', 'approved_on'}
+_DIRECTIONS = {'outflow', 'inflow'}
 
 
 def load_capital_exceptions(month: str, prime_id: str, *, path: Path | None = None) -> list[dict]:
@@ -20,8 +23,10 @@ def load_capital_exceptions(month: str, prime_id: str, *, path: Path | None = No
     entries = (config or {}).get(month, {}).get(prime_id, []) or []
     out, ids = [], set()
     for entry in entries:
-        if set(entry) != _FIELDS:
-            raise ValueError(f'Capital exception fields must be exactly {sorted(_FIELDS)}')
+        if set(entry) - {'direction'} != _FIELDS:
+            raise ValueError(f'Capital exception fields must be exactly {sorted(_FIELDS)} (+ optional direction)')
+        if entry.get('direction', 'outflow') not in _DIRECTIONS:
+            raise ValueError(f'Capital exception direction must be one of {sorted(_DIRECTIONS)}: {entry["id"]}')
         amount = Decimal(str(entry['amount']))
         day = date.fromisoformat(str(entry['date']))
         if entry['id'] in ids or not amount.is_finite() or amount <= 0:

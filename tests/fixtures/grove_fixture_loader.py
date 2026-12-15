@@ -22,6 +22,7 @@ env vars.
 from __future__ import annotations
 
 import json
+from datetime import date
 from decimal import Decimal as _D
 from pathlib import Path
 from typing import Any
@@ -122,11 +123,16 @@ def build_grove_sources(grove, fixtures: dict, blocks_by_chain: dict[str, Any]) 
         token = v.token.address.value
         alm = grove.alm[v.chain].value
         if cat == "C":
+            # Venues dated after the captured months (E46, from 2026-12)
+            # have no captures: no on-chain mints/burns in those months.
+            optional = v.start_date is not None and v.start_date >= date(2026, 12, 1)
+            mints = fixtures.get(f"atoken_{vid}_mints", {}) if optional else fixtures[f"atoken_{vid}_mints"]
+            burns = fixtures.get(f"atoken_{vid}_burns", {}) if optional else fixtures[f"atoken_{vid}_burns"]
             directed_inflow_fixtures[(token, ZERO, alm)] = df_with_dates(
-                fixtures[f"atoken_{vid}_mints"]["rows"], "block_date",
+                mints.get("rows", []), "block_date",
             )
             directed_inflow_fixtures[(token, alm, ZERO)] = df_with_dates(
-                fixtures[f"atoken_{vid}_burns"]["rows"], "block_date",
+                burns.get("rows", []), "block_date",
             )
         elif cat == "B" and vid in ("e4", "e5", "e6", "e19", "e23", "e37"):
             # ``e37`` (Maple syrupUSDC, Cat B) — fixture absent in pre-May

@@ -35,6 +35,7 @@ RPC_KEYS = {
     "unichain": "UNICHAIN_RPC",
     "avalanche_c": "AVALANCHE_C_RPC",
     "robinhood": "ROBINHOOD_RPC",
+    "plasma": "PLASMA_RPC",
     "xlayer": "XLAYER_RPC",
     "bsc": "BSC_RPC",
     "gnosis": "GNOSIS_RPC",
