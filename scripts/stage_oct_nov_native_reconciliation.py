@@ -10,9 +10,19 @@ classifiers and registries:
   and accruals from the approved income statement through ``income_metrics``,
   the D-272 bridge and the MSC earning ledgers.
 
+Balance sheets:
+
+* Grove: re-projected with the October–November month documents rebuilt by
+  the entity builder (``GROVE_BALANCE_MONTHS``). Retained earnings are the
+  approved September closing plus the approved income statement's net income,
+  so the balance sheet ties to the published income statement.
+* Spark: November accrued expenses and tokens awarded re-projected from the
+  amended cash flow (October reproduces its approved values exactly).
+
 ``evidence`` (needs the reporting database) writes the moved-event evidence.
-``stage`` (offline) checks that evidence against the approved cells and
-publishes the amended statements as a new approved release.
+``stage`` checks that evidence against the approved cells, reads the pinned
+Grove month documents from the reporting database, and publishes the amended
+statements as a new approved release.
 
 Run via ``python -m scripts.stage_oct_nov_native_reconciliation evidence|stage``.
 """
@@ -46,6 +56,11 @@ MONTHS = {"2026-10": date(2026, 10, 31), "2026-11": date(2026, 11, 30)}
 GROVE_MONTHS = {
     "2026-10": "0d41ce4a48bab57f81bd1813807e7357f32ca335b657daf94a7f85958a1c7d61",
     "2026-11": "64a1c746ce41a5796df279934a10168824f82711b647b3c4dbaa7ecf3c0b717b",
+}
+# Rebuilt month documents carrying the native Grove balance rows.
+GROVE_BALANCE_MONTHS = {
+    "2026-10": "dea42cc8740324be2aba212440909cebb0dfecf3d6d1aca301db884261ae917d",
+    "2026-11": "0fbcb298752701eae85a838f7bc1b44a50bbf4439bc0fa4ae6af6575a4762007",
 }
 # Latest stored Spark November ledger; only its unclassified on-chain events are used.
 SPARK_LEDGER = "df73dbc173f4fb4a73c5d9f74212e79111f585205603b364ee4dc42da041f1d6"
@@ -93,7 +108,16 @@ def grove_evidence(conn):
         ).fetchone()["document"]
         evidence = deepcopy(doc["cash_evidence"])
         evidence["grove_agora_cash"] = match_agora(doc["transaction_scan"])
-        _, events, _ = cash_rows(evidence, doc["income"], config, payments, doc["native_positions"])
+        # #380 added the Robinhood ALM after these months were captured. The
+        # approved cells come from this capture, so classify it in its own scope.
+        scoped = {
+            **config,
+            "capture_revision": evidence["configuration_revision"],
+            "wallets": {ch: config["wallets"][ch] for ch in evidence["chains"]},
+        }
+        if "indexed_lending_cash" in evidence:
+            scoped["revision"] = evidence["indexed_lending_cash"]["configuration_revision"]
+        _, events, _ = cash_rows(evidence, doc["income"], scoped, payments, doc["native_positions"])
         before = {e["id"]: e for e in doc["events"]}
         after = {e["id"]: e for e in events}
         if before.keys() != after.keys():
@@ -109,8 +133,14 @@ def grove_evidence(conn):
             for key, e in sorted(after.items())
             if (before[key]["line_id"], before[key]["amount_usd"]) != (e["line_id"], e["amount_usd"])
         ]
-        if any(m["from_line"] != "unclassified" for m in moved):
-            raise ValueError("Only unclassified Grove events may move")
+        # Unclassified events may move; a classified one only by a reviewed
+        # facility record (the D-278 Galaxy deposit, expenses -> investments).
+        if any(
+            m["from_line"] != "unclassified"
+            and (m["from_line"], m["to_line"]) != ("expenses-paid", "investments")
+            for m in moved
+        ):
+            raise ValueError("Only unclassified Grove events or reviewed deposits may move")
         result[month] = dict(
             stored_revision=revision,
             stored_line_sums={k: str(v) for k, v in sorted(line_sums(doc["events"]).items())},
@@ -229,7 +259,8 @@ def apply_moves(lines, month, moved, ref):
     deltas = defaultdict(D)
     for m in moved:
         deltas[m["to_line"]] += D(m["amount_usd"])
-        deltas["unclassified-net"] -= D(m["amount_usd"])
+        source = "unclassified-net" if m["from_line"] == "unclassified" else m["from_line"]
+        deltas[source] -= D(m["amount_usd"])
     for key, delta in deltas.items():
         cell = lines[key]["values"][month]
         if cell["status"] == "unavailable":
@@ -261,6 +292,10 @@ def amend_grove(report, evidence, ref):
         stored = {k: D(v) for k, v in item["stored_line_sums"].items()}
         controls = {"unclassified-net": stored.get("unclassified", D(0))}
         controls.update({m["to_line"]: stored.get(m["to_line"], D(0)) for m in item["moved"]})
+        controls.update({
+            m["from_line"]: stored.get(m["from_line"], D(0))
+            for m in item["moved"] if m["from_line"] != "unclassified"
+        })
         for key, expected in controls.items():
             if abs((amount(lines[key]["values"][month]) or D(0)) - expected) > TOLERANCE:
                 raise ValueError(f"Approved Grove {month} {key} differs from its stored evidence")
@@ -419,6 +454,151 @@ def carry(report, before, after):
         line["total"] = deepcopy(line["values"][latest])
 
 
+# --- balance sheets --------------------------------------------------------
+
+
+def grove_balance_projection(meta, approved_report):
+    """The approved Grove selection with the rebuilt October–November documents."""
+    import asyncio
+    import base64
+
+    import httpx
+
+    from settle.api.app import create_app
+    from settle.revenue.entity.project import encode
+
+    token = approved_report["selection"]
+    selection = json.loads(base64.urlsafe_b64decode(token + "=" * (-len(token) % 4)))
+    for month, revision in GROVE_BALANCE_MONTHS.items():
+        selection["revisions"][int(month[5:]) - 1] = revision
+
+    async def fetch():
+        app = create_app(candidate_reader=True)
+        async with app.router.lifespan_context(app):
+            transport = httpx.ASGITransport(app=app)
+            async with httpx.AsyncClient(transport=transport, base_url="http://r", timeout=600) as c:
+                response = await c.get(
+                    "/v3/reporting/balance-sheet",
+                    params=dict(prime="grove", year=2026, revision=encode(selection)),
+                )
+                response.raise_for_status()
+                return response.json()
+
+    from dotenv import load_dotenv
+
+    load_dotenv(ROOT / ".env")
+    report = asyncio.run(fetch())
+    if report["as_of"] != meta["as_of"]:
+        raise ValueError("Grove balance-sheet projection date differs from the approved release")
+    return report
+
+
+GROVE_EQUITY_TREE = {
+    "equity.total": [
+        ("equity.capital", 1),
+        ("equity.token_awards", 1),
+        ("equity.opening", 1),
+        ("equity.offchain", 1),
+        ("equity.retained", 1),
+        ("equity.buybacks", 1),
+    ],
+    "liabilities_equity.total": [("liabilities.total", 1), ("equity.total", 1)],
+    "balance-gap": [("assets.total", 1), ("liabilities_equity.total", -1)],
+}
+
+
+def tie_grove_retained(report, income):
+    """Retained earnings = approved September closing + approved net income.
+
+    The rebuilt documents carry the builder's own provisional opening and
+    native current-year income; the published income statement for October–
+    November is the reviewed amendment, so the balance sheet follows it.
+    """
+    lines = {r["id"]: r for r in report["lines"]}
+    periods = {p["key"]: p for p in report["periods"]}
+    net_income = {r["id"]: r for r in income["lines"]}["statement.net_income"]["values"]
+    retained = lines["equity.retained"]["values"]
+    value = amount(retained["2026-09"])
+    if retained["2026-09"]["status"] != "available":
+        raise ValueError("Approved September retained earnings unavailable")
+    for month in MONTHS:
+        original = {"equity.retained": deepcopy(retained[month])}
+        cell = net_income[month]
+        if cell["status"] != "available":
+            raise ValueError(f"Approved Grove {month} net income unavailable")
+        with localcontext() as ctx:
+            ctx.prec = 100
+            value = value + amount(cell)
+        retained[month] = {
+            **metric(value, recognition="closing_balance", refs=[
+                "approved-income:" + income["report_hash"],
+                "approved-balance-sheet:2026-09",
+            ]),
+            "basis": "approved_september_retained_plus_approved_net_income",
+            "source_ref": periods[month]["revision"],
+        }
+        for key, parts in GROVE_EQUITY_TREE.items():
+            terms = [(c, sign, lines[c]["values"][month]) for c, sign in parts]
+            if key == "equity.total":
+                # Control: the explicit tree must reproduce the projected total
+                # before retained earnings are replaced.
+                projected = lines[key]["values"][month]
+                before = total([(c, s, original[c]) if c == "equity.retained" else (c, s, cell)
+                                for c, s, cell in terms])
+                if amount(before) != amount(projected):
+                    raise ValueError(f"Grove {month} equity tree does not reproduce the projection")
+            lines[key]["values"][month] = {
+                **total(terms),
+                "recognition": "closing_balance",
+                "source_ref": periods[month]["revision"],
+            }
+    latest = [p["key"] for p in report["periods"] if p["state"] != "future"][-1]
+    for line in report["lines"]:
+        line["total"] = deepcopy(line["values"][latest])
+
+
+def fill_spark_balance(report, cash):
+    """November accrued expenses and tokens awarded from the amended cash flow."""
+    from settle.revenue import spark_opening_equity, spark_payables
+
+    lines = {r["id"]: r for r in report["lines"]}
+    periods = report["periods"]
+    cash_lines = {r["id"]: r for r in cash["lines"]}
+    by_key = {p["key"]: p for p in periods}
+    for month in MONTHS:
+        payables = spark_payables.project(month, periods, cash_lines, spark_payables.POLICY)
+        payables["source_paths"].extend(payables.get("source_refs", []))
+        payables["source_refs"] = [by_key[month]["sources"]["stocks"]]
+        awards = spark_opening_equity.project(month, periods, cash_lines)["token_awards"]
+        awards.update(recognition="closing_balance", source_refs=sorted(
+            {by_key[month]["sources"]["stocks"]}
+            | {p["sources"]["cash"] for p in periods
+               if p["key"] <= month and p["sources"].get("cash")}
+        ))
+        for key, cell in (("payables", payables), ("token_awards", awards)):
+            approved_cell = lines[key]["values"][month]
+            if month == "2026-10":
+                # Control: October was already complete; it must reproduce.
+                if amount(cell) != amount(approved_cell) or cell["status"] != approved_cell["status"]:
+                    raise ValueError(f"Spark October {key} does not reproduce")
+                continue
+            lines[key]["values"][month] = cell
+        for key in ("total_liabilities", "total_equity", "liabilities_equity"):
+            old = lines[key]["values"][month]
+            parts = lines[key].get("components") or old.get("components")
+            refreshed = total([(c["id"], c["sign"], lines[c["id"]]["values"][month]) for c in parts])
+            lines[key]["values"][month] = {
+                **old,
+                **{k: refreshed[k] for k in ("value", "known_value", "status", "quality", "reason")},
+                "source_refs": sorted({
+                    r for c in parts for r in lines[c["id"]]["values"][month].get("source_refs", [])
+                }),
+            }
+    latest = [p["key"] for p in periods if p["state"] != "future"][-1]
+    for line in report["lines"]:
+        line["total"] = deepcopy(line["values"][latest])
+
+
 def stage():
     root = approved.ROOT
     if approved.release_pointer(root)[0]["release"] != RELEASE:
@@ -449,12 +629,24 @@ def stage():
             bs_meta, bs_body = entries["spark", "balance-sheet"]
             balance = approved.validate_statement(bs_body, bs_meta)
             amend_spark_balance(balance, before, report)
+            with localcontext() as ctx:
+                ctx.prec = 100
+                fill_spark_balance(balance, report)
             publish("spark", "balance-sheet", balance, bs_meta)
         publish(prime, "cash-flow", report, meta)
+    grove_meta, grove_body = entries["grove", "balance-sheet"]
+    grove_income = approved.validate_statement(*entries["grove", "income"][::-1])
+    grove_balance = grove_balance_projection(
+        grove_meta, approved.validate_statement(grove_body, grove_meta)
+    )
+    with localcontext() as ctx:
+        ctx.prec = 100
+        tie_grove_retained(grove_balance, grove_income)
+    publish("grove", "balance-sheet", grove_balance, grove_meta)
     write_release(
         root,
         list(entries.values()),
-        "Native October–November cash classification for Spark and Grove",
+        "Native October–November cash flows and balance sheets for Spark and Grove",
         "HEAD",
     )
 

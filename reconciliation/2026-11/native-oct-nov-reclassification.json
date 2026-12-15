@@ -228,6 +228,13 @@
      "to_line": "expenses-paid"
     },
     {
+     "amount_usd": "-25",
+     "from_line": "expenses-paid",
+     "id": "ethereum:0x6ecf94efa3a651bc4ff9e6c78a9e117ee7a39eb1417c4853bd54d6487bc8e333:896",
+     "reason": "Reviewed refundable deposit with Galaxy, outstanding until refund",
+     "to_line": "investments"
+    },
+    {
      "amount_usd": "-1.3",
      "from_line": "unclassified",
      "id": "ethereum:0x759856e28efc7484a68384d8c9d2efbb1be8b4491d7b7601f31cd7c9998eb1d7:348",
@@ -296,6 +303,13 @@
      "id": "ethereum:0xc54ae7ef9d7ba18edd8fe0141f0581d9a1d6d2038e3752d64e2d40054ec8714a:9",
      "reason": "Reviewed operating cash payment",
      "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-5249975",
+     "from_line": "expenses-paid",
+     "id": "ethereum:0xcbe6dd5645883538fc5be0d1ae801e8d5a66f7c493f2a727a73befb33dbb10e7:1216",
+     "reason": "Reviewed refundable deposit with Galaxy, outstanding until refund",
+     "to_line": "investments"
     },
     {
      "amount_usd": "98697.289445",

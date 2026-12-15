@@ -1,12 +1,12 @@
 {
   "schema_version": "approved-dashboard-release.v1",
-  "source": "Native October–November cash classification for Spark and Grove",
+  "source": "Native October–November cash flows and balance sheets for Spark and Grove",
   "statements": [
     {
       "as_of": "2026-12-09",
       "prime": "grove",
       "published_at": "2026-12-10 13:28:39.032634+00:00",
-      "revision": "b223187d9424b65883907afec34b9a7feffe515eac6896cf0881359f45fddcee",
+      "revision": "db22b0502ddf7a254e83e3dfafb9e22b4d84b8d29c0051a0b28f5b27e37b8a87",
       "view": "balance-sheet",
       "year": 2026
     },
@@ -14,7 +14,7 @@
       "as_of": "2026-12-09",
       "prime": "grove",
       "published_at": "2026-12-11 14:38:01.334561+00:00",
-      "revision": "835e1181898dc5df56048086fbdd10cfdc2f9e733e4e8588adc8fd109a1cdbb4",
+      "revision": "c73adac7b89ae84f89350b4fad025f91cb11b133d6be213fed2e724571461cb2",
       "view": "cash-flow",
       "year": 2026
     },
@@ -126,7 +126,7 @@
       "as_of": "2026-12-09",
       "prime": "spark",
       "published_at": "2026-12-13 12:17:24.343908+00:00",
-      "revision": "b76094273b3660db777cb6bc15af796ab57799faa354d7d41ba404b8ecf708b3",
+      "revision": "d0388b8df6bd9a7bb5087c5389d423f554abf43072292891f23394c10f32b647",
       "view": "balance-sheet",
       "year": 2026
     },
@@ -134,7 +134,7 @@
       "as_of": "2026-12-09",
       "prime": "spark",
       "published_at": "2026-12-13 12:17:24.370545+00:00",
-      "revision": "d00d8ef825b0af7b94e6abb80085ff9991d6849df3e33b15088ef50ba887d45e",
+      "revision": "538f8ac784c9a9c5f9c1622ab726f80f2d2944a2c77c0c7a55b8f954482085b2",
       "view": "cash-flow",
       "year": 2026
     },
