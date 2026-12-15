@@ -252,6 +252,9 @@ def annual(prime, year, as_of, rows, kind, selection=None):
             "reference.income.L15d": "expenses.launch_penalty",
             "statement.cost_of_capital": "statement.funding",
             "statement.net_interest_income": "statement.net_interest",
+            # Reference Robinhood rows; native capture reports them as venues.
+            "assets.venue.groveUSDG (Robinhood)": "assets.venue.E39",
+            "assets.venue.USDG held (Robinhood)": "assets.venue.E45",
         }
         if prime == "grove"
         else {}

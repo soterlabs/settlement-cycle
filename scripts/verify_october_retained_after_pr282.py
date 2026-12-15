@@ -914,6 +914,17 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/spark_bridge_stocks.py': '524d0333618bd49be46e72e109e8d3e73b42cd5651ca343ba2f79643789b619c',
         'src/settle/revenue/spark_msc_pending.v1.json': 'd95e90d491a184c7bc68bb67fa032dd8dc724b423483ceb910673b3a386c2f86',
     })
+    # Native Grove balance rows from October 2026: reporting-only builder rows,
+    # a reviewed schedule and a deposit classification. No MSC formula reads them.
+    reporting_sources.update({
+        'src/settle/revenue/entity/build.py': '7f55e92e9a7c336c1022f4c8cc537cffda654c1694cc061e2a46eadd963f710e',
+        'src/settle/revenue/entity/distributions.py': 'dc295c64320a6af113a3bacd0bb66278be44af3637f4623f56e09c686277d9f9',
+        'src/settle/revenue/entity/grove-balance-2026.v1.json': '188676fbf6e450547a61d66ff7bbdd8325906dc9fb45ad9ed107c4973fdcad4c',
+        'src/settle/revenue/entity/grove.json': '8d0eb88302731a0251b8462f78465098302744111598f8179a6fdf0f18205ccd',
+        'src/settle/revenue/entity/grove_balance.py': '52cf3a12dd4741d2e614fb29f5581bb7f76610ff6066dbab7d8d26f89b1b53a3',
+        'src/settle/revenue/entity/job.py': 'c8a23d0b1eb6eada9b9e753c0deb7e51b2b5eb5bc807fd43106f0a3b92eb2516',
+        'src/settle/revenue/entity/project.py': '8a71e52c81874198691b0e8007b1e11e0ca894d9e782569d01f7cfbea38b6c67',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

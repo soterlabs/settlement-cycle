@@ -437,12 +437,14 @@
         "ethereum:0x6ecf94efa3a651bc4ff9e6c78a9e117ee7a39eb1417c4853bd54d6487bc8e333:896": {
           "date": "2026-11-28",
           "amount": "25",
-          "kind": "expense"
+          "kind": "deposit",
+          "refunded_by": "2026-12-02"
         },
         "ethereum:0xcbe6dd5645883538fc5be0d1ae801e8d5a66f7c493f2a727a73befb33dbb10e7:1216": {
           "date": "2026-11-28",
           "amount": "5249975",
-          "kind": "expense"
+          "kind": "deposit",
+          "refunded_by": "2026-12-02"
         }
       }
     }

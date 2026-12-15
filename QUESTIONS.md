@@ -240,6 +240,19 @@ Morpho yield. From December it is tracked as reporting-only (E39, E45).
 boundary? If yes, settle E39/E45 monthly (and decide how the Aug–Nov
 rewards are treated); if no, keep the deferral until cash returns.
 
+#### G33. Grove retained earnings — native opening differs from the approved reference
+The native month documents roll retained earnings forward from the authored
+provisional 2025 opening (−1,702,377.35) plus native current-year income. At
+October–November that gives about −4.34M / −3.50M. The approved balance sheet
+carries September at 4,283,876.03 (accounting reference), and the approved
+income statement gives October −158,930.81 and November −1,167,475.46.
+
+The October–November release therefore shows retained earnings as approved
+September plus approved net income (4,124,945.22 / 2,957,469.76), applied when
+staging, not by the builder. Which opening is right for a native roll-forward
+from December: the reference's September closing, or a corrected 2025 opening?
+The answer moves Grove's retained earnings by about 8.5M.
+
 #### G27. Apr–Jul 2026 E22 ACRDX restatement — frozen Chronicle feed; acknowledge reconciliation
 The Chronicle feed MSC used for E22 (ACRDX, Plume) was
 `ChronicleVAO_Centrifuge_ACRDX_Consumer_2` (`0x51cc9463…`) — a consumer
