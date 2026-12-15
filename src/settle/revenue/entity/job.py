@@ -7,7 +7,10 @@ import argparse
 import gzip
 import json
 import os
+import re
 import subprocess
+import sys
+import traceback
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal, localcontext
 from pathlib import Path
@@ -15,7 +18,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from psycopg.rows import dict_row
 
-from ...extract.input_cache import revenue_input_scope
+from ...extract.input_cache import InputCacheError, revenue_input_scope
 from ...store.db import connect
 from .. import financial_store
 from ..cash_flow import collector
@@ -340,6 +343,25 @@ def monthly_income_sources(conn, prime, cutoff):
     return result
 
 
+_URL = re.compile(r"(?:https?|wss?|postgres(?:ql)?)://\S+")
+
+
+def redact(text):
+    """Error text without endpoints: RPC and database URLs carry credentials."""
+    return _URL.sub("<url>", text)
+
+
+def failure_status(exc, cutoff, latest):
+    """A day whose closing block is not yet final is retried, not failed.
+
+    Shortly after 00:00 UTC the newest cutoff's closing block can still be
+    inside HyperSync's reorg margin (500 Ethereum blocks, ~100 minutes), so its
+    inputs cannot be certified yet. Later runs pick it up. The same error on an
+    older cutoff is a real coverage failure.
+    """
+    return "deferred" if isinstance(exc, InputCacheError) and cutoff == latest else "failed"
+
+
 def latest_eligible_cutoff(today=None):
     return min((today or datetime.now(UTC).date()) - timedelta(days=1), date(2026, 12, 31))
 
@@ -450,23 +472,27 @@ def _main():
                         ),
                     )
             except Exception as exc:
-                failed = True
+                status = failure_status(exc, cutoff, a.end)
+                failed = failed or status == "failed"
                 if not a.dry_run:
                     conn.execute(
-                        "UPDATE reporting_entity_attempts SET status='failed',error_type=%s WHERE prime=%s AND cutoff=%s",
-                        (type(exc).__name__, a.prime, cutoff),
+                        "UPDATE reporting_entity_attempts SET status=%s,error_type=%s WHERE prime=%s AND cutoff=%s",
+                        (status, type(exc).__name__, a.prime, cutoff),
                     )
                 print(
                     json.dumps(
                         dict(
                             prime=a.prime,
                             cutoff=str(cutoff),
-                            status="failed",
+                            status=status,
                             error_type=type(exc).__name__,
+                            error=redact(str(exc))[:500],
                         )
                     ),
                     flush=True,
                 )
+                if status == "failed":
+                    print(redact(traceback.format_exc()), file=sys.stderr, flush=True)
         if failed:
             raise SystemExit(1)
 
