@@ -158,13 +158,15 @@ def _scan_venue(
         )
         return []
     eom_anchor = datetime.combine(period_end, time.max, tzinfo=timezone.utc)
-    # Operator-recorded non-principal outflows (config/capital_exceptions.yaml)
-    # offset the same-day flow to that counterparty before matching.
+    # Operator-recorded non-principal flows (config/capital_exceptions.yaml)
+    # offset the same-day flow with that counterparty before matching. The
+    # offset is the negated signed flow: + for an outflow, - for a return.
     excepted: dict[tuple[date, str], Decimal] = {}
     for e in load_capital_exceptions(period_start.strftime("%Y-%m"), prime.id):
         if e["venue"] == venue.id:
             key = (date.fromisoformat(e["date"]), e["counterparty"])
-            excepted[key] = excepted.get(key, Decimal(0)) + Decimal(e["amount"])
+            sign = -1 if e.get("direction") == "inflow" else 1
+            excepted[key] = excepted.get(key, Decimal(0)) + sign * Decimal(e["amount"])
     findings: list[dict] = []
     for chain, info in chains_to_cps.items():
         holder = prime.alm.get(chain)
@@ -198,7 +200,7 @@ def _scan_venue(
                 continue
             amt = row["signed_amount"]
             exception = excepted.get((row["block_date"], "0x" + cp.hex()), Decimal(0))
-            amt = amt + exception  # an exception is an outflow (negative signed amount)
+            amt = amt + exception  # cancels the excepted signed flow (outflow < 0, return > 0)
             if abs(amt) < threshold:
                 continue
             findings.append({

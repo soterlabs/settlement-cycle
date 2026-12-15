@@ -1910,6 +1910,26 @@ venues:
       symbol: 'RLUSD'
       decimals: 18
 
+# Known counterparties: par-swap and bridge addresses whose flows are capital,
+# never income. Reference data for transfer review and monitoring (exported to
+# monitoring/msc_addresses.csv); no MSC calculation reads this block.
+known_counterparties:
+  ethereum:
+    - address: '0x2f7be67e11a4d621e36f1a8371b0a5fe16de6b20'
+      label: 'Paxos PYUSD/USDC conversion: deposit'
+    - address: '0x264bd8291fae1d75db2c5f573b07faa6715997b5'
+      label: 'Paxos PYUSD/USDC conversion: sender'
+    # Sky L1 bridge escrows: USDS withdrawn from Spark's L2 ALMs arrives
+    # from these (e.g. 10,000 USDS each from Unichain and Optimism, 2026-12-02).
+    - address: '0x1196f688c585d3e5c895ef8954ffb0dcdafc566a'
+      label: 'Sky L1 bridge escrow: Unichain'
+    - address: '0x467194771dae2967aef3ecbedd3bf9a310c76c65'
+      label: 'Sky L1 bridge escrow: Optimism'
+    - address: '0x7f311a4d48377030bd810395f4ccfc03bdbe9ef3'
+      label: 'Sky L1 bridge escrow: Base'
+    - address: '0xa10c7ce4b876998858b1a9e12b10092229539400'
+      label: 'Sky L1 bridge escrow: Arbitrum'
+
 # Cat A revenue allowlist — counterparties that send REALIZED YIELD directly
 # to the ALM proxy.
 external_alm_sources:

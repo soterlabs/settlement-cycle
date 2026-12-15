@@ -125,7 +125,7 @@ def test_normalizer_queries_alm_boundary_without_reading_counterparty_balances(m
     p = load_prime_by_id('grove')
     v, anchor = eoa_boundaries(p)[0]
     child = next(x for x in p.venues if x.id == 'E31')
-    p = replace(p, venues=[v, anchor, child], alm={Chain.ETHEREUM: p.alm[Chain.ETHEREUM]})
+    p = replace(p, venues=[v, anchor, child], alm={Chain.ETHEREUM: p.alm[Chain.ETHEREUM]}, alm_start_dates={})
     owner = p.alm[Chain.ETHEREUM]
     rows = [LogRow(1, 1, 1785542400, source._VAT, source._FROB_T0,
                    '0x' + p.ilk_bytes32.hex(), None, None, '0x', '0x' + '01'*32),

@@ -44,6 +44,9 @@ def test_complete_daily_series(prime):
 
 def test_grove_gross_debt_sky_ownership_and_warehouse():
     keys = history.perimeter("grove")["assets"]
+    # Venues launched after the supported window (E46 Plasma, 2026-12-01)
+    # stay out of the historical perimeter.
+    assert "E46" not in keys
     source = dict(
         prime="grove",
         date="2026-09-30",

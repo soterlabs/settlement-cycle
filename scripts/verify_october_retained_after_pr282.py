@@ -468,6 +468,29 @@ def replay(wallet_inputs=None):
     # Published MSC #15 summaries feed reporting projections only.
     reporting_sources['src/settle/revenue/monthly_reports.py'] = '4ed5b108924fab06db924183772fb9cec194a3b9fdaee7d57ea9468de8a0dbad'
     reporting_sources['src/settle/revenue/published_monthly/2fab8be04c2eb9199cb433b8725c23a250c5bbdd.json'] = '5f7827cb0541edd8b60798580646ba22caae03ee9f399b8e1326594be909fd4a'
+    # Sky Core reporting (new statement family, workbook-fed): the whole
+    # settle.revenue.sky_core package, its committed inputs and the route
+    # wiring in create_app are reporting-only. Nothing imports them from
+    # monthly computation, the daily worker or the settlement writer; no
+    # MSC formula, input or sealed October output depends on them. Pin every
+    # changed path so the completeness check stays exact.
+    reporting_sources.update({
+        'src/settle/api/app.py': '495e5520f8235f6684103a2be8ef53aa49844372f562c5dad7adcae2b5eebb6e',
+        'src/settle/api/sky_core.py': 'eb6f0a79ed2a852f8bc5ecfd5377bd08b24242cf6d08023130ed7d04f1f69ecd',
+        'src/settle/revenue/sky_core/__init__.py': 'be209301dc25c1ea7dcdba5ba402d5f44871f56d15a1d5a8552a4306b7647e0f',
+        'src/settle/revenue/sky_core/importer.py': '8321ac88e63d5f09c8767f4c8a765dd11fb9b9b00a97f0f180754b8278ef5b24',
+        'src/settle/revenue/sky_core/job.py': 'c911b17cd53d25a009f0eceb7d4125c2643142585080fccc0fe481e3a9a9cc2f',
+        'src/settle/revenue/sky_core/parse.py': '18e68839d24b11b85a5da45f736c2327208c53b90b2c2909a8c420d71646426b',
+        'src/settle/revenue/sky_core/project.py': '919d11453b212f57dcca97069df0e47a1bb3e8296d50303fa2142e422c775a87',
+        'src/settle/revenue/sky_core/store.py': 'f334d3cbb6983dbe3b5b28d5131a3601bcd7af1f57dec414788bd56531cd9dbb',
+        'src/settle/revenue/sky_core/taxonomy.py': 'b3c65a0b20742a8998a727e2b714197a7a4206be4c84a09afffcce9756e3d317',
+        'src/settle/revenue/sky_core/inputs/sky-core-financial-reporting.v1.xlsx': 'a8c5a83a965f500015dd3e0d060b3fca49038959a554d2952dc4ead411ecb825',
+        'src/settle/revenue/sky_core/inputs/sky-core-income-statement.v1.json': 'd5f494a254a7d25fcf1a126aaf6ab37dde557d92c324c91a5ba957a6feecc833',
+        'src/settle/revenue/sky_core/inputs/sky-core-balance-sheet.v1.json': '4e83150dd8cbab58b45577ef57d87d2cf5121a36052fb17d72bb9270ac7f3131',
+        'src/settle/revenue/sky_core/inputs/sky-core-cash-flow.v1.json': 'edbd29ee63904659dda17e12bc6f5765667f7010f20787a71451dfce0349bf0a',
+        'src/settle/revenue/sky_core/inputs/sky-core-cluster.v1.json': 'f91cbf6cc1222c460e250ee22d014861872c4de239ea5afe0c2cffa6408eccd0',
+        'src/settle/revenue/sky_core/inputs/sky-core-workbook.v1.source.json': '70bd59d3c6815b22e014012ad3c68b76e0b610d579a0dfef77f567b41e83246e',
+    })
     # Native accounting port: exact reporting-only sources and explicit artifact removals.
     reporting_sources.update({
         '.railwayignore': '15fe682cf226aeebd32c2f042bffe21060bb7717b33a4a1ed0aec730345688fd',
@@ -845,6 +868,31 @@ def replay(wallet_inputs=None):
         'src/settle/api/financial.py': 'fdbcf21f7a373e9dc1dff25bcc83a96089d0a8167662c819488f49c24be1b62b',
         'src/settle/revenue/margin_history_job.py': '18e1f0085415b6d68f96d634fdf74baaa1c6711e0ff4b2a1df59645447532e88',
         'src/settle/revenue/margins.py': 'e880adf754525e04cdbe14126e20f594fa7f45dc3ed0d24f89587e3f10a06e42',
+    })
+    # Entity job: defer the newest unfinalized cutoff and log redacted errors. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/entity/job.py': 'aadd9c17d3dc19b48f59b068eae59d0f4214d3aa98ea1415847d9007310d7369',
+    })
+    # Cash-flow RPC: back off on provider throttling and name the failure reason. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/cash_flow/collector.py': '0d5e5a87e172c3c0b0bc3fa4953b8a75bc1200bb0289143cc09e9cd4f5f46eb4',
+    })
+    # MSC tracking gaps (Dec 2026): reporting-only Robinhood/Plasma venues, known counterparties, inflow capital exceptions. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/margin_history.py': '959abef7a86d75acbc81f48db48437e2c809b4ad90feecc8b7e5d2bf045cbfac',
+        'src/settle/domain/primes.py': 'eaf365b135ec5f2d83ff5a5d247a1623a1f76093e23d78bfddd61a048dbb0d77',
+        'src/settle/extract/rpc.py': 'f50ff70cf7816f45ad42fee9783bb46abdc5b41b7474ddf39003ccb72baf7ab5',
+        'src/settle/normalize/prices.py': '0d2796d18895e49c0ddd84bca3de0102f9365a6c793876f30c67ba24033bc183',
+        'src/settle/normalize/allocation_eoa.py': '18b8c6fd9129cea27e2428d39222bbc05c7cb644015b1533bc889fab131a7c67',
+        'src/settle/revenue/entity/stocks.py': 'bf765128b439eccff1c833a77c664b0cfe9f7ac8e7e4550bc20c6bcad7c6b910',
+        'src/settle/extract/hypersync.py': 'a2328a79e530e81dbc22bf91547b352beb8fc642030cbc9e8419c7a3dd6d3618',
+        'src/settle/revenue/entity/config.py': '5d8cdf582ac4fbaf82a9c9c2581529fb039a8737caa65e1602d983b17d6d76e6',
+        'src/settle/revenue/cash_flow/collector.py': '9638d612625576ae1e58718cde02630986e05cddb205bb0e589558f3c2b26ab4',
+        'config/spark.yaml': 'c7ecaab297cd28587c436c7758373035ecd412d3d5623ce4721e2b54822fe098',
+        'config/grove.yaml': 'c50be3c0ece923e01de564b32bf35685e91a1fd2100b7e18af443b5dc732665c',
+        'src/settle/load/capital_exceptions.py': 'ccf9e7e231bfe60a769847e2d66d2eabb4b69775e03784f99dd5618a5caeb338',
+        'config/capital_exceptions.yaml': 'e37ead863b45b7ab33b3c06877ae338fcff183e6de7367bbcae3d010fecb00e7',
+        'src/settle/load/summary.py': 'cb4a14b20235b8c3fb7c70d26f61d832bcae24d2a88a137edf7366cdf75d5504',
     })
     # Native Oct–Nov cash classification: reporting registries and the cash-flow
     # bridge only. Executed MSC records are read for cash, never to compute MSC.

@@ -79,10 +79,17 @@ def test_grove_robinhood_extension_cannot_change_canonical_settlement_scope():
     c = load("grove")
     original = load_prime_by_id("grove")
     reporting = reporting_prime(original, c)
-    assert reporting.venues[: len(original.venues)] == [
+    # MSC tracks E39/E45 as reporting-only; the typed extensions replace them.
+    canonical = [v for v in original.venues if v.id not in {"E39", "E45"}]
+    assert all(
+        not v.settles and v.reporting_view.enabled
+        for v in original.venues if v.id in {"E39", "E45"}
+    )
+    assert reporting.venues[: len(canonical)] == [
         replace(v, erc4626_cash_flows=True) if v.id in c["exact_cash_capital_venues"] else v
-        for v in original.venues
+        for v in canonical
     ]
+    assert [v.id for v in reporting.venues].count("E39") == 1
     assert all(
         not v.erc4626_cash_flows for v in original.venues if v.id in c["exact_cash_capital_venues"]
     )
@@ -93,7 +100,15 @@ def test_grove_robinhood_extension_cannot_change_canonical_settlement_scope():
     currency = next(v for v in reporting.venues if v.id == "E45")
     assert str(currency.pricing_category) == "A" and not currency.settles
     assert currency.cash_distributions[0].payer.hex == "0x5b01773138f17b38d1987558e576fa193db71a00"
-    assert not any(v.id in {"E39", "E45"} for v in load_prime_by_id("grove").venues)
+    assert not any(v.settles for v in load_prime_by_id("grove").venues if v.id in {"E39", "E45"})
+    with pytest.raises(ValueError, match="reporting-only"):
+        reporting_prime(
+            replace(original, venues=[
+                replace(v, settlement_enabled=True, settlement_view=replace(v.settlement_view, enabled=True))
+                if v.id == "E39" else v for v in original.venues
+            ]),
+            c,
+        )
     c["extra_reporting_venues"][0]["settlement"]["enabled"] = True
     with pytest.raises(ValueError, match="reporting-only"):
         reporting_prime(original, c)

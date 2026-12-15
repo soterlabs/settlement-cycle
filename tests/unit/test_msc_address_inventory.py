@@ -205,3 +205,25 @@ def test_duplicate_ids_cannot_mislabel_supplementary_addresses(tmp_path, duplica
         path.write_text(yaml.safe_dump(doc))
     with pytest.raises(ValueError, match=f"Duplicate {duplicate} ID"):
         export.build_rows(tmp_path)
+
+
+def test_known_counterparties_and_code_defined_addresses_are_exported():
+    rows = export.build_rows(ROOT / "config")
+    known = {r["address"]: r for r in rows if r["role"] == "known_counterparty"}
+    assert known["0xc6a7d3662e7d38f8e3a1e991116f6c3628bd7edf"]["label"].startswith("Agora AUSD instance: mint")
+    assert known["0x1196f688c585d3e5c895ef8954ffb0dcdafc566a"]["prime"] == "spark"
+    from settle.compute.grove_buidl_subscriptions import DEPOSIT_WALLET
+    from settle.normalize.allocation_paxos import WALLET
+    code = {r["address"]: r for r in rows if r["chain_basis"] == "code-defined"}
+    assert code[DEPOSIT_WALLET.lower()]["role"] == "subscription_deposit"
+    assert code[WALLET.lower()]["role"] == "bridge_entrypoint"
+
+
+def test_reporting_only_robinhood_and_plasma_are_watched_from_december():
+    rows = export.build_rows(ROOT / "config")
+    alms = {r["chain"]: r for r in rows if r["prime"] == "grove" and r["role"] == "alm_proxy"}
+    assert alms["plasma"]["chain_id"] == "9745" and alms["plasma"]["start_date"] == "2026-12-01"
+    assert alms["robinhood"]["address"] == "0x29626c2d8ca49a51e4deceec5499e52983c42bd5"
+    venues = {r["venue_id"] for r in rows if r["prime"] == "grove" and r["venue_id"] in {"E39", "E45", "E46"}}
+    assert venues == {"E39", "E45", "E46"}
+    assert all(r["msc_enabled"] == "false" for r in rows if r["venue_id"] in venues and r["prime"] == "grove")
