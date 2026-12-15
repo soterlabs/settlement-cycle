@@ -96,7 +96,39 @@ def add_review_inputs(document, source):
         document["steakhouse"] = {"status": "unavailable", "error": type(exc).__name__}
 
     from .spark_launch_liquidity import monthly as launch_month
-    document["launch_liquidity"] = launch_month(document["cutoff"])
+    document["launch_liquidity"] = launch_month(document["cutoff"], include_reviewed_returns=True)
+    from .msc_gross_ledger import funding_correction
+
+    correction = funding_correction(document["cutoff"])
+    if correction:
+        document["sky_funding_reconciliation_iv"] = correction
+    from .spark_anchorage_receipt_interest import monthly as anchorage_month
+
+    from .spark_maple_direct import monthly as maple_month
+    from .spark_rlusd_conversion import monthly as rlusd_month
+    from .spark_susds_evidence import monthly as susds_month
+
+    from .spark_indexed_replay import monthly as indexed_month
+    from .spark_stable_scope import monthly as stable_month
+    from .spark_reserve_replay import monthly as reserve_month
+
+    if document.get("treasury") and not document["treasury"].get("errors"):
+        replay = reserve_month(document)
+        if replay:
+            document["reserve_replay"] = replay
+
+
+    for key, collect in (
+        ("indexed_supply", indexed_month),
+        ("stable_scope", stable_month),
+        ("anchorage_receipt_interest", anchorage_month),
+        ("maple_direct_receipt", maple_month),
+        ("rlusd_conversion", rlusd_month),
+        ("susds_evidence", susds_month),
+    ):
+        result = collect(document["cutoff"])
+        if result:
+            document[key] = result
     wallets = cash_config(review=True)["wallets"]
     document["curator_attribution"] = {}
     document["curator_attribution_errors"] = {}

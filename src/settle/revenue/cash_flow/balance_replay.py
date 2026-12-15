@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 
+from .cash_perimeter import metrics_with_perimeter
 from .classify import cash_measurements, is_cash
 from .collector import balance
 from .model import amount, total, validate
@@ -37,6 +38,8 @@ def replay_balances(document, config, *, read=balance, cache=None, retained=None
         raise ValueError("Cash balance replay configuration differs")
     witnesses = document["balance_witnesses"]
     previous = cash_measurements(witnesses, config)
+    if proof := document.get("cash_perimeter"):
+        previous = metrics_with_perimeter(previous, document, proof)
     if any(amount(cell) != amount(document["metrics"][key]) for key, cell in previous.items()):
         raise ValueError("Retained cash metrics differ from pinned balance evidence")
     candidate = deepcopy(document)
@@ -70,6 +73,8 @@ def replay_balances(document, config, *, read=balance, cache=None, retained=None
         return document
     metrics = candidate["metrics"]
     metrics.update(cash_measurements(witnesses, config))
+    if proof:
+        metrics.update(metrics_with_perimeter(metrics, candidate, proof))
     metrics["reconciliation-gap"] = total([
         ("measured-change", 1, metrics["measured-change"]),
         ("net-cash-change", -1, metrics["net-cash-change"]),

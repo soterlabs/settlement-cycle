@@ -47,6 +47,11 @@ def reviewed_events():
     return result
 
 
+def offchain_funds():
+    path = files(__package__).joinpath("offchain-funds.spark-2026.v1.json")
+    return json.loads(path.read_text())["records"]
+
+
 def identity(event):
     return event["chain"], event["tx_hash"], event["log_index"]
 

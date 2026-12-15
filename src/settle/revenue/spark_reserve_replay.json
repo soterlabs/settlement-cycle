@@ -1,0 +1,1268 @@
+{
+  "2026-01": {
+    "close": {
+      "AVAXUSDT": "10.12000000",
+      "MORPHOUSDT": "1.13800000"
+    },
+    "marks": {
+      "txlist:0xb16921e01a9c4ddbec19ae6afe5c659b6d13644203a95bdac886ff34ace85a48:": {
+        "block": 76251610,
+        "coin": "coingecko:avalanche-2",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "open_ms": 1769024040000,
+        "pair": "AVAXUSDT",
+        "price": "12.43000000",
+        "token": "0x0000000000000000000000000000000000000000",
+        "tx": "0xb16921e01a9c4ddbec19ae6afe5c659b6d13644203a95bdac886ff34ace85a48",
+        "units": "3062.65"
+      },
+      "txlist:0xfb40e7588096d5387aef0b04b88209a135ef6b5a5fe1be1c94372cc5d3106b40:": {
+        "block": 76244388,
+        "coin": "coingecko:avalanche-2",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "open_ms": 1769015280000,
+        "pair": "AVAXUSDT",
+        "price": "11.98000000",
+        "token": "0x0000000000000000000000000000000000000000",
+        "tx": "0xfb40e7588096d5387aef0b04b88209a135ef6b5a5fe1be1c94372cc5d3106b40",
+        "units": "0.02"
+      }
+    },
+    "sales": []
+  },
+  "2026-02": {
+    "close": {
+      "AVAXUSDT": "9.16000000",
+      "MORPHOUSDT": "1.76400000"
+    },
+    "marks": {
+      "24369645:194": {
+        "block": 24369645,
+        "coin": "ethereum:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 232909000000,
+        "ratio": 1000000000000000000,
+        "token": "0x59cd1c87501baa753d0b5b5ab5d8416a45cd71db",
+        "tx": "0x6c1487112956f8c18fc9f1a653dc78f67aef9401261919371cf78c305c001db9",
+        "units": "148.771844832195173556"
+      },
+      "24369645:197": {
+        "block": 24369645,
+        "coin": "ethereum:0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 232909000000,
+        "ratio": 1226010751677615969,
+        "token": "0x12b54025c112aa61face2cdb7118740875a566e9",
+        "tx": "0x6c1487112956f8c18fc9f1a653dc78f67aef9401261919371cf78c305c001db9",
+        "units": "91.830690579280395193"
+      },
+      "24369645:200": {
+        "block": 24369645,
+        "coin": "ethereum:0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 7794717405218,
+        "token": "0x4197ba364ae6698015ae5c1468f54087602715b2",
+        "tx": "0x6c1487112956f8c18fc9f1a653dc78f67aef9401261919371cf78c305c001db9",
+        "units": "0.37020705"
+      },
+      "24369645:204": {
+        "block": 24369645,
+        "coin": "ethereum:0xae78736cd615f374d3085123a210448e74fc6393",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 269396222968,
+        "token": "0x9985df20d7e9103ecbceb16a84956434b6f06ae8",
+        "tx": "0x6c1487112956f8c18fc9f1a653dc78f67aef9401261919371cf78c305c001db9",
+        "units": "5.138885644841139393"
+      },
+      "24369645:207": {
+        "block": 24369645,
+        "coin": "ethereum:0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 253247629189,
+        "token": "0x3cfd5c0d4acaa8faee335842e4f31159fc76b008",
+        "tx": "0x6c1487112956f8c18fc9f1a653dc78f67aef9401261919371cf78c305c001db9",
+        "units": "11.65961162913042429"
+      },
+      "24369645:210": {
+        "block": 24369645,
+        "coin": "ethereum:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 7819998387972,
+        "token": "0xb3973d459df38ae57797811f2a1fd061da1bc123",
+        "tx": "0x6c1487112956f8c18fc9f1a653dc78f67aef9401261919371cf78c305c001db9",
+        "units": "1.19906075"
+      },
+      "24369645:215": {
+        "block": 24369645,
+        "coin": "ethereum:0x8236a87084f8b84306f72007f36f2618a5634494",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 7819998387972,
+        "token": "0xa9d4ecebd48c282a70cfd3c469d6c8f178a5738e",
+        "tx": "0x6c1487112956f8c18fc9f1a653dc78f67aef9401261919371cf78c305c001db9",
+        "units": "0.00894284"
+      },
+      "24369645:218": {
+        "block": 24369645,
+        "coin": "ethereum:0x18084fba666a33d37592fa2633fd49a74dd93a88",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 7819998387972,
+        "token": "0xce6ca9cdce00a2b0c0d1dac93894f4bd2c960567",
+        "tx": "0x6c1487112956f8c18fc9f1a653dc78f67aef9401261919371cf78c305c001db9",
+        "units": "0.013325397379358742"
+      },
+      "24369645:221": {
+        "block": 24369645,
+        "coin": "ethereum:0xbf5495efe5db9ce00f80364c8b423567e58d2110",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 249405300763,
+        "token": "0xb131cd463d83782d4de33e00e35ef034f0869ba1",
+        "tx": "0x6c1487112956f8c18fc9f1a653dc78f67aef9401261919371cf78c305c001db9",
+        "units": "0.117680979915177178"
+      },
+      "24450349:289": {
+        "block": 24450349,
+        "coin": "ethereum:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 204348000000,
+        "ratio": 1000000000000000000,
+        "token": "0x59cd1c87501baa753d0b5b5ab5d8416a45cd71db",
+        "tx": "0x3d3bc8343cd0b21fa080fc62c2c877b9fd79c61d8c8a7b281b005c3ce87b1158",
+        "units": "10.939995407593328543"
+      },
+      "24450349:293": {
+        "block": 24450349,
+        "coin": "ethereum:0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 204348000000,
+        "ratio": 1226946083334581052,
+        "token": "0x12b54025c112aa61face2cdb7118740875a566e9",
+        "tx": "0x3d3bc8343cd0b21fa080fc62c2c877b9fd79c61d8c8a7b281b005c3ce87b1158",
+        "units": "0.73000141947914092"
+      },
+      "24450349:297": {
+        "block": 24450349,
+        "coin": "ethereum:0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6877108244817,
+        "token": "0x4197ba364ae6698015ae5c1468f54087602715b2",
+        "tx": "0x3d3bc8343cd0b21fa080fc62c2c877b9fd79c61d8c8a7b281b005c3ce87b1158",
+        "units": "0.00000721"
+      },
+      "24450349:303": {
+        "block": 24450349,
+        "coin": "ethereum:0xae78736cd615f374d3085123a210448e74fc6393",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 236793491031,
+        "token": "0x9985df20d7e9103ecbceb16a84956434b6f06ae8",
+        "tx": "0x3d3bc8343cd0b21fa080fc62c2c877b9fd79c61d8c8a7b281b005c3ce87b1158",
+        "units": "0.3033342518187057"
+      },
+      "24450349:305": {
+        "block": 24450349,
+        "coin": "ethereum:0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 222626677913,
+        "token": "0x3cfd5c0d4acaa8faee335842e4f31159fc76b008",
+        "tx": "0x3d3bc8343cd0b21fa080fc62c2c877b9fd79c61d8c8a7b281b005c3ce87b1158",
+        "units": "0.003100821581061287"
+      },
+      "24450349:309": {
+        "block": 24450349,
+        "coin": "ethereum:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6889702000000,
+        "token": "0xb3973d459df38ae57797811f2a1fd061da1bc123",
+        "tx": "0x3d3bc8343cd0b21fa080fc62c2c877b9fd79c61d8c8a7b281b005c3ce87b1158",
+        "units": "0.08680733"
+      },
+      "24450349:313": {
+        "block": 24450349,
+        "coin": "ethereum:0x8236a87084f8b84306f72007f36f2618a5634494",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6889702000000,
+        "token": "0xa9d4ecebd48c282a70cfd3c469d6c8f178a5738e",
+        "tx": "0x3d3bc8343cd0b21fa080fc62c2c877b9fd79c61d8c8a7b281b005c3ce87b1158",
+        "units": "0.00213258"
+      },
+      "24450349:317": {
+        "block": 24450349,
+        "coin": "ethereum:0x18084fba666a33d37592fa2633fd49a74dd93a88",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6889702000000,
+        "token": "0xce6ca9cdce00a2b0c0d1dac93894f4bd2c960567",
+        "tx": "0x3d3bc8343cd0b21fa080fc62c2c877b9fd79c61d8c8a7b281b005c3ce87b1158",
+        "units": "0.154111159793913444"
+      },
+      "24450349:319": {
+        "block": 24450349,
+        "coin": "ethereum:0xbf5495efe5db9ce00f80364c8b423567e58d2110",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 219289914954,
+        "token": "0xb131cd463d83782d4de33e00e35ef034f0869ba1",
+        "tx": "0x3d3bc8343cd0b21fa080fc62c2c877b9fd79c61d8c8a7b281b005c3ce87b1158",
+        "units": "0.032618961795348228"
+      }
+    },
+    "sales": [
+      {
+        "asset": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "block": 24486724,
+        "cash_raw": "85213248321255096795136",
+        "log": 157,
+        "out_log": 150,
+        "token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "tx": "0x41de81597bc83c690f8dcac11b86acef76674c0a299b9dbca10ba0d82dc76f03",
+        "units_raw": "128588289"
+      },
+      {
+        "asset": "0x18084fba666a33d37592fa2633fd49a74dd93a88",
+        "block": 24486730,
+        "cash_raw": "11094292494352194987008",
+        "log": 86,
+        "out_log": 78,
+        "token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "tx": "0x706cbea7d467d9d7f481938b07d89a9cc659c28a83ba30f096d9e06d29df02ef",
+        "units_raw": "167437196267251059"
+      },
+      {
+        "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "block": 24486774,
+        "cash_raw": "155557502688832445890560",
+        "log": 24,
+        "out_log": 19,
+        "token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "tx": "0x6a4335e1e9657d9367ab633d1ab4179f38ad07a37b8ee9d5c043dedd1d040c38",
+        "units_raw": "80000000000000000000"
+      },
+      {
+        "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "block": 24486788,
+        "cash_raw": "155301072459310640131038",
+        "log": 116,
+        "out_log": 95,
+        "token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "tx": "0x67c2369a17665634dba13e0325c7c61e3291ab284c04ffa9c3009698c393144f",
+        "units_raw": "79835064222641197021"
+      },
+      {
+        "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "block": 24486799,
+        "cash_raw": "101347090237865486467072",
+        "log": 8,
+        "out_log": 1,
+        "token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "tx": "0x43932ed44ae76478eaa1d62f678480d30f6d61494e961391ec2c91be376254f0",
+        "units_raw": "42500000000000000000"
+      },
+      {
+        "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+        "block": 24486806,
+        "cash_raw": "24655524210852266841409",
+        "log": 262,
+        "out_log": 236,
+        "token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "tx": "0x26b76d24c38d09c6ee17a82f23ae5b0fd9d87aeed8983ef04e834a522b1dff60",
+        "units_raw": "11662712450711485577"
+      },
+      {
+        "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "block": 24486816,
+        "cash_raw": "119406245086789202153472",
+        "log": 57,
+        "out_log": 39,
+        "token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "tx": "0x774d8908636ca97fad11bc3c7783389078cb51dd4686db194afb5c41ea04d363",
+        "units_raw": "50060691998804616319"
+      }
+    ]
+  },
+  "2026-03": {
+    "close": {
+      "AVAXUSDT": "8.91000000",
+      "MORPHOUSDT": "1.53900000"
+    },
+    "marks": {
+      "24570219:192": {
+        "block": 24570219,
+        "coin": "ethereum:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 193175732472,
+        "ratio": 1000000000000000000,
+        "token": "0x59cd1c87501baa753d0b5b5ab5d8416a45cd71db",
+        "tx": "0xeeea94dbd025d0ad40b598088afdb3f1104c2cee053b6a45368b9a4644ae3e96",
+        "units": "14.271499571492469207"
+      },
+      "24570219:195": {
+        "block": 24570219,
+        "coin": "ethereum:0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 193175732472,
+        "ratio": 1228282498700325540,
+        "token": "0x12b54025c112aa61face2cdb7118740875a566e9",
+        "tx": "0xeeea94dbd025d0ad40b598088afdb3f1104c2cee053b6a45368b9a4644ae3e96",
+        "units": "0.000010671015658352"
+      },
+      "24570219:198": {
+        "block": 24570219,
+        "coin": "ethereum:0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6546220426805,
+        "token": "0x4197ba364ae6698015ae5c1468f54087602715b2",
+        "tx": "0xeeea94dbd025d0ad40b598088afdb3f1104c2cee053b6a45368b9a4644ae3e96",
+        "units": "0.00001203"
+      },
+      "24570219:202": {
+        "block": 24570219,
+        "coin": "ethereum:0xae78736cd615f374d3085123a210448e74fc6393",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 223666066462,
+        "token": "0x9985df20d7e9103ecbceb16a84956434b6f06ae8",
+        "tx": "0xeeea94dbd025d0ad40b598088afdb3f1104c2cee053b6a45368b9a4644ae3e96",
+        "units": "0.000013246092566227"
+      },
+      "24570219:207": {
+        "block": 24570219,
+        "coin": "ethereum:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6560367860668,
+        "token": "0xb3973d459df38ae57797811f2a1fd061da1bc123",
+        "tx": "0xeeea94dbd025d0ad40b598088afdb3f1104c2cee053b6a45368b9a4644ae3e96",
+        "units": "0.00151092"
+      },
+      "24570219:214": {
+        "block": 24570219,
+        "coin": "ethereum:0x18084fba666a33d37592fa2633fd49a74dd93a88",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6560367860668,
+        "token": "0xce6ca9cdce00a2b0c0d1dac93894f4bd2c960567",
+        "tx": "0xeeea94dbd025d0ad40b598088afdb3f1104c2cee053b6a45368b9a4644ae3e96",
+        "units": "0.000013039033287676"
+      },
+      "24656425:180": {
+        "block": 24656425,
+        "coin": "ethereum:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 207712380000,
+        "ratio": 1000000000000000000,
+        "token": "0x59cd1c87501baa753d0b5b5ab5d8416a45cd71db",
+        "tx": "0xd157dbc535da15f78cfb94eacbfbfe20c0b728f9f561350484919dfe499d239d",
+        "units": "11.086535000129949303"
+      },
+      "24656425:185": {
+        "block": 24656425,
+        "coin": "ethereum:0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 207712380000,
+        "ratio": 1229328872715481851,
+        "token": "0x12b54025c112aa61face2cdb7118740875a566e9",
+        "tx": "0xd157dbc535da15f78cfb94eacbfbfe20c0b728f9f561350484919dfe499d239d",
+        "units": "8.9286971949E-8"
+      },
+      "24656425:193": {
+        "block": 24656425,
+        "coin": "ethereum:0xae78736cd615f374d3085123a210448e74fc6393",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 240739692283,
+        "token": "0x9985df20d7e9103ecbceb16a84956434b6f06ae8",
+        "tx": "0xd157dbc535da15f78cfb94eacbfbfe20c0b728f9f561350484919dfe499d239d",
+        "units": "0.000009697601625328"
+      },
+      "24656425:199": {
+        "block": 24656425,
+        "coin": "ethereum:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 7073125000000,
+        "token": "0xb3973d459df38ae57797811f2a1fd061da1bc123",
+        "tx": "0xd157dbc535da15f78cfb94eacbfbfe20c0b728f9f561350484919dfe499d239d",
+        "units": "0.00107666"
+      },
+      "24656425:203": {
+        "block": 24656425,
+        "coin": "ethereum:0x8236a87084f8b84306f72007f36f2618a5634494",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 7073125000000,
+        "token": "0xa9d4ecebd48c282a70cfd3c469d6c8f178a5738e",
+        "tx": "0xd157dbc535da15f78cfb94eacbfbfe20c0b728f9f561350484919dfe499d239d",
+        "units": "3.1E-7"
+      },
+      "24772801:119": {
+        "block": 24772801,
+        "coin": "ethereum:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 202314297361,
+        "ratio": 1000000000000000000,
+        "token": "0x59cd1c87501baa753d0b5b5ab5d8416a45cd71db",
+        "tx": "0xdabf8a8e47bed958e3b6225faf8647fa8c8678569c4966f0f348b45d385cec8a",
+        "units": "7.734007763108132875"
+      },
+      "24772801:123": {
+        "block": 24772801,
+        "coin": "ethereum:0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 202314297361,
+        "ratio": 1230655190616663641,
+        "token": "0x12b54025c112aa61face2cdb7118740875a566e9",
+        "tx": "0xdabf8a8e47bed958e3b6225faf8647fa8c8678569c4966f0f348b45d385cec8a",
+        "units": "0.00000789798715889"
+      },
+      "24772801:125": {
+        "block": 24772801,
+        "coin": "ethereum:0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6648295460979,
+        "token": "0x4197ba364ae6698015ae5c1468f54087602715b2",
+        "tx": "0xdabf8a8e47bed958e3b6225faf8647fa8c8678569c4966f0f348b45d385cec8a",
+        "units": "0.00002482"
+      },
+      "24772801:131": {
+        "block": 24772801,
+        "coin": "ethereum:0xae78736cd615f374d3085123a210448e74fc6393",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 234687924882,
+        "token": "0x9985df20d7e9103ecbceb16a84956434b6f06ae8",
+        "tx": "0xdabf8a8e47bed958e3b6225faf8647fa8c8678569c4966f0f348b45d385cec8a",
+        "units": "0.140632934193903238"
+      },
+      "24772801:137": {
+        "block": 24772801,
+        "coin": "ethereum:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6652458385310,
+        "token": "0xb3973d459df38ae57797811f2a1fd061da1bc123",
+        "tx": "0xdabf8a8e47bed958e3b6225faf8647fa8c8678569c4966f0f348b45d385cec8a",
+        "units": "0.00165453"
+      },
+      "txlist:0x0ab3616af263ad3c4bb4ab242f3ea1f80bca4282522783092c059314e5111f63:": {
+        "block": 79725102,
+        "coin": "coingecko:avalanche-2",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "open_ms": 1772818020000,
+        "pair": "AVAXUSDT",
+        "price": "8.94000000",
+        "token": "0x0000000000000000000000000000000000000000",
+        "tx": "0x0ab3616af263ad3c4bb4ab242f3ea1f80bca4282522783092c059314e5111f63",
+        "units": "5488.84"
+      }
+    },
+    "sales": [
+      {
+        "asset": "0xae78736cd615f374d3085123a210448e74fc6393",
+        "block": 24586448,
+        "cash_raw": "13664626203941363789794",
+        "log": 151,
+        "out_log": 108,
+        "token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "tx": "0x5786db88459ff7b48da1759eba2bc3f55d68ea2f7049dd76e83a286dbfe91cea",
+        "units_raw": "5442219919328103035"
+      },
+      {
+        "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "block": 24586604,
+        "cash_raw": "30883465221370000000000",
+        "log": 165,
+        "out_log": 149,
+        "token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "tx": "0x85df27648abe6476d21b45a131de16101b020cd3bad14923b1787f09a7c06915",
+        "units_raw": "14274378299306866764"
+      },
+      {
+        "asset": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "block": 24586605,
+        "cash_raw": "27047401251685711108753",
+        "log": 257,
+        "out_log": 200,
+        "token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "tx": "0xa7adc6e7324721d2ffec7dd3d44010caa4fe67de36c646a84fddd5574a29d251",
+        "units_raw": "37021430"
+      }
+    ]
+  },
+  "2026-04": {
+    "close": {
+      "AVAXUSDT": "9.09000000",
+      "MORPHOUSDT": "2.00100000"
+    },
+    "marks": {
+      "24871393:288": {
+        "block": 24871393,
+        "coin": "ethereum:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 221410000000,
+        "ratio": 1000000000000000000,
+        "token": "0x59cd1c87501baa753d0b5b5ab5d8416a45cd71db",
+        "tx": "0xa594f3d9ea7ab75f8b411710b5372017b5818bb59ad60d6ce332ea4aa3a45bbf",
+        "units": "8.545974000124299066"
+      },
+      "24871393:292": {
+        "block": 24871393,
+        "coin": "ethereum:0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 221410000000,
+        "ratio": 1231787423404290591,
+        "token": "0x12b54025c112aa61face2cdb7118740875a566e9",
+        "tx": "0xa594f3d9ea7ab75f8b411710b5372017b5818bb59ad60d6ce332ea4aa3a45bbf",
+        "units": "1.1008843281E-7"
+      },
+      "24871393:294": {
+        "block": 24871393,
+        "coin": "ethereum:0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 7150051510126,
+        "token": "0x4197ba364ae6698015ae5c1468f54087602715b2",
+        "tx": "0xa594f3d9ea7ab75f8b411710b5372017b5818bb59ad60d6ce332ea4aa3a45bbf",
+        "units": "0.00001679"
+      },
+      "24871393:300": {
+        "block": 24871393,
+        "coin": "ethereum:0xae78736cd615f374d3085123a210448e74fc6393",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 256450207135,
+        "token": "0x9985df20d7e9103ecbceb16a84956434b6f06ae8",
+        "tx": "0xa594f3d9ea7ab75f8b411710b5372017b5818bb59ad60d6ce332ea4aa3a45bbf",
+        "units": "0.000008548211242922"
+      },
+      "24871393:306": {
+        "block": 24871393,
+        "coin": "ethereum:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 7162867686330,
+        "token": "0xb3973d459df38ae57797811f2a1fd061da1bc123",
+        "tx": "0xa594f3d9ea7ab75f8b411710b5372017b5818bb59ad60d6ce332ea4aa3a45bbf",
+        "units": "0.00115351"
+      },
+      "24871393:310": {
+        "block": 24871393,
+        "coin": "ethereum:0x8236a87084f8b84306f72007f36f2618a5634494",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 7162867686330,
+        "token": "0xa9d4ecebd48c282a70cfd3c469d6c8f178a5738e",
+        "tx": "0xa594f3d9ea7ab75f8b411710b5372017b5818bb59ad60d6ce332ea4aa3a45bbf",
+        "units": "0.00047408"
+      },
+      "24971858:562": {
+        "block": 24971858,
+        "coin": "ethereum:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 231427092000,
+        "ratio": 1000000000000000000,
+        "token": "0x59cd1c87501baa753d0b5b5ab5d8416a45cd71db",
+        "tx": "0x4920977d06344f8212a9e2b8cc10c9206c73911f794e04f51a91de88f6f8db27",
+        "units": "17.477664147432439769"
+      },
+      "24971858:566": {
+        "block": 24971858,
+        "coin": "ethereum:0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 231427092000,
+        "ratio": 1232986572713295231,
+        "token": "0x12b54025c112aa61face2cdb7118740875a566e9",
+        "tx": "0x4920977d06344f8212a9e2b8cc10c9206c73911f794e04f51a91de88f6f8db27",
+        "units": "8.196828076E-8"
+      },
+      "24971858:568": {
+        "block": 24971858,
+        "coin": "ethereum:0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 7757445743300,
+        "token": "0x4197ba364ae6698015ae5c1468f54087602715b2",
+        "tx": "0x4920977d06344f8212a9e2b8cc10c9206c73911f794e04f51a91de88f6f8db27",
+        "units": "0.00001512"
+      },
+      "24971858:574": {
+        "block": 24971858,
+        "coin": "ethereum:0xae78736cd615f374d3085123a210448e74fc6393",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 268980817392,
+        "token": "0x9985df20d7e9103ecbceb16a84956434b6f06ae8",
+        "tx": "0x4920977d06344f8212a9e2b8cc10c9206c73911f794e04f51a91de88f6f8db27",
+        "units": "0.00001204272385262"
+      },
+      "24971858:580": {
+        "block": 24971858,
+        "coin": "ethereum:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 7775329000000,
+        "token": "0xb3973d459df38ae57797811f2a1fd061da1bc123",
+        "tx": "0x4920977d06344f8212a9e2b8cc10c9206c73911f794e04f51a91de88f6f8db27",
+        "units": "0.00062934"
+      },
+      "txlist:0x0d27e74825ffa6452dbd80e3d8fd5eaaf153b9ab57a46513296c331671a7b611:": {
+        "block": 82609460,
+        "coin": "coingecko:avalanche-2",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "open_ms": 1775847660000,
+        "pair": "AVAXUSDT",
+        "price": "9.51000000",
+        "token": "0x0000000000000000000000000000000000000000",
+        "tx": "0x0d27e74825ffa6452dbd80e3d8fd5eaaf153b9ab57a46513296c331671a7b611",
+        "units": "5708.27"
+      }
+    },
+    "sales": []
+  },
+  "2026-05": {
+    "close": {
+      "AVAXUSDT": "8.98300000",
+      "MORPHOUSDT": "2.12500000"
+    },
+    "marks": {
+      "25072325:487": {
+        "block": 25072325,
+        "coin": "ethereum:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 231758013484,
+        "ratio": 1000000000000000000,
+        "token": "0x59cd1c87501baa753d0b5b5ab5d8416a45cd71db",
+        "tx": "0xf7837be4d6e53e9d78c6d7ff2850b7739d5c03633ceeb62f06303b81709dc2e3",
+        "units": "15.530434498575178803"
+      },
+      "25072325:491": {
+        "block": 25072325,
+        "coin": "ethereum:0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 231758013484,
+        "ratio": 1234205034384860776,
+        "token": "0x12b54025c112aa61face2cdb7118740875a566e9",
+        "tx": "0xf7837be4d6e53e9d78c6d7ff2850b7739d5c03633ceeb62f06303b81709dc2e3",
+        "units": "5.7192400894E-8"
+      },
+      "25072325:493": {
+        "block": 25072325,
+        "coin": "ethereum:0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 8058656018477,
+        "token": "0x4197ba364ae6698015ae5c1468f54087602715b2",
+        "tx": "0xf7837be4d6e53e9d78c6d7ff2850b7739d5c03633ceeb62f06303b81709dc2e3",
+        "units": "0.00000158"
+      },
+      "25072325:499": {
+        "block": 25072325,
+        "coin": "ethereum:0xae78736cd615f374d3085123a210448e74fc6393",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 269579922105,
+        "token": "0x9985df20d7e9103ecbceb16a84956434b6f06ae8",
+        "tx": "0xf7837be4d6e53e9d78c6d7ff2850b7739d5c03633ceeb62f06303b81709dc2e3",
+        "units": "0.000009934310012249"
+      },
+      "25072325:505": {
+        "block": 25072325,
+        "coin": "ethereum:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 8109877700000,
+        "token": "0xb3973d459df38ae57797811f2a1fd061da1bc123",
+        "tx": "0xf7837be4d6e53e9d78c6d7ff2850b7739d5c03633ceeb62f06303b81709dc2e3",
+        "units": "0.00080051"
+      }
+    },
+    "sales": [
+      {
+        "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "block": 25080917,
+        "cash_raw": "137863335731287113736192",
+        "log": 150,
+        "out_log": 134,
+        "token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "tx": "0x2141ec326ce4fd994c1c580054b113a494a0e4a6fc92c9f92237931561034d99",
+        "units_raw": "60459929430030788677"
+      }
+    ]
+  },
+  "2026-06": {
+    "close": {
+      "AVAXUSDT": "6.53800000",
+      "MORPHOUSDT": "1.90000000"
+    },
+    "marks": {
+      "25273289:101": {
+        "block": 25273289,
+        "coin": "ethereum:0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 168254922000,
+        "ratio": 1236529700886449785,
+        "token": "0x12b54025c112aa61face2cdb7118740875a566e9",
+        "tx": "0x53108ef7faa7168f91b49ccf11e7594e11fa07ca649f97af6101d6efacfd5d80",
+        "units": "0.072543592760886104"
+      },
+      "25273289:103": {
+        "block": 25273289,
+        "coin": "ethereum:0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6341956642918,
+        "token": "0x4197ba364ae6698015ae5c1468f54087602715b2",
+        "tx": "0x53108ef7faa7168f91b49ccf11e7594e11fa07ca649f97af6101d6efacfd5d80",
+        "units": "0.00000347"
+      },
+      "25273289:109": {
+        "block": 25273289,
+        "coin": "ethereum:0xae78736cd615f374d3085123a210448e74fc6393",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 195941581828,
+        "token": "0x9985df20d7e9103ecbceb16a84956434b6f06ae8",
+        "tx": "0x53108ef7faa7168f91b49ccf11e7594e11fa07ca649f97af6101d6efacfd5d80",
+        "units": "0.003986803283419555"
+      },
+      "25273289:111": {
+        "block": 25273289,
+        "coin": "ethereum:0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 184437322518,
+        "token": "0x3cfd5c0d4acaa8faee335842e4f31159fc76b008",
+        "tx": "0x53108ef7faa7168f91b49ccf11e7594e11fa07ca649f97af6101d6efacfd5d80",
+        "units": "0.001766584536487117"
+      },
+      "25273289:116": {
+        "block": 25273289,
+        "coin": "ethereum:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6379322000000,
+        "token": "0xb3973d459df38ae57797811f2a1fd061da1bc123",
+        "tx": "0x53108ef7faa7168f91b49ccf11e7594e11fa07ca649f97af6101d6efacfd5d80",
+        "units": "0.00260324"
+      },
+      "25273289:120": {
+        "block": 25273289,
+        "coin": "ethereum:0x8236a87084f8b84306f72007f36f2618a5634494",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6379322000000,
+        "token": "0xa9d4ecebd48c282a70cfd3c469d6c8f178a5738e",
+        "tx": "0x53108ef7faa7168f91b49ccf11e7594e11fa07ca649f97af6101d6efacfd5d80",
+        "units": "0.00121078"
+      },
+      "25273289:124": {
+        "block": 25273289,
+        "coin": "ethereum:0xbf5495efe5db9ce00f80364c8b423567e58d2110",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 181626774224,
+        "token": "0xb131cd463d83782d4de33e00e35ef034f0869ba1",
+        "tx": "0x53108ef7faa7168f91b49ccf11e7594e11fa07ca649f97af6101d6efacfd5d80",
+        "units": "0.001382063034323438"
+      },
+      "25273289:96": {
+        "block": 25273289,
+        "coin": "ethereum:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 168254922000,
+        "ratio": 1000000000000000000,
+        "token": "0x59cd1c87501baa753d0b5b5ab5d8416a45cd71db",
+        "tx": "0x53108ef7faa7168f91b49ccf11e7594e11fa07ca649f97af6101d6efacfd5d80",
+        "units": "36.645298071602040351"
+      },
+      "25337398:299": {
+        "block": 25337398,
+        "coin": "ethereum:0x58d97b57bb95320f9a05dc918aef65434969c2b2",
+        "dst": "0x92e4629a4510af5819d7d1601464c233599ff5ec",
+        "open_ms": 1781700840000,
+        "pair": "MORPHOUSDT",
+        "price": "1.96200000",
+        "token": "0x58d97b57bb95320f9a05dc918aef65434969c2b2",
+        "tx": "0xafc2e813a4043276c9e0e197cdd146e688e8ab98a635b77b5e5e9ff0d0e5137e",
+        "units": "191000"
+      },
+      "25373636:148": {
+        "block": 25373636,
+        "coin": "ethereum:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 177310227811,
+        "ratio": 1000000000000000000,
+        "token": "0x59cd1c87501baa753d0b5b5ab5d8416a45cd71db",
+        "tx": "0x4134fece780ab328915b0f3cec886f40c3bb855eef3798b3124a3bd1232efd54",
+        "units": "14.068631385146615029"
+      },
+      "25373636:152": {
+        "block": 25373636,
+        "coin": "ethereum:0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 177310227811,
+        "ratio": 1237654844968913413,
+        "token": "0x12b54025c112aa61face2cdb7118740875a566e9",
+        "tx": "0x4134fece780ab328915b0f3cec886f40c3bb855eef3798b3124a3bd1232efd54",
+        "units": "4.551182438E-9"
+      },
+      "25373636:154": {
+        "block": 25373636,
+        "coin": "ethereum:0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6513126585413,
+        "token": "0x4197ba364ae6698015ae5c1468f54087602715b2",
+        "tx": "0x4134fece780ab328915b0f3cec886f40c3bb855eef3798b3124a3bd1232efd54",
+        "units": "0.0000019"
+      },
+      "25373636:160": {
+        "block": 25373636,
+        "coin": "ethereum:0xae78736cd615f374d3085123a210448e74fc6393",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 206719090054,
+        "token": "0x9985df20d7e9103ecbceb16a84956434b6f06ae8",
+        "tx": "0x4134fece780ab328915b0f3cec886f40c3bb855eef3798b3124a3bd1232efd54",
+        "units": "0.000004681922424436"
+      },
+      "25373636:164": {
+        "block": 25373636,
+        "coin": "ethereum:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6536750205300,
+        "token": "0xb3973d459df38ae57797811f2a1fd061da1bc123",
+        "tx": "0x4134fece780ab328915b0f3cec886f40c3bb855eef3798b3124a3bd1232efd54",
+        "units": "0.00011907"
+      },
+      "25373636:168": {
+        "block": 25373636,
+        "coin": "ethereum:0x8236a87084f8b84306f72007f36f2618a5634494",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6536750205300,
+        "token": "0xa9d4ecebd48c282a70cfd3c469d6c8f178a5738e",
+        "tx": "0x4134fece780ab328915b0f3cec886f40c3bb855eef3798b3124a3bd1232efd54",
+        "units": "0.00030609"
+      },
+      "25373636:170": {
+        "block": 25373636,
+        "coin": "ethereum:0x18084fba666a33d37592fa2633fd49a74dd93a88",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6536750205300,
+        "token": "0xce6ca9cdce00a2b0c0d1dac93894f4bd2c960567",
+        "tx": "0x4134fece780ab328915b0f3cec886f40c3bb855eef3798b3124a3bd1232efd54",
+        "units": "1.84843231503E-7"
+      }
+    },
+    "sales": []
+  },
+  "2026-07": {
+    "close": {
+      "AVAXUSDT": "6.38600000",
+      "MORPHOUSDT": "2.00100000"
+    },
+    "marks": {
+      "25475167:150": {
+        "block": 25475167,
+        "coin": "ethereum:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 179463650000,
+        "ratio": 1000000000000000000,
+        "token": "0x59cd1c87501baa753d0b5b5ab5d8416a45cd71db",
+        "tx": "0x7edbced76b8e70bfe43d5ca242404f78c52c2c283ed444b7a8d40357cd19c1c0",
+        "units": "16.753476866490061028"
+      },
+      "25475167:154": {
+        "block": 25475167,
+        "coin": "ethereum:0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 179463650000,
+        "ratio": 1238752308022314553,
+        "token": "0x12b54025c112aa61face2cdb7118740875a566e9",
+        "tx": "0x7edbced76b8e70bfe43d5ca242404f78c52c2c283ed444b7a8d40357cd19c1c0",
+        "units": "0.000001043877803037"
+      },
+      "25475167:156": {
+        "block": 25475167,
+        "coin": "ethereum:0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6359331022789,
+        "token": "0x4197ba364ae6698015ae5c1468f54087602715b2",
+        "tx": "0x7edbced76b8e70bfe43d5ca242404f78c52c2c283ed444b7a8d40357cd19c1c0",
+        "units": "0.00000144"
+      },
+      "25475167:162": {
+        "block": 25475167,
+        "coin": "ethereum:0xae78736cd615f374d3085123a210448e74fc6393",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 209400931522,
+        "token": "0x9985df20d7e9103ecbceb16a84956434b6f06ae8",
+        "tx": "0x7edbced76b8e70bfe43d5ca242404f78c52c2c283ed444b7a8d40357cd19c1c0",
+        "units": "0.000242722245585613"
+      },
+      "25475167:166": {
+        "block": 25475167,
+        "coin": "ethereum:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6360285065549,
+        "token": "0xb3973d459df38ae57797811f2a1fd061da1bc123",
+        "tx": "0x7edbced76b8e70bfe43d5ca242404f78c52c2c283ed444b7a8d40357cd19c1c0",
+        "units": "0.00120775"
+      },
+      "25475167:170": {
+        "block": 25475167,
+        "coin": "ethereum:0x8236a87084f8b84306f72007f36f2618a5634494",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6360285065549,
+        "token": "0xa9d4ecebd48c282a70cfd3c469d6c8f178a5738e",
+        "tx": "0x7edbced76b8e70bfe43d5ca242404f78c52c2c283ed444b7a8d40357cd19c1c0",
+        "units": "0.00029909"
+      },
+      "25574512:551": {
+        "block": 25574512,
+        "coin": "ethereum:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 185635000000,
+        "ratio": 1000000000000000000,
+        "token": "0x59cd1c87501baa753d0b5b5ab5d8416a45cd71db",
+        "tx": "0xafa23f703044c5296f42ff5202429b0dd16558ddbf677042d2cc9ea036b87667",
+        "units": "16.048095918241284464"
+      },
+      "25574512:555": {
+        "block": 25574512,
+        "coin": "ethereum:0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 185635000000,
+        "ratio": 1239803051333795838,
+        "token": "0x12b54025c112aa61face2cdb7118740875a566e9",
+        "tx": "0xafa23f703044c5296f42ff5202429b0dd16558ddbf677042d2cc9ea036b87667",
+        "units": "0.000003245544466746"
+      },
+      "25574512:557": {
+        "block": 25574512,
+        "coin": "ethereum:0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6420253488591,
+        "token": "0x4197ba364ae6698015ae5c1468f54087602715b2",
+        "tx": "0xafa23f703044c5296f42ff5202429b0dd16558ddbf677042d2cc9ea036b87667",
+        "units": "0.0000018"
+      },
+      "25574512:567": {
+        "block": 25574512,
+        "coin": "ethereum:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6415000000000,
+        "token": "0xb3973d459df38ae57797811f2a1fd061da1bc123",
+        "tx": "0xafa23f703044c5296f42ff5202429b0dd16558ddbf677042d2cc9ea036b87667",
+        "units": "0.00010151"
+      },
+      "25574512:573": {
+        "block": 25574512,
+        "coin": "ethereum:0x18084fba666a33d37592fa2633fd49a74dd93a88",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6415000000000,
+        "token": "0xce6ca9cdce00a2b0c0d1dac93894f4bd2c960567",
+        "tx": "0xafa23f703044c5296f42ff5202429b0dd16558ddbf677042d2cc9ea036b87667",
+        "units": "5.24615E-13"
+      }
+    },
+    "sales": []
+  },
+  "2026-08": {
+    "close": {
+      "AVAXUSDT": "7.23300000",
+      "MORPHOUSDT": "2.51600000"
+    },
+    "marks": {
+      "25733161:319": {
+        "block": 25733161,
+        "coin": "ethereum:0x58d97b57bb95320f9a05dc918aef65434969c2b2",
+        "dst": "0x92e4629a4510af5819d7d1601464c233599ff5ec",
+        "open_ms": 1786468260000,
+        "pair": "MORPHOUSDT",
+        "price": "1.97200000",
+        "token": "0x58d97b57bb95320f9a05dc918aef65434969c2b2",
+        "tx": "0x9e3cbad5ac1b9a6ad912fe6596ef3387a1a1948b8efd8ed215c19640cd8899ef",
+        "units": "200000"
+      },
+      "25752482:588": {
+        "block": 25752482,
+        "coin": "ethereum:0x58d97b57bb95320f9a05dc918aef65434969c2b2",
+        "dst": "0x92e4629a4510af5819d7d1601464c233599ff5ec",
+        "open_ms": 1786700940000,
+        "pair": "MORPHOUSDT",
+        "price": "1.93000000",
+        "token": "0x58d97b57bb95320f9a05dc918aef65434969c2b2",
+        "tx": "0x5e407ca20dd737b2f36dcd37ec7273bd04e861edc50de666caed92d437b849c7",
+        "units": "200000"
+      },
+      "25775285:372": {
+        "block": 25775285,
+        "coin": "ethereum:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 190466593902,
+        "ratio": 1000000000000000000,
+        "token": "0x59cd1c87501baa753d0b5b5ab5d8416a45cd71db",
+        "tx": "0xf958ebea45cc6c24a2fa40139655f4ff2870d5581b0ce3e512a53149464898d6",
+        "units": "31.630355525139080778"
+      },
+      "25775285:377": {
+        "block": 25775285,
+        "coin": "ethereum:0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 190466593902,
+        "ratio": 1241884438918792618,
+        "token": "0x12b54025c112aa61face2cdb7118740875a566e9",
+        "tx": "0xf958ebea45cc6c24a2fa40139655f4ff2870d5581b0ce3e512a53149464898d6",
+        "units": "0.000028310745413059"
+      },
+      "25775285:379": {
+        "block": 25775285,
+        "coin": "ethereum:0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6358634928995,
+        "token": "0x4197ba364ae6698015ae5c1468f54087602715b2",
+        "tx": "0xf958ebea45cc6c24a2fa40139655f4ff2870d5581b0ce3e512a53149464898d6",
+        "units": "0.00000297"
+      },
+      "25775285:385": {
+        "block": 25775285,
+        "coin": "ethereum:0xae78736cd615f374d3085123a210448e74fc6393",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 222400314581,
+        "token": "0x9985df20d7e9103ecbceb16a84956434b6f06ae8",
+        "tx": "0xf958ebea45cc6c24a2fa40139655f4ff2870d5581b0ce3e512a53149464898d6",
+        "units": "0.000020776995399839"
+      },
+      "25775285:391": {
+        "block": 25775285,
+        "coin": "ethereum:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 6355751548240,
+        "token": "0xb3973d459df38ae57797811f2a1fd061da1bc123",
+        "tx": "0xf958ebea45cc6c24a2fa40139655f4ff2870d5581b0ce3e512a53149464898d6",
+        "units": "0.00018476"
+      },
+      "25804161:569": {
+        "block": 25804161,
+        "coin": "ethereum:0x58d97b57bb95320f9a05dc918aef65434969c2b2",
+        "dst": "0x92e4629a4510af5819d7d1601464c233599ff5ec",
+        "open_ms": 1787323140000,
+        "pair": "MORPHOUSDT",
+        "price": "2.41300000",
+        "token": "0x58d97b57bb95320f9a05dc918aef65434969c2b2",
+        "tx": "0xf35f40d61147fcf1daf4cd2d8a4f90ea9eaedeab623828d41ad6b04488746780",
+        "units": "1000000"
+      },
+      "25804165:1243": {
+        "block": 25804165,
+        "coin": "ethereum:0x58d97b57bb95320f9a05dc918aef65434969c2b2",
+        "dst": "0x92e4629a4510af5819d7d1601464c233599ff5ec",
+        "open_ms": 1787323140000,
+        "pair": "MORPHOUSDT",
+        "price": "2.41300000",
+        "token": "0x58d97b57bb95320f9a05dc918aef65434969c2b2",
+        "tx": "0x0fb66013e46d5e07274a9966abaf5f5255364417660cb3cd7713a991da8a720d",
+        "units": "426884.243404363267376966"
+      },
+      "25804335:499": {
+        "block": 25804335,
+        "coin": "ethereum:0x58d97b57bb95320f9a05dc918aef65434969c2b2",
+        "dst": "0x92e4629a4510af5819d7d1601464c233599ff5ec",
+        "open_ms": 1787325180000,
+        "pair": "MORPHOUSDT",
+        "price": "2.49200000",
+        "token": "0x58d97b57bb95320f9a05dc918aef65434969c2b2",
+        "tx": "0x1eb12771cdd9bec3203b89acd851f173926665b8aa45996b894a3fa5ba0b2769",
+        "units": "161.719939117199391172"
+      },
+      "25875748:101": {
+        "block": 25875748,
+        "coin": "ethereum:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 243864033991,
+        "ratio": 1000000000000000000,
+        "token": "0x59cd1c87501baa753d0b5b5ab5d8416a45cd71db",
+        "tx": "0x06fc17bf458261c9bf63e5798460cb0de9f4b824e9ebdf3fb94482098e56c771",
+        "units": "16.600356266378528351"
+      },
+      "25875748:106": {
+        "block": 25875748,
+        "coin": "ethereum:0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 243864033991,
+        "ratio": 1242953626013367018,
+        "token": "0x12b54025c112aa61face2cdb7118740875a566e9",
+        "tx": "0x06fc17bf458261c9bf63e5798460cb0de9f4b824e9ebdf3fb94482098e56c771",
+        "units": "3.386742713E-9"
+      },
+      "25875748:108": {
+        "block": 25875748,
+        "coin": "ethereum:0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 7806034538687,
+        "token": "0x4197ba364ae6698015ae5c1468f54087602715b2",
+        "tx": "0x06fc17bf458261c9bf63e5798460cb0de9f4b824e9ebdf3fb94482098e56c771",
+        "units": "0.00000201"
+      },
+      "25875748:118": {
+        "block": 25875748,
+        "coin": "ethereum:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 7810874000000,
+        "token": "0xb3973d459df38ae57797811f2a1fd061da1bc123",
+        "tx": "0x06fc17bf458261c9bf63e5798460cb0de9f4b824e9ebdf3fb94482098e56c771",
+        "units": "0.00006043"
+      }
+    },
+    "sales": [
+      {
+        "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "block": 25775535,
+        "cash_raw": "219416836097379486584832",
+        "log": 24,
+        "out_log": 8,
+        "token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "tx": "0xf973d5c4eb4053c7dbe2e5172ca701e9441b0887c2f1a4f396202e23caa500c9",
+        "units_raw": "115245445446354851768"
+      }
+    ]
+  },
+  "2026-09": {
+    "close": {
+      "AVAXUSDT": "10.93700000",
+      "MORPHOUSDT": "2.49500000"
+    },
+    "marks": {
+      "25976161:150": {
+        "block": 25976161,
+        "coin": "ethereum:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 249870139981,
+        "ratio": 1000000000000000000,
+        "token": "0x59cd1c87501baa753d0b5b5ab5d8416a45cd71db",
+        "tx": "0x27b63834490d97f77f6ccf34fe9e49953fb0413a73afd758572da3be92577cdd",
+        "units": "15.867250945105391967"
+      },
+      "25976161:154": {
+        "block": 25976161,
+        "coin": "ethereum:0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 249870139981,
+        "ratio": 1244021312893988218,
+        "token": "0x12b54025c112aa61face2cdb7118740875a566e9",
+        "tx": "0x27b63834490d97f77f6ccf34fe9e49953fb0413a73afd758572da3be92577cdd",
+        "units": "3.435509595E-9"
+      },
+      "25976161:156": {
+        "block": 25976161,
+        "coin": "ethereum:0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 7813853100109,
+        "token": "0x4197ba364ae6698015ae5c1468f54087602715b2",
+        "tx": "0x27b63834490d97f77f6ccf34fe9e49953fb0413a73afd758572da3be92577cdd",
+        "units": "0.00000242"
+      },
+      "25976161:166": {
+        "block": 25976161,
+        "coin": "ethereum:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 7812674167578,
+        "token": "0xb3973d459df38ae57797811f2a1fd061da1bc123",
+        "tx": "0x27b63834490d97f77f6ccf34fe9e49953fb0413a73afd758572da3be92577cdd",
+        "units": "0.00010518"
+      },
+      "26076924:77": {
+        "block": 26076924,
+        "coin": "ethereum:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 266657835884,
+        "ratio": 1000000000000000000,
+        "token": "0x59cd1c87501baa753d0b5b5ab5d8416a45cd71db",
+        "tx": "0xc2af81f173a4a2c17df44dda75e369d0c9876de221487ceeacd67f4d0196a9c1",
+        "units": "16.641707572693609868"
+      },
+      "26076924:82": {
+        "block": 26076924,
+        "coin": "ethereum:0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "eth": 266657835884,
+        "ratio": 1245095143914044922,
+        "token": "0x12b54025c112aa61face2cdb7118740875a566e9",
+        "tx": "0xc2af81f173a4a2c17df44dda75e369d0c9876de221487ceeacd67f4d0196a9c1",
+        "units": "3.129370037E-9"
+      },
+      "26076924:84": {
+        "block": 26076924,
+        "coin": "ethereum:0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 8312529089813,
+        "token": "0x4197ba364ae6698015ae5c1468f54087602715b2",
+        "tx": "0xc2af81f173a4a2c17df44dda75e369d0c9876de221487ceeacd67f4d0196a9c1",
+        "units": "0.0000021"
+      },
+      "26076924:90": {
+        "block": 26076924,
+        "coin": "ethereum:0xae78736cd615f374d3085123a210448e74fc6393",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 312659351537,
+        "token": "0x9985df20d7e9103ecbceb16a84956434b6f06ae8",
+        "tx": "0xc2af81f173a4a2c17df44dda75e369d0c9876de221487ceeacd67f4d0196a9c1",
+        "units": "0.000043890605254941"
+      },
+      "26076924:94": {
+        "block": 26076924,
+        "coin": "ethereum:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "dst": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+        "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+        "raw": 8312812059696,
+        "token": "0xb3973d459df38ae57797811f2a1fd061da1bc123",
+        "tx": "0xc2af81f173a4a2c17df44dda75e369d0c9876de221487ceeacd67f4d0196a9c1",
+        "units": "0.0004785"
+      }
+    },
+    "sales": [
+      {
+        "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "block": 26041892,
+        "cash_raw": "86501122558330054342171",
+        "log": 21,
+        "out_log": 3,
+        "token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "tx": "0x8d591a6aac645c986279a33a3db08158e187ae59eac4f82d27a953207f329f6a",
+        "units_raw": "32488501943420961665"
+      }
+    ]
+  }
+}

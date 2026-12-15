@@ -59,9 +59,9 @@ def test_opening_equity_is_not_a_balance_sheet_plug():
         for k, v in [("token-incentives", "100"), ("contributor-spk", "200"), ("buybacks", "-10")]
     }
     result = equity("2026-07", periods, lines)
-    assert D(result["token_awards"]["value"]) == D("80353969.65")
+    assert D(result["token_awards"]["value"]) == D("84946176.16")
     assert D(result["buybacks_equity"]["value"]) == -70
-    assert result["opening_earnings"]["value"] == "-61828587.67"
+    assert result["opening_earnings"]["value"] == "-69135319.80"
     assert result["opening_earnings"]["quality"] == "estimate"
     assert POLICY["approval"] in result["opening_earnings"]["source_paths"]
     del lines["contributor-spk"]["values"]["2026-03"]
@@ -188,3 +188,11 @@ def test_missing_cash_award_month_is_partial_instead_of_crashing_the_balance_she
     result = equity("2026-07", periods, lines)
     assert result["token_awards"]["status"] == "partial"
     assert "2026-07:cash-awards" in result["token_awards"]["missing_components"]
+
+
+def test_restatement_preserves_the_previous_selected_opening():
+    from settle.revenue.spark_opening_equity import V3
+
+    assert equity("2026-01", [], {}, V3)["opening_earnings"]["value"] == "-61828587.67"
+    assert POLICY["token_awards"] == "86204946.18"
+    assert sum(D(POLICY[k]) - D(V3[k]) for k in ("opening_earnings", "token_awards")) == D("-2714525.62")

@@ -1,0 +1,186 @@
+{
+  "2026-01": {
+    "S1": {
+      "value": "868587.296731405634217607",
+      "opening": 24136052,
+      "closing": 24358292,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    },
+    "S3": {
+      "value": "816987.366602",
+      "opening": 24136052,
+      "closing": 24358292,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    },
+    "S4": {
+      "value": "849629.748521999229260256",
+      "opening": 24136052,
+      "closing": 24358292,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    }
+  },
+  "2026-02": {
+    "S1": {
+      "value": "715531.111974219113319922",
+      "opening": 24358292,
+      "closing": 24558867,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    },
+    "S3": {
+      "value": "539969.617947",
+      "opening": 24358292,
+      "closing": 24558867,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    },
+    "S4": {
+      "value": "597381.940915041124550781",
+      "opening": 24358292,
+      "closing": 24558867,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    }
+  },
+  "2026-03": {
+    "S1": {
+      "value": "274994.265396771522869112",
+      "opening": 24558867,
+      "closing": 24781026,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    },
+    "S3": {
+      "value": "538501.876804",
+      "opening": 24558867,
+      "closing": 24781026,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    },
+    "S4": {
+      "value": "576988.444857435966355003",
+      "opening": 24558867,
+      "closing": 24781026,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    }
+  },
+  "2026-04": {
+    "S1": {
+      "value": "313235.775838305189495456",
+      "opening": 24781026,
+      "closing": 24996367,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    },
+    "S3": {
+      "value": "876679.189538",
+      "opening": 24781026,
+      "closing": 24996367,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    },
+    "S4": {
+      "value": "556594.560504476386852414",
+      "opening": 24781026,
+      "closing": 24996367,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    }
+  },
+  "2026-05": {
+    "S1": {
+      "value": "565049.417670893787248845",
+      "opening": 24996367,
+      "closing": 25218797,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    },
+    "S3": {
+      "value": "1329799.768583",
+      "opening": 24996367,
+      "closing": 25218797,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    },
+    "S4": {
+      "value": "555538.073417277263399839",
+      "opening": 24996367,
+      "closing": 25218797,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    }
+  },
+  "2026-06": {
+    "S1": {
+      "value": "801736.873359062274330756",
+      "opening": 25218797,
+      "closing": 25433938,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    },
+    "S3": {
+      "value": "1174889.467766",
+      "opening": 25218797,
+      "closing": 25433938,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    },
+    "S4": {
+      "value": "506631.494463562680938887",
+      "opening": 25218797,
+      "closing": 25433938,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    }
+  },
+  "2026-07": {
+    "S1": {
+      "value": "1122825.758892981352575018",
+      "opening": 25433938,
+      "closing": 25656292,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    },
+    "S3": {
+      "value": "1174322.835166",
+      "opening": 25433938,
+      "closing": 25656292,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    },
+    "S4": {
+      "value": "546145.998848528080111650",
+      "opening": 25433938,
+      "closing": 25656292,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    }
+  },
+  "2026-08": {
+    "S1": {
+      "value": "1329974.646350947333883490",
+      "opening": 25656292,
+      "closing": 25878704,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    },
+    "S3": {
+      "value": "1003710.629662",
+      "opening": 25656292,
+      "closing": 25878704,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    },
+    "S4": {
+      "value": "544355.631909785178324407",
+      "opening": 25656292,
+      "closing": 25878704,
+      "source": "reconciliation/2026-01_to_2026-09/atoken-replay.json",
+      "sha256": "71dcac81110e26b83a7b9326cfa867435edc925a0c924f7062249c0255e5de11"
+    }
+  }
+}

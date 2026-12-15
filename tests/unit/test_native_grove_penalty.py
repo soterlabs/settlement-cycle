@@ -24,7 +24,8 @@ def test_primary_post_controls_are_not_charged_again_in_payment_month():
     values = {m: D(v) for m, v in source["months"].items()}
     # Original source instructions: two direct penalties, retrospective charge,
     # June credit and 30% of January/February's original settled income.
-    assert sum(values.values()) == D("1494212") + D(".3") * (D(6090) + D(5630))
+    assert sum(values.values()) == D("1494212") + D(".3") * (D(6090) + D(5630)) - D(".40")
+    assert values["2026-02"] == D("866811.69")
     assert values["2026-06"] < 0
     assert "2026-07" not in values
     assert source["limitation"]

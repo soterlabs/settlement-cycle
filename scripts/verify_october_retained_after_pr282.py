@@ -697,6 +697,178 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/cash_flow/classify.py': '7262eb1427d70d57ea442a138cb977e00aaf376bf324e9743bceadc74a65f9a6',
         'src/settle/revenue/spark_genesis_capital.py': '38fc8e31f926b2c1d584aedbe2935400ac7c02019a63a3b46899fdc9fc0ffcbe',
     })
+    # Spark D-037 earned-period reporting correction. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/financial_spark_review.py': '854d9d5ce34e85bb8a1f90c4722c31e8eb5114c46888ff707cfd3e6b25194f53',
+        'src/settle/revenue/msc_gross_ledger.py': '1673a8f612c733bf2cd94ec4c4eba3f932d1153fda6734c27198fcf00be4a4da',
+        'src/settle/revenue/spark_reporting_job.py': '87c208003f00e4c7bfdaf200a676ac16cfd37bfad773ee92fd00751fe9a4e85a',
+        'src/settle/revenue/spark_reporting_store.py': 'd24c8a35d14051244fe9aef27e5749839e4b40ed10cce645bd082f76331fb269',
+    })
+    # Spark funding correction audit row uses dashboard source contract. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/financial_spark_review.py': 'eb3bae66a29b4d455a5a0e04f6455a07f8ad9ff4bc3700fe8db7638309d8e83e',
+    })
+    # Apply the D-037 funding row only on an opted-in statement. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/financial_spark_review.py': 'cd3377822c348226f3601b60ceec299ef4d1f56e12b70b0a5f6c781c37ddb044',
+    })
+    # Spark finding 16. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/cash_flow/classify.py': 'e10b75d3c37554e886f50e7eddbaf4320740000a129c480717f8e887146db058',
+        'src/settle/revenue/spark_launch_liquidity.py': '75b05936fe2c2994449ce267dcbe33f1653e0e78b5d77284793e19cba115d26c',
+        'src/settle/revenue/spark_launch_liquidity_returns.v2.json': '9602b3ebd91c871edff3935c3fcb77f9416962fe107083b07f930abe9b8b8d91',
+        'src/settle/revenue/spark_reporting_job.py': '2bc6076bfe6b40f3a5915fc95e9d92f68f46ea2673e999596d33c7b1f17e036e',
+        'src/settle/revenue/spark_reporting_store.py': '80118d59772ba73fc60a1d9deb7a876245b8d7537482820fdf87aa82df7bd968',
+    })
+    # Exact Spark event classifications for finding 16. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/cash_flow/classify.py': '903c1ee5d25a516d3ae4373bd4c3de3cdccbf3667d6e5c8f8fe974d138a9ac30',
+    })
+    # Spark finding 17 rebased onto the current financial release. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/cash_flow/classify.py': 'aa333b995325d55611bf6482c0e557576c5bbe9049df0bf8e2d21ec684416fa9',
+        'src/settle/revenue/cash_flow/job.py': 'c580dece43e3798ec0501e2a81aa25548100ec75f06f1a462cb2d7c9be770300',
+        'src/settle/revenue/reporting_expenses.py': '840938f75a97ce4635fca05489502bfd9d14f3c77d83cbb610fdf06d0cd95c36',
+        'src/settle/revenue/spark_stablecoin_incentives.py': 'f45a6fd66a09dcf46adc018eec0811ee545cc6069ba35f519f68ecfc58c22bb2',
+        'src/settle/revenue/spark_stablecoin_incentives.v1.json': '2690ea3806a211be78227e802713cd4c836f6cf572c0f9dd576b08519b25a09b',
+    })
+    # Spark finding 9 rebased onto the current financial release. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/balance_sheet.py': '31f880de8c4f20e15a4a585d232ea26f258c2781043a56bd970697f1abf50c88',
+        'src/settle/revenue/cash_flow/classify.py': '488b485bfd2cf59759de3070be8b7301a63850f5081b68860831fb5f25469c5a',
+        'src/settle/revenue/cash_flow/layout.json': '484f0fba0f0b6c49dbb07a32aaca10a3307dcbec32105015b5339fb26649a7ac',
+        'src/settle/revenue/cash_flow/model.py': '7631d165169a252bc650e33847b99feea6ddde6084bd39ae42da8d98e20c0063',
+        'src/settle/revenue/cash_flow/offchain-funds.spark-2026.v1.json': '6c781e39d2f4f055ccdbd7e802a882ca8eb0142c898a6837eb212dcf9bcb6811',
+        'src/settle/revenue/cash_flow/reviewed.py': 'a07168df2cf710420e349fe1694ea86dc3226fcb1ae92e8943217c9588b33aa7',
+    })
+    # Verify Spark X Layer CCTP and ERC-4626 replay through the retained December cutoff. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/extract/hypersync.py': 'f681bb16b52ae392821daca705f67b8dd13ed5625690dfe545dfe5ac2394b130',
+        'src/settle/revenue/cash_flow/collector.py': 'a7f14d5c15c5b4cc88769a41a8d0295472e3d1a3c7d436b2bebf056ca4d49b50',
+        'src/settle/revenue/cash_flow/job.py': '30b5b361112eee597db5ee3ee704adcba9bd13a7209687c2ece20aa481141efe',
+        'src/settle/revenue/cash_flow/spark-xlayer-cctp-2026.v1.json': '961876492d2bbe6883ae4a229af7f8a9bbe0092dd6c345e5551179ef4a7b9591',
+        'src/settle/revenue/cash_flow/xlayer_replay.py': 'eb224ea8864f5da2f7559e7e15481fa9d176257a1f4b0fcda2a479735fde75a3',
+    })
+    # Bind Spark allocation-revenue corrections on top of the verified X Layer release. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/cash_flow/accounting_bridge.py': '565e96343adbacfd6e2ee6b9e4733958fc70c1b924803987030f51d780002e86',
+        'src/settle/revenue/cash_flow/classify.py': '33da98e9b43dbc7d1843a771e55976d49877e869a2a7f5fcca57880c6c745359',
+        'src/settle/revenue/financial_spark_review.py': '58630e935503ba312aaabd5ca6f9dc63bab4b15d1f1140d0c12024c5119cc5cd',
+        'src/settle/revenue/spark_anchorage_receipt_interest.py': 'd845527bb58dc9f80645730ed596985fe557c218bf2b5c5ab4df2f14245ec683',
+        'src/settle/revenue/spark_anchorage_receipt_interest.v1.json': '31c369b9f220ab3e346def6d5a76edcfa0e992eaa13eb3ce2877f09a8cb59082',
+        'src/settle/revenue/spark_maple_direct.py': '202d341ce3f1728be1f1eb56db98cb814e59d352cbe891a8daa322868a3e977c',
+        'src/settle/revenue/spark_reporting_job.py': 'ecb28246a9437203dd6fb8e3317784b1d48e699d2fed416765011db4ff9c2d4a',
+        'src/settle/revenue/spark_reporting_store.py': 'c745715878f333b450198f1dd8b61e70f261bd4d5f2f8b2e9f1b6b26fba95f99',
+        'src/settle/revenue/spark_rlusd_conversion.py': '8d30c42da80b94b3622c2e8dc73a73c31247d6748bc55664a517a088153e96ff',
+        'src/settle/revenue/spark_rlusd_conversion_transfers.v1.json': 'cb62d159e0c1a2282e445c1731326670c041600cc45275efb54cc4fb7f05fdc5',
+    })
+    # Bind Spark cash-perimeter evidence and projection for reporting. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/balance_sheet.py': '5f1bf68a9185d802fa3aa207c6c75a09ce575c0afb06aa23ba236f6452dd1180',
+        'src/settle/revenue/cash_flow/balance_replay.py': '197b82090227a40fda01cb911155704e2f87400815a838812429a1c4de5afcdb',
+        'src/settle/revenue/cash_flow/cash_perimeter.py': '13e729729cffe65e7f59a76ab54a70cc8e7f6956ce4e10d315bc3459ef0d452a',
+        'src/settle/revenue/cash_flow/job.py': '23734f5fee1de4bd69d2fc101c9a2a806cb6df34725a350c6d9baf5a88d8b399',
+        'src/settle/revenue/cash_flow/store.py': '6a7387ea9f6ef6ffad2c0820517990f9bb9f9b1d96dc68694c29a791db0626da',
+        'src/settle/revenue/cash_flow/xlayer_replay.py': '35001b8100dae54e4512eef2197011f1a878483e2eaf93cc54eee88cb5e1155a',
+    })
+    # Bind verified Spark sUSDS swap and transit accounting evidence for reporting. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/financial_spark_review.py': 'd8a172de7a412e3203521a819521b02c89ab4353d96ed34545c09f26d90b5af0',
+        'src/settle/revenue/spark_reporting_job.py': '4f64303f3c6e5932cbb484796ce0ad72c03f1004dbfd91e63a4125a18e6d675a',
+        'src/settle/revenue/spark_reporting_store.py': '908d3be04388d5d94b0d7ab71d6e9720eaa21d163f375530322885017527d908',
+        'src/settle/revenue/spark_susds_evidence.py': '16c1cf88924952425bae83d9a8066f87a82980f87f3137d9193d00113dd63491',
+        'src/settle/revenue/spark_susds_evidence.v1.json': '76a265069566b33c52073f859ec88d8a062993605552e4df2dd6faa6afd134a1',
+    })
+    # Separate approved Grove Merkl receipts from Aave yield. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/entity/project.py': 'f12021a7c50b756a26c5894678ab2793e1acddeec7b73eecad6f515bf652f8f9',
+    })
+    # Review indexed Spark supply. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/financial_spark_review.py': 'aa9ef127f05795e0fcf7b87190bc4ba106a0ae2edf8f74657465b2906db2bad2',
+        'src/settle/revenue/spark_indexed_replay.json': '0b52f2501b967a9eb02f6b48e110e90e5e92f22c077c848aa9c308350d1928ae',
+        'src/settle/revenue/spark_indexed_replay.py': '53534017038dc3b4c2554390dc2778028175da6441d1c4e2ece168134c394ca5',
+        'src/settle/revenue/spark_reporting_job.py': '487801269d9dc4413d2c63a88ce494392a30ac3e95058b2e38a9227934da66e5',
+        'src/settle/revenue/spark_reporting_store.py': '04d8b4d9313e8a0c29e014e248998134cac23311f1fc52d7d128ad453d5234e0',
+    })
+    # Tie Grove launch expense to genesis withholding. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/entity/grove_penalty.py': '60b22740a96e8477110ffb6ec8f2ce7fe24a061a700710f7e47fab5085c66c20',
+        'src/settle/revenue/entity/project.py': '32bce39afd98cee7b034d08faaf219d8279003079494911d08912f93aefcdba7',
+    })
+    # Recognize D-168 Spark operating payments and same-wallet conversions. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/cash_flow/classify.py': '0558a6735ec27dbb31a4ddd17f69aaf48be89934e7e89f76074fb7e5e542fe6c',
+        'src/settle/revenue/cash_flow/spark_operating_mints.json': 'e07d80c7f67e92082b69af70f1914280609353214d5bdf9ac4e740f7bec6d30a',
+        'src/settle/revenue/cash_flow/spark_payees.json': '9525b0be9f2589f27e406713a609a087ed6d3fce6afb5e94ebcb07750049c59b',
+        'src/settle/revenue/cash_flow/spark_payees.py': 'fe3f06ef05cd3297bc459ac007e89af138aaf114df5b2be6558d9108284ccbaf',
+    })
+    # Reporting only. Retained MSC inputs unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/balance_sheet.py': '065deade750f1b5658851b88167005b6b989cbe51a6390470ae56cda243935ee',
+        'src/settle/revenue/balance_sheet_sources.py': 'b370571bacbdbb446fbe172a9055c1a2deb0e48b41b35a2d26188b2310be373f',
+        'src/settle/revenue/spark_payables.py': 'a6b8acb2293dfeb86fde77287b5b8ff496584723f35c2e1cf789d48628cfe7a6',
+    })
+    # Reporting only. Retained MSC inputs unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/balance_sheet.py': '056849edfc44913039a9781b3077e0dfa625c4cea0292b9d46ed30039e5c7057',
+        'src/settle/revenue/balance_sheet_sources.py': 'da8e1929b7f4eca3fb36716d42e213ff1716c1feb865e467b3263de557fe7b88',
+        'src/settle/revenue/spark_staked_sky.json': '1fce142e9d708b05a783f9510bf302a65066d9df5aec0a051f938506d6747576',
+        'src/settle/revenue/spark_staked_sky.py': 'e4ae2adb15741f7f8aea653a66d5a093307cb03d013609a0a31d3353c97d02b1',
+    })
+    # Reporting only. Retained MSC inputs unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/spark_opening_equity.py': '4d88db78222edc9cf4b220b5ffd39404e1555eeeafbce9ada1fdd37f5ba07cf7',
+    })
+    # Reporting only. Retained MSC inputs unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/cash_flow/classify.py': 'f65e0b52dbd4b38d64b7fca9d19dd2e2f79ca33efb12c06c3f7a28b03f726c30',
+    })
+    # Reporting only. Retained MSC inputs unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/balance_sheet.py': '62c3bec67cde75b85f1945cc64a351fa4ac74d797bb1f6e32e7598c6ba7bfde6',
+        'src/settle/revenue/financial_accounting.py': '8cb03dc54bb0c9f1951ec7c197a9591eff5b4c4e706a7222e7f8170047551a15',
+        'src/settle/revenue/financial_spark_review.py': '3cd9205c4babbae3f1b6bed2b1e80cb206c9cd0be8f42eb0323aad0f40c033b5',
+        'src/settle/revenue/financial_spark_statement.py': '63738f37d70b20aaf02437dcaf773e7d4ea4728cd97beec843cda610c2bdc53f',
+        'src/settle/revenue/spark_reporting_job.py': 'db0ed4667aa252cd78b3f3411a272b9116780ff3c7b8593605ab43877c3ecf69',
+        'src/settle/revenue/spark_reporting_store.py': '6d446fb62880db62372ad57c64df79898f59f20a529d10bdaca56ce3f928c5a6',
+        'src/settle/revenue/spark_reserve_replay.json': '531b1157e5da074690d9823da7383c0c1b20e97ea98e4661888f1cd1fa0021c5',
+        'src/settle/revenue/spark_reserve_replay.py': 'faa8cece5aeaa0931a3b3037e332eccbd9e78b969c5239ee715bb222cdc39b0a',
+        'src/settle/revenue/spark_stable_scope.json': '0bfcecf39c53e4cbb526d2e0c5e5feaf3d099a395a1de2bd100e47e4c9eb3460',
+        'src/settle/revenue/spark_stable_scope.py': '03d11eeb608eb5756881af0beea4ad8201f95a540c6b451e77300c1e960c7d3c',
+    })
+    # Reporting only. Retained MSC inputs unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/margin_balances.py': '17211a018cf3223a8ad1c98d39e11c22ae2f0fbacf7cdb02612ad504f79056f8',
+        'src/settle/revenue/margin_balance_job.py': 'f39d8323a5418c3b59f1201b6b80b3397770f4c76cf6d7981a53f90e7b8d7258',
+        'src/settle/revenue/margin_history.py': '9cf293a90c5600db4345f7bf00a1532ce423e1ef400c75b60ca90e9a87d4457d',
+        'src/settle/revenue/margin_history_job.py': 'd54ccfc9f302f7d13d99d9fe790499f8aea8d8ba83be25a48d5842419eab2b79',
+    })
+    # Reporting only. Retained MSC inputs unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/margin_balances.py': '7b3a13ec547dcb77e7953811166f7933c50e46ced193d0e6e3bdfe95c824c413',
+    })
+    # Reporting only. Retained MSC inputs unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/margin_balance_job.py': 'bd9469f6b39c4fb1e52292583c9ffa460146fef298b4002f54686a8081b24804',
+    })
+    # PR 374: November expense estimates, SPK margin inputs and Ops savings classification.
+    reporting_sources.update({
+        'src/settle/revenue/cash_flow/job.py': '049139feac8302590f7c4ecced709f3a7aae0524e0d4e6fd544f6cdb25b7b9a5',
+        'src/settle/revenue/entity/config.py': '20153da5fbe1f52edeab651534007d4066978d53d328728a0cf98d396db347c6',
+        'src/settle/revenue/margins.py': '43790082d3756e23841adf6a509c03e5662fff932e295560a9174a695ae6a567',
+        'src/settle/revenue/november_expenses.py': 'eb8f958faeaba7d15aabc5fa6c6476d82e50b837402f3c3d526f2045e2b3815f',
+        'src/settle/revenue/reporting_expenses.py': 'e20b7ca924aff5ef0ff0e61209bfdec41ddf621701202b024af3a84a40ca175c',
+        'src/settle/revenue/spark_treasury.py': '99937c56189f0ed5ea7efb06c2dabbbdf54d8dd65f0f72ed604099234e8edca3',
+        'src/settle/revenue/spk_daily_closes_2026.json': 'e3f2bfb60c3c362238f009efe50573b1f93972f6a1d58b83ae27bcd992dd60c3',
+        'src/settle/revenue/spk_margin.py': 'ceacb74f93f4cd7bd45386ab9a42486995605414e30a05c9d6edacb381e0e325',
+    })
+    # Net funding for reporting margins and opt-in legacy balance upgrade.
+    reporting_sources.update({
+        'src/settle/api/financial.py': 'fdbcf21f7a373e9dc1dff25bcc83a96089d0a8167662c819488f49c24be1b62b',
+        'src/settle/revenue/margin_history_job.py': '18e1f0085415b6d68f96d634fdf74baaa1c6711e0ff4b2a1df59645447532e88',
+        'src/settle/revenue/margins.py': 'e880adf754525e04cdbe14126e20f594fa7f45dc3ed0d24f89587e3f10a06e42',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

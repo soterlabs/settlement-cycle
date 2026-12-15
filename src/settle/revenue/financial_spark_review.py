@@ -38,11 +38,20 @@ def prepare(statement, supplements=()):
     lookup['rewards.unattributed_sparklend_receipts']['statement_hidden'] = True
     funding = lookup['funding.savings']
     funding['components'] = [c for c in funding['components'] if c['id'] != 'funding.savings.revaluation']
+    reviewed_eth = {saved['cutoff'][:7] for saved in supplements if saved
+                    and 'eth_usd' in saved['document'].get('reserve_replay', {})}
     for period in statement['periods']:
         month = period['key']
         retained['values'][month] = combine([(c['id'], c['sign'], lookup[c['id']]['values'][month]) for c in retained['components']])
         other['values'][month] = combine([('revaluation.ops_reserves', 1, lookup['revaluation.ops_reserves']['values'][month])])
-        old['values'][month] = combine([(free['id'], 1, free['values'][month]), (retained['id'], 1, retained['values'][month])])
+        # D-121 and D-191 exclude the Savings ETH vault and its deployed WETH
+        # from FX gains. Keep both underlying FX series and their net for audit.
+        parts = [(free['id'], 1, free['values'][month])]
+        if month not in reviewed_eth:
+            parts.append((retained['id'], 1, retained['values'][month]))
+        old['values'][month] = combine(parts)
+        if month in reviewed_eth:
+            old['values'][month]['component_ids'] = [free['id']]
         funding['values'][month] = combine([(c['id'], c['sign'], lookup[c['id']]['values'][month]) for c in funding['components']])
         if period['state'] == 'future':
             for row in (retained, old, funding, other):
@@ -85,6 +94,7 @@ def prepare(statement, supplements=()):
             funding["values"][month] = combine([("existing_funding", 1, funding["values"][month]), (charge["id"], 1, charge["values"][month])])
             if p["state"] == "future":
                 funding["values"][month].update(value=None, known_value=None, status="future")
+    apply_funding_correction(statement, lookup, supplements)
     if any(row['id'].startswith('fees.curator.') for row in statement['lines']):
         from .spark_curator_attribution import apply as attribute_fees
         attribute_fees(statement, supplements)
@@ -127,6 +137,49 @@ def prepare(statement, supplements=()):
                     dict(cash, month=period["key"], source_ref=saved["revision_id"])
                     for cash in raw.get("cash_events", []))
         statement["lines"].append(row)
+    if any(saved and "anchorage_receipt_interest" in saved["document"] for saved in supplements):
+        from .financial import metric
+
+        # The retained source reports the remaining Anchorage payments.
+        # This exact remittance was entirely booked as principal in MSC.
+        for p, saved in zip(statement["periods"], supplements, strict=True):
+            raw = saved["document"].get("anchorage_receipt_interest") if saved else None
+            if raw and p["state"] != "future":
+                month = p["key"]
+                cells = lookup["investment.anchorage"]["values"]
+                original = cells[month]
+                correction = metric(raw["value"], basis=raw["basis"], source_paths=raw["source_paths"])
+                correction["recognition"] = "receipt"
+                updated = combine([
+                    ("other_anchorage_interest", 1, original),
+                    ("reviewed_remittance_interest", 1, correction),
+                ])
+                cells[month] = {
+                    **original, "status": updated["status"],
+                    "value": updated["value"], "known_value": updated["known_value"],
+                    "source_paths": [*original["source_paths"], *raw["source_paths"]],
+                }
+    attach_receipt_and_conversion_rows(statement, supplements)
+    attach_susds_evidence(statement, lookup, supplements)
+    for period, saved in zip(statement["periods"], supplements):
+        if not saved or saved["cutoff"] != period["expected_cutoff"]:
+            continue
+        month = period["key"]
+        for venue, evidence in saved["document"].get("indexed_supply", {}).items():
+            key = "investment.venue." + venue
+            cell = lookup[key]["values"][month]
+            cell.update(
+                value=evidence["value"], known_value=None, status="available", reason=None,
+                basis="scaled_position_event_replay_net_of_principal", quality="supported",
+                source_ref=saved["revision_id"], source_paths=[evidence["source"], evidence["sha256"]],
+            )
+            for row in statement["lines"]:
+                terms = row.get("components") or []
+                if row["id"].startswith("investment.sparklend.") and any(t["id"] == key for t in terms):
+                    row["values"][month] = {
+                        **combine([(t["id"], t["sign"], lookup[t["id"]]["values"][month]) for t in terms]),
+                        "component_ids": [t["id"] for t in terms],
+                    }
     if any(saved and "launch_liquidity" in saved["document"] for saved in supplements):
         from .financial import metric
         from .financial_spark import saved_component
@@ -138,6 +191,118 @@ def prepare(statement, supplements=()):
         'eth': 'Exclude matched Savings-funded principal FX; retain daily translated interest and residual Spark-owned reserve FX',
         'hidden_dust': 'Retained in API allocation revenue and totals; excluded only from statement rows',
     }
+
+
+def attach_susds_evidence(statement, lookup, supplements):
+    from .financial import metric
+    from .financial_spark import saved_component
+    from .spark_susds_evidence import TRANSIT
+
+    if not any(s and s["document"].get("susds_evidence") for s in supplements):
+        return
+    transit = dict(id=TRANSIT, label="sUSDS yield in transit", family="sUSDS", aggregation="leaf", values={})
+    ethereum = lookup["investment.susds.ethereum"]
+    total = lookup["investment.susds"]
+    total["components"].append(dict(id=TRANSIT, sign=1))
+    lookup[TRANSIT] = transit
+    statement["lines"].append(transit)
+    for period, saved in zip(statement["periods"], supplements, strict=True):
+        month = period["key"]
+        if period["state"] == "future":
+            transit["values"][month] = {**metric(reason="future_period"), "status": "future"}
+            continue
+        evidence = saved["document"].get("susds_evidence") if saved else None
+        neutral = {"status": "available", "value": "0", "basis": "No reviewed historical sUSDS adjustment selected"}
+        cell = (
+            saved_component(evidence or neutral, "value", saved, recognition="accrual",
+                            expected=period["expected_cutoff"])
+            if saved else metric(reason="No sUSDS publication selected")
+        )
+        if evidence:
+            cell["source_paths"] += evidence["source_paths"]
+        if evidence and month == "2026-04":
+            old = ethereum["values"][month]
+            adjusted = combine([("sUSDS_share_yield", 1, old), ("verified_Curve_execution_result", 1, cell)])
+            ethereum["values"][month] = {
+                **old, "value": adjusted["value"], "known_value": adjusted["known_value"],
+                "status": adjusted["status"], "source_paths": [*old["source_paths"], *cell["source_paths"]],
+            }
+            cell = saved_component(neutral, "value", saved, recognition="accrual",
+                                   expected=period["expected_cutoff"])
+        transit["values"][month] = cell
+        total["values"][month] = combine([
+            (c["id"], c["sign"], lookup[c["id"]]["values"][month])
+            for c in total["components"]
+        ])
+
+
+def attach_receipt_and_conversion_rows(statement, supplements):
+    from .financial import metric
+    from .financial_spark import saved_component
+    from .spark_maple_direct import METRIC as maple_direct
+    from .spark_rlusd_conversion import METRIC as rlusd_conversion
+
+    variants = (
+        ("maple_direct_receipt", maple_direct, "Maple payments to the ALM", "Maple", "receipt"),
+        ("rlusd_conversion", rlusd_conversion, "RLUSD conversion result", "RLUSD", "investment_return"),
+    )
+    for source, key, label, family, recognition in variants:
+        if not any(saved and source in saved["document"] for saved in supplements):
+            continue
+        row = dict(id=key, label=label, family=family, aggregation="leaf", values={})
+        for period, saved in zip(statement["periods"], supplements, strict=True):
+            raw = saved["document"].get(source) if saved else None
+            if period["state"] == "future":
+                cell = {**metric(reason="future_period"), "status": "future"}
+            elif saved:
+                cell = saved_component(
+                    raw or {"status": "available", "value": "0", "basis": "Outside reviewed adjustment scope"},
+                    "value", saved, recognition=recognition, expected=period["expected_cutoff"],
+                )
+                if raw:
+                    cell["source_paths"] += raw["source_paths"]
+            else:
+                cell = metric(reason="Reviewed allocation adjustment source unavailable")
+            row["values"][period["key"]] = cell
+        statement["lines"].append(row)
+
+
+def apply_funding_correction(statement, lookup, supplements):
+    from .financial import metric
+    from .financial_spark import saved_component
+
+    if not any(row and row["document"].get("sky_funding_reconciliation_iv") for row in supplements):
+        return
+    funding = lookup["funding.sky.net"]
+    row = {
+        "id": "audit.funding.sky.reconciliation_iv",
+        "label": "Reconciliation IV funding correction",
+        "aggregation": "leaf",
+        "values": {},
+    }
+    for period, saved in zip(statement["periods"], supplements, strict=True):
+        month = period["key"]
+        raw = saved["document"].get("sky_funding_reconciliation_iv") if saved else None
+        if raw and saved["cutoff"] == period["expected_cutoff"]:
+            correction = saved_component(
+                raw, "value", saved, recognition="accrual", expected=period["expected_cutoff"]
+            )
+            funding["values"][month] = combine([
+                ("existing_funding", 1, funding["values"][month]),
+                (row["id"], 1, correction),
+            ])
+        elif period["state"] == "future":
+            correction = {**metric(reason="future_period"), "status": "future"}
+        elif saved:
+            correction = saved_component(
+                {"status": "available", "value": "0", "basis": "No Reconciliation IV entry selected"},
+                "value", saved, expected=period["expected_cutoff"],
+            )
+        else:
+            correction = metric(reason="no Reconciliation IV entry selected")
+        row["values"][month] = correction
+    funding["components"].append({"id": row["id"], "sign": 1})
+    statement["lines"].append(row)
 
 
 def presentation(statement):
@@ -163,6 +328,24 @@ def presentation(statement):
         host = next(row for row in rows if row.get("metric_id") == "statement.family.morpho_vaults")
         rows.insert(rows.index(host) + 1, dict(id="investment.steakhouse_usdc", label="3F x Steakhouse USDC",
             parent=host["id"], depth=host["depth"] + 1, kind=None, metric_id="investment.steakhouse_usdc"))
+    from .spark_maple_direct import METRIC as maple_direct
+
+    if any(row["id"] == maple_direct for row in statement["lines"]):
+        host = next(row for row in rows if row.get("metric_id") == "statement.family.maple")
+        rows.insert(rows.index(host) + 1, dict(id=maple_direct, label="Maple payments to the ALM",
+            parent=host["id"], depth=host["depth"] + 1, kind=None, metric_id=maple_direct))
+    from .spark_rlusd_conversion import METRIC as rlusd_conversion
+
+    if any(row["id"] == rlusd_conversion for row in statement["lines"]):
+        host = next(row for row in rows if row.get("metric_id") == "statement.interest")
+        rows.insert(rows.index(host) + 1, dict(id=rlusd_conversion, label="RLUSD conversion result",
+            parent=host["id"], depth=host["depth"] + 1, kind=None, metric_id=rlusd_conversion))
+    from .spark_susds_evidence import TRANSIT
+
+    if any(row["id"] == TRANSIT for row in statement["lines"]):
+        host = next(row for row in rows if row.get("metric_id") == "investment.susds")
+        rows.insert(rows.index(host) + 1, dict(id=TRANSIT, label="sUSDS yield in transit",
+            parent=host["id"], depth=host["depth"] + 1, kind=None, metric_id=TRANSIT))
     if any(r['id'] == 'expenses.launch_liquidity' for r in statement['lines']):
         rows.append(dict(id='launch-liquidity', label='Launch liquidity (net of returns)', parent='other-expenses', depth=2, kind=None, metric_id='expenses.launch_liquidity'))
     statement['statement_rows'] = rows

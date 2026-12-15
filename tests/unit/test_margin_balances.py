@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytest
 
 from settle.revenue.margin_balances import build, days, validate
-from settle.revenue.margins import decode, project
+from settle.revenue.margins import LEGACY_POLICY, decode, project
 from settle.revenue.reporting_expenses import snapshot
 from tests.unit.test_reporting_margins import statement
 
@@ -61,7 +61,19 @@ def test_margins_use_statement_numerators_and_actual_liabilities():
     s["review_policy"] = {"enabled": True}
     balances = [None] * 12
     balances[8] = {"revision_id": "b" * 64, "document": evidence()}
-    result = project(s, [None] * 12, snapshot("spark", 2026), balances)
+    # Freeze the original expense input as well as the balances for the pre-v2 hash.
+    original = snapshot(
+        "spark", 2026, "b992e11693a56a7ffee7a5afa4af1234cccc14a52c9f7e283e251f1aabdd14a9"
+    )
+    result = project(s, [None] * 12, original, balances, policy=LEGACY_POLICY)
+    assert (
+        result["report_hash"] == "8dc98395f8e5d5d069e37d857191b5df080420d0d9fea027cab57a4a57b29eb0"
+    )
+    current = project(s, [None] * 12, snapshot("spark", 2026), balances)["months"][8]
+    assert current["denominators"]["average_funding"]["reason"] == "sky_direct_not_published"
+    assert current["metrics"]["nis"]["value"] is None
+    assert current["metrics"]["funding_rate"]["value"] is None
+    assert current["metrics"]["nim"] == result["months"][8]["metrics"]["nim"]
     month = result["months"][8]
     assert all(c["status"] == "available" for c in month["metrics"].values())
     assert Decimal(month["metrics"]["funding_rate"]["value"]) == Decimal(300) / 90 or abs(
@@ -99,6 +111,8 @@ def test_daily_scope_keeps_savings_idle_assets_and_savings_liabilities_separate(
         "quality": "supported",
         "read_indices": [],
     }
+    for key in ("staked_sky", "ops_underlyings", "controlled_wsteth", "devco_sky"):
+        raw["extra_assets"][key] = dict(raw["extra_assets"]["alm_eth"], value="100")
     raw["proof_hash"] = digest({k: v for k, v in raw.items() if k != "proof_hash"})
     extra = {
         "values": {
@@ -114,6 +128,8 @@ def test_daily_scope_keeps_savings_idle_assets_and_savings_liabilities_separate(
     }
     row = daily_row(raw, extra)
     assert row["assets"]["idle.S56"] == "7"
+    assert row["assets"]["sky_staking"] == "0"
+    assert "staked_sky" not in row["assets"]
     assert "S56" not in row["assets"]
     assert row["funding"]["S56"] == raw["liabilities"]["S56"]["value"]
     assert "xlayer_usdc" not in row["funding"]  # Its interest is not in the statement.
@@ -181,3 +197,18 @@ print(digest(build("2026-09", daily, "3", source_refs={"source":"b"*64}, univers
         for seed in (1, 2, 3)
     ]
     assert len(set(results)) == 1
+
+
+def test_collateral_in_vat_not_farm_balance():
+    from unittest.mock import Mock
+
+    from settle.revenue.margin_balance_job import ILK, URN, staked_units
+
+    reader = Mock()
+    reader.number.side_effect = [1, int(URN, 16), ILK] * 2
+    reader.call.return_value = "0x" + f"{4132137 * 10**18:064x}" + "0" * 64
+    assert staked_units(reader) == 4132137 * 10**18
+    reader.balance.assert_not_called()
+    reader.call.return_value = reader.call.return_value[:-1] + "1"
+    with pytest.raises(ValueError, match="debt"):
+        staked_units(reader)

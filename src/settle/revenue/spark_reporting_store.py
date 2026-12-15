@@ -12,9 +12,61 @@ from .verification import canonical, digest
 
 
 def validate_document(document):
+    if "reserve_replay" in document:
+        from .spark_reserve_replay import monthly as reserve_month
+
+        expected = reserve_month(document)
+        if not expected or document["reserve_replay"] != expected:
+            raise ValueError("Treasury remeasurement differs from the verified inventory")
+
+    if "stable_scope" in document:
+        from .spark_stable_scope import monthly as stable_month
+
+        expected = stable_month(document["cutoff"])
+        if not expected or document["stable_scope"] != expected:
+            raise ValueError("Invalid reviewed Savings coverage")
+
+    if "indexed_supply" in document:
+        from .spark_indexed_replay import monthly
+
+        expected = monthly(document["cutoff"])
+        if not expected or document["indexed_supply"] != expected:
+            raise ValueError("SparkLend evidence differs from the indexed replay")
+
+    if "sky_funding_reconciliation_iv" in document:
+        from .msc_gross_ledger import funding_correction
+
+        expected = funding_correction(document["cutoff"])
+        if expected is None or document["sky_funding_reconciliation_iv"] != expected:
+            raise ValueError("Sky funding correction differs from the approved earning schedule")
+    if "anchorage_receipt_interest" in document:
+        from .spark_anchorage_receipt_interest import monthly as anchorage_month
+
+        expected = anchorage_month(document["cutoff"])
+        if expected is None or document["anchorage_receipt_interest"] != expected:
+            raise ValueError("Reviewed Anchorage receipt interest differs")
+    if "maple_direct_receipt" in document:
+        from .spark_maple_direct import monthly as maple_month
+
+        expected = maple_month(document["cutoff"])
+        if expected is None or document["maple_direct_receipt"] != expected:
+            raise ValueError("Reviewed direct Maple receipt differs")
+    if "rlusd_conversion" in document:
+        from .spark_rlusd_conversion import monthly as rlusd_month
+
+        expected = rlusd_month(document["cutoff"])
+        if expected is None or document["rlusd_conversion"] != expected:
+            raise ValueError("Reviewed RLUSD conversion result differs")
+    if "susds_evidence" in document:
+        from .spark_susds_evidence import monthly as susds_month
+
+        expected = susds_month(document["cutoff"])
+        if expected is None or document["susds_evidence"] != expected:
+            raise ValueError("Reviewed sUSDS result differs")
     if "launch_liquidity" in document:
         from .spark_launch_liquidity import monthly as launch_month
-        if document["launch_liquidity"] != launch_month(document["cutoff"]):
+        saved_launch = document["launch_liquidity"]
+        if saved_launch != launch_month(document["cutoff"], include_reviewed_returns=saved_launch.get("returns_policy") == 2):
             raise ValueError("Launch-liquidity evidence differs")
     from .spark_steakhouse import validate_document as validate_steakhouse
     validate_steakhouse(document)

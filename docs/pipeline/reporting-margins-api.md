@@ -1,4 +1,29 @@
-# Spark reporting margins (v1)
+# Spark reporting margins
+
+## Funding policy
+
+New selections use `spark-reporting-margins.v2`. The selection pins the policy.
+Replaying a v1 selection keeps its original gross funding, response fields and
+hash, including absent balance slots. The response envelope stays at v1.
+
+For v2, the stored balance document still reports gross `average_funding`.
+The margins response discloses this as `denominators.average_gross_funding`.
+Subtract `average_sky_direct` once to obtain `denominators.average_funding`,
+the net funding used for funding rate and NIS. The interest charge excludes
+Sky's direct exposure. Assets already exclude Sky's share. Missing deductions
+leave both funding rate and NIS unavailable. A published zero is valid.
+
+Example for Grove in the management workbook, September 2026. Gross funding
+of $2,152,058,938.85 less $882,018,535.18 yields $1,270,040,403.67. The
+$3,721,507.25 expense includes the $33,301.81 Reconciliation IV reduction.
+The monthly spread falls from 0.21018% to 0.09009%. The API remains Spark-only.
+
+Spark uses six Savings balances. Reviewed USDC and USDT depositor adjustments
+change interest for Ops ownership and satellite flows. These are adjustments
+to existing series. The six balances remain an estimate of depositor funding
+in those months. An unknown new venue still fails the perimeter check.
+
+## Availability
 
 Read-only projections, not new settlement charges or a restatement. Deploy this
 backend before the companion reporting-dashboard Margins tab/shared-expense consumer.
@@ -84,7 +109,7 @@ Uninvested treasury tokens, MSC receivables and other accounting receivables are
 outside allocated assets. Consequently these are management returns on allocated
 assets, not returns on total balance-sheet assets or equity.
 
-The funding-rate denominator uses actual Vat Art × rate and the six Savings
+The funding-rate denominator uses Vat Art × rate less Sky-direct exposure and the six Savings
 liabilities represented in `statement.funding`. Newer B/S-only Savings vaults are
 not silently added to the denominator of expenses that omit their interest.
 All numerator amounts, recognition policies, provisional expense assumptions,
@@ -96,3 +121,38 @@ from investment yield (investment income / average allocated assets). The other
 ratios use average allocated assets. `balance_evidence` exposes component averages
 and limitations. New selection tokens pin the balance publication; old selection
 tokens continue to reproduce their original missing-denominator results.
+
+## September–November 2026 denominator replay
+
+Run the following command separately for Grove, Obex, Osero and Spark, replacing
+the prime and month. Without `--publish` the job only verifies and checkpoints.
+It skips existing publications by default. To append a new v2 document for
+Spark September, use `--prime spark --month 2026-09` with
+`--upgrade-from <current-v1-revision>`. The job checks the expected revision
+again under the publication lock. Existing ids remain readable.
+
+```sh
+python -m settle.revenue.margin_history_job --prime grove --month 2026-09 --cache-dir /data/margins --publish
+```
+
+The job reads daily reporting revisions and supplements missing historical
+venues using archive calls. Grove includes Galaxy Warehouse dated principal,
+Robinhood balances and the Diamond PAU positions. Osero includes the Base
+vault from its launch. Spark uses verified month-end Anchorage movements
+truncated at each daily block, removes PSM3 USDC owned by Sky and excludes
+Sky's designated pool principal and fees. Cash and accounting receivables
+are outside the operational book. Each UTC day receives equal weight.
+
+Read a stored revision with `margin_balances.read(conn, month, prime=prime)`.
+The v2 document contains these USD amounts.
+
+- `average_allocated_assets` covers the prime's investment positions.
+- `average_funding` includes gross Vat debt across all configured ilks and,
+  for Spark, the six Savings balances corresponding to October and November
+  expense series. `average_all_funding` adds three satellite Savings balances.
+- `average_sky_direct` is the deduction to apply for a net debt comparison.
+  Choose the same ownership scope for the expense and the funding denominator.
+
+The original Spark September release remains v1. The two versions have
+different coverage. The replay does not publish margin ratios to the
+dashboard, change any financial statement, or update settlement results.

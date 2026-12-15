@@ -9,6 +9,7 @@ expense the deduction again in April or classify it as a cash payment.
 import calendar
 import re
 from copy import deepcopy
+from datetime import date
 from decimal import ROUND_HALF_UP, Decimal, localcontext
 
 from ..verification import canonical, digest
@@ -91,16 +92,30 @@ def sources():
     if "30% fee on Grove" not in genesis_body:
         raise ValueError("Original genesis launch-penalty rule differs")
     refs = [sv_ref, dv_ref, june_ref, march_ref, may_ref, july_ref, genesis["content_sha256"]]
+    # D-025. Prior settlements (Jul-Sep) plus Spark share earned Jul-Oct,
+    # including October's delayed payment. These are opening inputs in USDS.
+    opening = [4186, 26469, 104924, "351636.67", "680229.33", 625069, 78394]
+    withheld = unique_amount(genesis_body, r"Less Token Launch Penalty:\s*([\d,]+) USDS")
+    remainder = withheld - sum(map(Decimal, opening)) * Decimal(".30")
     for month in ("2026-01", "2026-02"):
         if number(supply[month][sv[0].index("Settled (Forum)")]) != 0:
             raise ValueError("Early Grove penalty needs a reviewed supply entitlement")
-        values[month] += number(demand[month][dv[0].index("Forum Sum")]) * Decimal(".30")
+        charge = number(demand[month][dv[0].index("Forum Sum")]) * Decimal(".30")
+        values[month] += charge
+        remainder -= charge
+    if abs(remainder) > Decimal(".50"):
+        raise ValueError("Genesis deduction no longer reconciles to nearest USDS")
+    values["2026-02"] += remainder
     return dict(
         months={m: str(v) for m, v in values.items()},
         source_refs=refs,
-        input_hash=digest(canonical(dict(weights=weights, retrospective=retrospective, refs=refs))),
+        input_hash=digest(
+            canonical(
+                dict(opening=opening, weights=weights, retrospective=retrospective, refs=refs)
+            )
+        ),
         basis="published_penalties_by_earning_month_signed_trueup_split_estimated",
-        limitation="Genesis aggregate cent-rounding belongs to the unresolved opening schedule",
+        limitation="Jan-May split of the retrospective charge is estimated",
     )
 
 
@@ -120,14 +135,7 @@ def expenses(rows, cutoff, config):
             rows.append(missing)
             indexed[key] = missing
     source = config["launch_penalties"]
-    complete_month = cutoff.day == calendar.monthrange(cutoff.year, cutoff.month)[1]
-    cell = known(
-        source["months"].get(str(cutoff)[:7], "0") if complete_month else None,
-        quality="estimate",
-        refs=[source["input_hash"], *source["source_refs"]],
-        reason="Penalty earning schedule only supplied for complete months",
-    )
-    cell["basis"] = source["basis"]
+    cell = penalty_cell(source, cutoff)
     rows.append(
         row(
             "expenses.launch_penalty",
@@ -154,3 +162,15 @@ def expenses(rows, cutoff, config):
         ],
     )
     return rows
+
+
+def penalty_cell(source, cutoff):
+    complete_month = cutoff.day == calendar.monthrange(cutoff.year, cutoff.month)[1]
+    cell = known(
+        source["months"].get(str(cutoff)[:7], "0") if complete_month else None,
+        quality="estimate" if cutoff < date(2026, 6, 1) else "supported",
+        refs=[source["input_hash"], *source["source_refs"]],
+        reason="Penalty earning schedule only supplied for complete months",
+    )
+    cell["basis"] = source["basis"]
+    return cell

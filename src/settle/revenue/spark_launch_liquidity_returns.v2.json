@@ -1,0 +1,81 @@
+{
+  "version": 2,
+  "records": [
+    {
+      "chain": "ethereum",
+      "tx_hash": "0x8376c2bab20b6077b9b2b08268eb31b62f3893fce85b57a1f1b5bd383fb52af3",
+      "log_index": 382,
+      "block": 25537435,
+      "timestamp": 1784111027,
+      "token": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "from": "0xdfd5293d8e347dfe59e90efd55b2956a1343963d",
+      "to": "0x089693ed9d9a5ac907bd1a1565867646ffaabcd6",
+      "amount_usd": "12.60",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "12.60",
+          "quality": "supported",
+          "reason": "D-148: reviewed launch liquidity return credited against launch costs"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0xa03091ba30632c058ba3edd5b5e07e3c753d66513d16a3193682dcc6ea0bbe8c",
+      "log_index": 127,
+      "block": 25537928,
+      "timestamp": 1784116955,
+      "token": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "from": "0x9696f59e4d72e237be84ffd425dcad154bf96976",
+      "to": "0x089693ed9d9a5ac907bd1a1565867646ffaabcd6",
+      "amount_usd": "1271813.60",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "1271813.60",
+          "quality": "supported",
+          "reason": "D-148: reviewed launch liquidity return credited against launch costs"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0x766d72ba2bcfd97d77de1a94a5caea39cb05563572e15689c0502931eb6759bc",
+      "log_index": 439,
+      "block": 25728944,
+      "timestamp": 1786417355,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0xee7ae85f2fe2239e27d9c1e23fffe168d63b4055",
+      "to": "0x92e4629a4510af5819d7d1601464c233599ff5ec",
+      "amount_usd": "100",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "100",
+          "quality": "estimate",
+          "reason": "D-148: Binance USDC return provisionally attributed to launch liquidity; confirm with Spark"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0xfcfd563d46fd539945da579f606215e08fba627644aadb67148d53cefe9ab968",
+      "log_index": 40,
+      "block": 25744193,
+      "timestamp": 1786601207,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0xee7ae85f2fe2239e27d9c1e23fffe168d63b4055",
+      "to": "0x92e4629a4510af5819d7d1601464c233599ff5ec",
+      "amount_usd": "999900",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "999900",
+          "quality": "estimate",
+          "reason": "D-148: Binance USDC return provisionally attributed to launch liquidity; confirm with Spark"
+        }
+      ]
+    }
+  ]
+}

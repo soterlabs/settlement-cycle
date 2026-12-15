@@ -11,6 +11,7 @@ from decimal import Decimal, localcontext
 from importlib.resources import files
 
 from ...domain.config import load_prime_by_id
+from ..verification import digest
 from .accuracy import principal_splits
 from .collector import TRANSFER
 from .config import load
@@ -19,6 +20,21 @@ from .liability import split as savings_split
 from .model import metric, total
 from ..spark_genesis_capital import GRANT_REASON, grant_event
 from .reviewed import conversion_complete, identity, index as reviewed_index, match as reviewed_match
+
+def converter_subscription(chain, src, dst, token, tx, index, signed_value):
+    """Match the cash leg only. The opposite RLUSD leg is outside measured cash."""
+    if (chain != "ethereum" or src != "0x1601843c5e9bc251a3272907010afa41fa18347e"
+            or dst != "0xd001ae433f254283fece51d4acce8c53263aa186"):
+        return False
+    from ..spark_rlusd_conversion import proof
+
+    return any(
+        pair["tx_hash"] == tx and pair["pool"] == dst
+        and pair["sent"]["log_index"] == index and pair["sent"]["token"] == token
+        and Decimal(pair["sent"]["amount_usd"]) == signed_value
+        for pair in proof()[0]
+    )
+
 
 CASH_LEAVES = (
     "sky-allocation-receipts",
@@ -69,6 +85,20 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
         redemption_index[(item["chain"], item["tx_hash"], item["vault"])].append(item)
     used_redemptions = set()
     reviewed, reviewed_revision = reviewed_index(config)
+    amendments_by_event = {}
+    if reviewed_revision:
+        from ..spark_anchorage_receipt_interest import records as anchorage_remittances
+        from ..spark_launch_liquidity import reviewed_returns
+        from ..spark_stablecoin_incentives import records
+        from .reviewed import offchain_funds
+
+        amendments = reviewed_returns() + records() + offchain_funds() + anchorage_remittances()
+        amendments_by_event = {identity(r): r for r in amendments}
+        reviewed.update(amendments_by_event)
+    from . import spark_payees
+
+    mints = spark_payees.operating_mints() if reviewed_revision else {}
+    payees = spark_payees.reviewed_payees() if reviewed_revision else {}
     approved_grant = grant_event()
     income_index = {identity(r): r for r in income_receipts}
     if len(income_index) != len(income_receipts):
@@ -165,6 +195,19 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
                 value = units / 10 ** meta["decimals"]
                 if value == 0:
                     continue
+                if payees and chain == "ethereum":
+                    mint = mints.get((e["tx_hash"], e["log_index"]))
+                    if mint:
+                        reason = spark_payees.conversion(mint, e["address"], src, dst, units)
+                        append(e, "internal-routing", -value, reason=reason)
+                        continue
+                    payment = spark_payees.classify(
+                        payees, e["tx_hash"], e["log_index"], e["address"], src, dst, units, wallets
+                    )
+                    if payment:
+                        line, signed, reason = payment
+                        append(e, line, signed, reason=reason)
+                        continue
                 # Issuer tokens at ALM are allocations, including rewards.
                 # Income/accrual settlement is independent of cash eligibility.
                 cash_from, cash_to = (
@@ -306,9 +349,10 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
                     for i, part in enumerate(reviewed_record["parts"]):
                         append(e, part["line_id"], Decimal(part["amount_usd"]),
                                quality=part["quality"], reason=part["reason"],
-                               suffix=f"reviewed-{i}")
+                               suffix=part.get("suffix", f"reviewed-{i}"))
                         entries[-1]["classification_evidence"] = {
-                            "source_revision": reviewed_revision,
+                            "source_revision": digest(reviewed_record)
+                            if identity(e) in amendments_by_event else reviewed_revision,
                             "event_id": entries[-1]["source_event_id"],
                             "basis_pending": reviewed_record.get("basis_pending", False),
                         }
@@ -439,6 +483,11 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
                 ):
                     append(e, "treasury-disposals", value,
                            reason="Verified treasury token disposal cash proceeds; reward income recognized separately")
+                elif reviewed_revision and converter_subscription(
+                    chain, src, dst, e["address"], e["tx_hash"], e["log_index"], value * sign
+                ):
+                    append(e, "allocation-changes", -value,
+                           reason="Spark USDC deployed through the RLUSD converter")
                 elif rule.get("kind") == "borrowing":
                     append(
                         e,
@@ -647,7 +696,10 @@ def cash_metrics(evidence, ledger, config=None):
             for c, s in evidence["chains"].items()
             if not s.get("events_complete", s.get("status") == "available")
         ]
-        for key in CASH_LEAVES:
+        leaves = CASH_LEAVES
+        if config.get("reviewed_receipts"):
+            leaves += ("funds-from-offchain",)
+        for key in leaves:
             matching = [r for r in rows if r["line_id"] == key]
             required = (
                 ["ethereum"]
@@ -658,6 +710,7 @@ def cash_metrics(evidence, ledger, config=None):
                     "usds-drawn",
                     "buybacks",
                     "investments",
+                    "funds-from-offchain",
                 )
                 else sorted({v["chain"] for v in config["savings"]})
                 if key == "deposits"

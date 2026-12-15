@@ -123,3 +123,32 @@ def test_grove_net_income_memo_preserves_direct_cash_flows(released):
     assert income[0]["revision"] in memo["values"]["2026-09"]["source_paths"]
     assert memo["values"]["2026-12"]["applicability"] == "not_applicable"
     assert lines == {line["id"]: line for line in before["lines"] if line["id"] != "net-income"}
+
+
+def test_spark_equity_uses_approved_cash_months(released):
+    from decimal import Decimal, localcontext
+
+    from settle.revenue.cash_flow.model import amount
+
+    def report(view):
+        meta = released.latest["spark", view]
+        return approved.validate_statement(gzip.decompress(meta["body_gzip"]), meta)
+
+    balance = report("balance-sheet")
+    cash = report("cash-flow")
+    income = next(line for line in cash["lines"] if line["id"] == "net-income")
+    earnings = next(line for line in balance["lines"] if line["id"] == "current_earnings")
+    with localcontext() as context:
+        context.prec = 100
+        cumulative = Decimal(0)
+        for period, flow in zip(balance["periods"], cash["periods"], strict=True):
+            month = period["key"]
+            assert month == flow["key"]
+            if not flow["revision"] or period["actual_cutoff"] != flow["actual_cutoff"]:
+                break
+            assert period["sources"]["cash"] == "cash:" + flow["revision"], month
+            value = amount(income["values"][month])
+            if value is None:
+                break
+            cumulative += value
+            assert amount(earnings["values"][month]) == cumulative, month

@@ -37,6 +37,7 @@ HYPERSYNC_HOSTS: dict[str, str] = {
     "plume": "plume.hypersync.xyz",
     "monad": "monad.hypersync.xyz",
     "robinhood": "robinhood.hypersync.xyz",
+    "xlayer": "196.hypersync.xyz",
 }
 
 _DEFAULT_LOG_FIELDS = [

@@ -70,12 +70,12 @@ CHILDREN = {
     "payables": ["expenses-booked", "expenses-paid", "savings-interest-paid", "sky-settlement-noncash"],
     "net-operating": ["net-income", "non-cash", "receivables", "payables"],
     "net-investing": ["allocation-changes", "investments", "sky-direct-deployments", "treasury-disposals"],
-    "net-financing": ["usds-drawn", "deposits", "sky-contributions", "buybacks"],
+    "net-financing": ["usds-drawn", "deposits", "sky-contributions", "funds-from-offchain", "buybacks"],
     "net-cash-change": ["net-operating", "net-investing", "net-financing"],
 }
 
 
-OPTIONAL_ACCOUNTING_LINES = {"allocation-yield-kept", "sky-settlement-noncash", "issuer-rewards-noncash", "contributor-spk", "savings-interest-paid", "sky-direct-deployments", "treasury-disposals"}
+OPTIONAL_ACCOUNTING_LINES = {"allocation-yield-kept", "sky-settlement-noncash", "issuer-rewards-noncash", "contributor-spk", "savings-interest-paid", "sky-direct-deployments", "treasury-disposals", "funds-from-offchain"}
 
 
 def subtotals(metrics):

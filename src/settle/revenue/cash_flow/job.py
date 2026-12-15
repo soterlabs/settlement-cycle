@@ -52,13 +52,17 @@ def pending_issuer_replays(conn, end, policy):
 
 
 def pending_expense_replays(conn, end, policy):
-    """Refresh historical reviewed cash bridges when campaign inputs change."""
+    """Refresh historical reviewed cash bridges when dated expense inputs change."""
     from ..reporting_expenses import snapshot
 
     expense = snapshot("spark", end.year)
-    campaigns = expense["snapshot"]["source"].get("user_campaigns", {})
+    sources = expense["snapshot"]["source"]
+    months = {
+        month for name in ("user_campaigns", "stablecoin_incentives", "november_2026")
+        for month in sources.get(name, {}).get("months", ())
+    }
     cutoffs = []
-    for month in campaigns.get("months", ()):
+    for month in sorted(months):
         year, number = map(int, month.split("-"))
         cutoff = date(year, number, calendar.monthrange(year, number)[1])
         if cutoff <= end:
@@ -97,7 +101,11 @@ def main():
     parser.add_argument("--replay-arbitrum-balances", action="store_true",
                         help="Recover missing Arbitrum reads and identical retained boundary balances")
     parser.add_argument("--review", action="store_true", default=None, help="Use reviewed Spark accounting, expanded Safes and authenticated SDE principal")
+    parser.add_argument("--replay-xlayer", action="store_true",
+                        help="Backfill the complete X Layer savings cash history on retained statements")
     args = parser.parse_args()
+    if args.replay_xlayer and args.replay_arbitrum_balances:
+        parser.error("Choose one scoped cash replay")
     load_dotenv(args.env_file)
     if args.review is None:
         args.review = os.environ.get("SPARK_REPORTING_REVIEW_ENABLED") == "1"
@@ -130,13 +138,14 @@ def main():
         from .balance_replay import replay_balances, verified_balance_index
 
         recovered_balances = {}
+        perimeter_cache = {}
         retained_balances = (
             verified_balance_index(store.year_rows(conn, "spark", 2026, as_of=args.end), config["revision"])
             if args.replay_arbitrum_balances else {}
         )
         for cutoff in sorted(dates, reverse=True):
             try:
-                if args.replay_arbitrum_balances:
+                if args.replay_arbitrum_balances or args.replay_xlayer:
                     retained = next(
                         (row for row in store.year_rows(conn, "spark", 2026, as_of=cutoff)
                          if row["cutoff"] == cutoff.isoformat()
@@ -145,11 +154,23 @@ def main():
                     )
                     if retained is None:
                         raise ValueError(f"No retained cash flow for {cutoff}")
-                    document = replay_balances(retained["document"], config, cache=recovered_balances, retained=retained_balances)
+                    document = retained["document"]
                     events = conn.execute(
                         "SELECT evidence FROM reporting_cash_flow_publications WHERE revision_id=%s",
                         (retained["revision_id"],),
                     ).fetchone()[0]
+                    if args.replay_xlayer:
+                        from .xlayer_replay import replay as replay_xlayer
+
+                        source = collector.collect_chain(
+                            "xlayer", cutoff, config,
+                            args.cache_dir or os.environ.get("CASH_FLOW_CACHE_DIR", "/tmp/settle-cash-flow"),
+                        )
+                        document, events = replay_xlayer(document, events, source, config)
+                    else:
+                        document = replay_balances(
+                            document, config, cache=recovered_balances, retained=retained_balances
+                        )
                 else:
                     path = Path(args.evidence_dir) / f"{cutoff}.json.gz" if args.evidence_dir else None
                     if path and path.exists():
@@ -179,6 +200,11 @@ def main():
                         from .sde import complete as complete_sde
                         income = complete_sde(conn, cutoff, income)
                     document, events = build(evidence, income, config=config)
+                if args.review and not (args.replay_arbitrum_balances or args.replay_xlayer):
+                    from . import cash_perimeter
+
+                    proof = cash_perimeter.collect(document, config, cache=perimeter_cache)
+                    document = cash_perimeter.apply(document, config, proof)
                 revision = None if args.dry_run else store.publish(conn, document, events, code)
                 if args.output_dir:
                     out = Path(args.output_dir)

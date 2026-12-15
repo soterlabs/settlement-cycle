@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "chain": "ethereum",
+      "tx_hash": "0xf9bf39d5462e3a8c95578bf100a5642256b1f14a80f4df0a7e13b7e268bc837d",
+      "log_index": 484,
+      "block": 24850074,
+      "timestamp": 1775833115,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+      "to": "0x690233a5d913698c38a41db26d26428e749932f7",
+      "amount_usd": "-10",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "-10",
+          "quality": "estimate",
+          "reason": "D-145: provisionally classified as OKX customer incentive funding"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0x82fdfa153ba4ad75b3ac539077e5ff3da7a5488863302b7e77219f70659cb709",
+      "log_index": 586,
+      "block": 24850831,
+      "timestamp": 1775842235,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+      "to": "0x690233a5d913698c38a41db26d26428e749932f7",
+      "amount_usd": "-499990",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "-499990",
+          "quality": "estimate",
+          "reason": "D-145: provisionally classified as OKX customer incentive funding"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0xda2df43a238a89012a8902af224c3f23634725630e98e2376c368e42aa8d563f",
+      "log_index": 647,
+      "block": 25281230,
+      "timestamp": 1781024471,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+      "to": "0x690233a5d913698c38a41db26d26428e749932f7",
+      "amount_usd": "-1",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "-1",
+          "quality": "estimate",
+          "reason": "D-145: provisionally classified as OKX customer incentive funding"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0x73b8e701545da21837c87d6e9d7ab44ac627cfc1154a3b9b3b17b4322fbcbf0a",
+      "log_index": 202,
+      "block": 25281352,
+      "timestamp": 1781025947,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+      "to": "0x690233a5d913698c38a41db26d26428e749932f7",
+      "amount_usd": "-650423",
+      "parts": [
+        {
+          "line_id": "expenses-paid",
+          "amount_usd": "-650423",
+          "quality": "estimate",
+          "reason": "D-145: provisionally classified as OKX customer incentive funding"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "chain": "ethereum",
+      "tx_hash": "0x9a8bbfecccb7435dfbd1b85284fd2a6e3882f8391bcfa380027352484a98f39f",
+      "log_index": 325,
+      "block": 25993066,
+      "timestamp": 1789598195,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0x28cb0a37b83445b381fc5c131f49973be62c7759",
+      "to": "0x92e4629a4510af5819d7d1601464c233599ff5ec",
+      "amount_usd": "1",
+      "parts": [
+        {
+          "line_id": "funds-from-offchain",
+          "amount_usd": "1",
+          "quality": "estimate",
+          "reason": "D-257: provisionally treated as Spark-controlled funds returning on-chain; confirm with Spark"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0x624b2eb8177e6abd35202682ec304f3c03ba1b6edb91f410a7b49016d0a5e3e2",
+      "log_index": 1069,
+      "block": 26078477,
+      "timestamp": 1790628935,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0x28cb0a37b83445b381fc5c131f49973be62c7759",
+      "to": "0x92e4629a4510af5819d7d1601464c233599ff5ec",
+      "amount_usd": "1200000",
+      "parts": [
+        {
+          "line_id": "funds-from-offchain",
+          "amount_usd": "1200000",
+          "quality": "estimate",
+          "reason": "D-257: provisionally treated as Spark-controlled funds returning on-chain; confirm with Spark"
+        }
+      ]
+    }
+  ]
+}

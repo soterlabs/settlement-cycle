@@ -50,18 +50,35 @@ def apply(metrics, source, income, ledger, cutoff):
     ids = {r["id"] for r in income["lines"]}
     # These independently reconstructed treasury streams already have their
     # own income-to-cash reversal and authenticated operating receipts.
-    for key in ("investment.sky_staking", "investment.steakhouse_usdc"):
+    from ..spark_maple_direct import EVENT as maple_event, METRIC as maple_direct
+
+    for key in ("investment.sky_staking", "investment.steakhouse_usdc", maple_direct):
         if key in ids:
             terms.append((key, 1, source(key)))
     metrics["allocation-yield-kept"] = metric(reason="Allocation revenue source unavailable; cannot infer retained yield from exclusions") if amount(source("statement.interest")) is None else total(terms,
         reason="Retained allocation yield, curator shares and stable reserve spTokens; cash and issuer receivables excluded")
     metrics["sky-settlement-noncash"] = sky_obligation(cutoff)
-    # Interest paid by Anchorage is already cash in net income; don't add it
-    # twice. Remove only authenticated loan-interest events, not other receipts.
-    interest = [e for e in ledger["entries"] if e["line_id"] == "external-receipts" and e["id"].endswith(":loan-interest")]
-    if interest:
-        removed = sum((Decimal(e["amount_usd"]) for e in interest), Decimal(0))
+    # Income includes the authenticated direct receipts. Deduct them from
+    # external cash receipts only when the corresponding income was selected.
+    from ..spark_anchorage_receipt_interest import records as remittances
+
+    reviewed_interest = {
+        f"{r['chain']}:{r['tx_hash']}:{r['log_index']}" for r in remittances()
+    }
+    anchorage_refs = source("investment.anchorage").get("source_paths", [])
+    maple_refs = source(maple_direct).get("source_paths", []) if maple_direct in ids else []
+    already_in_income = [
+        e for e in ledger["entries"] if e["line_id"] == "external-receipts" and (
+            (e["id"].endswith(":loan-interest") and (
+                e.get("source_event_id") not in reviewed_interest or e["source_event_id"] in anchorage_refs
+            ))
+            or (e.get("source_event_id") == maple_event and maple_event in maple_refs)
+        )
+    ]
+    if already_in_income:
+        removed = sum((Decimal(e["amount_usd"]) for e in already_in_income), Decimal(0))
         metrics["external-receipts"] = total([
             ("observed-external", 1, metrics["external-receipts"]),
-            ("anchorage-already-in-net-income", -1, metric(removed, refs=[e["id"] for e in interest]))])
+            ("receipts-already-in-net-income", -1, metric(removed, refs=[e["id"] for e in already_in_income])),
+        ])
     return metrics

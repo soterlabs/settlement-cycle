@@ -1,0 +1,118 @@
+period,metric,reference_line,pinned,reference,difference
+2026-01,funding.savings,L8b,1880405.04,1866865.05,13539.99
+2026-02,funding.savings,L8b,1799375.95,1795272.32,4103.63
+2026-03,funding.savings,L8b,3002918.47,2999709.98,3208.49
+2026-04,funding.savings,L8b,3747824.00,3744863.55,2960.45
+2026-05,funding.savings,L8b,4966935.98,4940471.43,26464.55
+2026-06,funding.savings,L8b,3195143.73,3184599.94,10543.79
+2026-07,funding.savings,L8b,2192859.63,2194944.88,-2085.25
+2026-08,funding.savings,L8b,1933274.47,1950676.88,-17402.41
+2026-09,funding.savings,L8b,2133711.07,2139141.09,-5430.02
+2026-01,statement.gains,L5,-6302.39,-7093.42,791.03
+2026-02,statement.gains,L5,-165395.72,-130835.25,-34560.47
+2026-03,statement.gains,L5,3740.40,7356.60,-3616.20
+2026-04,statement.gains,L5,-36.92,20.20,-57.12
+2026-05,statement.gains,L5,-601.00,-261.46,-339.54
+2026-06,statement.gains,L5,-31105.28,-33404.43,2299.15
+2026-07,statement.gains,L5,34125.58,34842.25,-716.67
+2026-08,statement.gains,L5,472088.01,480793.39,-8705.38
+2026-09,statement.gains,L5,-25121.06,-18895.55,-6225.51
+2026-01,statement.rewards,L4,37170.48,38068.98,-898.50
+2026-02,statement.rewards,L4,0.00,0.00,0.00
+2026-03,statement.rewards,L4,49173.82,49070.23,103.59
+2026-04,statement.rewards,L4,54292.68,54285.65,7.03
+2026-05,statement.rewards,L4,0.00,0.00,0.00
+2026-06,statement.rewards,L4,372512.82,374742.00,-2229.18
+2026-07,statement.rewards,L4,0.00,0.00,0.00
+2026-08,statement.rewards,L4,4239748.51,4223874.69,15873.82
+2026-09,statement.rewards,L4,0.00,0.00,0.00
+2026-01,fees.sparklend,L2,187229.81,187229.81,-0.00
+2026-02,fees.sparklend,L2,1592498.94,1595457.34,-2958.40
+2026-03,fees.sparklend,L2,258977.87,259103.49,-125.62
+2026-04,fees.sparklend,L2,166685.37,166777.18,-91.81
+2026-05,fees.sparklend,L2,94743.12,94691.84,51.28
+2026-06,fees.sparklend,L2,368783.40,368650.47,132.93
+2026-07,fees.sparklend,L2,377158.69,377305.54,-146.85
+2026-08,fees.sparklend,L2,571780.16,571823.43,-43.27
+2026-09,fees.sparklend,L2,483832.83,483555.82,277.01
+2026-01,funding.savings.eth,L8b.Savings ETH,47769.64,38015.47,9754.17
+2026-02,funding.savings.eth,L8b.Savings ETH,23460.84,22787.51,673.33
+2026-03,funding.savings.eth,L8b.Savings ETH,34251.83,34684.59,-432.76
+2026-04,funding.savings.eth,L8b.Savings ETH,79392.10,78857.27,534.83
+2026-05,funding.savings.eth,L8b.Savings ETH,242857.90,218364.44,24493.46
+2026-06,funding.savings.eth,L8b.Savings ETH,126813.56,116818.42,9995.14
+2026-07,funding.savings.eth,L8b.Savings ETH,105758.65,107842.61,-2083.96
+2026-08,funding.savings.eth,L8b.Savings ETH,97011.30,114409.21,-17397.91
+2026-09,funding.savings.eth,L8b.Savings ETH,73938.03,77832.27,-3894.24
+2026-01,funding.savings.usdt,L8b.Savings USDT,550242.61,550242.61,0.00
+2026-02,funding.savings.usdt,L8b.Savings USDT,754184.00,754184.00,-0.00
+2026-03,funding.savings.usdt,L8b.Savings USDT,1319050.56,1319050.56,0.00
+2026-04,funding.savings.usdt,L8b.Savings USDT,2187698.34,2187698.34,0.00
+2026-05,funding.savings.usdt,L8b.Savings USDT,2580632.35,2580632.35,-0.00
+2026-06,funding.savings.usdt,L8b.Savings USDT,2081073.02,2081073.02,0.00
+2026-07,funding.savings.usdt,L8b.Savings USDT,1136691.33,1136692.62,-1.29
+2026-08,funding.savings.usdt,L8b.Savings USDT,916159.09,916163.59,-4.50
+2026-09,funding.savings.usdt,L8b.Savings USDT,1063296.11,1064242.55,-946.44
+2026-01,funding.savings.usdc,L8b.Savings USDC,1281653.81,1277867.99,3785.82
+2026-02,funding.savings.usdc,L8b.Savings USDC,1021165.20,1017734.90,3430.30
+2026-03,funding.savings.usdc,L8b.Savings USDC,1648371.13,1644729.88,3641.25
+2026-04,funding.savings.usdc,L8b.Savings USDC,1477876.85,1475451.24,2425.61
+2026-05,funding.savings.usdc,L8b.Savings USDC,2140811.94,2138840.84,1971.10
+2026-06,funding.savings.usdc,L8b.Savings USDC,984357.92,983809.27,548.65
+2026-07,funding.savings.usdc,L8b.Savings USDC,915183.48,915183.48,-0.00
+2026-08,funding.savings.usdc,L8b.Savings USDC,846115.23,846115.23,-0.00
+2026-09,funding.savings.usdc,L8b.Savings USDC,925459.03,926048.37,-589.34
+2026-01,funding.savings.usdg,L8b.Savings USDG,0.00,0.00,0.00
+2026-02,funding.savings.usdg,L8b.Savings USDG,0.00,0.00,0.00
+2026-03,funding.savings.usdg,L8b.Savings USDG,0.00,0.00,0.00
+2026-04,funding.savings.usdg,L8b.Savings USDG,0.00,0.00,0.00
+2026-05,funding.savings.usdg,L8b.Savings USDG,0.00,0.00,0.00
+2026-06,funding.savings.usdg,L8b.Savings USDG,427.88,427.88,-0.00
+2026-07,funding.savings.usdg,L8b.Savings USDG,33976.63,33976.63,0.00
+2026-08,funding.savings.usdg,L8b.Savings USDG,73721.15,73721.15,0.00
+2026-09,funding.savings.usdg,L8b.Savings USDG,70803.10,70803.10,-0.00
+2026-01,funding.savings.pyusd,L8b.Savings PYUSD,738.98,738.98,0.00
+2026-02,funding.savings.pyusd,L8b.Savings PYUSD,565.91,565.91,0.00
+2026-03,funding.savings.pyusd,L8b.Savings PYUSD,1244.95,1244.95,0.00
+2026-04,funding.savings.pyusd,L8b.Savings PYUSD,2856.70,2856.70,-0.00
+2026-05,funding.savings.pyusd,L8b.Savings PYUSD,2633.80,2633.80,-0.00
+2026-06,funding.savings.pyusd,L8b.Savings PYUSD,2471.35,2471.35,0.00
+2026-07,funding.savings.pyusd,L8b.Savings PYUSD,1249.54,1249.54,-0.00
+2026-08,funding.savings.pyusd,L8b.Savings PYUSD,267.70,267.70,-0.00
+2026-09,funding.savings.pyusd,L8b.Savings PYUSD,214.80,214.80,0.00
+2026-01,gains.morpho,L5.MORPHO,-20.32,-18.66,-1.66
+2026-02,gains.morpho,L5.MORPHO,45.48,45.17,0.31
+2026-03,gains.morpho,L5.MORPHO,-16.59,-16.24,-0.35
+2026-04,gains.morpho,L5.MORPHO,33.69,33.34,0.35
+2026-05,gains.morpho,L5.MORPHO,8.70,8.95,-0.25
+2026-06,gains.morpho,L5.MORPHO,-10222.64,-11858.24,1635.60
+2026-07,gains.morpho,L5.MORPHO,19224.23,19298.29,-74.06
+2026-08,gains.morpho,L5.MORPHO,467111.31,471375.12,-4263.81
+2026-09,gains.morpho,L5.MORPHO,-45765.13,-42380.49,-3384.64
+2026-01,gains.avax,L5.AVAX,-6232.16,-7074.76,842.60
+2026-02,gains.avax,L5.AVAX,-2861.79,-2940.16,78.37
+2026-03,gains.avax,L5.AVAX,-620.86,0.00,-620.86
+2026-04,gains.avax,L5.AVAX,-2419.27,-2397.47,-21.80
+2026-05,gains.avax,L5.AVAX,-833.17,-610.78,-222.39
+2026-06,gains.avax,L5.AVAX,-13788.67,-13956.72,168.05
+2026-07,gains.avax,L5.AVAX,-837.20,-867.66,30.46
+2026-08,gains.avax,L5.AVAX,4846.07,4834.90,11.17
+2026-09,gains.avax,L5.AVAX,17044.71,0.00,17044.71
+2026-01,rewards.treasury.morpho,L4.MORPHO,0.00,0.00,0.00
+2026-02,rewards.treasury.morpho,L4.MORPHO,0.00,0.00,0.00
+2026-03,rewards.treasury.morpho,L4.MORPHO,0.00,0.00,0.00
+2026-04,rewards.treasury.morpho,L4.MORPHO,0.00,0.00,0.00
+2026-05,rewards.treasury.morpho,L4.MORPHO,0.00,0.00,0.00
+2026-06,rewards.treasury.morpho,L4.MORPHO,372512.82,374742.00,-2229.18
+2026-07,rewards.treasury.morpho,L4.MORPHO,0.00,0.00,0.00
+2026-08,rewards.treasury.morpho,L4.MORPHO,4239748.51,4223874.69,15873.82
+2026-09,rewards.treasury.morpho,L4.MORPHO,0.00,0.00,0.00
+2026-01,rewards.treasury.avax,L4.AVAX,37170.48,38068.98,-898.50
+2026-02,rewards.treasury.avax,L4.AVAX,0.00,0.00,0.00
+2026-03,rewards.treasury.avax,L4.AVAX,49173.82,49070.23,103.59
+2026-04,rewards.treasury.avax,L4.AVAX,54292.68,54285.65,7.03
+2026-05,rewards.treasury.avax,L4.AVAX,0.00,0.00,0.00
+2026-06,rewards.treasury.avax,L4.AVAX,0.00,0.00,0.00
+2026-07,rewards.treasury.avax,L4.AVAX,0.00,0.00,0.00
+2026-08,rewards.treasury.avax,L4.AVAX,0.00,0.00,0.00
+2026-09,rewards.treasury.avax,L4.AVAX,0.00,0.00,0.00

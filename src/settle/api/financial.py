@@ -171,7 +171,10 @@ def register_financial(app, get_reader, document_response):
                     if ref and (not row or row["revision_id"] != ref):
                         raise HTTPException(404, "Pinned margin balances unavailable")
                     balances.append(row)
-            result = projection.project(source, publications, expense_input, balances)
+            result = projection.project(
+                source, publications, expense_input, balances,
+                policy=selection["policy"] if selection else projection.POLICY,
+            )
             if selection and projection.decode(result['selection'], prime, year) != selection:
                 raise ValueError('Pinned margins inputs do not match the statement period')
         except ValueError as exc:
