@@ -227,3 +227,45 @@ def test_reporting_only_robinhood_and_plasma_are_watched_from_december():
     venues = {r["venue_id"] for r in rows if r["prime"] == "grove" and r["venue_id"] in {"E39", "E45", "E46"}}
     assert venues == {"E39", "E45", "E46"}
     assert all(r["msc_enabled"] == "false" for r in rows if r["venue_id"] in venues and r["prime"] == "grove")
+
+
+def test_capital_exception_counterparties_are_exported():
+    rows = export.build_rows(ROOT / "config")
+    found = {r["address"]: r for r in rows if r["role"] == "capital_exception_counterparty"}
+    back = found["0x69e1447d669f326cf2aa68e2c48c3514bb87234d"]
+    assert (back["prime"], back["chain"], back["venue_id"]) == ("grove", "ethereum", "E42")
+    assert back["label"].startswith("Capital exception inflow:")
+    assert back["start_date"] == back["end_date"] == "2026-12-03"
+    assert back["msc_enabled"] == "false" and back["watch_alm"] == "false"
+    # Venue-level columns agree with the venue's other rows (E42 is skip: true).
+    assert back["skip_position"] == "true"
+    assert found["0x3e23311f9ff660e3c3d87e4b7c207b3c3d7e04f0"]["label"].startswith(
+        "Capital exception outflow:"
+    )
+
+
+def test_capital_exception_for_unknown_venue_fails(tmp_path):
+    write_config(
+        tmp_path,
+        {"id": "V1", "label": "Venue", "chain": "ethereum", "token": {"address": "0x" + "11" * 20}},
+    )
+    entry = {"id": "x", "venue": "V9", "date": "2026-12-01", "amount": "1",
+             "counterparty": "0x" + "33" * 20}
+    (tmp_path / "capital_exceptions.yaml").write_text(
+        yaml.safe_dump({"2026-12": {"test": [entry]}})
+    )
+    with pytest.raises(ValueError, match="Unknown capital-exception venue"):
+        export.build_rows(tmp_path)
+    entry["venue"] = "V1"
+    (tmp_path / "capital_exceptions.yaml").write_text(
+        yaml.safe_dump({"2026-12": {"test": [entry]}})
+    )
+    row = next(r for r in export.build_rows(tmp_path) if r["role"] == "capital_exception_counterparty")
+    assert row["address"] == "0x" + "33" * 20 and row["chain_id"] == "1"
+    assert row["label"].startswith("Capital exception outflow:")
+    entry["direction"] = "inbound"
+    (tmp_path / "capital_exceptions.yaml").write_text(
+        yaml.safe_dump({"2026-12": {"test": [entry], "other": None}, "2027-01": None})
+    )
+    with pytest.raises(ValueError, match="Invalid capital-exception direction"):
+        export.build_rows(tmp_path)
