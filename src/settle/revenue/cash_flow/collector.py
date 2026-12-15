@@ -8,6 +8,8 @@ import base64
 import gzip
 import json
 import os
+import random
+import time as time_module
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, datetime, time, timedelta
 from pathlib import Path
@@ -47,23 +49,55 @@ def cash_rpc_url(chain):
     )
 
 
-def rpc(chain, method, params):
+RPC_ATTEMPTS = 3
+RPC_THROTTLED_ATTEMPTS = 8
+RPC_BACKOFF = 0.5
+
+
+def throttled(response, body):
+    """Provider rate limiting: HTTP 429, or a JSON-RPC error saying so."""
+    if response.status_code == 429:
+        return True
+    error = body.get("error") if isinstance(body, dict) else None
+    if not isinstance(error, dict):
+        return False
+    message = str(error.get("message", "")).lower()
+    return error.get("code") in (429, -32005) or any(
+        hint in message for hint in ("rate limit", "too many requests", "compute units per second")
+    )
+
+
+def rpc(chain, method, params, *, sleep=time_module.sleep):
     url = cash_rpc_url(chain)
     if not url:
         raise ValueError("RPC configuration unavailable")
-    for _ in range(3):
+    reason = "no response"
+    attempt = 0
+    while True:
+        attempt += 1
+        retryable = throttle = False
         try:
             r = requests.post(
                 url,
                 json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
                 timeout=25,
             )
-            result = r.json()
+            try:
+                result = r.json()
+            except ValueError:
+                result = None
             if r.ok and isinstance(result, dict) and "result" in result:
                 return result["result"]
-        except (requests.RequestException, ValueError):
-            pass
-    raise ValueError("Historical RPC read unavailable")
+            retryable = throttle = throttled(r, result)
+            reason = "throttled" if throttle else f"HTTP {r.status_code}"
+        except requests.RequestException as exc:
+            retryable = True
+            reason = type(exc).__name__
+        limit = RPC_THROTTLED_ATTEMPTS if throttle else RPC_ATTEMPTS
+        if attempt >= limit:
+            raise ValueError(f"Historical RPC read unavailable ({chain} {method}: {reason})")
+        if retryable:
+            sleep(RPC_BACKOFF * 2 ** (attempt - 1) * (1 + random.random()))
 
 
 def balance(chain, token, owner, block, *, before_genesis=False):

@@ -873,6 +873,10 @@ def replay(wallet_inputs=None):
     reporting_sources.update({
         'src/settle/revenue/entity/job.py': 'aadd9c17d3dc19b48f59b068eae59d0f4214d3aa98ea1415847d9007310d7369',
     })
+    # Cash-flow RPC: back off on provider throttling and name the failure reason. Reporting replay only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/cash_flow/collector.py': '0d5e5a87e172c3c0b0bc3fa4953b8a75bc1200bb0289143cc09e9cd4f5f46eb4',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
