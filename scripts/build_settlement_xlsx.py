@@ -268,7 +268,8 @@ def _write_summary(ws, prov: dict, sheet_rows: list[dict]) -> None:
             kind = "return — " if e.get("direction") == "inflow" else ""
             ws.append([f"{e['venue']} {e['date']} — {kind}{' '.join(str(e['reason']).split())}", _D(e['amount'])])
             ws.cell(ws.max_row, 2).number_format = '#,##0.00'
-        ws.append(["Base rate is still charged on the USDS minted for these outflows."])
+        if any(e.get("direction") != "inflow" for e in exceptions):
+            ws.append(["Base rate is still charged on the USDS minted for these outflows."])
         ws.append([])
 
     # Period info

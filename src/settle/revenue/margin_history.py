@@ -23,6 +23,9 @@ PRIMES = ("spark", "grove", "obex", "osero")
 SATELLITES = {r[0] for r in stocks.EXTRA_SAVINGS}
 
 
+HISTORY_END = date(2026, 11, 30)
+
+
 @lru_cache
 def entity(prime):
     cfg = config.load(prime)
@@ -30,7 +33,13 @@ def entity(prime):
     excluded = set(
         cfg["cash_venue_ids"] + cfg["noncash_venues"] + cfg.get("cash_equivalent_venue_ids", [])
     )
-    venues = {v.id: v for v in book.venues if v.reporting_view.enabled and v.id not in excluded}
+    # History covers 2026-09..2026-11 (see build); a venue launched after that
+    # window is outside every supported document, so published rows stay fixed.
+    venues = {
+        v.id: v for v in book.venues
+        if v.reporting_view.enabled and v.id not in excluded
+        and not (v.start_date and v.start_date > HISTORY_END)
+    }
     return cfg, book, venues
 
 

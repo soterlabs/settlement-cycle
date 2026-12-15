@@ -231,7 +231,8 @@ def validate_packet(path, pnl, *, repo_root=ROOT):
     wallets = {f'{chain.value}:{str(holder).lower()}' for group in (active_alm, prime.subproxy)
                for chain, holder in group.items()}
     require(wallets <= set(inventory['wallets']), 'Configured ALM/SubProxy wallet omitted from inventory')
-    require(set(inventory['venues']) == {v.id for v in prime.venues}, 'Configured venue inventory is incomplete')
+    active_venues = {v.id for v in prime.venues if v.start_date is None or v.start_date <= pnl.period.end}
+    require(set(inventory['venues']) == active_venues, 'Configured venue inventory is incomplete')
     for disposition in inventory['venues'].values():
         require(bool(disposition['accounts']) != bool(disposition.get('exclusion')),
                 'Every venue needs owned accounts or a reviewed exclusion, exclusively')

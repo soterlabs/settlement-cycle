@@ -1483,17 +1483,6 @@ venues:
 # resolved by `src/settle/normalize/registry.py`, not by this file.
 # Per-venue oracle choices are encoded in each venue's `nav_oracle` block.
 
-# Cat A revenue allowlist — addresses that send REALIZED YIELD directly to
-# the ALM proxy (off-chain custodian distributions, Anchorage-style). Their
-# inflows are classified as prime_agent_revenue. Inflows from any address NOT
-# listed here are treated as value-preserving capital movement (PSM swap legs,
-# venue allocations, redemptions) and netted out.
-#
-# Default: empty → revenue_E_x = 0 for par-stables.
-# Note: Galaxy GACLO-1 (E21) yield is captured via per-venue cash_distributions,
-# not via this allowlist.
-#
-# Active entries — known off-pool yield channels routed to the ALM:
 # Known counterparties: par-swap and bridge addresses whose flows are capital,
 # never income. Reference data for transfer review and monitoring (exported to
 # monitoring/msc_addresses.csv); no MSC calculation reads this block.
@@ -1510,6 +1499,17 @@ known_counterparties:
     - address: '0x9307672c95c7b92e659da63ef5ee64b0c0d14619'
       label: 'Agora AUSD instance: redeem'
 
+# Cat A revenue allowlist — addresses that send REALIZED YIELD directly to
+# the ALM proxy (off-chain custodian distributions, Anchorage-style). Their
+# inflows are classified as prime_agent_revenue. Inflows from any address NOT
+# listed here are treated as value-preserving capital movement (PSM swap legs,
+# venue allocations, redemptions) and netted out.
+#
+# Default: empty → revenue_E_x = 0 for par-stables.
+# Note: Galaxy GACLO-1 (E21) yield is captured via per-venue cash_distributions,
+# not via this allowlist.
+#
+# Active entries — known off-pool yield channels routed to the ALM:
 external_alm_sources:
   ethereum:
     # Merkl distributor (Angle Labs DistributionCreator proxy). Verified via

@@ -176,6 +176,9 @@ def build_rows(config_dir: Path) -> list[dict[str, str]]:
                 child_ctx = dict(ctx)
                 if key in CHAIN_IDS:
                     child_ctx.update(chain=key, chain_basis=child)
+                if child == "known_counterparties":
+                    # Reference data only: no MSC calculation reads it.
+                    child_ctx["msc_enabled"] = False
                 if child == "basin_idle_usds" or child == "chronicle_points":
                     child_ctx.update(chain="ethereum", chain_basis="Ethereum-only config section")
                     if isinstance(value, dict) and value.get("effective_from"):

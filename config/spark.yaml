@@ -1910,8 +1910,6 @@ venues:
       symbol: 'RLUSD'
       decimals: 18
 
-# Cat A revenue allowlist — counterparties that send REALIZED YIELD directly
-# to the ALM proxy.
 # Known counterparties: par-swap and bridge addresses whose flows are capital,
 # never income. Reference data for transfer review and monitoring (exported to
 # monitoring/msc_addresses.csv); no MSC calculation reads this block.
@@ -1932,6 +1930,8 @@ known_counterparties:
     - address: '0xa10c7ce4b876998858b1a9e12b10092229539400'
       label: 'Sky L1 bridge escrow: Arbitrum'
 
+# Cat A revenue allowlist — counterparties that send REALIZED YIELD directly
+# to the ALM proxy.
 external_alm_sources:
   ethereum:
     # Realized RLUSD issuer incentives, credited once through S64.

@@ -73,7 +73,7 @@ export default defineRailway(() => {
       ENVIO_API_TOKEN: preserve(), ETH_RPC: preserve(), BASE_RPC: preserve(),
       ARBITRUM_RPC: preserve(), OPTIMISM_RPC: preserve(), UNICHAIN_RPC: preserve(),
       AVALANCHE_C_RPC: preserve(), PLUME_RPC: preserve(), MONAD_RPC: preserve(),
-      ROBINHOOD_RPC: preserve(), SETTLE_REQUIRE_POSTGRES: "1",
+      ROBINHOOD_RPC: preserve(), PLASMA_RPC: preserve(), SETTLE_REQUIRE_POSTGRES: "1",
       SETTLE_INPUT_REVISION: "0", REVENUE_START_DATE: preserve(),
     },
   });
@@ -94,7 +94,7 @@ export default defineRailway(() => {
         DATABASE_URL: "${{Postgres.DATABASE_URL}}",
         ...Object.fromEntries([
           "ENVIO_API_TOKEN", "ETH_RPC", "BASE_RPC", "ARBITRUM_RPC", "OPTIMISM_RPC",
-          "UNICHAIN_RPC", "AVALANCHE_C_RPC", "PLUME_RPC", "MONAD_RPC", "ROBINHOOD_RPC",
+          "UNICHAIN_RPC", "AVALANCHE_C_RPC", "PLUME_RPC", "MONAD_RPC", "ROBINHOOD_RPC", "PLASMA_RPC",
           "SETTLE_INPUT_REVISION", "REVENUE_START_DATE",
         ].map((name) => [name, `\${{settle-revenue-daily.${name}}}`])),
         SETTLE_REQUIRE_POSTGRES: "1",
@@ -130,7 +130,7 @@ export default defineRailway(() => {
       DATABASE_URL: "${{Postgres.DATABASE_URL}}",
       ...Object.fromEntries([
         "ENVIO_API_TOKEN", "ETH_RPC", "BASE_RPC", "ARBITRUM_RPC",
-        "OPTIMISM_RPC", "UNICHAIN_RPC", "AVALANCHE_C_RPC", "ROBINHOOD_RPC",
+        "OPTIMISM_RPC", "UNICHAIN_RPC", "AVALANCHE_C_RPC", "ROBINHOOD_RPC", "PLASMA_RPC",
       ].map((name) => [name, `\${{settle-revenue-spark.${name}}}`])),
       SETTLE_REQUIRE_POSTGRES: "1", SPARK_REPORTING_REVIEW_ENABLED: "1",
       // Set in production by the balance-sheet rollout; declared so applies keep it.
@@ -152,7 +152,7 @@ export default defineRailway(() => {
       DATABASE_URL: "${{Postgres.DATABASE_URL}}",
       ...Object.fromEntries([
         "ENVIO_API_TOKEN", "ETH_RPC", "BASE_RPC", "ARBITRUM_RPC",
-        "OPTIMISM_RPC", "UNICHAIN_RPC", "AVALANCHE_C_RPC", "ROBINHOOD_RPC",
+        "OPTIMISM_RPC", "UNICHAIN_RPC", "AVALANCHE_C_RPC", "ROBINHOOD_RPC", "PLASMA_RPC",
       ].map((name) => [name, `\${{settle-revenue-spark.${name}}}`])),
       SETTLE_REQUIRE_POSTGRES: "1", SPARK_REPORTING_REVIEW_ENABLED: "1",
     },
@@ -162,7 +162,7 @@ export default defineRailway(() => {
     DATABASE_URL: "${{Postgres.DATABASE_URL}}",
     ...Object.fromEntries([
       "ENVIO_API_TOKEN", "ETH_RPC", "BASE_RPC", "ARBITRUM_RPC", "OPTIMISM_RPC",
-      "UNICHAIN_RPC", "AVALANCHE_C_RPC", "PLUME_RPC", "MONAD_RPC", "ROBINHOOD_RPC",
+      "UNICHAIN_RPC", "AVALANCHE_C_RPC", "PLUME_RPC", "MONAD_RPC", "ROBINHOOD_RPC", "PLASMA_RPC",
       "SETTLE_INPUT_REVISION", "REVENUE_START_DATE",
     ].map((name) => [name, `\${{settle-revenue-daily.${name}}}`])),
     SETTLE_REQUIRE_POSTGRES: "1",
