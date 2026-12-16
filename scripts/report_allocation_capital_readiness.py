@@ -51,6 +51,60 @@ def known_extra_policy(prime_id, venue, end):
     return venue not in {"E_BUIDL_BASIN", "E_JTRSY_BASIN"} or end < date(2026, 9, 1)
 
 
+def daily_rates(control, start, end):
+    """The settlement's effective daily Sky rate for every day of the period."""
+    rates = {
+        r["date"]: D(str(r["daily_sky_rev"])) / D(str(r["utilized"]))
+        if D(str(r["utilized"])) > 0
+        else D(str(r["base_apr"])) / 365
+        for r in control["sky_revenue_daily"]
+    }
+    days = [str(start + timedelta(days=i)) for i in range((end - start).days + 1)]
+    if set(days) - rates.keys():
+        raise ValueError("Incomplete settlement rates")
+    if any(not rates[d].is_finite() or rates[d] < 0 for d in days):
+        raise ValueError("Invalid financing rate")
+    return {d: rates[d] for d in days}
+
+
+def pricing_blocked(prime_id, vid, cfg, revenue, idle, sde, days, end):
+    """A daily deduction or the revenue/cost metadata needed to price is missing."""
+    if revenue and (
+        D(revenue.get("lending_idle_tw_avg_usd", "0")) + D(revenue.get("amm_idle_usds_tw_avg_usd", "0")) > 0
+        and set(days) - idle.keys()
+    ):
+        return True
+    if revenue and D(revenue.get("sd_share", "0")) > 0 and set(days) - sde.keys():
+        return True
+    return (
+        revenue is None
+        and (cfg is None or cfg.sky_direct or cfg.curve_idle_usds or cfg.lending_idle_usds)
+        and not known_extra_policy(prime_id, vid, end)
+    )
+
+
+def prepare_capital_history(prime, history, *, apply_capital_adapters):
+    """The history readiness prices; the Savings split replays exactly this."""
+    if apply_capital_adapters:
+        from settle.compute.executed_spell_capital import apply_executed_spells
+
+        history = apply_executed_spells(history)
+    if prime == "spark":
+        # Reuse the accepted published full-principal policy, as in
+        # audit_facility_funding --anchorage-published-principal. The
+        # generic snapshot predates that policy; it is not a new decision.
+        from settle.compute.spark_anchorage_correction import correct_spark_anchorage_round_trip
+        from settle.compute.spark_anchorage_scenarios import apply_anchorage_scenario
+
+        history = apply_anchorage_scenario(
+            correct_spark_anchorage_round_trip(history), "all-principal"
+        )
+        history = replace(
+            history, unsupported={k: v for k, v in history.unsupported.items() if k != "S23"}
+        )
+    return history
+
+
 def coalesce(movements):
     """Net continuous same-tx custody legs (e.g. NFT collect then forwarding)."""
     by_account = {}
@@ -225,17 +279,8 @@ def report(prime_id, history, control, idle_control, start, end):
     # values. Reconcile those values before using them to price allocations.
     validate_idle_control(idle_values, control)
     daily = capital_timeline(history, date(2026, 1, 1), end)
-    rates = {
-        r["date"]: D(str(r["daily_sky_rev"])) / D(str(r["utilized"]))
-        if D(str(r["utilized"])) > 0
-        else D(str(r["base_apr"])) / 365
-        for r in control["sky_revenue_daily"]
-    }
+    rates = daily_rates(control, start, end)
     days = [str(start + timedelta(days=i)) for i in range((end - start).days + 1)]
-    if set(days) - rates.keys():
-        raise ValueError("Incomplete settlement rates")
-    if any(not rates[d].is_finite() or rates[d] < 0 for d in days):
-        raise ValueError("Invalid financing rate")
     revenues = {r["venue_id"]: r for r in control["venue_breakdown"]}
     sde = {
         r["venue_id"]: {x["block_date"]: x["cum_value"] for x in r["daily"]}
@@ -301,18 +346,6 @@ def report(prime_id, history, control, idle_control, start, end):
                 or all(a in history.idle_accounts for a in accounts)
             )
             idle = idle_control["daily"].get(vid, {})
-            deduction_missing = revenue and (
-                D(revenue.get("lending_idle_tw_avg_usd", "0"))
-                + D(revenue.get("amm_idle_usds_tw_avg_usd", "0"))
-                > 0
-                and set(days) - idle.keys()
-            )
-            if (
-                revenue
-                and D(revenue.get("sd_share", "0")) > 0
-                and set(days) - sde.get(vid, {}).keys()
-            ):
-                deduction_missing = True
             # A missing capital history remains a gap even under the assumed
             # funding policy. Likewise a Savings source is never silently Sky.
             if errors:
@@ -325,11 +358,7 @@ def report(prime_id, history, control, idle_control, start, end):
                 r.update(status="no_principal_in_period", cost_of_funds="0")
             elif deps:
                 r["status"] = "savings_split_pending"
-            elif deduction_missing or (
-                revenue is None
-                and (cfg is None or cfg.sky_direct or cfg.curve_idle_usds or cfg.lending_idle_usds)
-                and not known_extra_policy(prime_id, vid, end)
-            ):
+            elif pricing_blocked(prime_id, vid, cfg, revenue, idle, sde.get(vid, {}), days, end):
                 r["status"] = "deduction_or_revenue_metadata_pending"
             else:
                 cost = price_daily({d: values[d] for d in days}, rates, idle, sde.get(vid, {}))
@@ -510,23 +539,9 @@ def main():
                 control=control,
                 history_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
             )
-        if args.apply_capital_adapters:
-            from settle.compute.executed_spell_capital import apply_executed_spells
-
-            history = apply_executed_spells(history)
-        if prime == "spark":
-            # Reuse the accepted published full-principal policy, as in
-            # audit_facility_funding --anchorage-published-principal. The
-            # generic snapshot predates that policy; it is not a new decision.
-            from settle.compute.spark_anchorage_correction import correct_spark_anchorage_round_trip
-            from settle.compute.spark_anchorage_scenarios import apply_anchorage_scenario
-
-            history = apply_anchorage_scenario(
-                correct_spark_anchorage_round_trip(history), "all-principal"
-            )
-            history = replace(
-                history, unsupported={k: v for k, v in history.unsupported.items() if k != "S23"}
-            )
+        history = prepare_capital_history(
+            prime, history, apply_capital_adapters=args.apply_capital_adapters
+        )
         cp = args.settlements_root / prime / args.month / "provenance.json"
         idle = json.loads(idle_path.read_text())
         if idle["control_sha256"] != hashlib.sha256(cp.read_bytes()).hexdigest():

@@ -163,11 +163,21 @@ def pipeline(root, prime, month, control, work, *, run_step=run_step):
                       "--history-dir", inputs, "--capture-idle-only", "--block-resolver", "hypersync"],
              root=root, attempts=3)
     history = savings_steps(prime, rel_control, inputs, work, root=root, run_step=run_step)
+    # Spark's readiness leaves Savings-dependent rows unpriced; the split step prices them.
+    capital = work / ("readiness.capital.json.gz" if prime == "spark" else "readiness.json.gz")
     run_step("readiness", ["scripts/report_allocation_capital_readiness.py", "--prime", prime, "--month", month,
                            "--history", history,
                            "--idle-deductions", inputs / "idle_deductions.json",
                            "--settlements-root", CONTROLS, "--apply-capital-adapters",
-                           "--output", work / "readiness.json.gz", "--markdown", work / "readiness.md"], root=root)
+                           "--output", capital, "--markdown",
+                           work / ("readiness.capital.md" if prime == "spark" else "readiness.md")], root=root)
+    if prime == "spark":
+        run_step("savings_split", ["scripts/price_spark_savings_split.py", "--readiness", capital,
+                                   "--history", history, "--control", rel_control,
+                                   "--idle", inputs / "idle_deductions.json",
+                                   "--snapshot", work / "savings" / "funding-snapshot.json.gz",
+                                   "--output", work / "readiness.json.gz",
+                                   "--markdown", work / "readiness.md"], root=root)
     run_step("yields", ["scripts/report_allocation_yields.py", "--month", month, "--settlements-root", CONTROLS,
                         "--readiness", work / "readiness.json.gz", "--output", work / "yields.json",
                         "--markdown", work / "yields.md"], root=root)
