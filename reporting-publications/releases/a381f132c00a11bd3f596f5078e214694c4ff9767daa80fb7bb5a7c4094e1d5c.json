@@ -6,7 +6,7 @@
       "as_of": "2026-12-09",
       "prime": "grove",
       "published_at": "2026-12-10 13:28:39.032634+00:00",
-      "revision": "bd35178f77c8db33dc63ca33b3ac6dc8eb01438966b126c2a373ab34d85a9d2a",
+      "revision": "057b69ff68b25d49e9fe2ed0797544ceb8c846541dd1a1a1be645ba942ab0c77",
       "view": "balance-sheet",
       "year": 2026
     },
@@ -126,7 +126,7 @@
       "as_of": "2026-12-09",
       "prime": "spark",
       "published_at": "2026-12-13 12:17:24.343908+00:00",
-      "revision": "d0388b8df6bd9a7bb5087c5389d423f554abf43072292891f23394c10f32b647",
+      "revision": "d5484e892941dadd2954998c972d82d1fcd2dad4a0ae4fced5f16a678088b4c2",
       "view": "balance-sheet",
       "year": 2026
     },

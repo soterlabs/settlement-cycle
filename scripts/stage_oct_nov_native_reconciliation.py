@@ -33,7 +33,7 @@ import json
 import os
 from collections import defaultdict
 from copy import deepcopy
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal as D
 from decimal import localcontext
 from pathlib import Path
@@ -60,7 +60,7 @@ GROVE_MONTHS = {
 # Rebuilt month documents carrying the native Grove balance rows.
 GROVE_BALANCE_MONTHS = {
     "2026-10": "dea42cc8740324be2aba212440909cebb0dfecf3d6d1aca301db884261ae917d",
-    "2026-11": "0fbcb298752701eae85a838f7bc1b44a50bbf4439bc0fa4ae6af6575a4762007",
+    "2026-11": "00a284a0809fd785f3dcec939cbcba1788043e7a250786b1c18fdcf8de349cc2",
 }
 # Latest stored Spark November ledger; only its unclassified on-chain events are used.
 SPARK_LEDGER = "df73dbc173f4fb4a73c5d9f74212e79111f585205603b364ee4dc42da041f1d6"
@@ -557,8 +557,38 @@ def tie_grove_retained(report, income):
         line["total"] = deepcopy(line["values"][latest])
 
 
+def spark_pending_msc(month):
+    """MSC #15: approved November figures awaiting the spell (D-018).
+
+    Reads the same pending record the Spark cash flow uses. A reporting accrual
+    only; October stays on the executed gross ledger.
+    """
+    from settle.revenue import msc_gross_ledger
+
+    cutoff = date.fromisoformat(month + "-01")
+    cutoff = date(cutoff.year + cutoff.month // 12, cutoff.month % 12 + 1, 1) - timedelta(days=1)
+    cells = {}
+    for target, leg in (("msc_receivable", "receivable"), ("msc_payable", "payable")):
+        found = msc_gross_ledger.earned_components(leg, cutoff)
+        if found is None or found[1] != msc_gross_ledger.PENDING_BASIS:
+            raise ValueError(f"No approved pending MSC {leg} for {month}")
+        rows, basis, _ = found
+        cells[target] = {
+            "status": "available",
+            "quality": "supported",
+            "value": str(sum((D(r["amount"]) for r in rows), D(0))),
+            "known_value": None,
+            "reason": None,
+            "recognition": "closing_balance",
+            "basis": basis,
+            "source_paths": sorted({r["source"] for r in rows}
+                                   | {"src/settle/revenue/spark_msc_pending.v1.json"}),
+        }
+    return cells
+
+
 def fill_spark_balance(report, cash):
-    """November accrued expenses and tokens awarded from the amended cash flow."""
+    """November accrued expenses, tokens awarded and MSC #15 from the amended cash flow."""
     from settle.revenue import spark_opening_equity, spark_payables
 
     lines = {r["id"]: r for r in report["lines"]}
@@ -583,7 +613,13 @@ def fill_spark_balance(report, cash):
                     raise ValueError(f"Spark October {key} does not reproduce")
                 continue
             lines[key]["values"][month] = cell
-        for key in ("total_liabilities", "total_equity", "liabilities_equity"):
+        if month == "2026-11":
+            for key, cell in spark_pending_msc(month).items():
+                if lines[key]["values"][month]["status"] == "available":
+                    raise ValueError(f"Spark November {key} is already sourced")
+                old = lines[key]["values"][month]
+                lines[key]["values"][month] = {**old, **cell}
+        for key in ("total_assets", "total_liabilities", "total_equity", "liabilities_equity"):
             old = lines[key]["values"][month]
             parts = lines[key].get("components") or old.get("components")
             refreshed = total([(c["id"], c["sign"], lines[c["id"]]["values"][month]) for c in parts])

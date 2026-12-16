@@ -202,3 +202,15 @@ def test_allocation_yield_kept_reverses_only_the_supplied_issuer_claim():
     missing = allocation_yield_kept(lambda key: metric() if key == "statement.interest" else metric(0),
                                     set(), metric(0))
     assert missing["status"] == "unavailable"
+
+
+def test_spark_november_balance_carries_pending_msc_15_only():
+    from scripts.stage_oct_nov_native_reconciliation import spark_pending_msc
+
+    cells = spark_pending_msc("2026-11")
+    assert D(cells["msc_receivable"]["value"]) == D("2042585")
+    assert D(cells["msc_payable"]["value"]) == D("11301039")
+    assert {c["basis"] for c in cells.values()} == {msc_gross_ledger.PENDING_BASIS}
+    # October stays on the executed gross ledger.
+    with pytest.raises(ValueError, match="No approved pending MSC"):
+        spark_pending_msc("2026-10")
