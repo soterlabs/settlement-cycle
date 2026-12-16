@@ -21,6 +21,8 @@ def matches(event, sender, receiver, signed):
     return True
 
 
-def outstanding(cutoff):
-    return metric(AMOUNT if str(cutoff) < PAID else 0, recognition="closing_balance",
+def outstanding(cutoff, ref):
+    cell = metric(AMOUNT if str(cutoff) < PAID else 0, recognition="closing_balance",
                   refs=["D-255: Grove 2025 revenue share", PAYMENT])
+    cell.update(source_refs=[ref], basis="D-255 partner payable")
+    return cell

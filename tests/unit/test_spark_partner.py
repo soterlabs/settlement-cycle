@@ -9,9 +9,9 @@ from tests.unit.test_cash_flow import event
 
 
 def test_partner_share_receipt_and_opening_liability():
-    assert amount(share.outstanding(date(2026, 1, 31))) == 78394
-    assert amount(share.outstanding(date(2026, 2, 12))) == 78394
-    assert amount(share.outstanding(date(2026, 2, 13))) == 0
+    assert amount(share.outstanding(date(2026, 1, 31), "cash:test")) == 78394
+    assert amount(share.outstanding(date(2026, 2, 12), "cash:test")) == 78394
+    assert amount(share.outstanding(date(2026, 2, 13), "cash:test")) == 0
     e = event(24450349, TRANSFER, 78394 * 10**18, None,
               src="0x3300f198988e4c9c63f75df86de36421f06af8c4",
               dst="0x1369f7b2b38c76b6478c0f0e66d94923421891ba")

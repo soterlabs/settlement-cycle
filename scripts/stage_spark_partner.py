@@ -43,7 +43,9 @@ def amend(cash, balance):
             cell[field] = str(amount(cell) + share.AMOUNT)
             cell["event_count"] -= 1
             cell["source_paths"].append("excluded:" + share.PAYMENT)
-        payment = metric(-share.AMOUNT if paid else 0, refs=[share.PAYMENT])
+        stale = next(p["stale"] for p in cash["periods"] if p["key"] == m)
+        payment = metric(-share.AMOUNT if paid else 0, refs=[share.PAYMENT], complete=not stale,
+                         reason="Delayed cash-flow publication" if stale else None)
         payment.update(event_count=int(paid), source_ref=cell["source_ref"])
         partner["values"][m] = payment
         before = rows["payables"]["values"][m]
@@ -60,7 +62,7 @@ def amend(cash, balance):
     bs["total_liabilities"]["components"].append({"id": line["id"], "sign": 1})
     for period in balance["periods"]:
         m = period["key"]
-        line["values"][m] = share.outstanding(period["actual_cutoff"])
+        line["values"][m] = share.outstanding(period["actual_cutoff"], period["sources"]["cash"])
         if m >= "2026-02":
             old = bs["payables"]["values"][m]
             new = spark_payables.project(m, balance["periods"], rows, spark_payables.POLICY)

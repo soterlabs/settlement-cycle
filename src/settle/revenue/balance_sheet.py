@@ -672,7 +672,7 @@ def annual(year, as_of, inputs, *, selection=None):
         if has_partner_share and period.get("actual_cutoff"):
             from .cash_flow.partner_share import outstanding
 
-            rows["partner_share"][month] = outstanding(period["actual_cutoff"])
+            rows["partner_share"][month] = outstanding(period["actual_cutoff"], period["sources"]["cash"])
         if "operating_payables" in selected_document:
             from .spark_payables import project as payable_project
 
