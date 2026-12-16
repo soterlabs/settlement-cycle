@@ -5,9 +5,11 @@ Scheduled daily on Railway. For every prime with allocations and every
 completed month from ``YIELDS_FIRST_MONTH`` on, it does nothing when that month
 is already published, waits (status ``waiting_for_close``) until the month's
 close is merged to main, and otherwise runs the same pipeline as the manual
-October publication. Spark reports ``waiting_for_savings_audit``; with
-``YIELDS_SPARK_MODE=dry_run`` it runs the pipeline plus the Savings V2 audit
-steps and reports the result without publishing (see SAVINGS_AUDIT_PENDING):
+October publication. Spark additionally collects, audits and attaches its
+Savings V2 evidence and prices its allocations on Sky-funded principal
+(proportional Sky/Savings). It publishes only with ``YIELDS_SPARK_MODE=publish``;
+``dry_run`` reports without publishing, and the default ``hold`` reports
+``waiting_for_savings_audit`` (see SAVINGS_AUDIT_PENDING):
 
   capture -> idle deductions -> readiness -> yields -> preview
   -> independent verification -> publish + store artifacts (one transaction)
@@ -42,6 +44,7 @@ import subprocess
 import sys
 import time
 from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,18 +58,13 @@ PRIMES = ("osero", "obex", "grove", "spark")
 DEFAULT_FIRST_MONTH = "2026-11"
 LOCK_KEY = int.from_bytes(hashlib.sha256(b"allocation-yields-job").digest()[:8], "big", signed=True)
 CONTROLS = Path("reconciliation/monthly-allocation-controls")
-# Spark's readiness needs the reviewed Savings V2 funding audit attached to the
-# capture (scripts/audit_spark_savings_principal.py, then
-# patch_spark_savings_funding.py). The pipeline does not run it, and its
-# committed evidence ends before October 2026, so a Spark capture would only
-# fail at readiness after hours of work. Remove Spark here once the audit is a
-# pipeline step with evidence covering the month.
+# Spark publishes only once its method has been accepted against the published
+# September (#265): YIELDS_SPARK_ACCEPTANCE=2026-09 recomputes that month with
+# the current pipeline and compares every venue's cost, never publishing.
+# YIELDS_SPARK_MODE: hold (default, ``waiting_for_savings_audit``), dry_run
+# (full pipeline and independent check, never publishes) or publish.
 SAVINGS_AUDIT_PENDING = frozenset({"spark"})
-# YIELDS_SPARK_MODE=dry_run runs Spark's full pipeline, with the Savings
-# evidence collected, audited and attached at the close pins, and reports the
-# readiness and independent-check result without ever publishing. Default:
-# hold (``waiting_for_savings_audit``).
-SPARK_MODES = ("hold", "dry_run")
+SPARK_MODES = ("hold", "dry_run", "publish")
 
 
 def months(first, today):
@@ -299,7 +297,7 @@ def process(root, prime, month, work_root, *, connect, code_version, check_publi
             raise ValueError(f"YIELDS_SPARK_MODE must be one of {SPARK_MODES}")
         if mode == "hold":
             return {"prime": prime, "month": month, "status": "waiting_for_savings_audit"}
-        dry_run = True
+        dry_run = mode == "dry_run"
     # A revised close (new control) must not resume a capture made for the old one.
     marker = work / "control.sha256"
     if work.exists() and (not marker.exists() or marker.read_text() != sha256(control)):
@@ -328,6 +326,80 @@ def process(root, prime, month, work_root, *, connect, code_version, check_publi
         revision = store(conn, document, work, code_version)
     shutil.rmtree(work)
     return {"prime": prime, "month": month, "status": "published", "revision_id": revision, **summary}
+
+
+def compare_costs(published, document):
+    """Per-venue borrowing cost of a published month against its recomputation."""
+    old = {r["venue_id"]: r for r in published["allocations"]}
+    new = {r["venue_id"]: r for r in document["allocations"]}
+    rows, total_old, total_new = [], Decimal(0), Decimal(0)
+    for venue in sorted(old.keys() & new.keys()):
+        a, b = old[venue]["borrowing_cost_usd"], new[venue]["borrowing_cost_usd"]
+        total_old += Decimal(a or 0)
+        total_new += Decimal(b or 0)
+        delta = None if a is None or b is None else Decimal(b) - Decimal(a)
+        # A venue that is unpriced on both sides matches only if its status is unchanged.
+        same = (a is None and b is None and old[venue]["borrowing_cost_status"]
+                == new[venue]["borrowing_cost_status"]) or (
+            delta is not None and abs(delta) <= max(Decimal(1), abs(Decimal(a)) * Decimal("0.001")))
+        rows.append({"venue": venue, "published": a, "recomputed": b, "delta": None if delta is None else str(delta),
+                     "within_tolerance": same, "published_status": old[venue]["borrowing_cost_status"],
+                     "recomputed_status": new[venue]["borrowing_cost_status"]})
+    differing = sorted((r for r in rows if not r["within_tolerance"]),
+                       key=lambda r: abs(Decimal(r["delta"] or r["published"] or r["recomputed"] or 0)), reverse=True)
+    pub_rec, new_rec = published.get("reconciliation") or {}, document.get("reconciliation") or {}
+    financing = pub_rec.get("separate_financing_costs", {})
+    lines = new_rec.get("prime_level_usd", {})
+    return {
+        # Totals over venues present on both sides; the published subtotal is in "reconciliation".
+        "venues_compared": len(rows), "within_tolerance": sum(r["within_tolerance"] for r in rows),
+        "tolerance": "max($1, 0.1%)",
+        "published_cost_total": str(total_old), "recomputed_cost_total": str(total_new),
+        "differences": differing[:25],
+        "only_published": sorted(old.keys() - new.keys()), "only_recomputed": sorted(new.keys() - old.keys()),
+        "reconciliation": {
+            "global_borrowing_cost": [pub_rec.get("global_borrowing_cost_usd"),
+                                      new_rec.get("global_borrowing_cost_usd")],
+            "venue_cost_subtotal": [pub_rec.get("venue_cost_subtotal_usd"), new_rec.get("venue_cost_subtotal_usd")],
+            "saver_interest_financing": [financing.get("savings_interest_basis"),
+                                         lines.get("saver_interest_financing")],
+            "debt_outside_capital_history_vs_msc_and_vat": [
+                str(Decimal(financing["msc"]) + Decimal(financing["vat_accrual"]))
+                if {"msc", "vat_accrual"} <= financing.keys() else None,
+                lines.get("debt_outside_capital_history")],
+        },
+    }
+
+
+def acceptance(root, month, work_root, *, connect, code_version, pipeline=pipeline, read=None):
+    """Recompute a published Spark month with the current pipeline and compare; never publishes.
+
+    Bound to the control the publication used (its ``source_hashes.control``),
+    since a month published before this job has no committed finalization.
+    """
+    from settle.revenue.allocations import read as read_published
+    read = read or read_published
+    with connect() as conn:
+        published = read(conn, "spark", month)
+    if published is None:
+        raise ValueError(f"no published Spark document for {month}")
+    control = root / CONTROLS / "spark" / month / "provenance.json"
+    if not control.exists() or sha256(control) != (published.get("source_hashes") or {}).get("control"):
+        raise ValueError(f"the committed Spark {month} control is not the one its publication used")
+    work = work_root / "spark" / f"{month}-acceptance"
+    marker = work / "control.sha256"
+    if work.exists() and (not marker.exists() or marker.read_text() != sha256(control)):
+        shutil.rmtree(work)
+    work.mkdir(parents=True, exist_ok=True)
+    marker.write_text(sha256(control))
+    pipeline(root, "spark", month, control, work)
+    report = dry_run_report(root, "spark", month, control, work)
+    comparison = compare_costs(published, json.loads((work / "preview.json").read_text())[0])
+    matches = report["status"] == "dry_run_passed" and comparison["within_tolerance"] == comparison[
+        "venues_compared"] and not (comparison["only_published"] or comparison["only_recomputed"])
+    return {**report, "status": "acceptance_matches" if matches else "acceptance_differs",
+            "check": report["status"], "published_revision_id": published["revision_id"],
+            "code_version": code_version, "comparison": comparison}
 
 
 @contextlib.contextmanager
@@ -381,12 +453,22 @@ def main():
                            prime, month, type(exc).__name__, exc)
                 report = {"prime": prime, "month": month, "status": "failed", "error_type": type(exc).__name__}
             if report["status"] == "dry_run_failed":
-                # Informational: nothing was published, so the job's exit code is unaffected.
-                _log.warning("dry run failed the independent check prime=%s month=%s problems=%s",
+                _log.error("dry run failed the independent check prime=%s month=%s problems=%s",
                              prime, month, report["problems"][:5])
             reports.append(report)
             print(json.dumps(report), flush=True)
-    if any(r["status"] in {"failed", "differs"} for r in reports):
+        # After every scheduled month, so a long Spark capture never delays them.
+        accept = os.environ.get("YIELDS_SPARK_ACCEPTANCE")
+        if accept:
+            try:
+                report = acceptance(ROOT, accept, work_root, connect=connect, code_version=code_version)
+            except Exception as exc:
+                _log.error("ALERT spark acceptance failed month=%s error=%s: %s", accept, type(exc).__name__, exc)
+                report = {"prime": "spark", "month": accept, "status": "failed", "error_type": type(exc).__name__}
+            reports.append(report)
+            print(json.dumps(report), flush=True)
+    # Finish the entire plan and emit diagnostics before failing the scheduled run.
+    if any(r["status"] in {"failed", "differs", "dry_run_failed", "acceptance_differs"} for r in reports):
         raise SystemExit(1)
 
 

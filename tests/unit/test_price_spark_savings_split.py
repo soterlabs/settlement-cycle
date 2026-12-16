@@ -268,6 +268,12 @@ def test_document_carries_the_reconciliation_and_spark_requires_it(tmp_path):
     late.pop('reconciliation')
     assert any('must reconcile' in p for p in check.verify(late, control)['problems'])
 
+    august_doc = {k: v for k, v in document.items() if k != 'reconciliation'}
+    control['reporting_only_breakdown'] = [{'venue_id': 'S63'}]
+    assert check.verify(august_doc, control)['control_venues_without_row'] == ['S63']
+    with_s63 = dict(august_doc, allocations=[*august_doc['allocations'], {**august_doc['allocations'][0], 'venue_id': 'S63'}])
+    assert check.verify(with_s63, control)['control_venues_without_row'] == []
+
 
 def test_replay_sources_are_repository_relative():
     assert all(not p.startswith('/') for p in split_step.replay_sources())
