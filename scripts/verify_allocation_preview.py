@@ -4,7 +4,8 @@
 Recomputes each published field from the settlement control's venue revenue
 and the document's own cost/exposure, without importing settle code, so a bug
 in the yield builder cannot also hide in its check. The automated monthly job
-publishes only when ``problems`` and ``control_venues_without_row`` are empty.
+publishes only when ``problems`` and ``control_venues_without_row`` are empty;
+the latter covers reporting-only holdings as well as settled venues.
 
     python scripts/verify_allocation_preview.py <preview.json> <provenance.json>
 """
@@ -63,7 +64,11 @@ def verify(doc, control):
             problems.extend(_reconciliation_problems(doc["reconciliation"], total_cost, control))
         elif doc["prime"] == "spark" and doc["month"] >= "2026-10":
             problems.append("reconciliation: a Spark document from October 2026 must reconcile its global cost")
-        missing = sorted(set(rev) - {r["venue_id"] for r in doc["allocations"]})
+        # Every holding the settlement reports, reporting-only ones included
+        # (e.g. Spark's Savings vaults such as S63), keeps a row, even one
+        # without figures: the yields page lists every venue.
+        reported = set(rev) | {v["venue_id"] for v in control.get("reporting_only_breakdown", [])}
+        missing = sorted(reported - {r["venue_id"] for r in doc["allocations"]})
         global_cost = D(control["results"]["sky_revenue"]) - D(control["results"].get("sde_revenue", 0))
         return {
             "prime": doc["prime"], "month": doc["month"], "rows": len(doc["allocations"]),
