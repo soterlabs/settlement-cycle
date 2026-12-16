@@ -65,9 +65,7 @@ SAVINGS_AUDIT_PENDING = frozenset({"spark"})
 # YIELDS_SPARK_MODE=dry_run runs Spark's full pipeline, with the Savings
 # evidence collected, audited and attached at the close pins, and reports the
 # readiness and independent-check result without ever publishing. Default:
-# hold (``waiting_for_savings_audit``). Before Spark can publish, ARTIFACTS
-# must also store the Savings evidence, audit and patched history it was
-# priced from.
+# hold (``waiting_for_savings_audit``).
 SPARK_MODES = ("hold", "dry_run")
 
 
@@ -238,6 +236,18 @@ def dry_run_report(root, prime, month, control, work):
 ARTIFACTS = ("inputs/history.jsonl.gz", "inputs/idle_deductions.json", "inputs/pins.json",
              "readiness.json.gz", "readiness.md", "yields.json", "yields.md", "preview.json", "verification.json",
              "code_versions.json")
+# Spark is priced from the Savings evidence, its audit, the patched history and
+# the funding replay; store them with the publication too.
+SPARK_ARTIFACTS = ("savings/spark_savings_v2_liability.json.gz", "savings/spark_savings_v2_rates.json",
+                   "savings/spark_savings_v2_funding.json.gz", "savings/audit.json",
+                   "savings_history/history.jsonl.gz", "savings_history/history.jsonl.audit.json",
+                   "savings_history/pins.json", "savings/funding-snapshot.json.gz",
+                   "savings/funding-snapshot.outside.json.gz", "readiness.capital.json.gz",
+                   "readiness.capital.md")
+
+
+def artifacts(prime):
+    return ARTIFACTS + (SPARK_ARTIFACTS if prime == "spark" else ())
 
 
 def store(conn, document, work, code_version):
@@ -247,7 +257,7 @@ def store(conn, document, work, code_version):
         apply_schema(conn)
         conn.execute((ROOT / "db/schema_allocation_artifacts.sql").read_text())
         revision = publish(conn, document)
-        for name in ARTIFACTS:
+        for name in artifacts(document["prime"]):
             path = work / name
             if not path.exists():
                 raise ValueError(f"missing artifact {name}")

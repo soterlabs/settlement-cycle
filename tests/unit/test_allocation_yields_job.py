@@ -310,3 +310,10 @@ def test_dry_run_never_reports_a_previous_verification(tmp_path, monkeypatch):
     (work / 'preview.json').write_text('[]\n')  # no longer reproducible
     with pytest.raises(ValueError, match='not reproducible'):
         job.dry_run_report(ROOT, 'obex', '2026-10', ROOT / job.CONTROLS / 'obex/2026-10/provenance.json', work)
+
+
+def test_spark_publication_stores_its_savings_and_funding_artifacts():
+    assert job.artifacts('obex') == job.ARTIFACTS
+    spark = set(job.artifacts('spark')) - set(job.ARTIFACTS)
+    assert {'savings/audit.json', 'savings_history/history.jsonl.gz', 'savings/funding-snapshot.json.gz',
+            'readiness.capital.json.gz'} <= spark

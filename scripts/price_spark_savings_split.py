@@ -25,11 +25,12 @@ import gzip
 import hashlib
 import json
 import logging
+from collections import defaultdict
 from datetime import date
 from decimal import Decimal as D
 from pathlib import Path
 
-from audit_spark_mixed_funding_yields import load_snapshot, save_snapshot
+from audit_spark_mixed_funding_yields import load_snapshot, save_snapshot, write_json
 from report_allocation_capital_readiness import (
     daily_rates,
     markdown,
@@ -55,6 +56,10 @@ LIMITATIONS = [
     "Funding marked uncertain on some days is still priced; those days are listed per allocation.",
 ]
 PRICED = ("calculable_under_assumption", "savings_split_pending")
+# D4 (2026-12-16): a single untraced outflow account whose month's cost-equivalent
+# reaches this blocks publication for review (scripts/verify_allocation_preview.py).
+UNTRACED_REVIEW_THRESHOLD = D(1_000_000)
+TOLERANCE = D("0.000001")
 GAP = D("0.01")
 
 
@@ -145,8 +150,17 @@ def split(capital, history, replay, control, idle):
                 allocations=rows)
 
 
+def outside_path(snapshot):
+    return snapshot.with_name(snapshot.name.removesuffix(".json.gz") + ".outside.json.gz")
+
+
 def replay_funding(history, start, end, snapshot, history_sha256):
-    """Resume from a saved snapshot for these exact inputs, or replay and save one."""
+    """Resume from a saved snapshot for these exact inputs, or replay and save one.
+
+    Returns the replay and, per day, the Sky-funded principal of every account
+    outside the allocations (PSM, Savings interest, untraced outflows, bridges):
+    the prime-level side of the reconciliation.
+    """
     accounts = set(history.venue_accounts.values()) | {
         a for values in history.custody_accounts.values() for a in values}
     identity = {"schema": 3, "anchorage_return_policy": "all-principal", "history_sha256": history_sha256,
@@ -154,13 +168,89 @@ def replay_funding(history, start, end, snapshot, history_sha256):
                 "replay_source_sha256": {p: sha256(p) for p in replay_sources()}}
     try:
         replay = load_snapshot(snapshot, identity)
+        saved = json.loads(gzip.decompress(outside_path(snapshot).read_bytes())) if replay else None
+        if saved is not None and saved["identity"] != identity:
+            raise ValueError("stale outside-account snapshot")
+        outside = saved and {d: {a: D(v) for a, v in rows.items()} for d, rows in saved["daily"].items()}
     except Exception:  # a cache: anything unreadable or stale is replayed
         logging.info("funding snapshot %s is stale or unreadable; replaying", snapshot)
-        replay = None
-    if replay is None:
+        replay = outside = None
+    if replay is None or outside is None:
         replay = replay_history(history, start, end, funding_accounts=accounts)
+        outside = {str(day): {a: total for a, ilks in by_account.items()
+                              if a not in accounts and (total := sum(ilks.values(), ZERO))}
+                   for day, by_account in replay.daily_by_ilk.items() if start <= day <= end}
+        write_json(outside_path(snapshot), {"identity": identity, "daily": outside}, compressed=True)
         save_snapshot(snapshot, identity, replay)
-    return replay
+    return replay, outside
+
+
+def reconcile(capital, history, replay, outside, control):
+    """Global Sky cost = venue costs + named prime-level lines, checked every day.
+
+    Nothing here is distributed to a venue (D3). ``msc_and_vat_accrual_financing``
+    is Sky debt the capital history does not hold (MSC payments, Vat-rate accrual).
+    """
+    start, end = date.fromisoformat(capital["start"]), date.fromisoformat(capital["end"])
+    rates = daily_rates(control, start, end)
+    daily = {r["date"]: r for r in control["sky_revenue_daily"]}
+    rows = capital["allocations"]
+    priced = {a for r in rows if r["cost_of_funds"] is not None and r["status"] != "excluded_from_cost"
+              for a in venue_accounts(history, r["venue"])}
+    excluded = {a for r in rows if r["status"] == "excluded_from_cost"
+                for a in venue_accounts(history, r["venue"])} - priced
+    lines, untraced = defaultdict(lambda: ZERO), defaultdict(lambda: ZERO)
+    total = deductions = ZERO
+    for d, rate in rates.items():
+        day = date.fromisoformat(d)
+        (sky,) = [s for s in replay.daily_funding_bridge[day]["sources"] if s["kind"] == "sky"]
+        held = {a: f["sky_principal"] for a, f in replay.daily_funding[day].items()
+                if not a.startswith("financing:")}
+        if abs(sum(held.values(), ZERO) - D(sky["selected_principal"])) > TOLERANCE:
+            raise ValueError(f"{d}: allocation accounts do not match the funding bridge")
+        if abs(sum(outside[d].values(), ZERO) - D(sky["financing_principal"])
+               - D(sky["other_principal"])) > TOLERANCE:
+            raise ValueError(f"{d}: accounts outside allocations do not match the funding bridge")
+        priced_gross = sum((p for a, p in held.items() if a in priced), ZERO) * rate
+        excluded_gross = sum((p for a, p in held.items() if a in excluded), ZERO) * rate
+        lines["priced_gross"] += priced_gross
+        lines["excluded_allocations"] += excluded_gross
+        lines["unpriced_allocations"] += sum(held.values(), ZERO) * rate - priced_gross - excluded_gross
+        for account, principal in outside[d].items():
+            group = account.split(":", 1)[0]
+            lines["group:" + group] += principal * rate
+            if group == "unallocated":
+                untraced[account] += principal * rate
+        cum_debt, utilized = D(str(daily[d]["cum_debt"])), D(str(daily[d]["utilized"]))
+        lines["msc_and_vat_accrual_financing"] += (cum_debt - D(sky["outstanding_principal"])) * rate
+        deductions += (cum_debt - utilized) * rate
+        total += D(str(daily[d]["daily_sky_rev"]))
+    subtotal = sum((D(r["cost_of_funds"]) for r in rows if r["cost_of_funds"] is not None), ZERO)
+    groups = {k.removeprefix("group:"): v for k, v in lines.items() if k.startswith("group:")}
+    named = {"financing": "saver_interest_financing", "psm": "psm_custody", "unallocated": "untraced_outflows",
+             "cctp": "bridge_transit", "rounding": "rounding"}
+    prime_level = {
+        **{label: groups.pop(group, ZERO) for group, label in named.items()},
+        "other_accounts": sum(groups.values(), ZERO),
+        "msc_and_vat_accrual_financing": lines["msc_and_vat_accrual_financing"],
+        "unpriced_allocations": lines["unpriced_allocations"],
+        "excluded_allocations": lines["excluded_allocations"],
+        # Idle/SDE deductions charged to venues vs those the settlement deducts globally.
+        "deduction_difference": lines["priced_gross"] - subtotal - deductions,
+    }
+    if abs(subtotal + sum(prime_level.values(), ZERO) - total) > TOLERANCE:
+        raise ValueError("Venue costs and prime-level lines do not add up to the global Sky cost")
+    largest = sorted(untraced.items(), key=lambda kv: kv[1], reverse=True)[:10]
+    return {
+        "status": "known_limitations_not_distributed",
+        "global_borrowing_cost_usd": str(total),
+        "venue_cost_subtotal_usd": str(subtotal),
+        "excess_deduction_credits_usd": str(sum((D(r.get("excess_deduction_credit") or 0) for r in rows), ZERO)),
+        "prime_level_usd": {k: str(v) for k, v in prime_level.items()},
+        "other_account_groups_usd": {k: str(v) for k, v in sorted(groups.items())},
+        "largest_untraced_outflows": [{"account": a, "cost_usd": str(c)} for a, c in largest],
+        "untraced_outflow_review_threshold_usd": str(UNTRACED_REVIEW_THRESHOLD),
+    }
 
 
 def main():
@@ -189,11 +279,14 @@ def main():
     history = prepare_capital_history("spark", history, apply_capital_adapters=True)
     logging.basicConfig(level=logging.INFO)
     start, end = date.fromisoformat(capital["start"]), date.fromisoformat(capital["end"])
-    replay = replay_funding(history, start, end, a.snapshot, sha256(a.history))
-    result = split(capital, history, replay, json.loads(a.control.read_text()), idle)
+    replay, outside = replay_funding(history, start, end, a.snapshot, sha256(a.history))
+    control = json.loads(a.control.read_text())
+    result = split(capital, history, replay, control, idle)
+    result["reconciliation"] = reconcile(result, history, replay, outside, control)
     out = dict(ready, results=[result])
     out["savings_split"] = {"method": METHOD, "readiness_sha256": sha256(a.readiness),
                             "funding_snapshot_sha256": sha256(a.snapshot),
+                            "outside_snapshot_sha256": sha256(outside_path(a.snapshot)),
                             "idle_sha256": sha256(a.idle)}
     out["source_sha256"] = {**ready["source_sha256"], **{p: sha256(p) for p in replay_sources()}}
     a.output.write_bytes(gzip.compress((json.dumps(out, indent=2) + "\n").encode(), mtime=0))
@@ -201,7 +294,8 @@ def main():
     counts = {}
     for r in result["allocations"]:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
-    print(json.dumps({"statuses": counts}), flush=True)
+    print(json.dumps({"statuses": counts, "reconciliation": result["reconciliation"]["prime_level_usd"]}),
+          flush=True)
 
 
 if __name__ == "__main__":

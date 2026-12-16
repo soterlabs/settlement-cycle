@@ -167,26 +167,28 @@ def build_documents(readiness, yields, *, source_hashes):
                     funding_uncertain_days=f["funding_uncertain_days"],
                 )
             rows.append(row)
-        documents.append(
-            {
-                "schema_version": "1.0",
-                "prime": prime,
-                "month": month,
-                "cadence": "monthly",
-                "period": {"start": str(start), "end": str(end), "days": (end - start).days + 1},
-                "provisional": True,
-                "scope": "allocation analytics; not a settlement restatement",
-                "units": {"amounts": "USD", "returns": "decimal ratio; 0.05 means 5%"},
-                "funding_policy": c["policy"],
-                "capital_method": c["method"],
-                "apy_method": yields["method"],
-                "net_definition": yields["net_definition"],
-                "limitations": c["limitations"],
-                "source_hashes": source_hashes,
-                "count": len(rows),
-                "allocations": rows,
-            }
-        )
+        document = {
+            "schema_version": "1.0",
+            "prime": prime,
+            "month": month,
+            "cadence": "monthly",
+            "period": {"start": str(start), "end": str(end), "days": (end - start).days + 1},
+            "provisional": True,
+            "scope": "allocation analytics; not a settlement restatement",
+            "units": {"amounts": "USD", "returns": "decimal ratio; 0.05 means 5%"},
+            "funding_policy": c["policy"],
+            "capital_method": c["method"],
+            "apy_method": yields["method"],
+            "net_definition": yields["net_definition"],
+            "limitations": c["limitations"],
+            "source_hashes": source_hashes,
+            "count": len(rows),
+            "allocations": rows,
+        }
+        # Global Sky cost reconciled to venue costs plus prime-level lines (Spark).
+        if "reconciliation" in c:
+            document["reconciliation"] = c["reconciliation"]
+        documents.append(document)
     return documents
 
 

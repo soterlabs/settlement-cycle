@@ -13,6 +13,9 @@ import sys
 from decimal import Decimal as D
 from decimal import localcontext
 
+# D4 (2026-12-16): an untraced outflow this large is reviewed before publication.
+UNTRACED_REVIEW_THRESHOLD = D(1_000_000)
+
 
 def _apy(r, days):
     # (1 + r) ** (365 / days) - 1 via exp/ln in Decimal
@@ -56,6 +59,8 @@ def verify(doc, control):
                     problems.append(f"{v}: monthly return {mret} != {r}")
                 elif ap is None or abs(_apy(r, days) - D(ap)) > D("1e-18"):
                     problems.append(f"{v}: APY {ap} != {_apy(r, days)}")
+        if "reconciliation" in doc:
+            problems.extend(_reconciliation_problems(doc["reconciliation"], total_cost, control))
         missing = sorted(set(rev) - {r["venue_id"] for r in doc["allocations"]})
         global_cost = D(control["results"]["sky_revenue"]) - D(control["results"].get("sde_revenue", 0))
         return {
@@ -69,6 +74,24 @@ def verify(doc, control):
             "statuses": sorted({f"{r['yield_status']}/{r['borrowing_cost_status']}" for r in doc["allocations"]}),
             "problems": problems,
         }
+
+
+def _reconciliation_problems(rec, total_cost, control):
+    """Venue costs plus prime-level lines must equal the control's global Sky cost."""
+    problems = []
+    global_cost = sum((D(str(r["daily_sky_rev"])) for r in control["sky_revenue_daily"]), D(0))
+    if abs(D(rec["global_borrowing_cost_usd"]) - global_cost) > D("1e-6"):
+        problems.append(f"reconciliation: global cost {rec['global_borrowing_cost_usd']} != control {global_cost}")
+    if abs(D(rec["venue_cost_subtotal_usd"]) - total_cost) > D("1e-12"):
+        problems.append(f"reconciliation: venue subtotal {rec['venue_cost_subtotal_usd']} != rows {total_cost}")
+    lines = sum((D(v) for v in rec["prime_level_usd"].values()), D(0))
+    if abs(total_cost + lines - global_cost) > D("1e-6"):
+        problems.append(f"reconciliation: venue costs + prime-level lines {total_cost + lines} != {global_cost}")
+    for row in rec["largest_untraced_outflows"]:
+        if D(row["cost_usd"]) >= UNTRACED_REVIEW_THRESHOLD:
+            problems.append(f"untraced outflow {row['account']} costs {row['cost_usd']} "
+                            f">= {UNTRACED_REVIEW_THRESHOLD}: review before publication")
+    return problems
 
 
 def passes(report):
