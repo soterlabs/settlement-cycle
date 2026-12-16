@@ -1,0 +1,1648 @@
+{
+  "async_daily_breakdown": [],
+  "basin_cash_reporting": {},
+  "dr_breakdown": [
+    {
+      "ref_code": "3006",
+      "amount": "0.0001873806576533497",
+      "notes": "susds_susdc / arbitrum / sUSDC"
+    },
+    {
+      "ref_code": "3000",
+      "amount": "0.48126416703803626",
+      "notes": "psm3 / arbitrum / sUSDS"
+    },
+    {
+      "ref_code": "3011",
+      "amount": "0.000057365386667347104",
+      "notes": "psm3 / arbitrum / sUSDS"
+    },
+    {
+      "ref_code": "3333",
+      "amount": "0.004550253295801401",
+      "notes": "psm3 / arbitrum / sUSDS"
+    },
+    {
+      "ref_code": "3006",
+      "amount": "0.00005349689125142708",
+      "notes": "susds_susdc / base / sUSDC"
+    },
+    {
+      "ref_code": "3000",
+      "amount": "17.392149315753024",
+      "notes": "psm3 / base / sUSDS"
+    },
+    {
+      "ref_code": "3001",
+      "amount": "0.00047967271665489195",
+      "notes": "psm3 / base / sUSDS"
+    },
+    {
+      "ref_code": "3011",
+      "amount": "0.000020575494658728724",
+      "notes": "psm3 / base / sUSDS"
+    },
+    {
+      "ref_code": "3014",
+      "amount": "0.000010898456081671546",
+      "notes": "psm3 / base / sUSDS"
+    },
+    {
+      "ref_code": "3333",
+      "amount": "0.0012085651680257769",
+      "notes": "psm3 / base / sUSDS"
+    },
+    {
+      "ref_code": "3000",
+      "amount": "52.319139468897475",
+      "notes": "farms / ethereum / USDS-GROVE"
+    },
+    {
+      "ref_code": "3017",
+      "amount": "1082.4004564455367",
+      "notes": "farms / ethereum / USDS-GROVE"
+    },
+    {
+      "ref_code": "3000",
+      "amount": "0.7528508703500061",
+      "notes": "farms / ethereum / USDS-SPK"
+    },
+    {
+      "ref_code": "3017",
+      "amount": "1011.5836800513972",
+      "notes": "farms / ethereum / USDS-SPK"
+    },
+    {
+      "ref_code": "3000",
+      "amount": "469.55642231034665",
+      "notes": "susds_susdc / ethereum / sUSDS"
+    },
+    {
+      "ref_code": "3002",
+      "amount": "0.0012510794518950515",
+      "notes": "susds_susdc / ethereum / sUSDS"
+    },
+    {
+      "ref_code": "3006",
+      "amount": "2.3319246009747454",
+      "notes": "susds_susdc / ethereum / sUSDS"
+    },
+    {
+      "ref_code": "3007",
+      "amount": "0.0008175672775922138",
+      "notes": "susds_susdc / ethereum / sUSDS"
+    },
+    {
+      "ref_code": "3008",
+      "amount": "3.6229764640438886",
+      "notes": "susds_susdc / ethereum / sUSDS"
+    },
+    {
+      "ref_code": "3009",
+      "amount": "46.290193497799024",
+      "notes": "susds_susdc / ethereum / sUSDS"
+    },
+    {
+      "ref_code": "3900",
+      "amount": "0.0004958041593496164",
+      "notes": "susds_susdc / ethereum / sUSDS"
+    },
+    {
+      "ref_code": "3007",
+      "amount": "3.752921624482896E-7",
+      "notes": "stusds / ethereum / stUSDS"
+    },
+    {
+      "ref_code": "3006",
+      "amount": "0.0007053331803505787",
+      "notes": "susds_susdc / optimism / sUSDC"
+    },
+    {
+      "ref_code": "3000",
+      "amount": "0.02763104154933601",
+      "notes": "psm3 / optimism / sUSDS"
+    },
+    {
+      "ref_code": "3001",
+      "amount": "0.0009120791987204414",
+      "notes": "psm3 / optimism / sUSDS"
+    },
+    {
+      "ref_code": "3000",
+      "amount": "0.01152604574289156",
+      "notes": "psm3 / unichain / sUSDS"
+    }
+  ],
+  "generated_at_utc": "2026-12-08T23:49:44+00:00",
+  "month": "2026-11",
+  "period": {
+    "end": "2026-11-30",
+    "n_days": 30,
+    "start": "2026-11-01"
+  },
+  "pin_blocks_eom": {
+    "base": 64464121,
+    "ethereum": 26531541
+  },
+  "pin_blocks_som": {
+    "base": 53350926,
+    "ethereum": 26316188
+  },
+  "prime_id": "osero",
+  "reporting_only_breakdown": [],
+  "results": {
+    "agent_rate": "32608.12477799222421785069591",
+    "chronicle_points": "0",
+    "curve_susds_spread": "0",
+    "distribution_rewards": "2686.7809647260558418740936",
+    "gar": "0",
+    "gar_basis": "",
+    "monthly_pnl": "30741.07802848068407399208965",
+    "prime_agent_revenue": "46134.692414732914939676563",
+    "prime_agent_total_revenue": "81429.59815745119499940135251",
+    "psm3_susds_appreciation": "0",
+    "psm3_susds_spread": "0",
+    "reporting_only_revenue": "0",
+    "sde_revenue": "0E-21",
+    "sky_direct_shortfall": "0",
+    "sky_revenue": "50688.52012897051092540926286",
+    "sky_revenue_gross": "50688.52233113192665540484914",
+    "susds_spread_reimbursement": "0"
+  },
+  "schema_version": "1.2",
+  "sde_daily_breakdown": [],
+  "settle_version": "0.1.0",
+  "sky_revenue_daily": [
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "5000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "539.0972996287391047280084897",
+      "daily_sky_rev_gross": "539.0973730341196290611946987",
+      "date": "2026-11-01",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "5000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "5000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "539.0972996287391047280084897",
+      "daily_sky_rev_gross": "539.0973730341196290611946987",
+      "date": "2026-11-02",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "5000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "5000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "539.0972996287391047280084897",
+      "daily_sky_rev_gross": "539.0973730341196290611946987",
+      "date": "2026-11-03",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "5000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "5000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "539.0972996287391047280084897",
+      "daily_sky_rev_gross": "539.0973730341196290611946987",
+      "date": "2026-11-04",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "5000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "5000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "539.0972996287391047280084897",
+      "daily_sky_rev_gross": "539.0973730341196290611946987",
+      "date": "2026-11-05",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "5000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "5000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "539.0972996287391047280084897",
+      "daily_sky_rev_gross": "539.0973730341196290611946987",
+      "date": "2026-11-06",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "5000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "5000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "539.0972996287391047280084897",
+      "daily_sky_rev_gross": "539.0973730341196290611946987",
+      "date": "2026-11-07",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "5000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "5000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "539.0972996287391047280084897",
+      "daily_sky_rev_gross": "539.0973730341196290611946987",
+      "date": "2026-11-08",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "5000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "10000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "1078.190463915089488289652325",
+      "daily_sky_rev_gross": "1078.190537320470012622838534",
+      "date": "2026-11-09",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "10000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "10000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "1078.190463915089488289652325",
+      "daily_sky_rev_gross": "1078.190537320470012622838534",
+      "date": "2026-11-10",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "10000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "10000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "1078.190463915089488289652325",
+      "daily_sky_rev_gross": "1078.190537320470012622838534",
+      "date": "2026-11-11",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "10000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "10000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "1078.190463915089488289652325",
+      "daily_sky_rev_gross": "1078.190537320470012622838534",
+      "date": "2026-11-12",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "10000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "10000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "1078.190463915089488289652325",
+      "daily_sky_rev_gross": "1078.190537320470012622838534",
+      "date": "2026-11-13",
+      "lending_idle": "0E-17",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "10000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "10000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "1078.190463915089488289652325",
+      "daily_sky_rev_gross": "1078.190537320470012622838534",
+      "date": "2026-11-14",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "10000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "10000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "1078.190463915089488289652325",
+      "daily_sky_rev_gross": "1078.190537320470012622838534",
+      "date": "2026-11-15",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "10000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "10000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "1078.190463915089488289652325",
+      "daily_sky_rev_gross": "1078.190537320470012622838534",
+      "date": "2026-11-16",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "10000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "25000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "2695.469956774140638974583832",
+      "daily_sky_rev_gross": "2695.470030179521163307770041",
+      "date": "2026-11-17",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "25000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "25000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "2695.469956774140638974583832",
+      "daily_sky_rev_gross": "2695.470030179521163307770041",
+      "date": "2026-11-18",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "25000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "25000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "2695.469956774140638974583832",
+      "daily_sky_rev_gross": "2695.470030179521163307770041",
+      "date": "2026-11-19",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "25000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "25000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "2695.469956774140638974583832",
+      "daily_sky_rev_gross": "2695.470030179521163307770041",
+      "date": "2026-11-20",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "25000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "25000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "2695.469956774140638974583832",
+      "daily_sky_rev_gross": "2695.470030179521163307770041",
+      "date": "2026-11-21",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "25000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "25000039.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "2695.469956774140638974583832",
+      "daily_sky_rev_gross": "2695.470030179521163307770041",
+      "date": "2026-11-22",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "25000038.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "25015851.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "2697.174784996879793427559174",
+      "daily_sky_rev_gross": "2697.174858402260317760745383",
+      "date": "2026-11-23",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "25015850.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "25015851.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "2697.174784996879793427559174",
+      "daily_sky_rev_gross": "2697.174858402260317760745383",
+      "date": "2026-11-24",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "25015850.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "25015851.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "2697.174784996879793427559174",
+      "daily_sky_rev_gross": "2697.174858402260317760745383",
+      "date": "2026-11-25",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "25015850.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "25015851.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "2697.174784996879793427559174",
+      "daily_sky_rev_gross": "2697.174858402260317760745383",
+      "date": "2026-11-26",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "25015850.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "25015851.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "2697.174784996879793427559174",
+      "daily_sky_rev_gross": "2697.174858402260317760745383",
+      "date": "2026-11-27",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "25015850.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "25015851.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "2697.174784996879793427559174",
+      "daily_sky_rev_gross": "2697.174858402260317760745383",
+      "date": "2026-11-28",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "25015850.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "25015851.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "2697.174784996879793427559174",
+      "daily_sky_rev_gross": "2697.174858402260317760745383",
+      "date": "2026-11-29",
+      "lending_idle": "0E-18",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "25015850.354617185653967003"
+    },
+    {
+      "alm_usds": "0.680822772270790785",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "25015851.035439957924757788",
+      "curve_idle": "0",
+      "daily_sky_rev": "2697.174784996879793427559174",
+      "daily_sky_rev_gross": "2697.174858402260317760745383",
+      "date": "2026-11-30",
+      "lending_idle": "0E-17",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "25015850.354617185653967003"
+    }
+  ],
+  "sources": {
+    "alm_transfer_review_sha256": "fafa0e3aa4ca25c718245af6680d78406570e8427b7bd7d571e02c05f9449720",
+    "calculation": "scripts/run_november_close.py; full November 2026 calculation",
+    "reference_rate_status": "official November coverage; NY Fed SOFR"
+  },
+  "subsidy_summary": null,
+  "usds_bridge_transfers": [],
+  "venue_breakdown": [
+    {
+      "actual_revenue": "40666.770936010482104371643",
+      "amm_idle_usds_tw_avg_usd": "0",
+      "br_charge": "0",
+      "cof_excluded": false,
+      "external_revenue": "0",
+      "hide_per_venue_pnl": false,
+      "label": "Osero x Gauntlet USDC Prime (ERC-4626)",
+      "lending_idle_tw_avg_usd": "0",
+      "outstanding_redemptions": [],
+      "period_inflow": "1070053.261851987155950249432",
+      "pricing_category": "B",
+      "redemption_capital_outflows": [],
+      "redemption_revenue_adjustment": "0",
+      "redemption_settlements": [],
+      "revenue": "40666.770936010482104371643",
+      "sd_revenue": "0E-21",
+      "sd_share": "0",
+      "settlement_enabled": true,
+      "sky_direct_shortfall": "0",
+      "susds_spread_reimbursement": "0",
+      "tw_avg_notional_usd": "0",
+      "tw_avg_value_usd": "13451464.64590453140296279156",
+      "unmatched_redemption_cash": [],
+      "value_eom": "6121538.914459333704257436460",
+      "value_som": "5010818.881671336066202815385",
+      "venue_id": "O3"
+    },
+    {
+      "actual_revenue": "0",
+      "amm_idle_usds_tw_avg_usd": "0",
+      "br_charge": "0",
+      "cof_excluded": false,
+      "external_revenue": "0",
+      "hide_per_venue_pnl": false,
+      "label": "Spark USDS (SparkLend spToken)",
+      "lending_idle_tw_avg_usd": "0E-18",
+      "outstanding_redemptions": [],
+      "period_inflow": "0",
+      "pricing_category": "C",
+      "redemption_capital_outflows": [],
+      "redemption_revenue_adjustment": "0",
+      "redemption_settlements": [],
+      "revenue": "0",
+      "sd_revenue": "0",
+      "sd_share": "0",
+      "settlement_enabled": true,
+      "sky_direct_shortfall": "0",
+      "susds_spread_reimbursement": "0",
+      "tw_avg_notional_usd": "0",
+      "tw_avg_value_usd": "0",
+      "unmatched_redemption_cash": [],
+      "value_eom": "0",
+      "value_som": "0",
+      "venue_id": "O1"
+    },
+    {
+      "actual_revenue": "0E-20",
+      "amm_idle_usds_tw_avg_usd": "0",
+      "br_charge": "0",
+      "cof_excluded": false,
+      "external_revenue": "0",
+      "hide_per_venue_pnl": false,
+      "label": "USDS raw (Diamond PAU ALM idle)",
+      "lending_idle_tw_avg_usd": "0",
+      "outstanding_redemptions": [],
+      "period_inflow": "0E-18",
+      "pricing_category": "A",
+      "redemption_capital_outflows": [],
+      "redemption_revenue_adjustment": "0",
+      "redemption_settlements": [],
+      "revenue": "0E-20",
+      "sd_revenue": "0E-20",
+      "sd_share": "0",
+      "settlement_enabled": true,
+      "sky_direct_shortfall": "0",
+      "susds_spread_reimbursement": "0",
+      "tw_avg_notional_usd": "0",
+      "tw_avg_value_usd": "0.68082277227079078500",
+      "unmatched_redemption_cash": [],
+      "value_eom": "0.68082277227079078500",
+      "value_som": "0.68082277227079078500",
+      "venue_id": "O2"
+    },
+    {
+      "actual_revenue": "5467.92147872243283530492",
+      "amm_idle_usds_tw_avg_usd": "0",
+      "br_charge": "0",
+      "cof_excluded": false,
+      "external_revenue": "0",
+      "hide_per_venue_pnl": false,
+      "label": "Osero x Gauntlet USDC Prime (Base, ERC-4626)",
+      "lending_idle_tw_avg_usd": "0",
+      "outstanding_redemptions": [],
+      "period_inflow": "18930665.71504760495767615855",
+      "pricing_category": "B",
+      "redemption_capital_outflows": [],
+      "redemption_revenue_adjustment": "0",
+      "redemption_settlements": [],
+      "revenue": "5467.92147872243283530492",
+      "sd_revenue": "0E-20",
+      "sd_share": "0",
+      "settlement_enabled": true,
+      "sky_direct_shortfall": "0",
+      "susds_spread_reimbursement": "0",
+      "tw_avg_notional_usd": "0",
+      "tw_avg_value_usd": "2226411.119324732161331758412",
+      "unmatched_redemption_cash": [],
+      "value_eom": "18936133.63652632739051146347",
+      "value_som": "0",
+      "venue_id": "O4"
+    }
+  ],
+  "venue_views": {
+    "reporting": [
+      {
+        "cash_received_usd": null,
+        "chain": "ethereum",
+        "enabled": true,
+        "income_usd": "40666.770936010482104371643",
+        "label": "Osero x Gauntlet USDC Prime (ERC-4626)",
+        "method": "existing",
+        "opening_position_value_usd": "5010818.881671336066202815385",
+        "opening_unpaid_income_usd": null,
+        "position_value_usd": "6121538.914459333704257436460",
+        "principal_usd": null,
+        "reason": null,
+        "status": "available",
+        "unpaid_income_usd": null,
+        "venue_id": "O3"
+      },
+      {
+        "cash_received_usd": null,
+        "chain": "ethereum",
+        "enabled": true,
+        "income_usd": "0",
+        "label": "Spark USDS (SparkLend spToken)",
+        "method": "existing",
+        "opening_position_value_usd": "0",
+        "opening_unpaid_income_usd": null,
+        "position_value_usd": "0",
+        "principal_usd": null,
+        "reason": null,
+        "status": "available",
+        "unpaid_income_usd": null,
+        "venue_id": "O1"
+      },
+      {
+        "cash_received_usd": null,
+        "chain": "ethereum",
+        "enabled": true,
+        "income_usd": "0E-20",
+        "label": "USDS raw (Diamond PAU ALM idle)",
+        "method": "existing",
+        "opening_position_value_usd": "0.68082277227079078500",
+        "opening_unpaid_income_usd": null,
+        "position_value_usd": "0.68082277227079078500",
+        "principal_usd": null,
+        "reason": null,
+        "status": "available",
+        "unpaid_income_usd": null,
+        "venue_id": "O2"
+      },
+      {
+        "cash_received_usd": null,
+        "chain": "base",
+        "enabled": true,
+        "income_usd": "5467.92147872243283530492",
+        "label": "Osero x Gauntlet USDC Prime (Base, ERC-4626)",
+        "method": "existing",
+        "opening_position_value_usd": "0",
+        "opening_unpaid_income_usd": null,
+        "position_value_usd": "18936133.63652632739051146347",
+        "principal_usd": null,
+        "reason": null,
+        "status": "available",
+        "unpaid_income_usd": null,
+        "venue_id": "O4"
+      }
+    ],
+    "schema_version": "2.0",
+    "settlement": [
+      {
+        "cash_received_usd": null,
+        "chain": "ethereum",
+        "enabled": true,
+        "income_usd": "40666.770936010482104371643",
+        "label": "Osero x Gauntlet USDC Prime (ERC-4626)",
+        "method": "existing",
+        "opening_position_value_usd": "5010818.881671336066202815385",
+        "opening_unpaid_income_usd": null,
+        "position_value_usd": "6121538.914459333704257436460",
+        "principal_usd": null,
+        "reason": null,
+        "status": "available",
+        "unpaid_income_usd": null,
+        "venue_id": "O3"
+      },
+      {
+        "cash_received_usd": null,
+        "chain": "ethereum",
+        "enabled": true,
+        "income_usd": "0",
+        "label": "Spark USDS (SparkLend spToken)",
+        "method": "existing",
+        "opening_position_value_usd": "0",
+        "opening_unpaid_income_usd": null,
+        "position_value_usd": "0",
+        "principal_usd": null,
+        "reason": null,
+        "status": "available",
+        "unpaid_income_usd": null,
+        "venue_id": "O1"
+      },
+      {
+        "cash_received_usd": null,
+        "chain": "ethereum",
+        "enabled": true,
+        "income_usd": "0E-20",
+        "label": "USDS raw (Diamond PAU ALM idle)",
+        "method": "existing",
+        "opening_position_value_usd": "0.68082277227079078500",
+        "opening_unpaid_income_usd": null,
+        "position_value_usd": "0.68082277227079078500",
+        "principal_usd": null,
+        "reason": null,
+        "status": "available",
+        "unpaid_income_usd": null,
+        "venue_id": "O2"
+      },
+      {
+        "cash_received_usd": null,
+        "chain": "base",
+        "enabled": true,
+        "income_usd": "5467.92147872243283530492",
+        "label": "Osero x Gauntlet USDC Prime (Base, ERC-4626)",
+        "method": "existing",
+        "opening_position_value_usd": "0",
+        "opening_unpaid_income_usd": null,
+        "position_value_usd": "18936133.63652632739051146347",
+        "principal_usd": null,
+        "reason": null,
+        "status": "available",
+        "unpaid_income_usd": null,
+        "venue_id": "O4"
+      }
+    ]
+  },
+  "asset_controls": {
+    "schema": 1,
+    "status": "passed",
+    "prime": "osero",
+    "month": "2026-11",
+    "packet_sha256": "76412ff95869d89fedc331d9761e0de1a2e08ddd6c93ef911c43f05b8db56f47",
+    "review_sha256": "fafa0e3aa4ca25c718245af6680d78406570e8427b7bd7d571e02c05f9449720",
+    "config_sha256": "15040d8d14cf0f44b9bd5a9b88c38c9ed91f882328fb4c9a1bad6a4fa9a8a346",
+    "evidence_sha256": {
+      "base-raw.json.gz": "87efcfdeca164b999e47e67cc3afd85b564bdbac6f559143801dd504ca4dbdad",
+      "ethereum-raw.json.gz": "c8c4c3acf0ccfe19956144605723dee771895a6953b22a0a8009d3a174401c7c",
+      "reviewed-groups.json": "a23d18921c3399903d6264372202df45ed84b62d0a9ebb8cfeb0b364f44cbf69",
+      "scope.json": "8ce6672d9b6978b2db576cc046e3600c28efaca4a685c8d3779c13b0f121a87b",
+      "daily-pins.json": "fb43df4973d85638e230faac2b25e6e52716f17bc51455c8189dfc2fd41fb387",
+      "rpc-reads.json": "8c2d4e931f8dc880aa7f3bc8140874dec0e42b0e86fdd7cedfb9980e6dbff994",
+      "month-logs.json": "5ac6c33e40757804fe9e20b2796df0dc730d5dca98fbb5f2045ebc4a0eff6000",
+      "native-trace-audit.sql": "a7023965a9cf19729937efdc058460e422e7b60e01a092932a5ebb8b46d60598",
+      "dune-native-job.json": "ef54172e1812f025c166639d6ab11aa26e602c8071ef8552dbe5628863902a3c",
+      "dune-native-status.json": "8d6e2cee208c84a48878f5304864a3dcd11cbcbc8ed5314b7d4221ac0f525975",
+      "dune-native-results.json": "668ca643dd3edd796e7cd81d32f2ca8e2e801bb02cc0ed2b00a4aa2ce8be0198",
+      "wallets.json": "04a948c9baea7f36dc30f3de9be35c3403444adbb5aa5a56eeca42a8a2a2606a",
+      "gateways.json": "4672cdb8d251c3b2f7a04ca9472fa88881253c42f6ee3bd44c90874f083ec504",
+      "observations.json": "45306dc4a2ff67ab6927ee305432f10b51999935af8bf903358ea5536b8ed98d",
+      "journal.json": "2277d73376afa009443ab627a966626a8e95dba0fea0f2b40005519a242e0450"
+    },
+    "inventory_sha256": "204c9a33c775228836089fcc1c33a7bddcd95e1ff01330728859ae593f41ed8a",
+    "days_checked": 30,
+    "tolerance_usd": "0.01",
+    "opening_assets_usd": "15080746.887006772270790785",
+    "closing_assets_usd": "35170001.156485772270790785",
+    "daily": [
+      {
+        "day": "2026-11-01",
+        "assets": "15081390.445578772270790785",
+        "debt": "5000039.035439957924757788",
+        "utilized": "5000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-02",
+        "assets": "15082206.833526772270790785",
+        "debt": "5000039.035439957924757788",
+        "utilized": "5000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-03",
+        "assets": "15082917.475481772270790785",
+        "debt": "5000039.035439957924757788",
+        "utilized": "5000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-04",
+        "assets": "15083604.120230772270790785",
+        "debt": "5000039.035439957924757788",
+        "utilized": "5000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-05",
+        "assets": "15084293.582515772270790785",
+        "debt": "5000039.035439957924757788",
+        "utilized": "5000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-06",
+        "assets": "15085028.126099772270790785",
+        "debt": "5000039.035439957924757788",
+        "utilized": "5000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-07",
+        "assets": "15085963.408765772270790785",
+        "debt": "5000039.035439957924757788",
+        "utilized": "5000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-08",
+        "assets": "15086759.778817772270790785",
+        "debt": "5000039.035439957924757788",
+        "utilized": "5000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-09",
+        "assets": "20087599.253274772270790785",
+        "debt": "10000039.035439957924757788",
+        "utilized": "10000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-10",
+        "assets": "20088831.190564772270790785",
+        "debt": "10000039.035439957924757788",
+        "utilized": "10000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-11",
+        "assets": "20090039.443650772270790785",
+        "debt": "10000039.035439957924757788",
+        "utilized": "10000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-12",
+        "assets": "20091240.006839772270790785",
+        "debt": "10000039.035439957924757788",
+        "utilized": "10000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-13",
+        "assets": "20092420.268834772270790785",
+        "debt": "10000039.035439957924757788",
+        "utilized": "10000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-14",
+        "assets": "20093613.759549772270790785",
+        "debt": "10000039.035439957924757788",
+        "utilized": "10000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-15",
+        "assets": "20094813.104258772270790785",
+        "debt": "10000039.035439957924757788",
+        "utilized": "10000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-16",
+        "assets": "20096001.614778772270790785",
+        "debt": "10000039.035439957924757788",
+        "utilized": "10000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-17",
+        "assets": "35097812.348991772270790785",
+        "debt": "25000039.035439957924757788",
+        "utilized": "25000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-18",
+        "assets": "35100955.331960772270790785",
+        "debt": "25000039.035439957924757788",
+        "utilized": "25000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-19",
+        "assets": "35104509.689985772270790785",
+        "debt": "25000039.035439957924757788",
+        "utilized": "25000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-20",
+        "assets": "35107412.778358772270790785",
+        "debt": "25000039.035439957924757788",
+        "utilized": "25000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-21",
+        "assets": "35109166.118941772270790785",
+        "debt": "25000039.035439957924757788",
+        "utilized": "25000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-22",
+        "assets": "35110873.999414772270790785",
+        "debt": "25000039.035439957924757788",
+        "utilized": "25000038.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-23",
+        "assets": "35154989.005901772270790785",
+        "debt": "25015851.035439957924757788",
+        "utilized": "25015850.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-24",
+        "assets": "35156716.050242772270790785",
+        "debt": "25015851.035439957924757788",
+        "utilized": "25015850.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-25",
+        "assets": "35158345.639600772270790785",
+        "debt": "25015851.035439957924757788",
+        "utilized": "25015850.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-26",
+        "assets": "35160122.465679772270790785",
+        "debt": "25015851.035439957924757788",
+        "utilized": "25015850.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-27",
+        "assets": "35162133.371944772270790785",
+        "debt": "25015851.035439957924757788",
+        "utilized": "25015850.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-28",
+        "assets": "35164593.395652772270790785",
+        "debt": "25015851.035439957924757788",
+        "utilized": "25015850.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-29",
+        "assets": "35167285.183021772270790785",
+        "debt": "25015851.035439957924757788",
+        "utilized": "25015850.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-30",
+        "assets": "35170001.156485772270790785",
+        "debt": "25015851.035439957924757788",
+        "utilized": "25015850.354617185653967003",
+        "deductions": {
+          "alm_usds": "0.680822772270790785",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      }
+    ]
+  },
+  "close_reference_rate_provenance": {
+    "calendar_version": "61306dd446efcc66eda2166243d4e36511626ee4402c933e1a5e826b2588c3dc",
+    "series": {
+      "sofr": {
+        "source": "https://markets.newyorkfed.org/api/rates/secured/sofr/search.json",
+        "observations": [
+          {
+            "effective_date": "2026-10-30",
+            "apr": "0.0395",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-02",
+            "apr": "0.0395",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-03",
+            "apr": "0.0397",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-04",
+            "apr": "0.0394",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-05",
+            "apr": "0.0392",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-06",
+            "apr": "0.0389",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-09",
+            "apr": "0.0388",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-10",
+            "apr": "0.0389",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-12",
+            "apr": "0.039",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-13",
+            "apr": "0.039",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-16",
+            "apr": "0.0393",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-17",
+            "apr": "0.0392",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-18",
+            "apr": "0.039",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-19",
+            "apr": "0.0391",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-20",
+            "apr": "0.0392",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-23",
+            "apr": "0.0392",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-24",
+            "apr": "0.0394",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-25",
+            "apr": "0.0395",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-27",
+            "apr": "0.0398",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-30",
+            "apr": "0.0403",
+            "revision_indicator": ""
+          }
+        ]
+      }
+    },
+    "carry_forward_dates": {
+      "2026-11-01": "2026-10-30",
+      "2026-11-07": "2026-11-06",
+      "2026-11-08": "2026-11-06",
+      "2026-11-11": "2026-11-10",
+      "2026-11-14": "2026-11-13",
+      "2026-11-15": "2026-11-13",
+      "2026-11-21": "2026-11-20",
+      "2026-11-22": "2026-11-20",
+      "2026-11-26": "2026-11-25",
+      "2026-11-28": "2026-11-27",
+      "2026-11-29": "2026-11-27"
+    },
+    "snapshot_id": "f1d03f2df98d323923163d885acaff60a4aa5c35a1b3fd026c08a922e6449587",
+    "coverage_complete": true
+  },
+  "settlement_adjustments": [],
+  "settlement_payment": {
+    "period_net_revenue": "30741.07802848068407399208965",
+    "prior_period_adjustments": "0",
+    "total": "30741.07802848068407399208965",
+    "note": "Historical true-ups are separate from period-earned revenue; flagged unbooked amounts are recognized as Sky expense in this settlement."
+  }
+}

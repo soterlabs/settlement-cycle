@@ -1,0 +1,27 @@
+{
+  "status": "reports_committed_controls_imported",
+  "close_commit": "9da1c066 MSC #15: November 2026 (#318)",
+  "api_published": false,
+  "prior_months_rewritten": false,
+  "output_sha256": {
+    "settlements/spark/2026-11/provenance.json": "760bce5d5c7f0d55e42affd45dd2082acc5c3eba0569127ae8303a71cd26e3a8",
+    "settlements/spark/2026-11/summary.md": "8f009ea8dd490e038d0cb82078d6edc73cf8cda4b775bf2df2d01196409df555",
+    "settlements/spark/2026-11/spark_settlement_november_2026.xlsx": "f51d60fd6c44cbd86b07cd450ba3f1a2c57aadb858694e0d9a16a16de63ec3b3",
+    "settlements/grove/2026-11/provenance.json": "88dc343d40e0dc94fa72d4be7a0984ddcde4ba68a52466cfc8017d8b3f43d117",
+    "settlements/grove/2026-11/summary.md": "541013a72e6762f5289ac60761f2128e8745710d127b303f98026e0e6c55ce60",
+    "settlements/grove/2026-11/grove_settlement_november_2026.xlsx": "b6aed842996bb8b6dde669d841b71d385736f4480b7607d5bc1cf9c854743e3a",
+    "settlements/obex/2026-11/provenance.json": "ffdf4ec7b484c0cd5959f223d3fd76d62b0f5b46436d6a36834a0b61db8e69a7",
+    "settlements/obex/2026-11/summary.md": "527e920888ecc3596a967be001604d22697a58a0c7b5c65774287271d3e46ed6",
+    "settlements/obex/2026-11/obex_settlement_november_2026.xlsx": "6a935955ed407aba4de05f0c5ee2771b5c041aa97f4978751f8cc00f01ea36e5",
+    "settlements/osero/2026-11/provenance.json": "25310e4232e9fea7d730ad59783a3cddef81dca0600d925abd47f42d1d27850d",
+    "settlements/osero/2026-11/summary.md": "6420d1d396e62f7485843b56f65f5a483a0042a4555cdbbac22ad3fff81c9890",
+    "settlements/osero/2026-11/osero_settlement_november_2026.xlsx": "cd608da22fd910b3478f6d17fdd3ba9fcdf25cdf52696ad70c8c41b29b44ae4f",
+    "settlements/keel/2026-11/provenance.json": "1010f33ec324941ac51a5bad72784a27eb4d67232cb2a52ffa5bcda99f12ef37",
+    "settlements/keel/2026-11/summary.md": "808e59175ce96e8df91f6feaca7c38056432b1faf2a8734bc727f6d82a804b20",
+    "settlements/keel/2026-11/keel_settlement_november_2026.xlsx": "21e37bed27bdf769e8160ccdbe7bbc49ab789aaf8c6f3dd55945173ab5821f5f",
+    "settlements/skybase/2026-11/provenance.json": "0588d0e363d4741f16201dce30c87cddcef73267ba0eaff062111b886c7ed41f",
+    "settlements/skybase/2026-11/summary.md": "18f460eb9edffb8bfc1165953de425ba0ed987c4bcf210f88451365da3d08254",
+    "settlements/skybase/2026-11/skybase_settlement_november_2026.xlsx": "8dc92f8d6de32c24955e1081b8283671562c99712929ec24a950f71ddd2f9997"
+  },
+  "note": "Provenance written by scripts/run_november_close.py alongside the merged MSC #15 reports. Summary and xlsx hashes equal the committed reports; the provenance files are imported as reconciliation/monthly-allocation-controls/<prime>/2026-11/provenance.json."
+}
