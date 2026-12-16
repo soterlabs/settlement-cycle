@@ -82,7 +82,8 @@ def test_retained_cash_witness_overrides_expenses_and_provisional_gross_redempti
         ctx.prec = 100
         assert sum(D(r["amount_usd"]) for r in ledger) == sum(D(r["amount_usd"]) for r in cash)
     if cutoff.startswith("2026-04"):
-        assert sum(D(r["amount_usd"]) for r in ledger if r["line_id"] == "external-receipts") == D(
+        assert all(r["line_id"] == "allocation-changes" for r in ledger)
+        assert sum(D(r["amount_usd"]) for r in ledger if r["id"].endswith(":vault-interest")) == D(
             "6946.081435"
         )
 

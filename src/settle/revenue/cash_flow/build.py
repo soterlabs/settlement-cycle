@@ -215,7 +215,7 @@ def income_metrics(metrics, income, cutoff, *, config, reviewed):
         metrics["earned-not-received"] = total([
             ("existing-income-to-cash", 1, previous),
             ("steakhouse-accrual", -1, accrued),
-        ], reason="Reverse treasury vault monthly accrual; add only actual redeemed yield in operating cash")
+        ], reason="Reverse treasury vault accrual; redemption proceeds belong in investing cash")
         metrics["earned-not-received"]["approved_msc_component"] = approved
         if "sky_staking_income_component" in previous:
             metrics["earned-not-received"]["sky_staking_income_component"] = previous["sky_staking_income_component"]

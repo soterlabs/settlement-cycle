@@ -321,7 +321,8 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
                     if sum(Decimal(p["amount_usd"]) for p in vault_record["parts"]) != value * sign:
                         raise ValueError("Treasury vault cash split does not conserve the original transfer")
                     for part in vault_record["parts"]:
-                        append(e, part["line_id"], Decimal(part["amount_usd"]),
+                        # D-272 keeps both redemption legs in investing cash.
+                        append(e, "allocation-changes", Decimal(part["amount_usd"]),
                                reason="Verified Steakhouse subscription cost and redeemed yield; monthly accrual recognized separately",
                                suffix=part["suffix"])
                         entries[-1]["principal_evidence"] = {
@@ -609,7 +610,7 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
                     if Decimal(item["interest_units"]):
                         append(
                             e,
-                            "external-receipts",
+                            "allocation-changes" if config.get("reviewed_receipts") else "external-receipts",
                             Decimal(item["interest_units"]) / 10 ** meta["decimals"],
                             reason="ERC4626 cash yield above carried subscription principal",
                             suffix="vault-interest",

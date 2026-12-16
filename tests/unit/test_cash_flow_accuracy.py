@@ -82,9 +82,10 @@ def test_redemption_principal_follows_owned_share_transfers_and_cash_yield_is_se
     ev["accuracy"] = extra
     ledger = collect_ledger(ev, config=c)
     assert ledger["verified_redemptions"] == 1
-    assert {r["line_id"]: Decimal(r["amount_usd"]) for r in ledger["entries"]} == {
-        "allocation-changes": Decimal(50),
-        "external-receipts": Decimal(10),
+    assert all(r["line_id"] == "allocation-changes" for r in ledger["entries"])
+    assert {r["id"].split(":")[-1]: Decimal(r["amount_usd"]) for r in ledger["entries"]} == {
+        "vault-principal": Decimal(50),
+        "vault-interest": Decimal(10),
     }
     assert sum(Decimal(r["amount_usd"]) for r in ledger["entries"]) == 60
 

@@ -348,9 +348,10 @@ def test_authenticated_redemption_cost_basis_overrides_provisional_gross_booking
     )
     monkeypatch.setattr(classify, "principal_splits", lambda *args: ({"known": witness}, {}))
     got = ledger([row])
-    assert {r["line_id"]: D(r["amount_usd"]) for r in got} == {
-        "allocation-changes": D(record["amount_usd"]) - 1,
-        "external-receipts": D(1),
+    assert all(r["line_id"] == "allocation-changes" for r in got)
+    assert {r["id"].split(":")[-1]: D(r["amount_usd"]) for r in got} == {
+        "vault-principal": D(record["amount_usd"]) - 1,
+        "vault-interest": D(1),
     }
     assert all("principal_evidence" in r for r in got)
 
