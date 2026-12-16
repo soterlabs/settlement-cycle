@@ -70,11 +70,24 @@ def test_arrakis_counts_the_usdc_leg_only():
     assert value(gb._arrakis(fact, plan)) == D("52618.345523")
 
 
-def test_only_executed_cycles_are_open_at_the_cutoff():
+def test_msc_cycles_are_open_at_the_cutoff_of_their_earning_month():
     plan = gb.schedule()
     assert value(gb._settlement(plan, OCT, "receivable")) == D("2170826.00")
     assert value(gb._settlement(plan, OCT, "payable")) == D("8866792.00")
-    assert gb._settlement(plan, NOV, "receivable")["status"] == "unavailable"
+    assert gb._settlement(plan, OCT, "payable")["basis"] == "executed_msc_cycle_for_earning_month"
+    # MSC #15 is approved (D-018) but not yet executed: a pending accrual.
+    assert value(gb._settlement(plan, NOV, "receivable")) == D("2024753.00")
+    assert value(gb._settlement(plan, NOV, "payable")) == D("6611941.00")
+    assert gb._settlement(plan, NOV, "receivable")["basis"] == "approved_msc_cycle_pending_execution"
+    assert gb._settlement(plan, DEC, "receivable")["status"] == "unavailable"
+
+
+def test_unexecuted_cycle_without_approval_is_refused():
+    plan = gb.schedule()
+    pending = next(r for r in plan["sky_settlements"] if r["executed_on"] is None)
+    pending.pop("review")
+    with pytest.raises(ValueError, match="approved pending review"):
+        gb._settlement(plan, NOV, "receivable")
 
 
 def test_deposit_and_subscription_in_transit_only_at_november_close():
@@ -169,7 +182,8 @@ def test_rows_fill_reference_ids_and_keep_every_subtotal_consistent(monkeypatch)
             ), r["id"]
     assert value(cells["assets.venue.E41"]) == D("99999999.0")
     assert value(cells["assets.venue.E14"]) == D("1230957.586357")
-    assert cells["reference.balance.ar.sky"]["status"] == "unavailable"
+    assert value(cells["reference.balance.ar.sky"]) == D("2024753.00")
+    assert value(cells["reference.balance.ap.sky"]) == D("6611941.00")
     assert value(cells["reference.balance.ap.exp"]) == D("1926369.77")
     assert value(cells["liabilities.other"]) == 0
     assert {"assets.receivables", "assets.nonstable", "liabilities.payables"} <= {

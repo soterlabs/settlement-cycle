@@ -168,17 +168,23 @@ def _settlement(plan, cutoff, leg):
     record = next((r for r in plan["sky_settlements"] if r["earned_month"] == month), None)
     if record is None:
         return known(
-            reason="MSC cycle for this earning month has not executed",
+            reason="No approved MSC cycle for this earning month",
             recognition="closing_balance",
         )
-    if record["executed_on"] <= str(cutoff):
+    refs = [record["source"], "msc-cycle:" + str(record["cycle"])]
+    if record["executed_on"] is None:
+        # Approved figures awaiting the spell (D-018): a reporting accrual only.
+        # When the cycle executes, record executed_on; the amounts must not move.
+        if record.get("review") != "approved_pending_execution":
+            raise ValueError("An unexecuted MSC cycle needs an approved pending review")
+        basis = "approved_msc_cycle_pending_execution"
+        refs.append(record["approval"])
+    elif record["executed_on"] <= str(cutoff):
         raise ValueError("An executed MSC cycle cannot remain open at the cutoff")
-    cell = known(
-        record[leg],
-        recognition="closing_balance",
-        refs=[record["source"], "msc-cycle:" + str(record["cycle"])],
-    )
-    cell["basis"] = "executed_msc_cycle_for_earning_month"
+    else:
+        basis = "executed_msc_cycle_for_earning_month"
+    cell = known(record[leg], recognition="closing_balance", refs=refs)
+    cell["basis"] = basis
     return cell
 
 
@@ -469,14 +475,20 @@ def rows(balance, cutoff, config, evidence, cash, expense, stocks, fact, prior=N
 
 
 def prior(conn, cutoff):
-    """The previous month's latest stored accrued-expense closing, if any."""
+    """The previous month's latest stored accrued-expense closing, if any.
+
+    Only documents that carry the accrued-expense row count: a later document
+    built without the native balance rows must not reset the roll-forward.
+    """
     from psycopg.rows import dict_row
 
     end = date(cutoff.year, cutoff.month, 1) - timedelta(days=1)
     with conn.cursor(row_factory=dict_row) as cur:
         cur.execute(
             "SELECT revision_id, document, document_hash FROM reporting_entity_months"
-            " WHERE prime='grove' AND cutoff=%s ORDER BY publication_order DESC LIMIT 1",
+            " WHERE prime='grove' AND cutoff=%s"
+            " AND document->'balance' @> '[{\"id\": \"reference.balance.ap.exp\"}]'::jsonb"
+            " ORDER BY publication_order DESC LIMIT 1",
             (end,),
         )
         item = cur.fetchone()

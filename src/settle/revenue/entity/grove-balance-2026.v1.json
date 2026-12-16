@@ -78,6 +78,16 @@
       "payable": "8866792.00",
       "executed_on": "2026-11-23",
       "source": "settlements/sky_total/2026-10/summary.md"
+    },
+    {
+      "earned_month": "2026-11",
+      "cycle": 15,
+      "receivable": "2024753.00",
+      "payable": "6611941.00",
+      "executed_on": null,
+      "review": "approved_pending_execution",
+      "approval": "D-018: MSC #15's November figures are final, as they will execute on-chain",
+      "source": "settlements/sky_total/2026-11/summary.md"
     }
   ],
   "nonstable": {
