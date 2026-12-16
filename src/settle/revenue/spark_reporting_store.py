@@ -51,6 +51,12 @@ def validate_document(document):
         expected = maple_month(document["cutoff"])
         if expected is None or document["maple_direct_receipt"] != expected:
             raise ValueError("Reviewed direct Maple receipt differs")
+    if "pau_susdc" in document:
+        from .spark_autumn_yield import monthly as pau_month
+
+        expected = pau_month(document["cutoff"])
+        if expected is None or document["pau_susdc"] != expected:
+            raise ValueError("Reviewed PAU sUSDC yield differs")
     if "rlusd_conversion" in document:
         from .spark_rlusd_conversion import monthly as rlusd_month
 
