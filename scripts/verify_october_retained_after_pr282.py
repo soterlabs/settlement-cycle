@@ -898,6 +898,10 @@ def replay(wallet_inputs=None):
     reporting_sources.update({
         'src/settle/revenue/entity/project.py': '0fb7a472e0aa24aae27d04fa8b2f4061f062d7b21b1ae8e90e9dc057979280aa',
     })
+    # Spark proportional Sky/Savings cost (Dec 2026): monthly allocation documents carry the split fields. Allocation analytics only. Retained MSC inputs are unchanged.
+    reporting_sources.update({
+        'src/settle/revenue/allocations.py': 'a1acb950359688a9739a1fe369f3cdc1896fb55c54136f946e93cbc4423e67d7',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
