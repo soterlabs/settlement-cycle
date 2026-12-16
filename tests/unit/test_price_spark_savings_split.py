@@ -42,7 +42,7 @@ def inputs(days=DAYS):
          'average_principal': '100', 'closing_principal': '100', 'savings_dependency_days': days},
         {'venue': 'S2', 'label': 'Other', 'status': 'no_principal_in_period', 'cost_of_funds': '0',
          'revenue': None, 'net_pnl': None}]}
-    control = {'prime_id': 'spark', 'period': {'start': days[0], 'end': days[-1]},
+    control = {'prime_id': 'spark', 'results': {'sky_revenue': str(len(days))}, 'period': {'start': days[0], 'end': days[-1]},
         'sky_revenue_daily': [{'date': d, 'utilized': '100', 'daily_sky_rev': '1'} for d in days],
         'venue_breakdown': [{'venue_id': 'S1', 'revenue': '1', 'actual_revenue': '1', 'external_revenue': '0',
                              'tw_avg_value_usd': '110', 'lending_idle_tw_avg_usd': '20'}]}
@@ -129,9 +129,9 @@ def test_funding_replay_resumes_and_replaces_a_stale_snapshot(tmp_path, monkeypa
     real = split_step.replay_history
     monkeypatch.setattr(split_step, 'replay_history', lambda *a, **k: calls.append(1) or real(*a, **k))
     snapshot = tmp_path / 'funding-snapshot.json.gz'
-    first = split_step.replay_funding(history(), START, END, snapshot, 'a' * 64)
-    again = split_step.replay_funding(history(), START, END, snapshot, 'a' * 64)
-    assert len(calls) == 1 and again.daily_funding == first.daily_funding
+    first, first_outside = split_step.replay_funding(history(), START, END, snapshot, 'a' * 64)
+    again, again_outside = split_step.replay_funding(history(), START, END, snapshot, 'a' * 64)
+    assert len(calls) == 1 and again.daily_funding == first.daily_funding and again_outside == first_outside
     split_step.replay_funding(history(), START, END, snapshot, 'b' * 64)  # different history
     assert len(calls) == 2
     # Any replay or pricing code change invalidates it, including the Savings rule itself.
@@ -154,6 +154,8 @@ def test_main_binds_to_readiness_inputs_and_writes_the_priced_readiness(tmp_path
     # Readiness's own adapters need the real Spark facility history; they are tested there.
     monkeypatch.setattr(split_step, 'prepare_capital_history', lambda prime, h, **kw: h)
     capital, control, idle = inputs()
+    for r in control['sky_revenue_daily']:
+        r.update(cum_debt='100', utilized='100')
     paths = {n: tmp_path / n for n in ('history.jsonl.gz', 'control.json', 'idle.json', 'ready.json.gz')}
     save_history(paths['history.jsonl.gz'], history(), 'fp')
     paths['control.json'].write_text(json.dumps(control))
@@ -180,8 +182,131 @@ def test_main_binds_to_readiness_inputs_and_writes_the_priced_readiness(tmp_path
     row = out['results'][0]['allocations'][0]
     assert row['status'] == 'calculable_under_assumption' and D(row['cost_of_funds']) == D('.3')
     assert out['savings_split']['method'] == 'proportional_sky_savings'
+    assert D(out['results'][0]['reconciliation']['global_borrowing_cost_usd']) == 2
     assert out['input_sha256'] == json.loads(gzip.decompress(paths['ready.json.gz'].read_bytes()))['input_sha256']
     assert 'S1' in (tmp_path / 'out.md').read_text()
     write_ready(idle_hash='0' * 64)
     with pytest.raises(SystemExit):
         run()
+
+
+def reconciled(tmp_path):
+    capital, control, idle = inputs()
+    for row in control['sky_revenue_daily']:
+        row.update(cum_debt='100', utilized='100')
+    replay, outside = split_step.replay_funding(history(), START, END, tmp_path / 'f.json.gz', 'a' * 64)
+    result = split_step.split(capital, history(), replay, control, idle)
+    return result, control, split_step.reconcile(result, history(), replay, outside, control, idle)
+
+
+def test_global_cost_reconciles_to_venue_costs_and_prime_level_lines(tmp_path):
+    _, _, rec = reconciled(tmp_path)
+    lines = {k: D(v) for k, v in rec['prime_level_usd'].items()}
+    # 1% daily on 100 of debt: global cost 2. S1 is charged .3 on its Sky-funded principal.
+    assert D(rec['global_borrowing_cost_usd']) == 2 and D(rec['venue_cost_subtotal_usd']) == D('.3')
+    assert lines['saver_interest_financing'] == D('.05')  # 5 of Savings interest refinanced by Sky on day 2
+    assert lines['debt_outside_capital_history'] == D('1.45')  # debt the capital history does not hold
+    assert lines['deduction_difference'] == D('.2')  # day 2's idle deduction on S1 not deducted globally
+    assert D(rec['venue_cost_subtotal_usd']) + sum(lines.values()) == 2
+    assert D(rec['excess_deduction_credits_usd']) == D('.2')
+    assert rec['largest_untraced_outflows'] == []
+
+
+def test_reconciliation_survives_resume_and_rejects_a_broken_bridge(tmp_path):
+    first = reconciled(tmp_path)[2]
+    assert reconciled(tmp_path)[2] == first  # from the saved snapshots
+    capital, control, idle = inputs()
+    for row in control['sky_revenue_daily']:
+        row.update(cum_debt='100', utilized='100')
+    replay, outside = split_step.replay_funding(history(), START, END, tmp_path / 'f.json.gz', 'a' * 64)
+    outside[DAYS[1]] = {}
+    with pytest.raises(ValueError, match='outside allocations'):
+        split_step.reconcile(split_step.split(capital, history(), replay, control, idle),
+                             history(), replay, outside, control, idle)
+
+
+def test_independent_check_enforces_the_reconciliation_and_the_untraced_threshold(tmp_path):
+    import verify_allocation_preview as check
+    _, control, rec = reconciled(tmp_path)
+    assert check._reconciliation_problems(rec, D('.3'), control) == []
+    broken = dict(rec, prime_level_usd=dict(rec['prime_level_usd'], rounding='1'))
+    assert any('prime-level lines' in p for p in check._reconciliation_problems(broken, D('.3'), control))
+    assert any('venue subtotal' in p for p in check._reconciliation_problems(rec, D('.4'), control))
+    big = dict(rec, largest_untraced_outflows=[{'account': 'unallocated:x', 'cost_usd': '1000000'}])
+    assert any('review before publication' in p for p in check._reconciliation_problems(big, D('.3'), control))
+    small = dict(rec, largest_untraced_outflows=[{'account': 'unallocated:x', 'cost_usd': '999999.99'}])
+    assert check._reconciliation_problems(small, D('.3'), control) == []
+
+
+def test_reconciliation_names_an_unclosed_stock_bridge_and_negative_utilization(tmp_path):
+    capital, control, idle = inputs()
+    for row in control['sky_revenue_daily']:
+        row.update(cum_debt='100', utilized='100')
+    replay, outside = split_step.replay_funding(history(), START, END, tmp_path / 'f.json.gz', 'a' * 64)
+    result = split_step.split(capital, history(), replay, control, idle)
+    (sky,) = [s for s in replay.daily_funding_bridge[END]['sources'] if s['kind'] == 'sky']
+    sky['principal_not_in_accounts'] = D(10)
+    with pytest.raises(ValueError, match='not held by any account'):
+        split_step.reconcile(result, history(), replay, outside, control, idle)
+    sky['principal_not_in_accounts'] = D(0)
+    control['sky_revenue_daily'][1].update(utilized='-1', base_apr='0.0365')
+    with pytest.raises(ValueError, match='negative utilized'):
+        split_step.reconcile(result, history(), replay, outside, control, idle)
+
+
+def test_document_carries_the_reconciliation_and_spark_requires_it(tmp_path):
+    import verify_allocation_preview as check
+    august = [f'2026-08-{d:02d}' for d in range(1, 32)]
+    capital, control, idle = inputs(august)
+    result = split_step.split(capital, history(), replay(date(2026, 8, 31)), control, idle)
+    result['reconciliation'] = {'status': 'known_limitations_not_distributed'}
+    ready = {'results': [result]}
+    document = build_documents(ready, build_yields(ready, {'spark': control}), source_hashes={'x': '0' * 64})[0]
+    assert document['reconciliation'] == result['reconciliation']
+    control['results'] = {'sky_revenue': '0'}
+    late = dict(document, month='2026-10')
+    late.pop('reconciliation')
+    assert any('must reconcile' in p for p in check.verify(late, control)['problems'])
+
+
+def test_replay_sources_are_repository_relative():
+    assert all(not p.startswith('/') for p in split_step.replay_sources())
+
+
+@pytest.mark.parametrize('bad_cost', ['0', '10'])
+def test_deductions_cannot_absorb_wrong_venue_cost(tmp_path, bad_cost):
+    capital, control, idle = inputs()
+    for day in control['sky_revenue_daily']:
+        day.update(cum_debt='100', utilized='100')
+    replay, outside = split_step.replay_funding(history(), START, END, tmp_path / 'f.json.gz', 'a' * 64)
+    result = split_step.split(capital, history(), replay, control, idle)
+    result['allocations'][0]['cost_of_funds'] = bad_cost
+    with pytest.raises(ValueError, match='S1: venue cost differs'):
+        split_step.reconcile(result, history(), replay, outside, control, idle)
+
+
+def test_daily_deductions_and_spread_bridge(tmp_path):
+    import verify_allocation_preview as check
+
+    capital, control, idle = inputs()
+    for day in control['sky_revenue_daily']:
+        day.update(cum_debt='100', utilized='100')
+    control['sde_daily_breakdown'] = [{'venue_id': 'S1', 'daily': [
+        {'block_date': d, 'cum_value': '10'} for d in DAYS]}]
+    control['results'] = {'sky_revenue': '1.95', 'sde_revenue': '.05', 'susds_spread_reimbursement': '.1'}
+    replay, outside = split_step.replay_funding(history(), START, END, tmp_path / 'f.json.gz', 'a' * 64)
+    result = split_step.split(capital, history(), replay, control, idle)
+    rec = split_step.reconcile(result, history(), replay, outside, control, idle)
+    # Day 1 is funded entirely by Savings. Only day 2's $20 idle and $10 SDE apply.
+    assert D(rec['venue_deductions_usd']) == D('.3')
+    assert D(rec['global_borrowing_cost_usd']) == 2
+    assert D(rec['net_borrowing_cost_usd']) == D('1.9')
+    assert not check._reconciliation_problems(rec, D('.2'), control)
+    changed = dict(rec, susds_spread_reimbursement_usd='0')
+    assert any('reimbursement' in p for p in check._reconciliation_problems(changed, D('.2'), control))
+    altered = dict(rec, venue_cost_subtotal_usd='0', prime_level_usd=dict(
+        rec['prime_level_usd'], deduction_difference='.5'))
+    assert any('capped deductions' in p for p in check._reconciliation_problems(altered, D(0), control))
+    control['results']['susds_spread_reimbursement'] = '.2'
+    with pytest.raises(ValueError, match='reimbursement'):
+        split_step.reconcile(result, history(), replay, outside, control, idle)

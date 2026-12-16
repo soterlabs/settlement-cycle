@@ -25,11 +25,12 @@ import gzip
 import hashlib
 import json
 import logging
+from collections import defaultdict
 from datetime import date
 from decimal import Decimal as D
 from pathlib import Path
 
-from audit_spark_mixed_funding_yields import load_snapshot, save_snapshot
+from audit_spark_mixed_funding_yields import load_snapshot, save_snapshot, write_json
 from report_allocation_capital_readiness import (
     daily_rates,
     markdown,
@@ -55,12 +56,17 @@ LIMITATIONS = [
     "Funding marked uncertain on some days is still priced; those days are listed per allocation.",
 ]
 PRICED = ("calculable_under_assumption", "savings_split_pending")
+# D4 (2026-12-16): a single untraced outflow account whose month's cost-equivalent
+# reaches this blocks publication for review (scripts/verify_allocation_preview.py).
+UNTRACED_REVIEW_THRESHOLD = D(1_000_000)
+TOLERANCE = D("0.000001")
 GAP = D("0.01")
 
 
 def replay_sources():
     """Everything the replay and its pricing execute; a change invalidates the snapshot."""
-    return sorted({str(p) for p in source_files(True)} | {
+    root = Path.cwd().resolve()
+    return sorted({str(Path(p).resolve().relative_to(root)) for p in source_files(True)} | {
         "src/settle/normalize/allocation_capital.py", "src/settle/normalize/allocation_history_cache.py",
         "config/capital-tracing/spark-par-swap-gains.json", "scripts/price_spark_savings_split.py",
         "scripts/audit_spark_mixed_funding_yields.py"})
@@ -145,8 +151,17 @@ def split(capital, history, replay, control, idle):
                 allocations=rows)
 
 
+def outside_path(snapshot):
+    return snapshot.with_name(snapshot.name.removesuffix(".json.gz") + ".outside.json.gz")
+
+
 def replay_funding(history, start, end, snapshot, history_sha256):
-    """Resume from a saved snapshot for these exact inputs, or replay and save one."""
+    """Resume from a saved snapshot for these exact inputs, or replay and save one.
+
+    Returns the replay and, per day, the Sky-funded principal of every account
+    outside the allocations (PSM, Savings interest, untraced outflows, bridges):
+    the prime-level side of the reconciliation.
+    """
     accounts = set(history.venue_accounts.values()) | {
         a for values in history.custody_accounts.values() for a in values}
     identity = {"schema": 3, "anchorage_return_policy": "all-principal", "history_sha256": history_sha256,
@@ -154,13 +169,128 @@ def replay_funding(history, start, end, snapshot, history_sha256):
                 "replay_source_sha256": {p: sha256(p) for p in replay_sources()}}
     try:
         replay = load_snapshot(snapshot, identity)
+        saved = json.loads(gzip.decompress(outside_path(snapshot).read_bytes())) if replay else None
+        if saved is not None and saved["identity"] != identity:
+            raise ValueError("stale outside-account snapshot")
+        outside = saved and {d: {a: D(v) for a, v in rows.items()} for d, rows in saved["daily"].items()}
     except Exception:  # a cache: anything unreadable or stale is replayed
         logging.info("funding snapshot %s is stale or unreadable; replaying", snapshot)
-        replay = None
-    if replay is None:
+        replay = outside = None
+    if replay is None or outside is None:
         replay = replay_history(history, start, end, funding_accounts=accounts)
+        outside = {str(day): {a: total for a, ilks in by_account.items()
+                              if a not in accounts and (total := sum(ilks.values(), ZERO))}
+                   for day, by_account in replay.daily_by_ilk.items() if start <= day <= end}
+        write_json(outside_path(snapshot), {"identity": identity, "daily": outside}, compressed=True)
         save_snapshot(snapshot, identity, replay)
-    return replay
+    return replay, outside
+
+
+def reconcile(capital, history, replay, outside, control, idle):
+    """Global Sky cost = venue costs + named prime-level lines.
+
+    Check each charge independently against daily Sky principal less capped
+    idle and Sky-direct deductions. Bridge the daily cost to settlement cost
+    after the sUSDS reimbursement without assigning the rebate to venues.
+
+    ``debt_outside_capital_history`` is Sky debt the capture does not hold:
+    MSC payments and Vat-rate accrual, and any draw or repayment the capture
+    missed. In September (#265) it was exactly MSC + Vat accrual.
+    """
+    start, end = date.fromisoformat(capital["start"]), date.fromisoformat(capital["end"])
+    rates = daily_rates(control, start, end)
+    daily = {r["date"]: r for r in control["sky_revenue_daily"]}
+    rows = capital["allocations"]
+    priced = {a for r in rows if r["cost_of_funds"] is not None and r["status"] != "excluded_from_cost"
+              for a in venue_accounts(history, r["venue"])}
+    excluded = {a for r in rows if r["status"] == "excluded_from_cost"
+                for a in venue_accounts(history, r["venue"])} - priced
+    lines, untraced = defaultdict(lambda: ZERO), defaultdict(lambda: ZERO)
+    total = deductions = venue_deductions = ZERO
+    sde = {v["venue_id"]: {x["block_date"]: D(str(x["cum_value"])) for x in v["daily"]}
+           for v in control.get("sde_daily_breakdown", [])}
+    expected = defaultdict(lambda: ZERO)
+    for d, rate in rates.items():
+        day = date.fromisoformat(d)
+        (sky,) = [s for s in replay.daily_funding_bridge[day]["sources"] if s["kind"] == "sky"]
+        if abs(D(sky["principal_not_in_accounts"])) > TOLERANCE:
+            raise ValueError(f"{d}: Sky principal not held by any account "
+                             f"({sky['principal_not_in_accounts']}); the stock bridge does not close")
+        if D(str(daily[d]["utilized"])) < 0:
+            raise ValueError(f"{d}: negative utilized debt; the settlement rate is undefined")
+        held = {a: f["sky_principal"] for a, f in replay.daily_funding[day].items()
+                if not a.startswith("financing:")}
+        if abs(sum(held.values(), ZERO) - D(sky["selected_principal"])) > TOLERANCE:
+            raise ValueError(f"{d}: allocation accounts do not match the funding bridge")
+        if abs(sum(outside[d].values(), ZERO) - D(sky["financing_principal"])
+               - D(sky["other_principal"])) > TOLERANCE:
+            raise ValueError(f"{d}: accounts outside allocations do not match the funding bridge")
+        priced_gross = sum((p for a, p in held.items() if a in priced), ZERO) * rate
+        excluded_gross = sum((p for a, p in held.items() if a in excluded), ZERO) * rate
+        # Independently integrate the capped deductions, without using the
+        # published cost, the split's daily totals or its pricing helper.
+        for row in rows:
+            if row["cost_of_funds"] is None or row["status"] == "excluded_from_cost":
+                continue
+            vid = row["venue"]
+            principal = sum((held[a] for a in venue_accounts(history, vid)), ZERO)
+            idle_usd = D(str(idle["daily"].get(vid, {}).get(d, 0)))
+            applied = min(principal, idle_usd + sde.get(vid, {}).get(d, ZERO))
+            venue_deductions += applied * rate
+            expected[vid] += principal * rate - applied * rate
+        lines["priced_gross"] += priced_gross
+        lines["excluded_allocations"] += excluded_gross
+        lines["unpriced_allocations"] += sum(held.values(), ZERO) * rate - priced_gross - excluded_gross
+        for account, principal in outside[d].items():
+            group = account.split(":", 1)[0]
+            lines["group:" + group] += principal * rate
+            if group == "unallocated":
+                untraced[account] += principal * rate
+        cum_debt, utilized = D(str(daily[d]["cum_debt"])), D(str(daily[d]["utilized"]))
+        lines["debt_outside_capital_history"] += (cum_debt - D(sky["outstanding_principal"])) * rate
+        deductions += (cum_debt - utilized) * rate
+        total += D(str(daily[d]["daily_sky_rev"]))
+    for row in rows:
+        cost = row["cost_of_funds"]
+        if cost is not None and abs(D(cost) - expected[row["venue"]]) > TOLERANCE:
+            raise ValueError(f"{row['venue']}: venue cost differs from daily Sky funding less deductions")
+    subtotal = sum((D(r["cost_of_funds"]) for r in rows if r["cost_of_funds"] is not None), ZERO)
+    groups = {k.removeprefix("group:"): v for k, v in lines.items() if k.startswith("group:")}
+    named = {"financing": "saver_interest_financing", "psm": "psm_custody", "unallocated": "untraced_outflows",
+             "cctp": "bridge_transit", "rounding": "rounding"}
+    prime_level = {
+        **{label: groups.pop(group, ZERO) for group, label in named.items()},
+        "other_accounts": sum(groups.values(), ZERO),
+        "debt_outside_capital_history": lines["debt_outside_capital_history"],
+        "unpriced_allocations": lines["unpriced_allocations"],
+        "excluded_allocations": lines["excluded_allocations"],
+        # Idle/SDE deductions charged to venues vs those the settlement deducts globally.
+        "deduction_difference": venue_deductions - deductions,
+    }
+    if abs(subtotal + sum(prime_level.values(), ZERO) - total) > TOLERANCE:
+        raise ValueError("Venue costs and prime-level lines do not add up to the global Sky cost")
+    results = control["results"]
+    reimbursement = D(str(results.get("susds_spread_reimbursement", 0)))
+    net = D(str(results["sky_revenue"])) - D(str(results.get("sde_revenue", 0)))
+    if abs(total - reimbursement - net) > TOLERANCE:
+        raise ValueError("Daily Sky cost less sUSDS reimbursement differs from settlement cost")
+    largest = sorted(untraced.items(), key=lambda kv: kv[1], reverse=True)[:10]
+    return {
+        "status": "known_limitations_not_distributed",
+        # Preserve the pre-reimbursement September comparison basis.
+        "global_borrowing_cost_usd": str(total),
+        "susds_spread_reimbursement_usd": str(reimbursement),
+        "net_borrowing_cost_usd": str(net),
+        "priced_gross_usd": str(lines["priced_gross"]),
+        "venue_deductions_usd": str(venue_deductions),
+        "global_deductions_usd": str(deductions),
+        "venue_cost_subtotal_usd": str(subtotal),
+        "excess_deduction_credits_usd": str(sum((D(r.get("excess_deduction_credit") or 0) for r in rows), ZERO)),
+        "prime_level_usd": {k: str(v) for k, v in prime_level.items()},
+        "other_account_groups_usd": {k: str(v) for k, v in sorted(groups.items())},
+        "largest_untraced_outflows": [{"account": a, "cost_usd": str(c)} for a, c in largest],
+        "untraced_outflow_review_threshold_usd": str(UNTRACED_REVIEW_THRESHOLD),
+    }
 
 
 def main():
@@ -189,11 +319,14 @@ def main():
     history = prepare_capital_history("spark", history, apply_capital_adapters=True)
     logging.basicConfig(level=logging.INFO)
     start, end = date.fromisoformat(capital["start"]), date.fromisoformat(capital["end"])
-    replay = replay_funding(history, start, end, a.snapshot, sha256(a.history))
-    result = split(capital, history, replay, json.loads(a.control.read_text()), idle)
+    replay, outside = replay_funding(history, start, end, a.snapshot, sha256(a.history))
+    control = json.loads(a.control.read_text())
+    result = split(capital, history, replay, control, idle)
+    result["reconciliation"] = reconcile(result, history, replay, outside, control, idle)
     out = dict(ready, results=[result])
     out["savings_split"] = {"method": METHOD, "readiness_sha256": sha256(a.readiness),
                             "funding_snapshot_sha256": sha256(a.snapshot),
+                            "outside_snapshot_sha256": sha256(outside_path(a.snapshot)),
                             "idle_sha256": sha256(a.idle)}
     out["source_sha256"] = {**ready["source_sha256"], **{p: sha256(p) for p in replay_sources()}}
     a.output.write_bytes(gzip.compress((json.dumps(out, indent=2) + "\n").encode(), mtime=0))
@@ -201,7 +334,8 @@ def main():
     counts = {}
     for r in result["allocations"]:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
-    print(json.dumps({"statuses": counts}), flush=True)
+    print(json.dumps({"statuses": counts, "reconciliation": result["reconciliation"]["prime_level_usd"]}),
+          flush=True)
 
 
 if __name__ == "__main__":

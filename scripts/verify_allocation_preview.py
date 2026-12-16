@@ -13,6 +13,9 @@ import sys
 from decimal import Decimal as D
 from decimal import localcontext
 
+# D4 (2026-12-16): an untraced outflow this large is reviewed before publication.
+UNTRACED_REVIEW_THRESHOLD = D(1_000_000)
+
 
 def _apy(r, days):
     # (1 + r) ** (365 / days) - 1 via exp/ln in Decimal
@@ -56,6 +59,10 @@ def verify(doc, control):
                     problems.append(f"{v}: monthly return {mret} != {r}")
                 elif ap is None or abs(_apy(r, days) - D(ap)) > D("1e-18"):
                     problems.append(f"{v}: APY {ap} != {_apy(r, days)}")
+        if "reconciliation" in doc:
+            problems.extend(_reconciliation_problems(doc["reconciliation"], total_cost, control))
+        elif doc["prime"] == "spark" and doc["month"] >= "2026-10":
+            problems.append("reconciliation: a Spark document from October 2026 must reconcile its global cost")
         missing = sorted(set(rev) - {r["venue_id"] for r in doc["allocations"]})
         global_cost = D(control["results"]["sky_revenue"]) - D(control["results"].get("sde_revenue", 0))
         return {
@@ -69,6 +76,37 @@ def verify(doc, control):
             "statuses": sorted({f"{r['yield_status']}/{r['borrowing_cost_status']}" for r in doc["allocations"]}),
             "problems": problems,
         }
+
+
+def _reconciliation_problems(rec, total_cost, control):
+    """Check daily cost, capped deductions and the settlement reimbursement."""
+    problems = []
+    global_cost = sum((D(str(r["daily_sky_rev"])) for r in control["sky_revenue_daily"]), D(0))
+    if abs(D(rec["global_borrowing_cost_usd"]) - global_cost) > D("1e-6"):
+        problems.append(f"reconciliation: global cost {rec['global_borrowing_cost_usd']} != control {global_cost}")
+    if abs(D(rec["venue_cost_subtotal_usd"]) - total_cost) > D("1e-12"):
+        problems.append(f"reconciliation: venue subtotal {rec['venue_cost_subtotal_usd']} != rows {total_cost}")
+    venue_deductions = D(rec["venue_deductions_usd"])
+    if abs(D(rec["priced_gross_usd"]) - venue_deductions - total_cost) > D("1e-6"):
+        problems.append("reconciliation: venue costs differ from gross financing less capped deductions")
+    if abs(venue_deductions - D(rec["global_deductions_usd"])
+           - D(rec["prime_level_usd"]["deduction_difference"])) > D("1e-6"):
+        problems.append("reconciliation: deduction difference disagrees with the daily deductions")
+    results = control["results"]
+    reimbursement = D(str(results.get("susds_spread_reimbursement", 0)))
+    net = D(str(results["sky_revenue"])) - D(str(results.get("sde_revenue", 0)))
+    if (abs(D(rec["susds_spread_reimbursement_usd"]) - reimbursement) > D("1e-6")
+            or abs(D(rec["net_borrowing_cost_usd"]) - net) > D("1e-6")
+            or abs(global_cost - reimbursement - net) > D("1e-6")):
+        problems.append("reconciliation: sUSDS reimbursement or net borrowing cost differs from settlement")
+    lines = sum((D(v) for v in rec["prime_level_usd"].values()), D(0))
+    if abs(total_cost + lines - global_cost) > D("1e-6"):
+        problems.append(f"reconciliation: venue costs + prime-level lines {total_cost + lines} != {global_cost}")
+    for row in rec["largest_untraced_outflows"]:
+        if D(row["cost_usd"]) >= UNTRACED_REVIEW_THRESHOLD:
+            problems.append(f"untraced outflow {row['account']} costs {row['cost_usd']} "
+                            f">= {UNTRACED_REVIEW_THRESHOLD}: review before publication")
+    return problems
 
 
 def passes(report):

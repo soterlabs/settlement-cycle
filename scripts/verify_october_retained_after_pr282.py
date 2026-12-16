@@ -935,9 +935,9 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/grove-balance-2026.v1.json': '7350b7b62adf94954f11b6d7895642f21800c34ca37cee41a53f6b4205e24abd',
         'src/settle/revenue/entity/grove_balance.py': 'e8738c01f7422e92ce6c93489ca8ca933756b50c0d2c2c772fc607e13951f2b7',
     })
-    # Spark proportional Sky/Savings cost (Dec 2026): monthly allocation documents carry the split fields. Allocation analytics only. Retained MSC inputs are unchanged.
+    # Spark proportional Sky/Savings cost (Dec 2026): monthly allocation documents carry the split fields and the prime-level reconciliation. Allocation analytics only. Retained MSC inputs are unchanged.
     reporting_sources.update({
-        'src/settle/revenue/allocations.py': 'a1acb950359688a9739a1fe369f3cdc1896fb55c54136f946e93cbc4423e67d7',
+        'src/settle/revenue/allocations.py': '98a899ec87af1aa79d137ab1bbd95d86cf414101e5878dfbfc84e18f1219eb62',
     })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
