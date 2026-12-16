@@ -245,3 +245,22 @@ def test_cash_worker_republishes_prior_month_when_issuer_dependency_changed():
     assert pending_issuer_replays(Conn(), date(2026, 3, 8), "spark-cash-flow.events.v2") == {
         date(2026, 1, 31)
     }
+
+
+def test_staking_delivery_offsets_only_matching_reversal():
+    from settle.revenue.cash_flow.accounting_bridge import net_staking_receipt
+    from settle.revenue.cash_flow.model import amount, metric
+    from settle.revenue.spark_sky_staking import URN, USDS
+
+    entry = dict(chain="ethereum", token=USDS, id="delivery", line_id="external-receipts",
+                 amount_usd="3", classification_evidence={"source_revision": "receipt"})
+    entry["from"] = URN
+    bridge = dict(metric(-11), sky_staking_income_component=metric(4), approved_msc_component=metric(-7))
+    cells = {"external-receipts": metric(9), "earned-not-received": bridge}
+    net_staking_receipt(cells, {"entries": [entry]})
+    assert amount(cells["external-receipts"]) == 9
+    entry["amount_usd"] = "4"
+    net_staking_receipt(cells, {"entries": [entry]})
+    assert amount(cells["external-receipts"]) == 5
+    assert amount(cells["earned-not-received"]) == -7
+    assert amount(cells["earned-not-received"]["approved_msc_component"]) == -7
