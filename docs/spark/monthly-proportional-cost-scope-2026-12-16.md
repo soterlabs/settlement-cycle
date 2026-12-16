@@ -1,6 +1,6 @@
 # Scope: Spark per-venue borrowing costs every month (proportional Sky/Savings)
 
-Status: proposal, 2026-12-16. No code in this change.
+Status: accepted 2026-12-16 (decisions below); built in stacked PRs.
 
 ## Why
 
@@ -84,18 +84,16 @@ Several September steps were one-off:
 6. Not automated (kept as diagnostics): custody analysis, PSM3 per-chain
    comparison, bridge-control evidence, RLUSD route audit.
 
-## Decisions needed (one-off)
+## Decisions (2026-12-16)
 
-- **D1.** Adopt proportional Sky/Savings as Spark's standing monthly method.
-  The September acceptance was explicitly limited to September.
-- **D2.** Decide whether rows whose funding is uncertain on every day still
-  publish a cost. S1 was uncertain on all 30 days in September and was
-  priced; the alternative is to show it as uncertain.
-- **D3.** Decide how saver-interest financing (~$50k in September) and MSC
-  financing are presented: reconciliation lines, not venue costs (proposed).
-- **D4.** Choose the materiality threshold for new `unallocated:*` outflow
-  accounts that should block publication for review. In September, RLUSD was
-  $370k before its fix.
+- **D1, accepted.** Proportional Sky/Savings is Spark's standing monthly
+  method from October 2026.
+- **D2, accepted.** Rows whose funding is uncertain still publish a cost. The
+  uncertain days are listed on the row.
+- **D3, accepted.** Saver-interest financing and MSC financing are
+  reconciliation lines, not venue costs.
+- **D4, $1,000,000.** Any single `unallocated:*` outflow account whose
+  month's cost-equivalent is at least $1M blocks publication for review.
 
 ## What still won't be on a venue
 
