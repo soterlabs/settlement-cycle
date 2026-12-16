@@ -281,6 +281,7 @@ def test_spark_pipeline_attaches_the_savings_audit_before_readiness(tmp_path):
     assert split[split.index('--readiness') + 1] == args['readiness'][args['readiness'].index('--output') + 1]
     assert split[split.index('--history') + 1] == str(patched)
     assert split[split.index('--output') + 1] == str(work / 'readiness.json.gz')
+    assert split[split.index('--markdown') + 1] == str(work / 'readiness.md')
     assert args['yields'][args['yields'].index('--readiness') + 1] == str(work / 'readiness.json.gz')
     # Readiness accepts the patched history at the close pins, and only it.
     readiness = script('report_allocation_capital_readiness')

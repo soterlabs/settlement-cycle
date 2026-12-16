@@ -169,13 +169,15 @@ def pipeline(root, prime, month, control, work, *, run_step=run_step):
                            "--history", history,
                            "--idle-deductions", inputs / "idle_deductions.json",
                            "--settlements-root", CONTROLS, "--apply-capital-adapters",
-                           "--output", capital, "--markdown", work / "readiness.md"], root=root)
+                           "--output", capital, "--markdown",
+                           work / ("readiness.capital.md" if prime == "spark" else "readiness.md")], root=root)
     if prime == "spark":
         run_step("savings_split", ["scripts/price_spark_savings_split.py", "--readiness", capital,
                                    "--history", history, "--control", rel_control,
                                    "--idle", inputs / "idle_deductions.json",
                                    "--snapshot", work / "savings" / "funding-snapshot.json.gz",
-                                   "--output", work / "readiness.json.gz"], root=root)
+                                   "--output", work / "readiness.json.gz",
+                                   "--markdown", work / "readiness.md"], root=root)
     run_step("yields", ["scripts/report_allocation_yields.py", "--month", month, "--settlements-root", CONTROLS,
                         "--readiness", work / "readiness.json.gz", "--output", work / "yields.json",
                         "--markdown", work / "yields.md"], root=root)
