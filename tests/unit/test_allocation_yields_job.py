@@ -369,3 +369,11 @@ def test_cost_comparison_with_the_published_month():
     assert (c['only_published'], c['only_recomputed']) == (['S4'], ['S5'])
     assert c['reconciliation']['debt_outside_capital_history_vs_msc_and_vat'] == ['15', '15']
     assert c['reconciliation']['saver_interest_financing'] == ['3', '3']
+
+
+def test_an_unpriced_venue_whose_status_changed_is_a_difference():
+    def doc(status):
+        return {'allocations': [{'venue_id': 'S9', 'borrowing_cost_usd': None, 'borrowing_cost_status': status}]}
+    assert job.compare_costs(doc('missing_capital_history'), doc('missing_capital_history'))['within_tolerance'] == 1
+    changed = job.compare_costs(doc('missing_capital_history'), doc('capital_measurement_gap'))
+    assert changed['within_tolerance'] == 0 and changed['differences'][0]['venue'] == 'S9'

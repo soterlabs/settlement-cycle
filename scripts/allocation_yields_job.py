@@ -338,7 +338,9 @@ def compare_costs(published, document):
         total_old += Decimal(a or 0)
         total_new += Decimal(b or 0)
         delta = None if a is None or b is None else Decimal(b) - Decimal(a)
-        same = (a is None and b is None) or (
+        # A venue that is unpriced on both sides matches only if its status is unchanged.
+        same = (a is None and b is None and old[venue]["borrowing_cost_status"]
+                == new[venue]["borrowing_cost_status"]) or (
             delta is not None and abs(delta) <= max(Decimal(1), abs(Decimal(a)) * Decimal("0.001")))
         rows.append({"venue": venue, "published": a, "recomputed": b, "delta": None if delta is None else str(delta),
                      "within_tolerance": same, "published_status": old[venue]["borrowing_cost_status"],
@@ -349,6 +351,7 @@ def compare_costs(published, document):
     financing = pub_rec.get("separate_financing_costs", {})
     lines = new_rec.get("prime_level_usd", {})
     return {
+        # Totals over venues present on both sides; the published subtotal is in "reconciliation".
         "venues_compared": len(rows), "within_tolerance": sum(r["within_tolerance"] for r in rows),
         "tolerance": "max($1, 0.1%)",
         "published_cost_total": str(total_old), "recomputed_cost_total": str(total_new),
@@ -381,7 +384,7 @@ def acceptance(root, month, work_root, *, connect, code_version, pipeline=pipeli
     if published is None:
         raise ValueError(f"no published Spark document for {month}")
     control = root / CONTROLS / "spark" / month / "provenance.json"
-    if not control.exists() or sha256(control) != published.get("source_hashes", {}).get("control"):
+    if not control.exists() or sha256(control) != (published.get("source_hashes") or {}).get("control"):
         raise ValueError(f"the committed Spark {month} control is not the one its publication used")
     work = work_root / "spark" / f"{month}-acceptance"
     marker = work / "control.sha256"
@@ -392,8 +395,8 @@ def acceptance(root, month, work_root, *, connect, code_version, pipeline=pipeli
     pipeline(root, "spark", month, control, work)
     report = dry_run_report(root, "spark", month, control, work)
     comparison = compare_costs(published, json.loads((work / "preview.json").read_text())[0])
-    matches = comparison["within_tolerance"] == comparison["venues_compared"] and not (
-        comparison["only_published"] or comparison["only_recomputed"])
+    matches = report["status"] == "dry_run_passed" and comparison["within_tolerance"] == comparison[
+        "venues_compared"] and not (comparison["only_published"] or comparison["only_recomputed"])
     return {**report, "status": "acceptance_matches" if matches else "acceptance_differs",
             "check": report["status"], "published_revision_id": published["revision_id"],
             "code_version": code_version, "comparison": comparison}
@@ -441,15 +444,6 @@ def main():
         if not acquired:
             print(json.dumps({"status": "already_running"}), flush=True)
             return
-        accept = os.environ.get("YIELDS_SPARK_ACCEPTANCE")
-        if accept:
-            try:
-                report = acceptance(ROOT, accept, work_root, connect=connect, code_version=code_version)
-            except Exception as exc:
-                _log.error("ALERT spark acceptance failed month=%s error=%s: %s", accept, type(exc).__name__, exc)
-                report = {"prime": "spark", "month": accept, "status": "failed", "error_type": type(exc).__name__}
-            reports.append(report)
-            print(json.dumps(report), flush=True)
         for prime, month in plan:
             try:
                 report = process(ROOT, prime, month, work_root, connect=connect, code_version=code_version,
@@ -462,6 +456,16 @@ def main():
                 # Informational: nothing was published, so the job's exit code is unaffected.
                 _log.warning("dry run failed the independent check prime=%s month=%s problems=%s",
                              prime, month, report["problems"][:5])
+            reports.append(report)
+            print(json.dumps(report), flush=True)
+        # After every scheduled month, so a long Spark capture never delays them.
+        accept = os.environ.get("YIELDS_SPARK_ACCEPTANCE")
+        if accept:
+            try:
+                report = acceptance(ROOT, accept, work_root, connect=connect, code_version=code_version)
+            except Exception as exc:
+                _log.error("ALERT spark acceptance failed month=%s error=%s: %s", accept, type(exc).__name__, exc)
+                report = {"prime": "spark", "month": accept, "status": "failed", "error_type": type(exc).__name__}
             reports.append(report)
             print(json.dumps(report), flush=True)
     if any(r["status"] in {"failed", "differs"} for r in reports):
