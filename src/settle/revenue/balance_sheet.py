@@ -215,6 +215,10 @@ def annual(year, as_of, inputs, *, selection=None):
     has_bridge_stocks = any("bridge_stocks" in r.get("document", {}) and r["revision_id"] in selected_stocks for r in inputs.get("stocks", []))
 
     selected_cash = {s["cash"] for _, _, _, _, s in monthly_sources if s}
+    has_partner_share = any(
+        "partner-share-paid" in row["document"]["metrics"] and row["revision_id"] in selected_cash
+        for row in inputs["cash"]
+    )
     has_offchain_funds = any(
         "funds-from-offchain" in row["document"]["metrics"] and row["revision_id"] in selected_cash
         for row in inputs["cash"]
@@ -277,6 +281,8 @@ def annual(year, as_of, inputs, *, selection=None):
     for venue, label in REWARDS:
         add("reward_advance." + venue, label, "reward_advances")
     add("payables", "Accrued expenses and other liabilities", "liabilities")
+    if has_partner_share:
+        add("partner_share", "Revenue share owed to partners", "liabilities")
     add("total_liabilities", "Total liabilities", kind="total")
     add("equity", "Equity", kind="section")
     add("contributed_capital", "Contributed capital and reserves", "equity")
@@ -663,6 +669,10 @@ def annual(year, as_of, inputs, *, selection=None):
             None,
         )
         selected_document = (chosen_stock or {}).get("document", {})
+        if has_partner_share and period.get("actual_cutoff"):
+            from .cash_flow.partner_share import outstanding
+
+            rows["partner_share"][month] = outstanding(period["actual_cutoff"], period["sources"]["cash"])
         if "operating_payables" in selected_document:
             from .spark_payables import project as payable_project
 

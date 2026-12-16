@@ -162,6 +162,15 @@
     "aggregation": "sum"
   },
   {
+    "id": "partner-share-paid",
+    "label": "Revenue share owed to partners",
+    "parent": "payables",
+    "depth": 2,
+    "kind": null,
+    "check": false,
+    "aggregation": "sum"
+  },
+  {
     "id": "savings-interest-paid",
     "label": "Savings interest paid to depositors",
     "parent": "payables",

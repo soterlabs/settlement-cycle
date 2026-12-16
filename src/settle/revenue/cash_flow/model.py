@@ -67,7 +67,7 @@ CHILDREN = {
         "sky-demand-receipts",
         "external-receipts",
     ],
-    "payables": ["expenses-booked", "expenses-paid", "savings-interest-paid", "sky-settlement-noncash"],
+    "payables": ["expenses-booked", "expenses-paid", "partner-share-paid", "savings-interest-paid", "sky-settlement-noncash"],
     "net-operating": ["net-income", "non-cash", "receivables", "payables"],
     "net-investing": ["allocation-changes", "investments", "sky-direct-deployments", "treasury-disposals"],
     "net-financing": ["usds-drawn", "deposits", "sky-contributions", "funds-from-offchain", "buybacks"],
@@ -75,7 +75,7 @@ CHILDREN = {
 }
 
 
-OPTIONAL_ACCOUNTING_LINES = {"allocation-yield-kept", "sky-settlement-noncash", "issuer-rewards-noncash", "contributor-spk", "savings-interest-paid", "sky-direct-deployments", "treasury-disposals", "funds-from-offchain"}
+OPTIONAL_ACCOUNTING_LINES = {"partner-share-paid", "allocation-yield-kept", "sky-settlement-noncash", "issuer-rewards-noncash", "contributor-spk", "savings-interest-paid", "sky-direct-deployments", "treasury-disposals", "funds-from-offchain"}
 
 
 def subtotals(metrics):
