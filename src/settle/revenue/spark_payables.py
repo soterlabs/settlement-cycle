@@ -33,6 +33,11 @@ def project(month, periods, cash_lines, policy):
             ):
                 return metric(reason=f"Missing {key} {name}", recognition="closing_balance")
             terms.append((key + ":" + name, 1, cell))
+        # Legacy cash documents included the Grove payment in operating cash.
+        # New documents already separate it, so do not add it back twice.
+        partner = cash_lines.get("partner-share-paid", {}).get("values", {}).get(key)
+        if key == "2026-02" and amount(partner) is not None:
+            continue
         if key in policy["excluded_payments"]:
             if (period.get("actual_cutoff") or "") < f"{key}-{monthrange(2026, i)[1]}":
                 return metric(

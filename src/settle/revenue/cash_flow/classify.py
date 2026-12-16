@@ -548,7 +548,10 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
                             reason="Observed investment cash payment",
                         )
                 elif rule.get("kind") == "expense":
-                    append(e, "expenses-paid", value * sign, reason=rule["label"])
+                    from . import partner_share
+
+                    partner = config.get("reviewed_receipts") and partner_share.matches(e, src, dst, value * sign)
+                    append(e, partner_share.LINE if partner else "expenses-paid", value * sign, reason=rule["label"])
                 elif rule.get("kind") == "unclassified":
                     append(
                         e,
@@ -701,7 +704,7 @@ def cash_metrics(evidence, ledger, config=None):
         ]
         leaves = CASH_LEAVES
         if config.get("reviewed_receipts"):
-            leaves += ("funds-from-offchain",)
+            leaves += ("funds-from-offchain", "partner-share-paid")
         for key in leaves:
             matching = [r for r in rows if r["line_id"] == key]
             required = (
@@ -714,6 +717,7 @@ def cash_metrics(evidence, ledger, config=None):
                     "buybacks",
                     "investments",
                     "funds-from-offchain",
+                    "partner-share-paid",
                 )
                 else sorted({v["chain"] for v in config["savings"]})
                 if key == "deposits"
