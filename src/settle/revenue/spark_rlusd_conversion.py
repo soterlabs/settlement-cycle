@@ -41,6 +41,9 @@ def proof():
 
 
 def monthly(cutoff):
+    from .spark_autumn_yield import MONTHS, monthly as autumn
+    if cutoff in MONTHS:
+        return autumn(cutoff, conversion=True)
     if cutoff[:7] not in ("2026-08", "2026-09"):
         return None
     pairs, source = proof()

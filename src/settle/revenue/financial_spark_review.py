@@ -242,8 +242,10 @@ def attach_receipt_and_conversion_rows(statement, supplements):
     from .spark_maple_direct import METRIC as maple_direct
     from .spark_rlusd_conversion import METRIC as rlusd_conversion
 
+    from .spark_autumn_yield import KEY as pau_key
     variants = (
         ("maple_direct_receipt", maple_direct, "Maple payments to the ALM", "Maple", "receipt"),
+        ("pau_susdc", pau_key, "sUSDC", "sUSDC", "investment_return"),
         ("rlusd_conversion", rlusd_conversion, "RLUSD conversion result", "RLUSD", "investment_return"),
     )
     for source, key, label, family, recognition in variants:
@@ -254,6 +256,8 @@ def attach_receipt_and_conversion_rows(statement, supplements):
             raw = saved["document"].get(source) if saved else None
             if period["state"] == "future":
                 cell = {**metric(reason="future_period"), "status": "future"}
+            elif source == "pau_susdc" and not raw and period["key"] >= "2026-10":
+                cell = metric(reason="Awaiting closed month vault evidence")
             elif saved:
                 cell = saved_component(
                     raw or {"status": "available", "value": "0", "basis": "Outside reviewed adjustment scope"},
@@ -336,6 +340,11 @@ def presentation(statement):
             parent=host["id"], depth=host["depth"] + 1, kind=None, metric_id=maple_direct))
     from .spark_rlusd_conversion import METRIC as rlusd_conversion
 
+    from .spark_autumn_yield import KEY as pau_key
+    if any(row["id"] == pau_key for row in statement["lines"]):
+        host = next(row for row in rows if row.get("metric_id") == "statement.interest")
+        rows.insert(rows.index(host) + 1, dict(id=pau_key, label="sUSDC",
+            parent=host["id"], depth=host["depth"] + 1, kind=None, metric_id=pau_key))
     if any(row["id"] == rlusd_conversion for row in statement["lines"]):
         host = next(row for row in rows if row.get("metric_id") == "statement.interest")
         rows.insert(rows.index(host) + 1, dict(id=rlusd_conversion, label="RLUSD conversion result",

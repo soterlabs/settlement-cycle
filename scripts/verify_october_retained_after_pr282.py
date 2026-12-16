@@ -954,6 +954,15 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/cash_flow/build.py': '99c8583b0f6b1f41cbb7708239d45c340618fae881133bc702afb019859fc18e',
         'src/settle/revenue/cash_flow/classify.py': '4504baf2e2eaa8ef836ef24f6bdd78d612ca5375c1adc43818d39ee840e8aa4b',
     })
+    # Reviewed reporting-only Spark allocation yield. No settlement calculation changes.
+    reporting_sources.update({
+        'src/settle/revenue/financial_spark_review.py': 'dc2f098fbd13c3b33389efe6b8c788e40cf2cddbd60bcc0bf84bebe97d2f431a',
+        'src/settle/revenue/spark_autumn_yield.json': '449267e5d21b884e007167355b073e040e0ab778752e36ac6d5ed88c8bd7c44f',
+        'src/settle/revenue/spark_autumn_yield.py': 'd1d8199f71f3e441871eb5313f69af26e1a300a62786a6c8db1aed44bc4ac706',
+        'src/settle/revenue/spark_reporting_job.py': 'b995681535027a08ca2e8ef5745ca0e05b0d68afdefad3ebddcf3d2ad0da164c',
+        'src/settle/revenue/spark_reporting_store.py': 'ca2e6921b3588f63d9d57fd2f073784d5ea9dfe47905125cc7186b42d35da96f',
+        'src/settle/revenue/spark_rlusd_conversion.py': '1d9c73854dd8ac91920691934f72597b3e9d2a6ca572a3551388d94971a89438',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
