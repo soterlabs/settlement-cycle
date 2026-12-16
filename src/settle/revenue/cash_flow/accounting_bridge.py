@@ -46,7 +46,33 @@ def apply(metrics, source, income, ledger, cutoff):
     metrics["allocation-yield-kept"] = allocation_yield_kept(
         source, ids, metrics["issuer-rewards-noncash"])
     metrics["sky-settlement-noncash"] = sky_obligation(cutoff)
-    return already_in_income(metrics, source, ids, ledger)
+    already_in_income(metrics, source, ids, ledger)
+    return net_staking_receipt(metrics, ledger)
+
+
+def net_staking_receipt(metrics, ledger):
+    """Leave verified receipt-basis rewards in operating income exactly once."""
+    from ..spark_sky_staking import URN, USDS
+
+    bridge = metrics.get("earned-not-received", {})
+    staking = bridge.get("sky_staking_income_component")
+    if not staking or staking.get("status") != "available" or not amount(staking):
+        return metrics
+    paid = [e for e in ledger["entries"] if e["line_id"] == "external-receipts"
+            and e.get("chain") == "ethereum" and e.get("from") == URN
+            and e.get("token") == USDS and e.get("classification_evidence")]
+    if sum((Decimal(e["amount_usd"]) for e in paid), Decimal(0)) != amount(staking):
+        return metrics
+    # Cancel the matching reversal and cash leg together. MSC is unchanged.
+    receipt = metric(amount(staking), refs=[e["id"] for e in paid])
+    for key, sign in [("earned-not-received", 1), ("external-receipts", -1)]:
+        old = metrics[key]
+        updated = total([("before-staking", 1, old), ("staking-in-income", sign, receipt)])
+        for k, v in old.items():
+            if k.endswith("_component"):
+                updated[k] = v
+        metrics[key] = updated
+    return metrics
 
 
 def allocation_yield_kept(source, ids, issuer_change):

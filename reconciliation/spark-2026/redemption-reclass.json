@@ -1,0 +1,109 @@
+{
+  "2026-01": {
+    "revision": "7b91da89bbf3c65e9a85beb52cd10f9b4dfc09a184ea2d013fdc636bc444283f",
+    "events": 5215,
+    "vault_usd": "555236.118142",
+    "vault_digest": "e688e17072d32e22a84634a03416632c058aa2c9aa789f67d160335b43d47e02",
+    "staking": []
+  },
+  "2026-02": {
+    "revision": "de842d0dea5e326039c4bf8f48473d4c6f8f27dfcf8c0a40b5636d24d643a88a",
+    "events": 9,
+    "vault_usd": "5926.795652",
+    "vault_digest": "1d84f74f5d58206cd2603eb7296aa6a633b40b28c8b10c68ac852650085520aa",
+    "staking": []
+  },
+  "2026-03": {
+    "revision": "37cd68d698e2d55f2aef674572fd9fa85fa3c3882754c73d9d72795c2d66c673",
+    "events": 284,
+    "vault_usd": "27284.668230",
+    "vault_digest": "54b7318bd02049ba9569966d187f20743cfefe8493f2ac4c9cf3b61579b971bb",
+    "staking": [
+      {
+        "id": "ethereum:0xa6603dc8038b456b4d6ced1db46811352811f2954721f0f36033b42341769575:188:reviewed-0",
+        "to": "0x8a3c66b30e2bbe5c2b1cff1054d869171fb87766",
+        "date": "2026-03-29",
+        "from": "0x74bf5ab1c53e7b5ccec8d7107a76aea4e058cdf7",
+        "block": 24763604,
+        "chain": "ethereum",
+        "token": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "reason": "Verified LSSKY USDS farm RewardPaid routed through owned urn to DevCo Safe",
+        "line_id": "external-receipts",
+        "quality": "supported",
+        "tx_hash": "0xa6603dc8038b456b4d6ced1db46811352811f2954721f0f36033b42341769575",
+        "log_index": 188,
+        "timestamp": 1774791671,
+        "amount_usd": "2095.067540312875692237",
+        "source_event_id": "ethereum:0xa6603dc8038b456b4d6ced1db46811352811f2954721f0f36033b42341769575:188",
+        "classification_evidence": {
+          "event_id": "ethereum:0xa6603dc8038b456b4d6ced1db46811352811f2954721f0f36033b42341769575:188",
+          "basis_pending": false,
+          "source_revision": "94e2ffa2b6f8eefa734beba1dc1ab8d2b8798833ae3618cbd94313c6c1e5c5c4"
+        }
+      }
+    ]
+  },
+  "2026-04": {
+    "revision": "f30a00692ba25d8d03d321204c30028bb85f5f9ee1c1e0adf876d8d7719167ae",
+    "events": 5642,
+    "vault_usd": "197133.661003",
+    "vault_digest": "0e382bdd84cd297d70ef8ca5e09ef7fadc875b319d9ee77362be78b9778adb9f",
+    "staking": []
+  },
+  "2026-05": {
+    "revision": "5c9b40e2d694672d389d3c8ece117eeea4c1b2f1a571edd8f289d783c7f0f274",
+    "events": 33,
+    "vault_usd": "3047.061194",
+    "vault_digest": "c59360c4c94d4f979da8366854ca55e3663fc522035a6937ca22afe5fe3679a4",
+    "staking": []
+  },
+  "2026-06": {
+    "revision": "89aa37009c962565d39b1e7704282a41cc9e12e5ef63b7fced48e98f7335a451",
+    "events": 5280,
+    "vault_usd": "110399.072488",
+    "vault_digest": "b8d7734f392bf6c3ed5df89117285bb407b7333d8b60ac572207d7efb21366fb",
+    "staking": []
+  },
+  "2026-07": {
+    "revision": "d877284319293c9f5c5611f4b2166624184719443731b85100287eafa01695da",
+    "events": 24,
+    "vault_usd": "2866.517775",
+    "vault_digest": "6cd75ae228c1ebef4ede9d3b0bd1dfa2ffb697cbaaa758e1e4cff16ee4582774",
+    "staking": []
+  },
+  "2026-08": {
+    "revision": "d138cc6953d88f2747d20c732d6d4e9ea0c02806a2ff412685da890de7aac088",
+    "events": 7851,
+    "vault_usd": "156404.324078",
+    "vault_digest": "68adc3692f95aef1abcaaaf765b18d07be55d0bbe96bde6af58bdf48a694625d",
+    "staking": []
+  },
+  "2026-09": {
+    "revision": "764817d3d55a616f1002e600985037cff97ee2177d54e5ef94018c04b155af88",
+    "events": 1117,
+    "vault_usd": "546107.102308",
+    "vault_digest": "249e206677dd19ee19bdfd9041df31dec25054ddb021d77e0c6e5cb629b92e7e",
+    "staking": []
+  },
+  "2026-10": {
+    "revision": "bc81e3656307ff34746cc8ee51182f8957a995d02cf2903aab708b897f55f464",
+    "events": 6456,
+    "vault_usd": "1478855.265520",
+    "vault_digest": "14bc103830f210e878572dd2c99d73f13cd767c8e21bc0834a1596f57b95ed2c",
+    "staking": []
+  },
+  "2026-11": {
+    "revision": "eaab5a68bf69db8729f3719cc39a4d7ed290ebda8aaea6d2f71256cfea304ab8",
+    "events": 2778,
+    "vault_usd": "2179690.945552",
+    "vault_digest": "3aa3b4c718ffdbd9c94028435718dc28043d015999125789c818bb8802742fcf",
+    "staking": []
+  },
+  "2026-12": {
+    "revision": "dc0b97db9fc8853344f922aec5e32a13824a5b55e307993cab52d4221afa5d67",
+    "events": 293,
+    "vault_usd": "62246.575381",
+    "vault_digest": "d383227897ce61080d32ab3a03cae3fb509ba5b797ee1c5386be1912eaf40f06",
+    "staking": []
+  }
+}
