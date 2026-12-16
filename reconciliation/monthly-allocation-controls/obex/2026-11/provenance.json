@@ -1,0 +1,2228 @@
+{
+  "async_daily_breakdown": [
+    {
+      "capital_events": [
+        {
+          "block": 26450420,
+          "block_date": "2026-11-19",
+          "capital_adjustment_usd": "100020036.57699658541700",
+          "cash_paid_raw": "0",
+          "nav": "1.19395700",
+          "nav_block": 26452577,
+          "original_share_flow_raw": "-83771891765781",
+          "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+          "protocol": "maple",
+          "request_payment_identities": [
+            "0xf3e30e15ff86838929c7a0f688112169ab33b3dcbbcbf024c4bd00f2c2272fd9:473"
+          ],
+          "source_identities": [
+            "0xf3e30e15ff86838929c7a0f688112169ab33b3dcbbcbf024c4bd00f2c2272fd9:468",
+            "0xf3e30e15ff86838929c7a0f688112169ab33b3dcbbcbf024c4bd00f2c2272fd9:473",
+            "0xf3e30e15ff86838929c7a0f688112169ab33b3dcbbcbf024c4bd00f2c2272fd9:474"
+          ],
+          "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+          "transaction_hash": "0xf3e30e15ff86838929c7a0f688112169ab33b3dcbbcbf024c4bd00f2c2272fd9"
+        },
+        {
+          "block": 26450533,
+          "block_date": "2026-11-19",
+          "capital_adjustment_usd": "-100016089.40886100",
+          "cash_paid_raw": "100016089408861",
+          "nav": null,
+          "nav_block": 26452577,
+          "original_share_flow_raw": "0",
+          "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+          "protocol": "maple",
+          "request_payment_identities": [
+            "0x2c484ded6f5d2dd479ba80a7d8c9c2c647dc0b41d5844a5a559f3234c19a1942:470"
+          ],
+          "source_identities": [
+            "0x2c484ded6f5d2dd479ba80a7d8c9c2c647dc0b41d5844a5a559f3234c19a1942:470",
+            "0x2c484ded6f5d2dd479ba80a7d8c9c2c647dc0b41d5844a5a559f3234c19a1942:475"
+          ],
+          "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+          "transaction_hash": "0x2c484ded6f5d2dd479ba80a7d8c9c2c647dc0b41d5844a5a559f3234c19a1942"
+        },
+        {
+          "block": 26459669,
+          "block_date": "2026-11-20",
+          "capital_adjustment_usd": "15000063.28537698550000",
+          "cash_paid_raw": "0",
+          "nav": "1.19412500",
+          "nav_block": 26459749,
+          "original_share_flow_raw": "-12561552002828",
+          "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+          "protocol": "maple",
+          "request_payment_identities": [
+            "0xb91366a78edf20e49868e25f3050974814443fc7541315818a0648cfa94a3240:148"
+          ],
+          "source_identities": [
+            "0xb91366a78edf20e49868e25f3050974814443fc7541315818a0648cfa94a3240:143",
+            "0xb91366a78edf20e49868e25f3050974814443fc7541315818a0648cfa94a3240:148",
+            "0xb91366a78edf20e49868e25f3050974814443fc7541315818a0648cfa94a3240:149"
+          ],
+          "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+          "transaction_hash": "0xb91366a78edf20e49868e25f3050974814443fc7541315818a0648cfa94a3240"
+        },
+        {
+          "block": 26459678,
+          "block_date": "2026-11-20",
+          "capital_adjustment_usd": "-15000046.3555700",
+          "cash_paid_raw": "15000046355570",
+          "nav": null,
+          "nav_block": 26459749,
+          "original_share_flow_raw": "0",
+          "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+          "protocol": "maple",
+          "request_payment_identities": [
+            "0xdcb686de80546a564bc8e1fd85e5c961c4ec8fc3f835b543dd35190af8450f59:1162"
+          ],
+          "source_identities": [
+            "0xdcb686de80546a564bc8e1fd85e5c961c4ec8fc3f835b543dd35190af8450f59:1162",
+            "0xdcb686de80546a564bc8e1fd85e5c961c4ec8fc3f835b543dd35190af8450f59:1167"
+          ],
+          "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+          "transaction_hash": "0xdcb686de80546a564bc8e1fd85e5c961c4ec8fc3f835b543dd35190af8450f59"
+        },
+        {
+          "block": 26484278,
+          "block_date": "2026-11-24",
+          "capital_adjustment_usd": "65006340.06928632394700",
+          "cash_paid_raw": "0",
+          "nav": "1.19479300",
+          "nav_block": 26488468,
+          "original_share_flow_raw": "-54408035592179",
+          "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+          "protocol": "maple",
+          "request_payment_identities": [
+            "0x7e63432ea3be6b6c2280416d35b07bb678a91e8ddf88b21bf9c242608458a5f2:674"
+          ],
+          "source_identities": [
+            "0x7e63432ea3be6b6c2280416d35b07bb678a91e8ddf88b21bf9c242608458a5f2:669",
+            "0x7e63432ea3be6b6c2280416d35b07bb678a91e8ddf88b21bf9c242608458a5f2:674",
+            "0x7e63432ea3be6b6c2280416d35b07bb678a91e8ddf88b21bf9c242608458a5f2:675"
+          ],
+          "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+          "transaction_hash": "0x7e63432ea3be6b6c2280416d35b07bb678a91e8ddf88b21bf9c242608458a5f2"
+        },
+        {
+          "block": 26484304,
+          "block_date": "2026-11-24",
+          "capital_adjustment_usd": "-65001024.99252300",
+          "cash_paid_raw": "65001024992523",
+          "nav": null,
+          "nav_block": 26488468,
+          "original_share_flow_raw": "0",
+          "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+          "protocol": "maple",
+          "request_payment_identities": [
+            "0x019c1937c4b0f92968f4161310c3111f5c8c171d2da1e6f832485d61732f96b7:527"
+          ],
+          "source_identities": [
+            "0x019c1937c4b0f92968f4161310c3111f5c8c171d2da1e6f832485d61732f96b7:527",
+            "0x019c1937c4b0f92968f4161310c3111f5c8c171d2da1e6f832485d61732f96b7:532"
+          ],
+          "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+          "transaction_hash": "0x019c1937c4b0f92968f4161310c3111f5c8c171d2da1e6f832485d61732f96b7"
+        },
+        {
+          "block": 26490815,
+          "block_date": "2026-11-25",
+          "capital_adjustment_usd": "20001938.85014272376300",
+          "cash_paid_raw": "0",
+          "nav": "1.19496100",
+          "nav_block": 26495642,
+          "original_share_flow_raw": "-16738570422083",
+          "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+          "protocol": "maple",
+          "request_payment_identities": [
+            "0x7ce9c06d6ade5b7cd508db1584fd3459ff6c49b508050659e0986d5e0501a325:833"
+          ],
+          "source_identities": [
+            "0x7ce9c06d6ade5b7cd508db1584fd3459ff6c49b508050659e0986d5e0501a325:828",
+            "0x7ce9c06d6ade5b7cd508db1584fd3459ff6c49b508050659e0986d5e0501a325:833",
+            "0x7ce9c06d6ade5b7cd508db1584fd3459ff6c49b508050659e0986d5e0501a325:834"
+          ],
+          "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+          "transaction_hash": "0x7ce9c06d6ade5b7cd508db1584fd3459ff6c49b508050659e0986d5e0501a325"
+        },
+        {
+          "block": 26490838,
+          "block_date": "2026-11-25",
+          "capital_adjustment_usd": "-20000049.75333300",
+          "cash_paid_raw": "20000049753333",
+          "nav": null,
+          "nav_block": 26495642,
+          "original_share_flow_raw": "0",
+          "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+          "protocol": "maple",
+          "request_payment_identities": [
+            "0x9713fc9484100e5c75d61cf3d823deafbffc4d2fa4755dac7342b040be5fb5cd:970"
+          ],
+          "source_identities": [
+            "0x9713fc9484100e5c75d61cf3d823deafbffc4d2fa4755dac7342b040be5fb5cd:970",
+            "0x9713fc9484100e5c75d61cf3d823deafbffc4d2fa4755dac7342b040be5fb5cd:975"
+          ],
+          "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+          "transaction_hash": "0x9713fc9484100e5c75d61cf3d823deafbffc4d2fa4755dac7342b040be5fb5cd"
+        }
+      ],
+      "daily": [
+        {
+          "block": 26323364,
+          "block_date": "2026-11-01",
+          "claims": [
+            {
+              "block": 26323364,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "407329022.56185905227600",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "407329022.56185905227600"
+        },
+        {
+          "block": 26330540,
+          "block_date": "2026-11-02",
+          "claims": [
+            {
+              "block": 26330540,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "407383744.14851909483600",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "407383744.14851909483600"
+        },
+        {
+          "block": 26337722,
+          "block_date": "2026-11-03",
+          "claims": [
+            {
+              "block": 26337722,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "407438807.74509576266200",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "407438807.74509576266200"
+        },
+        {
+          "block": 26344898,
+          "block_date": "2026-11-04",
+          "claims": [
+            {
+              "block": 26344898,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "407494555.3615056810200",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-7",
+          "wallet_value": "407494555.3615056810200"
+        },
+        {
+          "block": 26352078,
+          "block_date": "2026-11-05",
+          "claims": [
+            {
+              "block": 26352078,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "407549618.95808234884600",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "407549618.95808234884600"
+        },
+        {
+          "block": 26359253,
+          "block_date": "2026-11-06",
+          "claims": [
+            {
+              "block": 26359253,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "407604682.55465901667200",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "407604682.55465901667200"
+        },
+        {
+          "block": 26366423,
+          "block_date": "2026-11-07",
+          "claims": [
+            {
+              "block": 26366423,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "407660772.18098556029600",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "407660772.18098556029600"
+        },
+        {
+          "block": 26373602,
+          "block_date": "2026-11-08",
+          "claims": [
+            {
+              "block": 26373602,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "407716519.79739547865400",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "407716519.79739547865400"
+        },
+        {
+          "block": 26380783,
+          "block_date": "2026-11-09",
+          "claims": [
+            {
+              "block": 26380783,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "407774319.47330514860800",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "407774319.47330514860800"
+        },
+        {
+          "block": 26387956,
+          "block_date": "2026-11-10",
+          "claims": [
+            {
+              "block": 26387956,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "407831435.12938156803000",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "407831435.12938156803000"
+        },
+        {
+          "block": 26395133,
+          "block_date": "2026-11-11",
+          "claims": [
+            {
+              "block": 26395133,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "407887182.74579148638800",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "407887182.74579148638800"
+        },
+        {
+          "block": 26402309,
+          "block_date": "2026-11-12",
+          "claims": [
+            {
+              "block": 26402309,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "407945324.43161778160800",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "407945324.43161778160800"
+        },
+        {
+          "block": 26409492,
+          "block_date": "2026-11-13",
+          "claims": [
+            {
+              "block": 26409492,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "408002440.08769420103000",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "408002440.08769420103000"
+        },
+        {
+          "block": 26416669,
+          "block_date": "2026-11-14",
+          "claims": [
+            {
+              "block": 26416669,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "408058529.71402074465400",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "408058529.71402074465400"
+        },
+        {
+          "block": 26423854,
+          "block_date": "2026-11-15",
+          "claims": [
+            {
+              "block": 26423854,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "408116329.38993041460800",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "408116329.38993041460800"
+        },
+        {
+          "block": 26431039,
+          "block_date": "2026-11-16",
+          "claims": [
+            {
+              "block": 26431039,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "408173787.05592345929600",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "408173787.05592345929600"
+        },
+        {
+          "block": 26438213,
+          "block_date": "2026-11-17",
+          "claims": [
+            {
+              "block": 26438213,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "408229534.67233337765400",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "408229534.67233337765400"
+        },
+        {
+          "block": 26445399,
+          "block_date": "2026-11-18",
+          "claims": [
+            {
+              "block": 26445399,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "408285966.30857654654400",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "408285966.30857654654400"
+        },
+        {
+          "block": 26452577,
+          "block_date": "2026-11-19",
+          "claims": [
+            {
+              "block": 26452577,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "308325097.44715613214500",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "308325097.44715613214500"
+        },
+        {
+          "block": 26459749,
+          "block_date": "2026-11-20",
+          "claims": [
+            {
+              "block": 26459749,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "293368418.14995554012500",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "293368418.14995554012500"
+        },
+        {
+          "block": 26466924,
+          "block_date": "2026-11-21",
+          "claims": [
+            {
+              "block": 26466924,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "293409446.12092260184400",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "293409446.12092260184400"
+        },
+        {
+          "block": 26474105,
+          "block_date": "2026-11-22",
+          "claims": [
+            {
+              "block": 26474105,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "293450719.7683625202200",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-7",
+          "wallet_value": "293450719.7683625202200"
+        },
+        {
+          "block": 26481281,
+          "block_date": "2026-11-23",
+          "claims": [
+            {
+              "block": 26481281,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "293491747.73932958193900",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "293491747.73932958193900"
+        },
+        {
+          "block": 26488468,
+          "block_date": "2026-11-24",
+          "claims": [
+            {
+              "block": 26488468,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "228526189.96453746305400",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "228526189.96453746305400"
+        },
+        {
+          "block": 26495642,
+          "block_date": "2026-11-25",
+          "claims": [
+            {
+              "block": 26495642,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "208556384.21185517159500",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "208556384.21185517159500"
+        },
+        {
+          "block": 26502817,
+          "block_date": "2026-11-26",
+          "claims": [
+            {
+              "block": 26502817,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "208585705.22948469395500",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "208585705.22948469395500"
+        },
+        {
+          "block": 26509993,
+          "block_date": "2026-11-27",
+          "claims": [
+            {
+              "block": 26509993,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "208615026.24711421631500",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "208615026.24711421631500"
+        },
+        {
+          "block": 26517182,
+          "block_date": "2026-11-28",
+          "claims": [
+            {
+              "block": 26517182,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "208644347.26474373867500",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "208644347.26474373867500"
+        },
+        {
+          "block": 26524358,
+          "block_date": "2026-11-29",
+          "claims": [
+            {
+              "block": 26524358,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "208673493.75250641864000",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "208673493.75250641864000"
+        },
+        {
+          "block": 26531541,
+          "block_date": "2026-11-30",
+          "claims": [
+            {
+              "block": 26531541,
+              "implementation": "0x9dafee2bfc8eeb46c4fa80c998bc0c7e4804c644",
+              "manager": "0x1bc47a0dd0fdab96e9ef982fdf1f34dc6207cfe3",
+              "manual_raw": "0",
+              "owner": "0xb6dd7ae22c9922afee0642f9ac13e58633f715a2",
+              "protocol": "maple",
+              "quantity_raw": "0",
+              "queued_raw": "0",
+              "token": "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+              "units": "vault_shares",
+              "valuation": "current_share_NAV_until_actual_redemption"
+            }
+          ],
+          "economic_value": "208702989.30000278339500",
+          "pending_shares": "0",
+          "pending_underlying_value": "0",
+          "pending_value": "0E-8",
+          "wallet_value": "208702989.30000278339500"
+        }
+      ],
+      "protocol": "maple",
+      "venue_id": "V1"
+    }
+  ],
+  "basin_cash_reporting": {},
+  "dr_breakdown": [],
+  "generated_at_utc": "2026-12-08T22:54:53+00:00",
+  "month": "2026-11",
+  "period": {
+    "end": "2026-11-30",
+    "n_days": 30,
+    "start": "2026-11-01"
+  },
+  "pin_blocks_eom": {
+    "ethereum": 26531541
+  },
+  "pin_blocks_som": {
+    "ethereum": 26316188
+  },
+  "prime_id": "obex",
+  "reporting_only_breakdown": [],
+  "results": {
+    "agent_rate": "83032.58644002538493852122734",
+    "chronicle_points": "0",
+    "curve_susds_spread": "0",
+    "distribution_rewards": "0",
+    "gar": "0",
+    "gar_basis": "",
+    "monthly_pnl": "423661.694835463874578401692",
+    "prime_agent_revenue": "1446924.86484064947700",
+    "prime_agent_total_revenue": "1529957.451280674861938521227",
+    "psm3_susds_appreciation": "0",
+    "psm3_susds_spread": "0",
+    "reporting_only_revenue": "0",
+    "sde_revenue": "0E-14",
+    "sky_direct_shortfall": "0",
+    "sky_revenue": "1106295.756445210987360119535",
+    "sky_revenue_gross": "1106295.756490616887426956055",
+    "susds_spread_reimbursement": "0"
+  },
+  "schema_version": "1.2",
+  "sde_daily_breakdown": [],
+  "settle_version": "0.1.0",
+  "sky_revenue_daily": [
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "405806827",
+      "curve_idle": "0",
+      "daily_sky_rev": "43753.53729128671371267672876",
+      "daily_sky_rev_gross": "43753.53729128671371267672876",
+      "date": "2026-11-01",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "405806827"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "405806827",
+      "curve_idle": "0",
+      "daily_sky_rev": "43753.53729128671371267672876",
+      "daily_sky_rev_gross": "43753.53729128671371267672876",
+      "date": "2026-11-02",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "405806827"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "405806827",
+      "curve_idle": "0",
+      "daily_sky_rev": "43753.53729128671371267672876",
+      "daily_sky_rev_gross": "43753.53729128671371267672876",
+      "date": "2026-11-03",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "405806827"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "405806827",
+      "curve_idle": "0",
+      "daily_sky_rev": "43753.53729128671371267672876",
+      "daily_sky_rev_gross": "43753.53729128671371267672876",
+      "date": "2026-11-04",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "405806827"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "405806827",
+      "curve_idle": "0",
+      "daily_sky_rev": "43753.53729128671371267672876",
+      "daily_sky_rev_gross": "43753.53729128671371267672876",
+      "date": "2026-11-05",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "405806827"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "405806827",
+      "curve_idle": "0",
+      "daily_sky_rev": "43753.53729128671371267672876",
+      "daily_sky_rev_gross": "43753.53729128671371267672876",
+      "date": "2026-11-06",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "405806827"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "405806827",
+      "curve_idle": "0",
+      "daily_sky_rev": "43753.53729128671371267672876",
+      "daily_sky_rev_gross": "43753.53729128671371267672876",
+      "date": "2026-11-07",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "405806827"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "405806827",
+      "curve_idle": "0",
+      "daily_sky_rev": "43753.53729128671371267672876",
+      "daily_sky_rev_gross": "43753.53729128671371267672876",
+      "date": "2026-11-08",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "405806827"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "405806827",
+      "curve_idle": "0",
+      "daily_sky_rev": "43753.53729128671371267672876",
+      "daily_sky_rev_gross": "43753.53729128671371267672876",
+      "date": "2026-11-09",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "405806827"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "405806827",
+      "curve_idle": "0",
+      "daily_sky_rev": "43753.53729128671371267672876",
+      "daily_sky_rev_gross": "43753.53729128671371267672876",
+      "date": "2026-11-10",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "405806827"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "405806827",
+      "curve_idle": "0",
+      "daily_sky_rev": "43753.53729128671371267672876",
+      "daily_sky_rev_gross": "43753.53729128671371267672876",
+      "date": "2026-11-11",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "405806827"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "405806827",
+      "curve_idle": "0",
+      "daily_sky_rev": "43753.53729128671371267672876",
+      "daily_sky_rev_gross": "43753.53729128671371267672876",
+      "date": "2026-11-12",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "405806827"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "405806827",
+      "curve_idle": "0",
+      "daily_sky_rev": "43753.53729128671371267672876",
+      "daily_sky_rev_gross": "43753.53729128671371267672876",
+      "date": "2026-11-13",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "405806827"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "405806827",
+      "curve_idle": "0",
+      "daily_sky_rev": "43753.53729128671371267672876",
+      "daily_sky_rev_gross": "43753.53729128671371267672876",
+      "date": "2026-11-14",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "405806827"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "405806827",
+      "curve_idle": "0",
+      "daily_sky_rev": "43753.53729128671371267672876",
+      "daily_sky_rev_gross": "43753.53729128671371267672876",
+      "date": "2026-11-15",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "405806827"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "405806827",
+      "curve_idle": "0",
+      "daily_sky_rev": "43753.53729128671371267672876",
+      "daily_sky_rev_gross": "43753.53729128671371267672876",
+      "date": "2026-11-16",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "405806827"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "405806827",
+      "curve_idle": "0",
+      "daily_sky_rev": "43753.53729128671371267672876",
+      "daily_sky_rev_gross": "43753.53729128671371267672876",
+      "date": "2026-11-17",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "405806827"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "405806827",
+      "curve_idle": "0",
+      "daily_sky_rev": "43753.53729128671371267672876",
+      "daily_sky_rev_gross": "43753.53729128671371267672876",
+      "date": "2026-11-18",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "405806827"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "305790737.591139",
+      "curve_idle": "0",
+      "daily_sky_rev": "32969.93926749283137452332656",
+      "daily_sky_rev_gross": "32969.93926749283137452332656",
+      "date": "2026-11-19",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "305790737.591139"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "305790737.591139",
+      "curve_idle": "0",
+      "daily_sky_rev": "32969.93926749283137452332656",
+      "daily_sky_rev_gross": "32969.93926749283137452332656",
+      "date": "2026-11-20",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "305790737.591139"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "290790737.59114",
+      "curve_idle": "0",
+      "daily_sky_rev": "31352.65977463388804247125232",
+      "daily_sky_rev_gross": "31352.65977463388804247125232",
+      "date": "2026-11-21",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "290790737.59114"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "290790737.59114",
+      "curve_idle": "0",
+      "daily_sky_rev": "31352.65977463388804247125232",
+      "daily_sky_rev_gross": "31352.65977463388804247125232",
+      "date": "2026-11-22",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "290790737.59114"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "292253954.59114",
+      "curve_idle": "0",
+      "daily_sky_rev": "31510.42183114740419230803588",
+      "daily_sky_rev_gross": "31510.42183114740419230803588",
+      "date": "2026-11-23",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "292253954.59114"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "227252929.598617",
+      "curve_idle": "0",
+      "daily_sky_rev": "24502.10018213233042205184425",
+      "daily_sky_rev_gross": "24502.10018213233042205184425",
+      "date": "2026-11-24",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "227252929.598617"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "207252929.598619",
+      "curve_idle": "0",
+      "daily_sky_rev": "22345.72752498714452507098344",
+      "daily_sky_rev_gross": "22345.72752498714452507098344",
+      "date": "2026-11-25",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "207252929.598619"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "207252929.598619",
+      "curve_idle": "0",
+      "daily_sky_rev": "22345.72752498714452507098344",
+      "daily_sky_rev_gross": "22345.72752498714452507098344",
+      "date": "2026-11-26",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "207252929.598619"
+    },
+    {
+      "alm_usds": "0",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "207252929.598619",
+      "curve_idle": "0",
+      "daily_sky_rev": "22345.72752498714452507098344",
+      "daily_sky_rev_gross": "22345.72752498714452507098344",
+      "date": "2026-11-27",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "207252929.598619"
+    },
+    {
+      "alm_usds": "0.140377406216186185",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "207252929.598619",
+      "curve_idle": "0",
+      "daily_sky_rev": "22345.72750985184450279214292",
+      "daily_sky_rev_gross": "22345.72752498714452507098344",
+      "date": "2026-11-28",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "207252929.458241593783813815"
+    },
+    {
+      "alm_usds": "0.140377406216186185",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "207252929.598619",
+      "curve_idle": "0",
+      "daily_sky_rev": "22345.72750985184450279214292",
+      "daily_sky_rev_gross": "22345.72752498714452507098344",
+      "date": "2026-11-29",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "207252929.458241593783813815"
+    },
+    {
+      "alm_usds": "0.140377406216186185",
+      "base_apr": 0.03935380099290358,
+      "basin_idle": "0",
+      "basin_ilk_debt": "0",
+      "bridge_usds": "0",
+      "cum_debt": "207252929.598619",
+      "curve_idle": "0",
+      "daily_sky_rev": "22345.72750985184450279214292",
+      "daily_sky_rev_gross": "22345.72752498714452507098344",
+      "date": "2026-11-30",
+      "lending_idle": "0",
+      "psm_usds": "0",
+      "ref_rate_apr": null,
+      "sde_av": "0",
+      "ssr_apy": 0.037999998803906365,
+      "sub_apr": null,
+      "t_months": null,
+      "utilized": "207252929.458241593783813815"
+    }
+  ],
+  "sources": {
+    "alm_transfer_review_sha256": "066dccecd3cacf30a86c9ec618dba396dc5ffb846950cc3078d38937620e3b1f",
+    "calculation": "scripts/run_november_close.py; full November 2026 calculation",
+    "reference_rate_status": "official November coverage; NY Fed SOFR"
+  },
+  "subsidy_summary": null,
+  "usds_bridge_transfers": [],
+  "venue_breakdown": [
+    {
+      "actual_revenue": "1446924.86484064947700",
+      "amm_idle_usds_tw_avg_usd": "0",
+      "br_charge": "0",
+      "cof_excluded": false,
+      "external_revenue": "0",
+      "hide_per_venue_pnl": false,
+      "label": "Maple syrupUSDC (Category B \u2014 ERC-4626 vault)",
+      "lending_idle_tw_avg_usd": "0",
+      "outstanding_redemptions": [],
+      "period_inflow": "-200017210.51028700000000",
+      "pricing_category": "B",
+      "redemption_capital_outflows": [],
+      "redemption_revenue_adjustment": "0",
+      "redemption_settlements": [],
+      "revenue": "1446924.86484064947700",
+      "sd_revenue": "0E-14",
+      "sd_share": "0",
+      "settlement_enabled": true,
+      "sky_direct_shortfall": "0",
+      "susds_spread_reimbursement": "0",
+      "tw_avg_notional_usd": "0",
+      "tw_avg_value_usd": "343427737.91708825285280",
+      "unmatched_redemption_cash": [],
+      "value_eom": "208702989.30000278339500",
+      "value_som": "407273274.94544913391800",
+      "venue_id": "V1"
+    }
+  ],
+  "venue_views": {
+    "reporting": [
+      {
+        "cash_received_usd": null,
+        "chain": "ethereum",
+        "enabled": true,
+        "income_usd": "1446924.86484064947700",
+        "label": "Maple syrupUSDC (Category B \u2014 ERC-4626 vault)",
+        "method": "existing",
+        "opening_position_value_usd": "407273274.94544913391800",
+        "opening_unpaid_income_usd": null,
+        "position_value_usd": "208702989.30000278339500",
+        "principal_usd": null,
+        "reason": null,
+        "status": "available",
+        "unpaid_income_usd": null,
+        "venue_id": "V1"
+      }
+    ],
+    "schema_version": "2.0",
+    "settlement": [
+      {
+        "cash_received_usd": null,
+        "chain": "ethereum",
+        "enabled": true,
+        "income_usd": "1446924.86484064947700",
+        "label": "Maple syrupUSDC (Category B \u2014 ERC-4626 vault)",
+        "method": "existing",
+        "opening_position_value_usd": "407273274.94544913391800",
+        "opening_unpaid_income_usd": null,
+        "position_value_usd": "208702989.30000278339500",
+        "principal_usd": null,
+        "reason": null,
+        "status": "available",
+        "unpaid_income_usd": null,
+        "venue_id": "V1"
+      }
+    ]
+  },
+  "asset_controls": {
+    "schema": 1,
+    "status": "passed",
+    "prime": "obex",
+    "month": "2026-11",
+    "packet_sha256": "ef4e849fac7bc7c422dc417cbb468c7a55d89f77f163a87758d69c3cfbb7ad95",
+    "review_sha256": "066dccecd3cacf30a86c9ec618dba396dc5ffb846950cc3078d38937620e3b1f",
+    "config_sha256": "37b8455b585b367756cded568735af7c17a95e17c66b11a0ccb8957158796125",
+    "evidence_sha256": {
+      "ethereum-raw.json.gz": "b8ef46bb617ecf96cc0f4c5ba689abf68fdeaf74ce1808f6605a0c69b899ffb2",
+      "reviewed-groups.json": "bec90cb72b3a9ff05fd409f7701643ec825a3da4bb8a0559ecd0db8008a94a93",
+      "scope.json": "aa5014e987d46c768f6c8dda94c77b79e41b5be09a5fa8accbffee3e55095665",
+      "daily-pins.json": "51a2c6ac4601fe0546c1b998ad6b85ebaf0d83ec3437199d749c7fb7f8af78cb",
+      "rpc-reads.json": "0ec0aba390a2d2dcafb54a6da115117f55f90883d4397f8a8b7d6d207c1b5bb7",
+      "syrup-marks.json": "bda2d846c5ed760e6b8164f15f20ad6742634a9dbc0536da7a81d4c8130454df",
+      "wallets.json": "d2b6db9f0227d1ae74665d99936d8067d268aa9cba10ea7123c0c0ee249ae961",
+      "gateways.json": "969dc43d43640ca92c511507338e1a8eae246caf251cb1fcd76dc3fabb151ccb",
+      "month-logs.json": "8184ed3fe843631cd3edba94acc6f607ca317046c3bf220d7420c6e8cf2a01bf",
+      "native-trace-audit.sql": "ec575eb7309637d8feda659d0d1a688f334ebbb87e8fc8d5f88d7a68d28d082d",
+      "dune-native-job.json": "30d1a26f5c86479bad20c4dc03478a0db52b29a4235b8edc919c128bcdacb6d6",
+      "dune-native-status.json": "adeb83c728253b10874c3a416ced0f8ddd234f1c921f5f07ebc8e35417c12f96",
+      "dune-native-results.json": "6589fdd640b53b6bf991465be8c91017e42a0ced51c27fe82920837c4a1ce66a",
+      "observations.json": "b7daba197155344031307ce6653356b3b8d0bd0415e3a3367eb4c0de9337c4a6",
+      "journal.json": "1911449a0cf2187827e833e5b2aed3a93c8ecb2a6fa1f3b14bf8c4bfe7b50785"
+    },
+    "inventory_sha256": "f3312b425b890117c24d20a02efe15e5ff5fb1a25924b52e15b2bd71e4cd07c4",
+    "days_checked": 30,
+    "tolerance_usd": "0.01",
+    "opening_assets_usd": "432889091.096550",
+    "closing_assets_usd": "234524546.272033798016664233",
+    "daily": [
+      {
+        "day": "2026-11-01",
+        "assets": "432944728.593936",
+        "debt": "405806827",
+        "utilized": "405806827",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-02",
+        "assets": "432999604.129871",
+        "debt": "405806827",
+        "utilized": "405806827",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-03",
+        "assets": "433054656.432064",
+        "debt": "405806827",
+        "utilized": "405806827",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-04",
+        "assets": "433110374.719309",
+        "debt": "405806827",
+        "utilized": "405806827",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-05",
+        "assets": "433165323.017917",
+        "debt": "405806827",
+        "utilized": "405806827",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-06",
+        "assets": "433220402.695315",
+        "debt": "405806827",
+        "utilized": "405806827",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-07",
+        "assets": "433276324.289629",
+        "debt": "405806827",
+        "utilized": "405806827",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-08",
+        "assets": "433332094.833333",
+        "debt": "405806827",
+        "utilized": "405806827",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-09",
+        "assets": "433390141.900768",
+        "debt": "405806827",
+        "utilized": "405806827",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-10",
+        "assets": "433447084.792309",
+        "debt": "405806827",
+        "utilized": "405806827",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-11",
+        "assets": "433502833.494247",
+        "debt": "405806827",
+        "utilized": "405806827",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-12",
+        "assets": "433560889.297719",
+        "debt": "405806827",
+        "utilized": "405806827",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-13",
+        "assets": "433618014.624352",
+        "debt": "405806827",
+        "utilized": "405806827",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-14",
+        "assets": "433674130.991249",
+        "debt": "405806827",
+        "utilized": "405806827",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-15",
+        "assets": "433731945.524278",
+        "debt": "405806827",
+        "utilized": "405806827",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-16",
+        "assets": "433789353.090649",
+        "debt": "405806827",
+        "utilized": "405806827",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-17",
+        "assets": "433845080.529652",
+        "debt": "405806827",
+        "utilized": "405806827",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-18",
+        "assets": "433901673.791013",
+        "debt": "405806827",
+        "utilized": "405806827",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-19",
+        "assets": "333940821.571611",
+        "debt": "305790737.591139",
+        "utilized": "305790737.591139",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-20",
+        "assets": "333984084.451383",
+        "debt": "305790737.591139",
+        "utilized": "305790737.591139",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-21",
+        "assets": "319025174.415740",
+        "debt": "290790737.59114",
+        "utilized": "290790737.59114",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-22",
+        "assets": "319066361.780096",
+        "debt": "290790737.59114",
+        "utilized": "290790737.59114",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-23",
+        "assets": "319313411.893687",
+        "debt": "292253954.59114",
+        "utilized": "292253954.59114",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-24",
+        "assets": "254347702.599867",
+        "debt": "227252929.598617",
+        "utilized": "227252929.598617",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-25",
+        "assets": "234378028.255778",
+        "debt": "207252929.598619",
+        "utilized": "207252929.598619",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-26",
+        "assets": "234407411.729695",
+        "debt": "207252929.598619",
+        "utilized": "207252929.598619",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-27",
+        "assets": "234436667.690067",
+        "debt": "207252929.598619",
+        "utilized": "207252929.598619",
+        "deductions": {
+          "alm_usds": "0",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-28",
+        "assets": "234465998.193295798016664233",
+        "debt": "207252929.598619",
+        "utilized": "207252929.458241593783813815",
+        "deductions": {
+          "alm_usds": "0.140377406216186185",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-29",
+        "assets": "234495143.209361798016664233",
+        "debt": "207252929.598619",
+        "utilized": "207252929.458241593783813815",
+        "deductions": {
+          "alm_usds": "0.140377406216186185",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      },
+      {
+        "day": "2026-11-30",
+        "assets": "234524546.272033798016664233",
+        "debt": "207252929.598619",
+        "utilized": "207252929.458241593783813815",
+        "deductions": {
+          "alm_usds": "0.140377406216186185",
+          "psm_usds": "0",
+          "sde_av": "0",
+          "curve_idle": "0",
+          "lending_idle": "0",
+          "basin_idle": "0",
+          "bridge_usds": "0"
+        }
+      }
+    ]
+  },
+  "close_reference_rate_provenance": {
+    "calendar_version": "61306dd446efcc66eda2166243d4e36511626ee4402c933e1a5e826b2588c3dc",
+    "series": {
+      "sofr": {
+        "source": "https://markets.newyorkfed.org/api/rates/secured/sofr/search.json",
+        "observations": [
+          {
+            "effective_date": "2026-10-30",
+            "apr": "0.0395",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-02",
+            "apr": "0.0395",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-03",
+            "apr": "0.0397",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-04",
+            "apr": "0.0394",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-05",
+            "apr": "0.0392",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-06",
+            "apr": "0.0389",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-09",
+            "apr": "0.0388",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-10",
+            "apr": "0.0389",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-12",
+            "apr": "0.039",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-13",
+            "apr": "0.039",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-16",
+            "apr": "0.0393",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-17",
+            "apr": "0.0392",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-18",
+            "apr": "0.039",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-19",
+            "apr": "0.0391",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-20",
+            "apr": "0.0392",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-23",
+            "apr": "0.0392",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-24",
+            "apr": "0.0394",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-25",
+            "apr": "0.0395",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-27",
+            "apr": "0.0398",
+            "revision_indicator": ""
+          },
+          {
+            "effective_date": "2026-11-30",
+            "apr": "0.0403",
+            "revision_indicator": ""
+          }
+        ]
+      }
+    },
+    "carry_forward_dates": {
+      "2026-11-01": "2026-10-30",
+      "2026-11-07": "2026-11-06",
+      "2026-11-08": "2026-11-06",
+      "2026-11-11": "2026-11-10",
+      "2026-11-14": "2026-11-13",
+      "2026-11-15": "2026-11-13",
+      "2026-11-21": "2026-11-20",
+      "2026-11-22": "2026-11-20",
+      "2026-11-26": "2026-11-25",
+      "2026-11-28": "2026-11-27",
+      "2026-11-29": "2026-11-27"
+    },
+    "snapshot_id": "f1d03f2df98d323923163d885acaff60a4aa5c35a1b3fd026c08a922e6449587",
+    "coverage_complete": true
+  },
+  "settlement_adjustments": [],
+  "settlement_payment": {
+    "period_net_revenue": "423661.694835463874578401692",
+    "prior_period_adjustments": "0",
+    "total": "423661.694835463874578401692",
+    "note": "Historical true-ups are separate from period-earned revenue; flagged unbooked amounts are recognized as Sky expense in this settlement."
+  }
+}

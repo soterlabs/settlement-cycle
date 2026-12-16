@@ -169,3 +169,19 @@ def test_october_controls_are_the_committed_close(prime):
     control = Path('reconciliation/monthly-allocation-controls') / prime / '2026-10/provenance.json'
     assert hashlib.sha256(control.read_bytes()).hexdigest() == \
         finalization['output_sha256'][f'settlements/{prime}/2026-10/provenance.json']
+
+
+@pytest.mark.parametrize('prime', ['spark', 'grove', 'obex', 'osero', 'keel', 'skybase'])
+def test_november_controls_are_the_committed_close(prime):
+    """The November controls are the provenance of the merged MSC #15 reports."""
+    finalization = json.loads(Path('reconciliation/2026-11/finalization.json').read_text())
+    hashes = finalization['output_sha256']
+    control = Path('reconciliation/monthly-allocation-controls') / prime / '2026-11/provenance.json'
+    assert hashlib.sha256(control.read_bytes()).hexdigest() == \
+        hashes[f'settlements/{prime}/2026-11/provenance.json']
+    for name in ('summary.md', f'{prime}_settlement_november_2026.xlsx'):
+        report = Path('settlements') / prime / '2026-11' / name
+        assert hashlib.sha256(report.read_bytes()).hexdigest() == \
+            hashes[f'settlements/{prime}/2026-11/{name}']
+    doc = json.loads(control.read_text())
+    assert doc['prime_id'] == prime and doc['month'] == '2026-11'
