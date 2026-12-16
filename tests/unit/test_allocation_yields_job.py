@@ -270,12 +270,18 @@ def test_spark_pipeline_attaches_the_savings_audit_before_readiness(tmp_path):
     job.pipeline(ROOT, 'spark', '2026-10', control, work, run_step=run_step)
     names = [n for n, _ in steps]
     assert names == ['capture', 'idle', 'savings_evidence', 'savings_audit', 'savings_patch',
-                     'readiness', 'yields', 'preview']
+                     'readiness', 'savings_split', 'yields', 'preview']
     args = dict(steps)
     assert str(job.CONTROLS / 'spark/2026-10/provenance.json') in args['savings_evidence']
     patched = work / 'savings_history/history.jsonl.gz'
     assert args['savings_patch'][-1] == str(patched)
     assert args['readiness'][args['readiness'].index('--history') + 1] == str(patched)
+    # The split prices readiness's output on the same history; yields reads the split.
+    split = args['savings_split']
+    assert split[split.index('--readiness') + 1] == args['readiness'][args['readiness'].index('--output') + 1]
+    assert split[split.index('--history') + 1] == str(patched)
+    assert split[split.index('--output') + 1] == str(work / 'readiness.json.gz')
+    assert args['yields'][args['yields'].index('--readiness') + 1] == str(work / 'readiness.json.gz')
     # Readiness accepts the patched history at the close pins, and only it.
     readiness = script('report_allocation_capital_readiness')
     manifest = json.loads((patched.parent / 'pins.json').read_text())

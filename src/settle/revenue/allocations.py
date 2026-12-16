@@ -149,6 +149,19 @@ def build_documents(readiness, yields, *, source_hashes):
                 "savings_dependency_days": f.get("savings_dependency_days", []),
                 "cost_reported_under": f.get("cost_reported_under"),
             }
+            # Proportional Sky/Savings split (Spark); absent for other primes,
+            # so their documents are unchanged.
+            if "borrowing_cost_method" in f:
+                row.update(
+                    borrowing_cost_method=f["borrowing_cost_method"],
+                    average_sky_funded_principal_usd=number(
+                        f["average_sky_funded_principal"], nonnegative=True
+                    ),
+                    average_savings_funded_principal_usd=number(
+                        f["average_savings_funded_principal"], nonnegative=True
+                    ),
+                    funding_uncertain_days=f["funding_uncertain_days"],
+                )
             rows.append(row)
         documents.append(
             {
