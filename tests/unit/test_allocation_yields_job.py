@@ -212,3 +212,59 @@ def test_work_directory_lifecycle(tmp_path):
     # --check-published leaves nothing behind.
     report, _ = run(tmp_path / 'check', published=None, check=True)
     assert report['status'] == 'not_published' and not (tmp_path / 'check/obex/2026-10').exists()
+
+
+def test_spark_dry_run_reports_without_publishing(tmp_path, monkeypatch):
+    # Obex's committed October artifacts stand in for a Spark run.
+    monkeypatch.setattr(job, 'SAVINGS_AUDIT_PENDING', frozenset({'obex'}))
+    log = []
+
+    @contextmanager
+    def connect():
+        yield FakeConn(log)
+
+    def process(mode, pipeline):
+        return job.process(ROOT, 'obex', '2026-10', tmp_path, connect=connect, code_version='abc',
+                           pipeline=pipeline, read=lambda *a: None, spark_mode=mode)
+
+    assert process('hold', None)['status'] == 'waiting_for_savings_audit'
+    with pytest.raises(ValueError, match='YIELDS_SPARK_MODE'):
+        process('publish', None)
+    report = process('dry_run', october_obex_pipeline())
+    assert report['status'] == 'dry_run_passed' and report['rows'] == 1 and report['problems'] == []
+    assert sum(report['cost_status'].values()) == 1
+    assert (tmp_path / 'obex/2026-10/preview.json').exists()  # kept for inspection and resume
+    assert not [e for e in log if isinstance(e, tuple) and 'INSERT' in e[0]] and 'begin' not in log
+
+    # A failed independent check is reported, never raised or published.
+    control = json.loads((ROOT / job.CONTROLS / 'obex/2026-10/provenance.json').read_text())
+    control['venue_breakdown'][0]['actual_revenue'] = '1'
+    bad = tmp_path / 'bad.json'
+    bad.write_text(json.dumps(control))
+    report = job.dry_run_report(ROOT, 'obex', '2026-10', bad, tmp_path / 'obex/2026-10')
+    assert report['status'] == 'dry_run_failed' and report['problems']
+    assert 'begin' not in log
+
+
+def test_spark_pipeline_attaches_the_savings_audit_before_readiness(tmp_path):
+    steps = []
+
+    def run_step(name, args, *, root, attempts=1):
+        steps.append((name, [str(a) for a in args]))
+
+    work = tmp_path / 'spark/2026-10'
+    control = ROOT / job.CONTROLS / 'spark/2026-10/provenance.json'
+    job.pipeline(ROOT, 'spark', '2026-10', control, work, run_step=run_step)
+    names = [n for n, _ in steps]
+    assert names == ['capture', 'idle', 'savings_evidence', 'savings_audit', 'savings_patch',
+                     'readiness', 'yields', 'preview']
+    args = dict(steps)
+    assert str(job.CONTROLS / 'spark/2026-10/provenance.json') in args['savings_evidence']
+    patched = str(work / 'history.savings.jsonl.gz')
+    assert args['savings_patch'][-1] == patched
+    assert args['readiness'][args['readiness'].index('--history') + 1] == patched
+
+    steps.clear()
+    job.pipeline(ROOT, 'obex', '2026-10', ROOT / job.CONTROLS / 'obex/2026-10/provenance.json',
+                 tmp_path / 'obex', run_step=run_step)
+    assert [n for n, _ in steps] == ['capture', 'idle', 'readiness', 'yields', 'preview']
