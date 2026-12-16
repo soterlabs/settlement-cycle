@@ -205,9 +205,12 @@ def _split_vault(g, rates, cash_groups):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--evidence-dir", type=Path, default=Path("tests/fixtures"),
+                        help="directory of collect_spark_savings_evidence.py output "
+                             "(default: the committed August 2026 fixtures)")
     args = parser.parse_args()
     paths = [
-        Path("tests/fixtures/" + name)
+        args.evidence_dir / name
         for name in (
             "spark_savings_v2_liability.json.gz",
             "spark_savings_v2_rates.json",
