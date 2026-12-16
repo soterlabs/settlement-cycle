@@ -186,16 +186,12 @@ def replay_funding(history, start, end, snapshot, history_sha256):
     return replay, outside
 
 
-def reconcile(capital, history, replay, outside, control):
+def reconcile(capital, history, replay, outside, control, idle):
     """Global Sky cost = venue costs + named prime-level lines.
 
-    What this proves is principal completeness: every day, the Sky debt is
-    exactly the principal held by allocation accounts plus the named accounts
-    outside them, plus debt the capital history does not hold. It does not
-    independently verify venue costs: a different venue cost moves
-    ``deduction_difference`` by the same amount. Venue costs are checked
-    against the published September (the job's acceptance run) and by tests.
-    Nothing here is distributed to a venue (D3).
+    Check each charge independently against daily Sky principal less capped
+    idle and Sky-direct deductions. Bridge the daily cost to settlement cost
+    after the sUSDS reimbursement without assigning the rebate to venues.
 
     ``debt_outside_capital_history`` is Sky debt the capture does not hold:
     MSC payments and Vat-rate accrual, and any draw or repayment the capture
@@ -210,7 +206,10 @@ def reconcile(capital, history, replay, outside, control):
     excluded = {a for r in rows if r["status"] == "excluded_from_cost"
                 for a in venue_accounts(history, r["venue"])} - priced
     lines, untraced = defaultdict(lambda: ZERO), defaultdict(lambda: ZERO)
-    total = deductions = ZERO
+    total = deductions = venue_deductions = ZERO
+    sde = {v["venue_id"]: {x["block_date"]: D(str(x["cum_value"])) for x in v["daily"]}
+           for v in control.get("sde_daily_breakdown", [])}
+    expected = defaultdict(lambda: ZERO)
     for d, rate in rates.items():
         day = date.fromisoformat(d)
         (sky,) = [s for s in replay.daily_funding_bridge[day]["sources"] if s["kind"] == "sky"]
@@ -228,6 +227,17 @@ def reconcile(capital, history, replay, outside, control):
             raise ValueError(f"{d}: accounts outside allocations do not match the funding bridge")
         priced_gross = sum((p for a, p in held.items() if a in priced), ZERO) * rate
         excluded_gross = sum((p for a, p in held.items() if a in excluded), ZERO) * rate
+        # Independently integrate the capped deductions, without using the
+        # published cost, the split's daily totals or its pricing helper.
+        for row in rows:
+            if row["cost_of_funds"] is None or row["status"] == "excluded_from_cost":
+                continue
+            vid = row["venue"]
+            principal = sum((held[a] for a in venue_accounts(history, vid)), ZERO)
+            idle_usd = D(str(idle["daily"].get(vid, {}).get(d, 0)))
+            applied = min(principal, idle_usd + sde.get(vid, {}).get(d, ZERO))
+            venue_deductions += applied * rate
+            expected[vid] += principal * rate - applied * rate
         lines["priced_gross"] += priced_gross
         lines["excluded_allocations"] += excluded_gross
         lines["unpriced_allocations"] += sum(held.values(), ZERO) * rate - priced_gross - excluded_gross
@@ -240,6 +250,10 @@ def reconcile(capital, history, replay, outside, control):
         lines["debt_outside_capital_history"] += (cum_debt - D(sky["outstanding_principal"])) * rate
         deductions += (cum_debt - utilized) * rate
         total += D(str(daily[d]["daily_sky_rev"]))
+    for row in rows:
+        cost = row["cost_of_funds"]
+        if cost is not None and abs(D(cost) - expected[row["venue"]]) > TOLERANCE:
+            raise ValueError(f"{row['venue']}: venue cost differs from daily Sky funding less deductions")
     subtotal = sum((D(r["cost_of_funds"]) for r in rows if r["cost_of_funds"] is not None), ZERO)
     groups = {k.removeprefix("group:"): v for k, v in lines.items() if k.startswith("group:")}
     named = {"financing": "saver_interest_financing", "psm": "psm_custody", "unallocated": "untraced_outflows",
@@ -251,14 +265,25 @@ def reconcile(capital, history, replay, outside, control):
         "unpriced_allocations": lines["unpriced_allocations"],
         "excluded_allocations": lines["excluded_allocations"],
         # Idle/SDE deductions charged to venues vs those the settlement deducts globally.
-        "deduction_difference": lines["priced_gross"] - subtotal - deductions,
+        "deduction_difference": venue_deductions - deductions,
     }
     if abs(subtotal + sum(prime_level.values(), ZERO) - total) > TOLERANCE:
         raise ValueError("Venue costs and prime-level lines do not add up to the global Sky cost")
+    results = control["results"]
+    reimbursement = D(str(results.get("susds_spread_reimbursement", 0)))
+    net = D(str(results["sky_revenue"])) - D(str(results.get("sde_revenue", 0)))
+    if abs(total - reimbursement - net) > TOLERANCE:
+        raise ValueError("Daily Sky cost less sUSDS reimbursement differs from settlement cost")
     largest = sorted(untraced.items(), key=lambda kv: kv[1], reverse=True)[:10]
     return {
         "status": "known_limitations_not_distributed",
+        # Preserve the pre-reimbursement September comparison basis.
         "global_borrowing_cost_usd": str(total),
+        "susds_spread_reimbursement_usd": str(reimbursement),
+        "net_borrowing_cost_usd": str(net),
+        "priced_gross_usd": str(lines["priced_gross"]),
+        "venue_deductions_usd": str(venue_deductions),
+        "global_deductions_usd": str(deductions),
         "venue_cost_subtotal_usd": str(subtotal),
         "excess_deduction_credits_usd": str(sum((D(r.get("excess_deduction_credit") or 0) for r in rows), ZERO)),
         "prime_level_usd": {k: str(v) for k, v in prime_level.items()},
@@ -297,7 +322,7 @@ def main():
     replay, outside = replay_funding(history, start, end, a.snapshot, sha256(a.history))
     control = json.loads(a.control.read_text())
     result = split(capital, history, replay, control, idle)
-    result["reconciliation"] = reconcile(result, history, replay, outside, control)
+    result["reconciliation"] = reconcile(result, history, replay, outside, control, idle)
     out = dict(ready, results=[result])
     out["savings_split"] = {"method": METHOD, "readiness_sha256": sha256(a.readiness),
                             "funding_snapshot_sha256": sha256(a.snapshot),
