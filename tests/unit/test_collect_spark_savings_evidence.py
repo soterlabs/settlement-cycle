@@ -43,10 +43,15 @@ def _fake_chain():
             rows.setdefault(group["chain"], []).append(r)
     for group in FIXTURES["funding"]:
         rows.setdefault(group["chain"], []).extend(group["rows"])
-    noise = dict(FIXTURES["funding"][0]["rows"][-1])
-    # A vault-to-stranger transfer of the same token, and a later in-range log.
-    noise.update(log_index=99_999, topic2="0x" + "0" * 24 + "1" * 40)
-    rows["ethereum"].append(noise)
+    stranger = "0x" + "0" * 24 + "1" * 40
+    transfer = next(r for r in FIXTURES["funding"][0]["rows"] if r["topic0"] == collector.TRANSFER)
+    rows["ethereum"] += [
+        # vault -> stranger and ALM -> stranger transfers of a vault's token
+        {**transfer, "log_index": 99_990, "topic2": stranger},
+        {**transfer, "log_index": 99_991, "topic1": transfer["topic2"], "topic2": stranger},
+        # an ALM <-> vault transfer of an unrelated token
+        {**transfer, "log_index": 99_992, "address": "0x" + "2" * 40},
+    ]
     return rows
 
 
@@ -71,6 +76,17 @@ def test_build_reproduces_committed_fixtures_from_raw_logs():
     assert all(to_block == pins[chain] for chain, to_block in calls)
 
 
+def test_a_log_past_the_pin_is_rejected():
+    import pytest
+
+    specs = [{k: g[k] for k in ("venue", "chain", "vault", "underlying", "decimals", "alm")}
+             for g in FIXTURES["liability"][:1]]
+    pin = FIXTURES["liability"][0]["pin"]
+    late = {**FIXTURES["liability"][0]["rows"][-1], "block_number": pin + 1}
+    with pytest.raises(ValueError, match="past the pin"):
+        collector.build(specs, {"ethereum": pin}, logs=lambda *a: [late], state=lambda *a: {})
+
+
 def test_specs_come_from_the_spark_config():
     from settle.domain.config import load_prime_by_id
 
@@ -80,10 +96,25 @@ def test_specs_come_from_the_spark_config():
     assert specs == committed
 
 
-def test_written_files_round_trip_deterministically(tmp_path):
-    collector.write(FIXTURES, tmp_path / "a")
-    collector.write(FIXTURES, tmp_path / "b")
+def test_written_files_are_byte_identical_to_the_fixtures(tmp_path):
+    collector.write(FIXTURES, tmp_path)
     for name in collector.FILES.values():
-        assert (tmp_path / "a" / name).read_bytes() == (tmp_path / "b" / name).read_bytes()
-        raw = (tmp_path / "a" / name).read_bytes()
-        assert json.loads(gzip.decompress(raw) if name.endswith(".gz") else raw) == _read(name)
+        assert (tmp_path / name).read_bytes() == (ROOT / "tests/fixtures" / name).read_bytes()
+
+
+def test_non_final_pins_are_refused():
+    checked = []
+
+    def final(chain, block):
+        checked.append((chain, block))
+        if chain == "avalanche_c":
+            raise RuntimeError("not finalized")
+
+    import pytest
+
+    with pytest.raises(RuntimeError, match="not finalized"):
+        collector.require_final({"ethereum": 1, "avalanche_c": 2}, {"ethereum", "avalanche_c"}, final=final)
+    assert checked == [("avalanche_c", 2)]
+    checked.clear()
+    collector.require_final({"ethereum": 1}, {"ethereum"}, final=final)
+    assert checked == [("ethereum", 1)]
