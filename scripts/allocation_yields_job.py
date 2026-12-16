@@ -5,7 +5,8 @@ Scheduled daily on Railway. For every prime with allocations and every
 completed month from ``YIELDS_FIRST_MONTH`` on, it does nothing when that month
 is already published, waits (status ``waiting_for_close``) until the month's
 close is merged to main, and otherwise runs the same pipeline as the manual
-October publication:
+October publication. Spark reports ``waiting_for_savings_audit`` until its
+Savings V2 funding audit is part of the pipeline (see SAVINGS_AUDIT_PENDING):
 
   capture -> idle deductions -> readiness -> yields -> preview
   -> independent verification -> publish + store artifacts (one transaction)
@@ -53,6 +54,13 @@ PRIMES = ("osero", "obex", "grove", "spark")
 DEFAULT_FIRST_MONTH = "2026-11"
 LOCK_KEY = int.from_bytes(hashlib.sha256(b"allocation-yields-job").digest()[:8], "big", signed=True)
 CONTROLS = Path("reconciliation/monthly-allocation-controls")
+# Spark's readiness needs the reviewed Savings V2 funding audit attached to the
+# capture (scripts/audit_spark_savings_principal.py, then
+# patch_spark_savings_funding.py). The pipeline does not run it, and its
+# committed evidence ends before October 2026, so a Spark capture would only
+# fail at readiness after hours of work. Remove Spark here once the audit is a
+# pipeline step with evidence covering the month.
+SAVINGS_AUDIT_PENDING = frozenset({"spark"})
 
 
 def months(first, today):
@@ -191,6 +199,8 @@ def process(root, prime, month, work_root, *, connect, code_version, check_publi
     control, reason = close_control(root, prime, month)
     if control is None:
         return {"prime": prime, "month": month, "status": reason}
+    if prime in SAVINGS_AUDIT_PENDING:
+        return {"prime": prime, "month": month, "status": "waiting_for_savings_audit"}
     # A revised close (new control) must not resume a capture made for the old one.
     marker = work / "control.sha256"
     if work.exists() and (not marker.exists() or marker.read_text() != sha256(control)):

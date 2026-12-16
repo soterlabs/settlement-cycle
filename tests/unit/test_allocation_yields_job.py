@@ -121,6 +121,24 @@ def test_already_published_or_unclosed_months_do_nothing(tmp_path):
     assert report['status'] == 'waiting_for_close'
 
 
+def test_spark_waits_for_savings_audit_instead_of_capturing(tmp_path):
+    def never(*args):
+        raise AssertionError('pipeline must not run')
+
+    @contextmanager
+    def connect():
+        yield None
+
+    report = job.process(ROOT, 'spark', '2026-11', tmp_path, connect=connect, code_version='abc',
+                         pipeline=never, read=lambda *a: None)
+    assert report == {'prime': 'spark', 'month': '2026-11', 'status': 'waiting_for_savings_audit'}
+    assert not (tmp_path / 'spark').exists()
+    # A published Spark month is still reported as such.
+    report = job.process(ROOT, 'spark', '2026-09', tmp_path, connect=connect, code_version='abc',
+                         pipeline=never, read=lambda *a: {'revision_id': 'r9'})
+    assert report['status'] == 'already_published'
+
+
 def test_failed_independent_check_blocks_publication(tmp_path):
     work = tmp_path / 'work'
     work.mkdir()
