@@ -229,7 +229,7 @@ def test_spark_dry_run_reports_without_publishing(tmp_path, monkeypatch):
 
     assert process('hold', None)['status'] == 'waiting_for_savings_audit'
     with pytest.raises(ValueError, match='YIELDS_SPARK_MODE'):
-        process('publish', None)
+        process('publsh', None)
     report = process('dry_run', october_obex_pipeline())
     assert report['status'] == 'dry_run_passed' and report['rows'] == 1 and report['problems'] == []
     assert sum(report['cost_status'].values()) == 1
@@ -317,3 +317,55 @@ def test_spark_publication_stores_its_savings_and_funding_artifacts():
     spark = set(job.artifacts('spark')) - set(job.ARTIFACTS)
     assert {'savings/audit.json', 'savings_history/history.jsonl.gz', 'savings/funding-snapshot.json.gz',
             'readiness.capital.json.gz'} <= spark
+
+
+def test_spark_publishes_only_in_publish_mode(tmp_path, monkeypatch):
+    monkeypatch.setattr(job, 'SAVINGS_AUDIT_PENDING', frozenset({'obex'}))
+    log = []
+
+    @contextmanager
+    def connect():
+        yield FakeConn(log)
+
+    report = job.process(ROOT, 'obex', '2026-10', tmp_path, connect=connect, code_version='abc',
+                         pipeline=october_obex_pipeline(), read=lambda *a: None, spark_mode='publish')
+    assert report['status'] == 'published' and 'begin' in log
+    monkeypatch.delenv('YIELDS_SPARK_MODE', raising=False)
+    report = job.process(ROOT, 'obex', '2026-10', tmp_path, connect=connect, code_version='abc',
+                         pipeline=october_obex_pipeline(), read=lambda *a: None)
+    assert report['status'] == 'waiting_for_savings_audit'  # the default still holds
+
+
+def test_acceptance_is_bound_to_the_control_the_publication_used(tmp_path):
+    @contextmanager
+    def connect():
+        yield None
+
+    def never(*args):
+        raise AssertionError('pipeline must not run')
+
+    with pytest.raises(ValueError, match='no published'):
+        job.acceptance(ROOT, '2026-09', tmp_path, connect=connect, code_version='abc', pipeline=never,
+                       read=lambda *a: None)
+    with pytest.raises(ValueError, match='not the one its publication used'):
+        job.acceptance(ROOT, '2026-09', tmp_path, connect=connect, code_version='abc', pipeline=never,
+                       read=lambda *a: {'revision_id': 'r', 'source_hashes': {'control': '0' * 64}})
+
+
+def test_cost_comparison_with_the_published_month():
+    def doc(costs, rec):
+        return {'allocations': [{'venue_id': v, 'borrowing_cost_usd': c,
+                                 'borrowing_cost_status': 'calculable_under_assumption'} for v, c in costs.items()],
+                'reconciliation': rec}
+    published = doc({'S1': '1000', 'S2': '100', 'S3': None, 'S4': '5'},
+                    {'global_borrowing_cost_usd': '2000', 'venue_cost_subtotal_usd': '1105',
+                     'separate_financing_costs': {'msc': '10', 'vat_accrual': '5', 'savings_interest_basis': '3'}})
+    new = doc({'S1': '1000.9', 'S2': '150', 'S3': None, 'S5': '1'},
+              {'global_borrowing_cost_usd': '2000', 'venue_cost_subtotal_usd': '1151.9',
+               'prime_level_usd': {'saver_interest_financing': '3', 'debt_outside_capital_history': '15'}})
+    c = job.compare_costs(published, new)
+    assert (c['venues_compared'], c['within_tolerance']) == (3, 2)  # S1 within $1, S3 both unpriced
+    assert [d['venue'] for d in c['differences']] == ['S2'] and c['differences'][0]['delta'] == '50'
+    assert (c['only_published'], c['only_recomputed']) == (['S4'], ['S5'])
+    assert c['reconciliation']['debt_outside_capital_history_vs_msc_and_vat'] == ['15', '15']
+    assert c['reconciliation']['saver_interest_financing'] == ['3', '3']
