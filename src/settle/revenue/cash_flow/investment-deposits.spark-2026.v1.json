@@ -13,11 +13,12 @@
       "to": "0x856b110ac7924468be69d1eef378e74f1d593717",
       "amount_usd": "-1",
       "forwarded_by": "0x1da8482308d4f07455da58d0985266aead13916f9929c5846717065919be0e89",
+      "confirmation": "Phoenix Labs: interim collateral sent to Galaxy to secure the SKY forward purchase, returned to SAF when the purchase settles or is unwound (https://forum.skyeco.com/t/28542/5, https://forum.skyeco.com/t/28542/9)",
       "parts": [
         {
           "line_id": "investments",
           "amount_usd": "-1",
-          "quality": "estimate",
+          "quality": "supported",
           "reason": "D-278: Spark's 3,000,000 USDC deposit for SKY through Galaxy (30 Nov 2026); test leg of the funding paid through 0x856b110a"
         }
       ]
@@ -33,11 +34,12 @@
       "to": "0x856b110ac7924468be69d1eef378e74f1d593717",
       "amount_usd": "-2999999",
       "forwarded_by": "0x1da8482308d4f07455da58d0985266aead13916f9929c5846717065919be0e89",
+      "confirmation": "Phoenix Labs: interim collateral sent to Galaxy to secure the SKY forward purchase, returned to SAF when the purchase settles or is unwound (https://forum.skyeco.com/t/28542/5, https://forum.skyeco.com/t/28542/9)",
       "parts": [
         {
           "line_id": "investments",
           "amount_usd": "-2999999",
-          "quality": "estimate",
+          "quality": "supported",
           "reason": "D-278: Spark's 3,000,000 USDC deposit for SKY through Galaxy (30 Nov 2026); 0x856b110a forwarded exactly 3,000,000 USDC to Galaxy's collection address 0xc2444fd8 on 30 Nov"
         }
       ]

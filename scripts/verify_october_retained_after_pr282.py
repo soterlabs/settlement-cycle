@@ -902,7 +902,7 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/cash_flow/accounting_bridge.py': '1609c3ea64fb723d594343f428dc870eb2559b5e442c4bc432d975fd1d8ae0c0',
         'src/settle/revenue/cash_flow/build.py': '0369136373e1d56fb37177b5c4e26e4840f1179c55238eb5a1a3aa75e29291ad',
         'src/settle/revenue/cash_flow/classify.py': '240e1905e0656a9beb29cc59624a5b672ca21ad45170a4f4c2607628523920b7',
-        'src/settle/revenue/cash_flow/investment-deposits.spark-2026.v1.json': 'a5530221cf9cbc86a964d93476aec239c198f4973edd49bd5c1844f4dff2c5a5',
+        'src/settle/revenue/cash_flow/investment-deposits.spark-2026.v1.json': 'd5600af78e7eb8ea059e3ed75cb6d0023012abee409d38bbd80e9ccc8e0e23f9',
         'src/settle/revenue/cash_flow/offchain-funds.spark-2026.v1.json': '4a0a7ce5a57c921fab6bbf6797708bb87d162ed43c428aa658183480839b8054',
         'src/settle/revenue/cash_flow/receivable.py': '5dc527eb7f5d857c6e4d782ccbd9b061274b2407ab0de052420f59abd43161d3',
         'src/settle/revenue/cash_flow/reviewed.py': '1c4c7fee303772df45e47d6da80f22f6f73f3779d2ade7ab894de3cd73681461',

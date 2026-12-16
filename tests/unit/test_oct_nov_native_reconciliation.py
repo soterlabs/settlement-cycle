@@ -202,3 +202,29 @@ def test_allocation_yield_kept_reverses_only_the_supplied_issuer_claim():
     missing = allocation_yield_kept(lambda key: metric() if key == "statement.interest" else metric(0),
                                     set(), metric(0))
     assert missing["status"] == "unavailable"
+
+
+def test_spark_galaxy_deposit_is_an_other_asset_through_november_only():
+    from scripts.stage_oct_nov_native_reconciliation import (
+        DEPOSIT_ROW, spark_investment_deposits,
+    )
+
+    months = ["2026-10", "2026-11", "2026-12"]
+    cell = {"value": "4000000", "unit": "USD", "status": "available"}
+    report = {
+        "periods": [dict(key=m, state="complete", sources={"stocks": "stocks:" + m}) for m in months],
+        "lines": [
+            dict(id="investment.arkis_safe", depth=1, kind=None, values={m: dict(cell) for m in months}),
+            dict(id="total_assets", components=[{"id": "investment.arkis_safe", "sign": 1}]),
+        ],
+    }
+    spark_investment_deposits(report)
+    row = report["lines"][1]
+    assert row["id"] == DEPOSIT_ROW and row["parent"] == "assets"
+    assert row["values"]["2026-10"]["value"] == "0"
+    assert D(row["values"]["2026-11"]["value"]) == D("3000000")
+    assert row["values"]["2026-11"]["quality"] == "supported"
+    assert row["values"]["2026-12"]["status"] == "unavailable"
+    assert {"id": DEPOSIT_ROW, "sign": 1} in report["lines"][2]["components"]
+    with pytest.raises(ValueError, match="already on the balance sheet"):
+        spark_investment_deposits(report)
