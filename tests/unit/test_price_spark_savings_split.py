@@ -205,7 +205,7 @@ def test_global_cost_reconciles_to_venue_costs_and_prime_level_lines(tmp_path):
     # 1% daily on 100 of debt: global cost 2. S1 is charged .3 on its Sky-funded principal.
     assert D(rec['global_borrowing_cost_usd']) == 2 and D(rec['venue_cost_subtotal_usd']) == D('.3')
     assert lines['saver_interest_financing'] == D('.05')  # 5 of Savings interest refinanced by Sky on day 2
-    assert lines['msc_and_vat_accrual_financing'] == D('1.45')  # debt the capital history does not hold
+    assert lines['debt_outside_capital_history'] == D('1.45')  # debt the capital history does not hold
     assert lines['deduction_difference'] == D('.2')  # day 2's idle deduction on S1 not deducted globally
     assert D(rec['venue_cost_subtotal_usd']) + sum(lines.values()) == 2
     assert D(rec['excess_deduction_credits_usd']) == D('.2')
@@ -236,3 +236,38 @@ def test_independent_check_enforces_the_reconciliation_and_the_untraced_threshol
     assert any('review before publication' in p for p in check._reconciliation_problems(big, D('.3'), control))
     small = dict(rec, largest_untraced_outflows=[{'account': 'unallocated:x', 'cost_usd': '999999.99'}])
     assert check._reconciliation_problems(small, D('.3'), control) == []
+
+
+def test_reconciliation_names_an_unclosed_stock_bridge_and_negative_utilization(tmp_path):
+    capital, control, idle = inputs()
+    for row in control['sky_revenue_daily']:
+        row.update(cum_debt='100', utilized='100')
+    replay, outside = split_step.replay_funding(history(), START, END, tmp_path / 'f.json.gz', 'a' * 64)
+    result = split_step.split(capital, history(), replay, control, idle)
+    (sky,) = [s for s in replay.daily_funding_bridge[END]['sources'] if s['kind'] == 'sky']
+    sky['principal_not_in_accounts'] = D(10)
+    with pytest.raises(ValueError, match='not held by any account'):
+        split_step.reconcile(result, history(), replay, outside, control)
+    sky['principal_not_in_accounts'] = D(0)
+    control['sky_revenue_daily'][1].update(utilized='-1', base_apr='0.0365')
+    with pytest.raises(ValueError, match='negative utilized'):
+        split_step.reconcile(result, history(), replay, outside, control)
+
+
+def test_document_carries_the_reconciliation_and_spark_requires_it(tmp_path):
+    import verify_allocation_preview as check
+    august = [f'2026-08-{d:02d}' for d in range(1, 32)]
+    capital, control, idle = inputs(august)
+    result = split_step.split(capital, history(), replay(date(2026, 8, 31)), control, idle)
+    result['reconciliation'] = {'status': 'known_limitations_not_distributed'}
+    ready = {'results': [result]}
+    document = build_documents(ready, build_yields(ready, {'spark': control}), source_hashes={'x': '0' * 64})[0]
+    assert document['reconciliation'] == result['reconciliation']
+    control['results'] = {'sky_revenue': '0'}
+    late = dict(document, month='2026-10')
+    late.pop('reconciliation')
+    assert any('must reconcile' in p for p in check.verify(late, control)['problems'])
+
+
+def test_replay_sources_are_repository_relative():
+    assert all(not p.startswith('/') for p in split_step.replay_sources())

@@ -65,7 +65,8 @@ GAP = D("0.01")
 
 def replay_sources():
     """Everything the replay and its pricing execute; a change invalidates the snapshot."""
-    return sorted({str(p) for p in source_files(True)} | {
+    root = Path.cwd().resolve()
+    return sorted({str(Path(p).resolve().relative_to(root)) for p in source_files(True)} | {
         "src/settle/normalize/allocation_capital.py", "src/settle/normalize/allocation_history_cache.py",
         "config/capital-tracing/spark-par-swap-gains.json", "scripts/price_spark_savings_split.py",
         "scripts/audit_spark_mixed_funding_yields.py"})
@@ -186,10 +187,19 @@ def replay_funding(history, start, end, snapshot, history_sha256):
 
 
 def reconcile(capital, history, replay, outside, control):
-    """Global Sky cost = venue costs + named prime-level lines, checked every day.
+    """Global Sky cost = venue costs + named prime-level lines.
 
-    Nothing here is distributed to a venue (D3). ``msc_and_vat_accrual_financing``
-    is Sky debt the capital history does not hold (MSC payments, Vat-rate accrual).
+    What this proves is principal completeness: every day, the Sky debt is
+    exactly the principal held by allocation accounts plus the named accounts
+    outside them, plus debt the capital history does not hold. It does not
+    independently verify venue costs: a different venue cost moves
+    ``deduction_difference`` by the same amount. Venue costs are checked
+    against the published September (the job's acceptance run) and by tests.
+    Nothing here is distributed to a venue (D3).
+
+    ``debt_outside_capital_history`` is Sky debt the capture does not hold:
+    MSC payments and Vat-rate accrual, and any draw or repayment the capture
+    missed. In September (#265) it was exactly MSC + Vat accrual.
     """
     start, end = date.fromisoformat(capital["start"]), date.fromisoformat(capital["end"])
     rates = daily_rates(control, start, end)
@@ -204,6 +214,11 @@ def reconcile(capital, history, replay, outside, control):
     for d, rate in rates.items():
         day = date.fromisoformat(d)
         (sky,) = [s for s in replay.daily_funding_bridge[day]["sources"] if s["kind"] == "sky"]
+        if abs(D(sky["principal_not_in_accounts"])) > TOLERANCE:
+            raise ValueError(f"{d}: Sky principal not held by any account "
+                             f"({sky['principal_not_in_accounts']}); the stock bridge does not close")
+        if D(str(daily[d]["utilized"])) < 0:
+            raise ValueError(f"{d}: negative utilized debt; the settlement rate is undefined")
         held = {a: f["sky_principal"] for a, f in replay.daily_funding[day].items()
                 if not a.startswith("financing:")}
         if abs(sum(held.values(), ZERO) - D(sky["selected_principal"])) > TOLERANCE:
@@ -222,7 +237,7 @@ def reconcile(capital, history, replay, outside, control):
             if group == "unallocated":
                 untraced[account] += principal * rate
         cum_debt, utilized = D(str(daily[d]["cum_debt"])), D(str(daily[d]["utilized"]))
-        lines["msc_and_vat_accrual_financing"] += (cum_debt - D(sky["outstanding_principal"])) * rate
+        lines["debt_outside_capital_history"] += (cum_debt - D(sky["outstanding_principal"])) * rate
         deductions += (cum_debt - utilized) * rate
         total += D(str(daily[d]["daily_sky_rev"]))
     subtotal = sum((D(r["cost_of_funds"]) for r in rows if r["cost_of_funds"] is not None), ZERO)
@@ -232,7 +247,7 @@ def reconcile(capital, history, replay, outside, control):
     prime_level = {
         **{label: groups.pop(group, ZERO) for group, label in named.items()},
         "other_accounts": sum(groups.values(), ZERO),
-        "msc_and_vat_accrual_financing": lines["msc_and_vat_accrual_financing"],
+        "debt_outside_capital_history": lines["debt_outside_capital_history"],
         "unpriced_allocations": lines["unpriced_allocations"],
         "excluded_allocations": lines["excluded_allocations"],
         # Idle/SDE deductions charged to venues vs those the settlement deducts globally.

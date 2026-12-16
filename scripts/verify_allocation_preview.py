@@ -61,6 +61,8 @@ def verify(doc, control):
                     problems.append(f"{v}: APY {ap} != {_apy(r, days)}")
         if "reconciliation" in doc:
             problems.extend(_reconciliation_problems(doc["reconciliation"], total_cost, control))
+        elif doc["prime"] == "spark" and doc["month"] >= "2026-10":
+            problems.append("reconciliation: a Spark document from October 2026 must reconcile its global cost")
         missing = sorted(set(rev) - {r["venue_id"] for r in doc["allocations"]})
         global_cost = D(control["results"]["sky_revenue"]) - D(control["results"].get("sde_revenue", 0))
         return {
@@ -77,7 +79,12 @@ def verify(doc, control):
 
 
 def _reconciliation_problems(rec, total_cost, control):
-    """Venue costs plus prime-level lines must equal the control's global Sky cost."""
+    """Venue costs plus prime-level lines must equal the control's global Sky cost.
+
+    This checks that the global cost is fully accounted for. It does not
+    recompute venue costs: those are checked row by row above, and against the
+    published September by the job's acceptance run.
+    """
     problems = []
     global_cost = sum((D(str(r["daily_sky_rev"])) for r in control["sky_revenue_daily"]), D(0))
     if abs(D(rec["global_borrowing_cost_usd"]) - global_cost) > D("1e-6"):
