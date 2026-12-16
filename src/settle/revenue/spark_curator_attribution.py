@@ -49,6 +49,14 @@ def apply(statement, supplements):
                 if gross.get('value') is not None:
                     unknown.update(value=None,known_value=gross['value'],status='partial',quality='estimate',
                                    reason='gross_fee_income_known_but_economic_bucket_unallocated')
+            evidence = saved["document"].get("blue_chip_usdt", {}).get(venue) if saved else None
+            if evidence and own.get("value") is not None and external.get("value") is not None:
+                from .spark_morpho_review import vault_income
+                supply = vault_income(evidence, external["value"], own["value"])
+                raw["values"][month] = saved_component(
+                    {"value": str(supply), "status": "available", "quality": "supported",
+                     "basis": "Closing claim less opening, net deposits and gross curation"},
+                    "value", saved, expected=period["expected_cutoff"])
             fee['values'][month]=external;rebate['values'][month]=own;unresolved['values'][month]=unknown
             native['values'][month]=combine([(raw['id'],1,raw['values'][month]),(rebate['id'],1,own)])
             for entry in statement.get('spark_allocation_ledger', []):

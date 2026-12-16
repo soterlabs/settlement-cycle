@@ -142,6 +142,17 @@ def add_review_inputs(document, source):
                     source, spec, owned_wallets=list(wallets[spec[1]]))
         except Exception as exc:
             document["curator_attribution_errors"][spec[0]] = type(exc).__name__
+    from .spark_morpho_review import blue_chip, base_income
+    document["blue_chip_usdt"] = blue_chip(document, source)
+    if document["cutoff"] >= "2026-11-01" and "treasury" in document:
+        from .spark_treasury import collect as treasury, OPS
+        base = document["treasury"].get("gains", {}).get("morpho_base", {})
+        if OPS not in base.get("inventory_bridge", {}).get("owners", []):
+            document["treasury"] = treasury(source)
+    document.pop("base_merkl", None)
+    claim = base_income(document.get("treasury", {}))
+    if claim:
+        document["base_merkl"] = claim
     document["sde_cash"] = sde_cash(source, document)
 
 

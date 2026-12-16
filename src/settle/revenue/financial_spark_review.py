@@ -243,8 +243,10 @@ def attach_receipt_and_conversion_rows(statement, supplements):
     from .spark_rlusd_conversion import METRIC as rlusd_conversion
 
     from .spark_autumn_yield import KEY as pau_key
+    from .spark_morpho_review import REWARD
     variants = (
         ("maple_direct_receipt", maple_direct, "Maple payments to the ALM", "Maple", "receipt"),
+        ("base_merkl", REWARD, "Base MORPHO rewards", "Morpho vaults", "investment_return"),
         ("pau_susdc", pau_key, "sUSDC", "sUSDC", "investment_return"),
         ("rlusd_conversion", rlusd_conversion, "RLUSD conversion result", "RLUSD", "investment_return"),
     )
@@ -341,6 +343,11 @@ def presentation(statement):
     from .spark_rlusd_conversion import METRIC as rlusd_conversion
 
     from .spark_autumn_yield import KEY as pau_key
+    from .spark_morpho_review import REWARD
+    if any(row["id"] == REWARD for row in statement["lines"]):
+        host = next(row for row in rows if row.get("metric_id") == "statement.family.morpho_vaults")
+        rows.insert(rows.index(host) + 1, dict(id=REWARD, label="Base MORPHO rewards",
+            parent=host["id"], depth=host["depth"] + 1, kind=None, metric_id=REWARD))
     if any(row["id"] == pau_key for row in statement["lines"]):
         host = next(row for row in rows if row.get("metric_id") == "statement.interest")
         rows.insert(rows.index(host) + 1, dict(id=pau_key, label="sUSDC",

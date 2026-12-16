@@ -193,6 +193,9 @@ def collect(source):
         )
         return token_events(chain, tokens, list(config["wallets"][chain]))
 
+    from .spark_morpho_review import MERKL
+    include_base_ops = getattr(source, "review_scope", False) and end.isoformat() >= "2026-11-01"
+
     def bridge(key, chain, tokens, owners, *, reward=False, native=False):
         # Token specifications are (address, decimals, price coin).
         specs = {t: (scale, coin) for t, scale, coin in tokens}
@@ -288,6 +291,8 @@ def collect(source):
             flows[e["tx"] + (":gas" if e.get("kind") == "gas" else "")] += value * sign
             fee = e["src"] in TREASURIES and sign > 0
             earned = reward and sign > 0 and cash_by_tx[e["tx"]] >= 0 and e["src"] not in owned
+            if key == "morpho_base":
+                earned = earned and e["src"] == MERKL and e["dst"] == owners[0]
             if key == "morpho":
                 earned = earned and e["dst"] == "0x92e4629a4510af5819d7d1601464c233599ff5ec"
             if native:
@@ -354,7 +359,8 @@ def collect(source):
                 "morpho_base",
                 "base",
                 [(MORPHO["base"], 18, "ethereum:" + MORPHO["ethereum"])],
-                [source.prime.alm[Chain("base")].hex.lower()],
+                [source.prime.alm[Chain("base")].hex.lower()] + ([OPS] if include_base_ops else []),
+                reward=include_base_ops,
             ),
         ),
         (
