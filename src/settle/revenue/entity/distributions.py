@@ -104,6 +104,7 @@ def classify_cash(event, facility):
     line, reason = {
         "funding": ("allocation-changes", "Reviewed Warehouse principal funding"),
         "expense": ("expenses-paid", "Reviewed non-principal payment to Galaxy"),
+        "deposit": ("investments", "Reviewed refundable deposit with Galaxy, outstanding until refund"),
     }[movement["kind"]]
     event.update(
         line_id=line, quality="supported", reason=reason, classification_source=facility["source"]

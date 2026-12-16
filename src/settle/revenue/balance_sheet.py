@@ -502,7 +502,6 @@ def annual(year, as_of, inputs, *, selection=None):
             if evidence["status"] == "available":
                 rows["investment.arkis_safe"][month] = stock(evidence["value"], ref=closing_ref)
         if v2 and closing and "psm_ownership" in document:
-            from decimal import localcontext
             from .balance_sheet_accounting import validate_psm_offset
 
             for key, evidence in document["psm_ownership"].items():

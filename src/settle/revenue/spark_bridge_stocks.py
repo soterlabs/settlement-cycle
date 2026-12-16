@@ -140,13 +140,59 @@ def collect(cutoff, pins):
             )
     except Exception as exc:
         result["errors"]["cctp_v1"] = type(exc).__name__
+    try:
+        claims = reviewed_cctp_v2_claims(str(cutoff))
+        result["routes"]["cctp_v2_reviewed"] = dict(
+            value=str(sum((D(c["amount_usdc"]) for c in claims), D(0))), claims=claims
+        )
+    except Exception as exc:
+        result["errors"]["cctp_v2_reviewed"] = type(exc).__name__
+    return seal(result)
+
+
+def seal(result):
     result["known_value"] = (
         str(sum((D(r["value"]) for r in result["routes"].values()), D(0)))
         if result["routes"]
         else None
     )
-    result["evidence_hash"] = digest({k: v for k, v in result.items() if k != "evidence_hash"})
+    result.pop("evidence_hash", None)
+    result["evidence_hash"] = digest(result)
     return result
+
+
+def reviewed_cctp_v2_claims(cutoff):
+    """Reviewed Spark spUSDC CCTP v2 messages burned by the cutoff, minted after it.
+
+    Each pair is bound by its Circle message nonce in the reviewed X Layer
+    registry; source and destination legs are already authenticated there.
+    """
+    from .cash_flow.xlayer_replay import bridge_pairs
+
+    day = datetime.fromisoformat(cutoff).replace(tzinfo=UTC)
+    end = int(day.timestamp()) + 86399
+    claims = []
+    for pair in bridge_pairs()["pairs"]:
+        source, destination = pair["source"], pair["destination"]
+        if source["timestamp"] <= end < destination["timestamp"]:
+            if source["raw_usdc"] != destination["raw_usdc"] or source["raw_usdc"] <= 0:
+                raise ValueError("Invalid reviewed CCTP v2 pair")
+            claims.append(
+                dict(
+                    nonce=pair["nonce"],
+                    source_chain=source["chain"],
+                    source_transaction=source["tx_hash"],
+                    source_log_index=source["log_index"],
+                    sent_at=source["timestamp"],
+                    sender=source["from"],
+                    destination_chain=destination["chain"],
+                    destination_transaction=destination["tx_hash"],
+                    received_at=destination["timestamp"],
+                    recipient=destination["to"],
+                    amount_usdc=str(D(source["raw_usdc"]) / 10**6),
+                )
+            )
+    return sorted(claims, key=lambda c: (c["sent_at"], c["nonce"]))
 
 
 def validate(row, cutoff):
@@ -174,6 +220,10 @@ def validate(row, cutoff):
             if any(c["received_at"] is not None for c in route["claims"]):
                 raise ValueError("Delivered USDS cannot remain in transit")
             values = [D(c["amount_usds"]) for c in route["claims"]]
+        elif key == "cctp_v2_reviewed":
+            if route["claims"] != reviewed_cctp_v2_claims(cutoff):
+                raise ValueError("CCTP v2 claims differ from the reviewed pair registry")
+            values = [D(c["amount_usdc"]) for c in route["claims"]]
         else:
             raise ValueError("Unsupported bridge route")
         if any(not v.is_finite() or v < 0 for v in values) or sum(values, D(0)) != D(

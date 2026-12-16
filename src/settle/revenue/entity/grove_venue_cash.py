@@ -45,6 +45,42 @@ ISSUER_PAYOUTS.update(
     }
 )
 
+# The November 19, 2026 Grove proxy spell (executed November 23) rotated the
+# Agora AUSD mint and redeem addresses; Atlas A.6.1.1.2.2.6.1.3.1.11.1.2.2.5.
+# The issuer delivers AUSD and pays redemptions from the two addresses
+# observed against them on chain. Reporting only: the settlement compute
+# modules keep their reviewed pre-rotation groups unchanged.
+AGORA_MINT_2026_11 = "0xc6a7d3662e7d38f8e3a1e991116f6c3628bd7edf"
+AGORA_REDEEM_2026_11 = "0x9307672c95c7b92e659da63ef5ee64b0c0d14619"
+AGORA_DELIVERER_2026_11 = "0x080f646713bce0da8c08770d407818de47639cf5"
+AGORA_PAYER_2026_11 = "0x651ce69295f1bc81f93d70efaa3294977b964c62"
+AGORA_CASH_PEERS = {agora.WALLET, AGORA_MINT_2026_11, AGORA_PAYER_2026_11}
+
+# Reviewed reporting-only issuer cash outside the settlement modules' groups.
+# Each entry is pinned to its block and exact USDC amount.
+REPORTING_ISSUER_PAYOUTS = {
+    # Coinbase Prime 1 (0xcd531ae9), the reviewed Apollo ACRDX redemption
+    # payer (docs/grove/apollo-cash-settlements-2026-10-08.md): a $1 test,
+    # then the proceeds of the 5,238,612.56 ACRDX shares burned on Plume in
+    # 0xff8be22d1bd2193e52d446a52d0a3cdc311847fefa552570f9100a594b384a13.
+    "0xe941e13e307d340da5dd06402a8593e507d175d018578db459991b3806e02c44": (
+        26399149, Decimal("1"), "Apollo ACRDX redemption",
+    ),
+    "0xaae6374a59f3ffd6a4a811572250e96a6576d4336bcbf034ddf20ee81396529f": (
+        26399638, Decimal("5365944.37"), "Apollo ACRDX redemption",
+    ),
+    # Sent 2026-11-30 23:59:59 UTC; the exact 1,230,727.060456 AUSD arrived
+    # from the issuer at 2026-12-01 00:40 in
+    # 0x01fc136fc305ff45cb5c21616faf51fd651ddee9a33f9bb1465f9afd47b1140f
+    # (block 26531744), after the month's transaction scan closes.
+    "0x9910feaa5bc3e335dd1dd3227300953c449b7bf67a1460fcafa0991c02a50e19": (
+        26531541, Decimal("-1230727.060456"), "Agora AUSD subscription",
+    ),
+}
+if set(REPORTING_ISSUER_PAYOUTS) & set(ISSUER_PAYOUTS):
+    raise ValueError("Reporting issuer payout duplicates a reviewed settlement group")
+ISSUER_PAYOUTS.update(REPORTING_ISSUER_PAYOUTS)
+
 
 def pool_contracts(config):
     return {
@@ -151,7 +187,7 @@ def classify(events, receipts, config, transfer_matches, matched_agora):
             if (
                 Decimal(matched["amount"]) != amount
                 or wallet != agora.HOLDER
-                or peer != agora.WALLET
+                or peer not in AGORA_CASH_PEERS
             ):
                 raise ValueError("Agora delivery proof differs from pinned cash")
             event.update(
@@ -192,11 +228,16 @@ def match_agora(scan):
     report = validate(scan)
     if report["chains"].get("ethereum", {}).get("status") != "available":
         return {}
+    # (redemption, cash leg, address generation). Generations never pair.
     routes = {
-        (AUSD, agora.HOLDER, agora.REDEEM_WALLET): (True, True),
-        (USDC, agora.WALLET, agora.HOLDER): (True, False),
-        (USDC, agora.HOLDER, agora.WALLET): (False, True),
-        (AUSD, "0xbe009e220f0c8fc5749ac4632a3e51706f1dca4f", agora.HOLDER): (False, False),
+        (AUSD, agora.HOLDER, agora.REDEEM_WALLET): (True, True, 0),
+        (USDC, agora.WALLET, agora.HOLDER): (True, False, 0),
+        (USDC, agora.HOLDER, agora.WALLET): (False, True, 0),
+        (AUSD, "0xbe009e220f0c8fc5749ac4632a3e51706f1dca4f", agora.HOLDER): (False, False, 0),
+        (AUSD, agora.HOLDER, AGORA_REDEEM_2026_11): (True, True, 1),
+        (USDC, AGORA_PAYER_2026_11, agora.HOLDER): (True, False, 1),
+        (USDC, agora.HOLDER, AGORA_MINT_2026_11): (False, True, 1),
+        (AUSD, AGORA_DELIVERER_2026_11, agora.HOLDER): (False, False, 1),
     }
     legs = defaultdict(list)
     for event in report["events"]:
@@ -212,10 +253,10 @@ def match_agora(scan):
             legs[route].append(event)
 
     result = {}
-    for redemption in (True, False):
-        pending = legs[redemption, True]
+    for redemption, generation in ((r, g) for r in (True, False) for g in (0, 1)):
+        pending = legs[redemption, True, generation]
         candidates = []
-        for delivery in legs[redemption, False]:
+        for delivery in legs[redemption, False, generation]:
             eligible = [
                 event
                 for event in pending

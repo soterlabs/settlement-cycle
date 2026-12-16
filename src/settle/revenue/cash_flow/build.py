@@ -61,28 +61,13 @@ def expense_inputs(month, *, reviewed=True):
     return all_costs, all_costs - token, token, revision
 
 
-def build(evidence, income, *, config=None):
-    config = config or load()
-    from ..financial import SPARK_REVIEW_POLICY
-    from .config import REVIEW_POLICY
-    reviewed = config["policy"] == REVIEW_POLICY
-    income_policy = income.get("policy_version")
-    if income_policy is not None and (reviewed != (income_policy == SPARK_REVIEW_POLICY)):
-        raise ValueError("Cash and income reporting policies use different accounting scopes")
-    cutoff = date.fromisoformat(evidence["cutoff"])
-    month = str(cutoff)[:7]
-    from .evidence import validate_evidence
+def income_metrics(metrics, income, cutoff, *, config, reviewed):
+    """Income- and expense-sourced accruals of one month, before the bridge.
 
-    validate_evidence(evidence, config)
-    ledger = collect_ledger(evidence, config=config, disposals=[r for r in income.get("treasury_cash_disposals", []) if r["month"] == month], sde_principal=[r for r in income.get("spark_sde_cash", []) if r["month"] == month], income_receipts=[r for r in income.get("sky_staking_cash_receipts", []) if r["month"] == month], vault_cash=[r for r in income.get("steakhouse_cash_events", []) if r["month"] == month])
-    metrics = cash_metrics(evidence, ledger, config)
-    principal_policy = any(v.get("principal_only") for values in config["counterparties"].values() for v in values.values())
-    if principal_policy and not any(r["month"] == month for r in income.get("spark_sde_cash", [])):
-        ledger["sde_failures"].append("Reviewed SDE principal source is not published")
-    if ledger.get("sde_failures"):
-        observed = [e for e in ledger["entries"] if e["line_id"] == "sky-direct-deployments"]
-        metrics["sky-direct-deployments"] = metric(sum((Decimal(e["amount_usd"]) for e in observed), Decimal(0)) if observed else None,
-            complete=False, quality="estimate", reason="SDE principal evidence is incomplete; missing is not zero")
+    Shared by the monthly build and by reviewed replays of retained months,
+    so both apply the same net income, expense and receivable formulas.
+    """
+    month = str(cutoff)[:7]
     income_lines = {r["id"]: r for r in income["lines"]}
     period = next((p for p in income["periods"] if p["key"] == month), {})
 
@@ -235,6 +220,41 @@ def build(evidence, income, *, config=None):
         if "sky_staking_income_component" in previous:
             metrics["earned-not-received"]["sky_staking_income_component"] = previous["sky_staking_income_component"]
         metrics["earned-not-received"]["steakhouse_income_component"] = accrued
+    return dict(
+        source=source,
+        period=period,
+        expense_revision=expense_revision,
+        contributor_revision=contributor_revision,
+    )
+
+
+def build(evidence, income, *, config=None):
+    config = config or load()
+    from ..financial import SPARK_REVIEW_POLICY
+    from .config import REVIEW_POLICY
+    reviewed = config["policy"] == REVIEW_POLICY
+    income_policy = income.get("policy_version")
+    if income_policy is not None and (reviewed != (income_policy == SPARK_REVIEW_POLICY)):
+        raise ValueError("Cash and income reporting policies use different accounting scopes")
+    cutoff = date.fromisoformat(evidence["cutoff"])
+    month = str(cutoff)[:7]
+    from .evidence import validate_evidence
+
+    validate_evidence(evidence, config)
+    ledger = collect_ledger(evidence, config=config, disposals=[r for r in income.get("treasury_cash_disposals", []) if r["month"] == month], sde_principal=[r for r in income.get("spark_sde_cash", []) if r["month"] == month], income_receipts=[r for r in income.get("sky_staking_cash_receipts", []) if r["month"] == month], vault_cash=[r for r in income.get("steakhouse_cash_events", []) if r["month"] == month])
+    metrics = cash_metrics(evidence, ledger, config)
+    principal_policy = any(v.get("principal_only") for values in config["counterparties"].values() for v in values.values())
+    if principal_policy and not any(r["month"] == month for r in income.get("spark_sde_cash", [])):
+        ledger["sde_failures"].append("Reviewed SDE principal source is not published")
+    if ledger.get("sde_failures"):
+        observed = [e for e in ledger["entries"] if e["line_id"] == "sky-direct-deployments"]
+        metrics["sky-direct-deployments"] = metric(sum((Decimal(e["amount_usd"]) for e in observed), Decimal(0)) if observed else None,
+            complete=False, quality="estimate", reason="SDE principal evidence is incomplete; missing is not zero")
+    accruals = income_metrics(metrics, income, cutoff, config=config, reviewed=reviewed)
+    source, period = accruals["source"], accruals["period"]
+    expense_revision = accruals["expense_revision"]
+    contributor_revision = accruals["contributor_revision"]
+
 
     if config.get("accounting_bridge") == "allocation-yield-and-sky-payable.v1":
         from .accounting_bridge import apply as apply_accounting_bridge

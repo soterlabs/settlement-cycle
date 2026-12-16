@@ -1,0 +1,413 @@
+{
+ "grove": {
+  "2026-10": {
+   "moved": [
+    {
+     "amount_usd": "1484730.588485",
+     "from_line": "unclassified",
+     "id": "ethereum:0x0ada2fa314715affd0814700dfcb27018520dc4023cbbb9d16c1ba5f0d7ca961:711",
+     "reason": "PLUME incentive proceeds",
+     "to_line": "external-receipts"
+    },
+    {
+     "amount_usd": "-10.010815",
+     "from_line": "unclassified",
+     "id": "ethereum:0x134e2d2cf478117b3b36a8ee9503c724e21cd40e4e1084010f7d7a6c2421f8b3:528",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "499999",
+     "from_line": "unclassified",
+     "id": "ethereum:0x197ae1778433c69c7a0221d90c5a4156deb04388f48e4dcded62bff0e422e9bf:470",
+     "reason": "Verified collection of operator-approved JAAA/JTRSY partner rebates",
+     "to_line": "partner-revenue-share-receipts"
+    },
+    {
+     "amount_usd": "-56016.277617",
+     "from_line": "unclassified",
+     "id": "ethereum:0x23bca964130dd6a160f5ea81b973aa8b1a96c151d6241789c300a16e02f21b21:541",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-284012",
+     "from_line": "unclassified",
+     "id": "ethereum:0x3424a5ff4ccccc22db5fe99fa28721d0d0d22c44d21814a7181ce3247ee776fe:412",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "284012",
+     "from_line": "unclassified",
+     "id": "ethereum:0x5012b8827b5b1297a66dfad2ea9c331b790c41c42835d2e63a2345d14ef1001c:313",
+     "reason": "Reviewed third-party outflow offset",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-10",
+     "from_line": "unclassified",
+     "id": "ethereum:0x50c600266ae3ddd3c92a816e628b00aa3d702563ee621ea7db6c17b2875f67f4:668",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "70409",
+     "from_line": "unclassified",
+     "id": "ethereum:0x54635685a4f35964ce3bc481dbf5ecfff37a063104fdc21e6454ccd89aefcde1:388",
+     "reason": "Verified collection of operator-approved JAAA/JTRSY partner rebates",
+     "to_line": "partner-revenue-share-receipts"
+    },
+    {
+     "amount_usd": "10.001514",
+     "from_line": "unclassified",
+     "id": "ethereum:0xa4dac42922cbf4cd2051a06bc44e289bac99f0e97602c66d9edbe88909b8b6c4:447",
+     "reason": "PLUME incentive proceeds",
+     "to_line": "external-receipts"
+    },
+    {
+     "amount_usd": "486585",
+     "from_line": "unclassified",
+     "id": "ethereum:0xaec0b9998e544c3d0e9fda29c131fd1d76a74cd57abe64833e882d7cb865312f:316",
+     "reason": "Verified collection of operator-approved JAAA/JTRSY partner rebates",
+     "to_line": "partner-revenue-share-receipts"
+    },
+    {
+     "amount_usd": "12",
+     "from_line": "unclassified",
+     "id": "ethereum:0xb907cd9cb470238fc5a06475cdaddcdd8bbf37f88bb2ee53a05b37cb90a3d115:428",
+     "reason": "Verified collection of operator-approved JAAA/JTRSY partner rebates",
+     "to_line": "partner-revenue-share-receipts"
+    },
+    {
+     "amount_usd": "-10057.856351",
+     "from_line": "unclassified",
+     "id": "ethereum:0xc26acafca0f49875d0ebe2f79c141bf0ba0753e97679e471f065f70b13a37070:542",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-10000",
+     "from_line": "unclassified",
+     "id": "ethereum:0xd475f46336248ac0da2a094543cbf2ed4f0e8f92837820496afe5b0109cd464f:538",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-8000",
+     "from_line": "unclassified",
+     "id": "ethereum:0xd475f46336248ac0da2a094543cbf2ed4f0e8f92837820496afe5b0109cd464f:539",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-8000",
+     "from_line": "unclassified",
+     "id": "ethereum:0xd475f46336248ac0da2a094543cbf2ed4f0e8f92837820496afe5b0109cd464f:540",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-4000",
+     "from_line": "unclassified",
+     "id": "ethereum:0xd475f46336248ac0da2a094543cbf2ed4f0e8f92837820496afe5b0109cd464f:541",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-4000",
+     "from_line": "unclassified",
+     "id": "ethereum:0xd475f46336248ac0da2a094543cbf2ed4f0e8f92837820496afe5b0109cd464f:542",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-111627",
+     "from_line": "unclassified",
+     "id": "ethereum:0xd475f46336248ac0da2a094543cbf2ed4f0e8f92837820496afe5b0109cd464f:544",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "499999",
+     "from_line": "unclassified",
+     "id": "ethereum:0xdcddbd1ab94b3a27543f30cc1a729fcbdd1223c9088464c79d73f97ccfb38930:1218",
+     "reason": "Verified collection of operator-approved JAAA/JTRSY partner rebates",
+     "to_line": "partner-revenue-share-receipts"
+    },
+    {
+     "amount_usd": "-284012",
+     "from_line": "unclassified",
+     "id": "ethereum:0xe5962d154e58449f359ebbcc5858b6cb0ab8fd006482642ad504d4cafc842fd5:341",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "499999",
+     "from_line": "unclassified",
+     "id": "ethereum:0xfab28754e744c765c4341a8fe8965633d0ca1d07d44c0d1cef9e8e6dacc1a1c0:472",
+     "reason": "Verified collection of operator-approved JAAA/JTRSY partner rebates",
+     "to_line": "partner-revenue-share-receipts"
+    },
+    {
+     "amount_usd": "-10.00113",
+     "from_line": "unclassified",
+     "id": "monad:0x06d525b9f77439b3a88f55e63239ec0bf2a8e33da7a630fb4f59ceac317956bd:84",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-152278.12615",
+     "from_line": "unclassified",
+     "id": "monad:0xcf29d57cd1061f4ff59650fce15c06a39eaf343919f2a6e6431f26d167e86adc:70",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    }
+   ],
+   "stored_line_sums": {
+    "allocation-changes": "-180032809.185203",
+    "external-receipts": "5299225.606030",
+    "internal-routing": "0.000000",
+    "noncash-holding": "0",
+    "sky-demand-receipts": "1148408",
+    "sky-direct-cash": "279960931.832133",
+    "unclassified": "2900800.126183",
+    "usds-drawn": "-107281301.023478"
+   },
+   "stored_revision": "0d41ce4a48bab57f81bd1813807e7357f32ca335b657daf94a7f85958a1c7d61"
+  },
+  "2026-11": {
+   "moved": [
+    {
+     "amount_usd": "30000",
+     "from_line": "unclassified",
+     "id": "ethereum:0x3d5cbd32e2a291593a579ce83a1d64a6968eb96c432b243e294b7009451097b0:31",
+     "reason": "Reviewed third-party outflow offset",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-39745",
+     "from_line": "unclassified",
+     "id": "ethereum:0x3fee4bbfff36b861cd49baf4fff77a5a48bbffab52de1bb1b621da07a3d65dc8:8",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-99998.7",
+     "from_line": "unclassified",
+     "id": "ethereum:0x41fbc78d96828b6f6313e57c1f50a87b40e52076a2a038a9988804e32f51a060:289",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-250000",
+     "from_line": "unclassified",
+     "id": "ethereum:0x4469e2951a18b96e1838c24bf373b2efe563a5852d6c51b8e46f44b14d6f81e1:30",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "10",
+     "from_line": "unclassified",
+     "id": "ethereum:0x4569223aea6d626b7cfa2e43e206e82a2d6691a1cffdb50c718837f50f939c60:1609",
+     "reason": "Exact USDC settlement against verified AUSD delivery",
+     "to_line": "allocation-changes"
+    },
+    {
+     "amount_usd": "-1659413.46342",
+     "from_line": "unclassified",
+     "id": "ethereum:0x4eba947940ab2657f41aaa39f73ef01b0d5e1474267e837acb7e19d891a86abe:665",
+     "reason": "Exact USDC settlement against verified AUSD delivery",
+     "to_line": "allocation-changes"
+    },
+    {
+     "amount_usd": "-30000",
+     "from_line": "unclassified",
+     "id": "ethereum:0x50023eaa139dd0b1fdf3f2cc448776fb6aa649f6976cf5ad7c370f9822f662f0:10",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-25",
+     "from_line": "expenses-paid",
+     "id": "ethereum:0x6ecf94efa3a651bc4ff9e6c78a9e117ee7a39eb1417c4853bd54d6487bc8e333:896",
+     "reason": "Reviewed refundable deposit with Galaxy, outstanding until refund",
+     "to_line": "investments"
+    },
+    {
+     "amount_usd": "-1.3",
+     "from_line": "unclassified",
+     "id": "ethereum:0x759856e28efc7484a68384d8c9d2efbb1be8b4491d7b7601f31cd7c9998eb1d7:348",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-1230727.060456",
+     "from_line": "unclassified",
+     "id": "ethereum:0x9910feaa5bc3e335dd1dd3227300953c449b7bf67a1460fcafa0991c02a50e19:558",
+     "reason": "Agora AUSD subscription",
+     "to_line": "allocation-changes"
+    },
+    {
+     "amount_usd": "-1100",
+     "from_line": "unclassified",
+     "id": "ethereum:0x9f27a7cfcd15a5c80510d3d43fd909a69b526bc6c1047bac2951fef9bd3be824:491",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-8000",
+     "from_line": "unclassified",
+     "id": "ethereum:0x9f27a7cfcd15a5c80510d3d43fd909a69b526bc6c1047bac2951fef9bd3be824:492",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-4000",
+     "from_line": "unclassified",
+     "id": "ethereum:0x9f27a7cfcd15a5c80510d3d43fd909a69b526bc6c1047bac2951fef9bd3be824:493",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-4000",
+     "from_line": "unclassified",
+     "id": "ethereum:0x9f27a7cfcd15a5c80510d3d43fd909a69b526bc6c1047bac2951fef9bd3be824:494",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-10",
+     "from_line": "unclassified",
+     "id": "ethereum:0xa76ff4a8c4e1ac292864b912261f7c0fe784c1f77569b62ac9ba31661bec6fbe:840",
+     "reason": "Exact USDC settlement against verified AUSD delivery",
+     "to_line": "allocation-changes"
+    },
+    {
+     "amount_usd": "5365944.37",
+     "from_line": "unclassified",
+     "id": "ethereum:0xaae6374a59f3ffd6a4a811572250e96a6576d4336bcbf034ddf20ee81396529f:359",
+     "reason": "Apollo ACRDX redemption",
+     "to_line": "allocation-changes"
+    },
+    {
+     "amount_usd": "-10",
+     "from_line": "unclassified",
+     "id": "ethereum:0xc007da060c6003132bc733a9ca7079e13eb57024ab35aa633ac6377128b96399:1528",
+     "reason": "Exact USDC settlement against verified AUSD delivery",
+     "to_line": "allocation-changes"
+    },
+    {
+     "amount_usd": "-391427",
+     "from_line": "unclassified",
+     "id": "ethereum:0xc54ae7ef9d7ba18edd8fe0141f0581d9a1d6d2038e3752d64e2d40054ec8714a:9",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-5249975",
+     "from_line": "expenses-paid",
+     "id": "ethereum:0xcbe6dd5645883538fc5be0d1ae801e8d5a66f7c493f2a727a73befb33dbb10e7:1216",
+     "reason": "Reviewed refundable deposit with Galaxy, outstanding until refund",
+     "to_line": "investments"
+    },
+    {
+     "amount_usd": "98697.289445",
+     "from_line": "unclassified",
+     "id": "ethereum:0xe10bc0bb5cb0d080795bff7393140c4690f3b7e0ed3a50820af61c9f287c5318:282",
+     "reason": "Reviewed third-party outflow offset",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "1",
+     "from_line": "unclassified",
+     "id": "ethereum:0xe941e13e307d340da5dd06402a8593e507d175d018578db459991b3806e02c44:21",
+     "reason": "Apollo ACRDX redemption",
+     "to_line": "allocation-changes"
+    },
+    {
+     "amount_usd": "250000",
+     "from_line": "unclassified",
+     "id": "ethereum:0xeb0f01c3f971752a008fe73d0ff5c8f53618805ca1dbe7ac70a5d04bc6bf6fe1:746",
+     "reason": "Reviewed third-party outflow offset",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-98697.289445",
+     "from_line": "unclassified",
+     "id": "ethereum:0xed2daa18829437ce522534de45ebc4c4d8ec586ede3650f13da04da447a0d1ab:213",
+     "reason": "Reviewed operating cash payment",
+     "to_line": "expenses-paid"
+    },
+    {
+     "amount_usd": "-1462538.045048",
+     "from_line": "unclassified",
+     "id": "ethereum:0xf1281d6b610af80c93ea059d489f3a817dc7e6441a13bcede6d6ebace856b2fc:584",
+     "reason": "Exact USDC settlement against verified AUSD delivery",
+     "to_line": "allocation-changes"
+    }
+   ],
+   "stored_line_sums": {
+    "allocation-changes": "235148078.724431",
+    "expenses-paid": "-5250000",
+    "external-receipts": "3931596.423108",
+    "internal-routing": "0.000000",
+    "noncash-holding": "0",
+    "sky-demand-receipts": "2170826",
+    "sky-direct-cash": "150125315.274950",
+    "unclassified": "464984.812566",
+    "usds-drawn": "-384968247.223565"
+   },
+   "stored_revision": "64a1c746ce41a5796df279934a10168824f82711b647b3c4dbaa7ecf3c0b717b"
+  }
+ },
+ "spark": {
+  "2026-11": {
+   "moved": [
+    {
+     "amount_usd": "5",
+     "from_line": "unclassified",
+     "id": "ethereum:0x57a921f484387d49b9439de6aa9c614a6aceaf16d89abbc5ea2f6eb265a52a8a:2815:cash",
+     "reason": "D-257 by type: test transfer before the 89,995 USDC receipt from the same off-chain payer; confirm with Spark",
+     "to_line": "funds-from-offchain"
+    },
+    {
+     "amount_usd": "89995",
+     "from_line": "unclassified",
+     "id": "ethereum:0x5337c56696fbdcabc68ca90a7ee60d8b3d2ae4a1b9303903e36590e970720384:482:cash",
+     "reason": "D-257 by type: provisionally treated as Spark-controlled funds returning on-chain; confirm with Spark",
+     "to_line": "funds-from-offchain"
+    },
+    {
+     "amount_usd": "-1",
+     "from_line": "unclassified",
+     "id": "ethereum:0x6cab854375801dc9d27355d5dc878c2bbefc21010ccc033c96c600351be364b9:78:cash",
+     "reason": "D-278: Spark's 3,000,000 USDC deposit for SKY through Galaxy (30 Nov 2026); test leg of the funding paid through 0x856b110a",
+     "to_line": "investments"
+    },
+    {
+     "amount_usd": "-2999999",
+     "from_line": "unclassified",
+     "id": "ethereum:0xe1089227b9271c4422ae4eeac9489818b36978de1cb1a1f410408e979410e356:12:cash",
+     "reason": "D-278: Spark's 3,000,000 USDC deposit for SKY through Galaxy (30 Nov 2026); 0x856b110a forwarded exactly 3,000,000 USDC to Galaxy's collection address 0xc2444fd8 on 30 Nov",
+     "to_line": "investments"
+    },
+    {
+     "amount_usd": "900220",
+     "from_line": "unclassified",
+     "id": "ethereum:0x4babaf4be2f91bdcf19e8c7213144ed0481d05ac468bb27aae24de272a644e29:251:cash",
+     "reason": "https://forum.skyeco.com/t/28406/1",
+     "to_line": "sky-demand-receipts"
+    },
+    {
+     "amount_usd": "3287879",
+     "from_line": "unclassified",
+     "id": "ethereum:0x4babaf4be2f91bdcf19e8c7213144ed0481d05ac468bb27aae24de272a644e29:251:cash",
+     "reason": "https://forum.skyeco.com/t/28406/1",
+     "to_line": "sky-allocation-receipts"
+    }
+   ],
+   "stored_revision": "df73dbc173f4fb4a73c5d9f74212e79111f585205603b364ee4dc42da041f1d6"
+  }
+ }
+}

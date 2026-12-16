@@ -894,9 +894,40 @@ def replay(wallet_inputs=None):
         'config/capital_exceptions.yaml': 'e37ead863b45b7ab33b3c06877ae338fcff183e6de7367bbcae3d010fecb00e7',
         'src/settle/load/summary.py': 'cb4a14b20235b8c3fb7c70d26f61d832bcae24d2a88a137edf7366cdf75d5504',
     })
+    # Native Oct–Nov cash classification: reporting registries and the cash-flow
+    # bridge only. Executed MSC records are read for cash, never to compute MSC.
+    # balance_sheet.py drops a shadowing import that broke the Spark projection.
+    reporting_sources.update({
+        'src/settle/revenue/balance_sheet.py': 'e3fa6ee813947c51dfac5192d643a19f054cd248bdeb16c4487fb53d4835f495',
+        'src/settle/revenue/cash_flow/accounting_bridge.py': '1609c3ea64fb723d594343f428dc870eb2559b5e442c4bc432d975fd1d8ae0c0',
+        'src/settle/revenue/cash_flow/build.py': '0369136373e1d56fb37177b5c4e26e4840f1179c55238eb5a1a3aa75e29291ad',
+        'src/settle/revenue/cash_flow/classify.py': '240e1905e0656a9beb29cc59624a5b672ca21ad45170a4f4c2607628523920b7',
+        'src/settle/revenue/cash_flow/investment-deposits.spark-2026.v1.json': 'd5600af78e7eb8ea059e3ed75cb6d0023012abee409d38bbd80e9ccc8e0e23f9',
+        'src/settle/revenue/cash_flow/offchain-funds.spark-2026.v1.json': '4a0a7ce5a57c921fab6bbf6797708bb87d162ed43c428aa658183480839b8054',
+        'src/settle/revenue/cash_flow/receivable.py': '5dc527eb7f5d857c6e4d782ccbd9b061274b2407ab0de052420f59abd43161d3',
+        'src/settle/revenue/cash_flow/reviewed.py': '1c4c7fee303772df45e47d6da80f22f6f73f3779d2ade7ab894de3cd73681461',
+        'src/settle/revenue/cash_flow/settlements.json': '87898f9150777b19539e474d0be97daa438ac88a4a41b2accee3bbdfc3828b0c',
+        'src/settle/revenue/entity/build.py': '3580b6303a1442c4da2caa2d05719179472052c72a44a177031eca6fdc448444',
+        'src/settle/revenue/entity/grove-payments.json': '1552d0482fdeb300acbe93949f61ed2dd1bd07809ee9f773756dae5ca68b1df3',
+        'src/settle/revenue/entity/grove_venue_cash.py': '31d615b8bd7cdae3624967a61ac5ff8b21d2bc81324fe8e9b936d25b972c220d',
+        'src/settle/revenue/msc_gross_ledger.py': 'c1c316d38d0bc04efc0c890a0fd7bbdc0d2d71781fed31e1baf0b3d9f7641bca',
+        'src/settle/revenue/spark_bridge_stocks.py': '524d0333618bd49be46e72e109e8d3e73b42cd5651ca343ba2f79643789b619c',
+        'src/settle/revenue/spark_msc_pending.v1.json': 'd95e90d491a184c7bc68bb67fa032dd8dc724b423483ceb910673b3a386c2f86',
+    })
+    # Native Grove balance rows from October 2026: reporting-only builder rows,
+    # a reviewed schedule and a deposit classification. No MSC formula reads them.
+    reporting_sources.update({
+        'src/settle/revenue/entity/build.py': '7f55e92e9a7c336c1022f4c8cc537cffda654c1694cc061e2a46eadd963f710e',
+        'src/settle/revenue/entity/distributions.py': 'dc295c64320a6af113a3bacd0bb66278be44af3637f4623f56e09c686277d9f9',
+        'src/settle/revenue/entity/grove-balance-2026.v1.json': '188676fbf6e450547a61d66ff7bbdd8325906dc9fb45ad9ed107c4973fdcad4c',
+        'src/settle/revenue/entity/grove.json': '8d0eb88302731a0251b8462f78465098302744111598f8179a6fdf0f18205ccd',
+        'src/settle/revenue/entity/grove_balance.py': '52cf3a12dd4741d2e614fb29f5581bb7f76610ff6066dbab7d8d26f89b1b53a3',
+        'src/settle/revenue/entity/job.py': 'c8a23d0b1eb6eada9b9e753c0deb7e51b2b5eb5bc807fd43106f0a3b92eb2516',
+        'src/settle/revenue/entity/project.py': '8a71e52c81874198691b0e8007b1e11e0ca894d9e782569d01f7cfbea38b6c67',
+    })
     # Entity balance rows follow their parent's subtree (presentation order only).
     reporting_sources.update({
-        'src/settle/revenue/entity/project.py': '0fb7a472e0aa24aae27d04fa8b2f4061f062d7b21b1ae8e90e9dc057979280aa',
+        'src/settle/revenue/entity/project.py': '30b9978c5cf7d664bc6ea438fdf52394700fa5b6f9a4055fb13e13fa1e866373',
     })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:

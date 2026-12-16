@@ -198,6 +198,38 @@ def income_rows(base, cutoff, config, expense, income_sources=None, native_month
     return rows, source_ref
 
 
+def balance_cells(evidence, config, cash_values, name):
+    """(chain, owner, cell) for each cash-token balance read at ``name``."""
+    result = []
+    for ch, source in evidence["chains"].items():
+        for b in source.get("balances", []):
+            token = config["tokens"][ch][b["token"]]
+            if not token["cash"]:
+                continue
+            result.append(
+                (
+                    ch,
+                    b["owner"],
+                    known(
+                        (
+                            Decimal(
+                                cash_values["balances"][
+                                    ":".join((ch, b["token"], b["owner"], name))
+                                ]
+                            )
+                            if token.get("cash_vault") and int(b[name])
+                            else Decimal(b[name]) / 10 ** token["decimals"]
+                        )
+                        if b.get(name) is not None
+                        else None,
+                        recognition="closing_balance",
+                        refs=[ch + ":" + b["owner"] + ":" + b["token"]],
+                    ),
+                )
+            )
+    return result
+
+
 def cash_rows(evidence, income, config, payments, native=None):
     from .distributions import classify_cash as classify_facility_cash
     from .gar import receipt_period
@@ -234,31 +266,8 @@ def cash_rows(evidence, income, config, payments, native=None):
             raise ValueError(
                 "Nonzero cash-equivalent shares require underlying valuation before publication"
             )
-    opening = []
-    closing = []
-    for ch, source in evidence["chains"].items():
-        for b in source.get("balances", []):
-            token = config["tokens"][ch][b["token"]]
-            if not token["cash"]:
-                continue
-            for name, values in [("opening", opening), ("closing", closing)]:
-                values.append(
-                    known(
-                        (
-                            Decimal(
-                                cash_values["balances"][
-                                    ":".join((ch, b["token"], b["owner"], name))
-                                ]
-                            )
-                            if token.get("cash_vault") and int(b[name])
-                            else Decimal(b[name]) / 10 ** token["decimals"]
-                        )
-                        if b.get(name) is not None
-                        else None,
-                        recognition="closing_balance",
-                        refs=[ch + ":" + b["owner"] + ":" + b["token"]],
-                    )
-                )
+    opening = [cell for _, _, cell in balance_cells(evidence, config, cash_values, "opening")]
+    closing = [cell for _, _, cell in balance_cells(evidence, config, cash_values, "closing")]
     balances_complete = not missing and not partial
     opening_cash = combine(opening) if opening else known(reason="No cash balance evidence")
     closing_cash = combine(closing) if closing else known(reason="No cash balance evidence")
@@ -305,11 +314,10 @@ def cash_rows(evidence, income, config, payments, native=None):
                     if token.get("cash_vault") and event_units
                     else Decimal(event_units) / 10 ** token["decimals"]
                 ) * (1 if inside_to else -1)
-                payment = (
-                    payment_map.get((event["tx_hash"].lower(), event["log_index"]))
-                    if ch == "ethereum"
-                    else None
-                )
+                payment = payment_map.get((event["tx_hash"].lower(), event["log_index"]))
+                # A reviewed record names its chain; records without one are Ethereum.
+                if payment and payment.get("Chain", "ethereum") != ch:
+                    payment = None
                 if value == 0:
                     # Retain raw spam evidence, without inventing a missing cash flow.
                     line = "internal-routing"
@@ -1112,6 +1120,7 @@ def build(
     income_sources=None,
     native_months=None,
     sky_direct_assets=None,
+    prior_balance=None,
 ):
     if (
         base.get("prime") != config["prime"]
@@ -1154,6 +1163,20 @@ def build(
         sky_direct_assets,
         income_by_month=income_by_month,
     )
+    if config["prime"] == "grove":
+        from .grove_balance import rows as grove_balance
+
+        balance = grove_balance(
+            balance,
+            cutoff,
+            config,
+            evidence,
+            cash,
+            expense,
+            stocks,
+            (native_months or {}).get(str(cutoff)[:7], {}).get("grove_balance"),
+            prior_balance,
+        )
     if config["prime"] == "skybase" and native_months:
         from .native_ledger import skybase_balance
 
@@ -1210,6 +1233,8 @@ def build(
             result["balance_publication_blocked"] = True
     if config.get("monthly_income_revision"):
         result["sources"]["monthly_income_revision"] = config["monthly_income_revision"]
+    if prior_balance:
+        result["sources"]["prior_balance_revision"] = prior_balance["revision"]
     if config.get("direct_gar"):
         result["sources"]["gar_sources"] = config["gar_sources"]
     apply_statement_lifecycle(result, config)

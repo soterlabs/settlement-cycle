@@ -52,6 +52,24 @@ def offchain_funds():
     return json.loads(path.read_text())["records"]
 
 
+def investment_deposits():
+    """D-278 deposits towards an investment, each forwarded in full on-chain."""
+    path = files(__package__).joinpath("investment-deposits.spark-2026.v1.json")
+    records = json.loads(path.read_text())["records"]
+    with localcontext() as ctx:
+        ctx.prec = 100
+        for record in records:
+            parts = record["parts"]
+            if (
+                Decimal(record["amount_usd"]) >= 0
+                or any(p["line_id"] != "investments" for p in parts)
+                or sum(Decimal(p["amount_usd"]) for p in parts) != Decimal(record["amount_usd"])
+                or not record.get("forwarded_by")
+            ):
+                raise ValueError("Invalid reviewed investment deposit")
+    return records
+
+
 def identity(event):
     return event["chain"], event["tx_hash"], event["log_index"]
 

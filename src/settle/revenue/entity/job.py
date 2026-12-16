@@ -273,6 +273,15 @@ def refresh(
                 chronicle_fact = dict(status="unavailable", error_type=type(exc).__name__)
         for value in native_months.values():
             value["chronicle"] = chronicle_fact
+    prior_balance = None
+    if prime == "grove":
+        from .grove_balance import collect as grove_balance
+        from .grove_balance import prior as grove_prior
+
+        current = native_months[str(cutoff)[:7]]
+        if current.get("grove_balance", {}).get("cutoff") != str(cutoff):
+            current["grove_balance"] = grove_balance(config, cutoff, evidence)
+        prior_balance = grove_prior(conn, cutoff)
     facts = native_months.get(str(cutoff)[:7], {}).get("positions", {})
     stocks = {key: value["closing"] for key, value in facts.items()}
     sky_direct_assets = None
@@ -307,6 +316,7 @@ def refresh(
         income_sources=monthly_income_sources(conn, prime, cutoff),
         native_months=native_months,
         sky_direct_assets=sky_direct_assets,
+        prior_balance=prior_balance,
     )
     document["transaction_scan"] = scan
     document["coverage"]["transaction_discovery"] = document["transaction_scan"]["summary"]

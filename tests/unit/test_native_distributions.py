@@ -110,7 +110,9 @@ def test_warehouse_cash_classifies_reviewed_logs_only():
     ]
     rows, events, _ = cash_rows(proof, income(), c, {"records": []})
     assert D(find(rows, "allocation-changes")["value"]) == D(-33250000)
-    assert D(find(rows, "expenses-paid")["value"]) == D(-5250000)
+    # D-278: the Nov 28 transfers are a refundable deposit, not an expense.
+    assert D(find(rows, "investments")["value"]) == D(-5250000)
+    assert D(find(rows, "expenses-paid")["value"] or 0) == 0
     assert all(e["classification_source"] == facility["source"] for e in events)
 
     unknown = {**transfers[0], "log_index": 1}

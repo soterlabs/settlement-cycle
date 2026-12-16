@@ -38,6 +38,44 @@
           "reason": "D-257: provisionally treated as Spark-controlled funds returning on-chain; confirm with Spark"
         }
       ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0x57a921f484387d49b9439de6aa9c614a6aceaf16d89abbc5ea2f6eb265a52a8a",
+      "log_index": 2815,
+      "block": 26486607,
+      "timestamp": 1795542431,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+      "to": "0x92e4629a4510af5819d7d1601464c233599ff5ec",
+      "amount_usd": "5",
+      "parts": [
+        {
+          "line_id": "funds-from-offchain",
+          "amount_usd": "5",
+          "quality": "estimate",
+          "reason": "D-257 by type: test transfer before the 89,995 USDC receipt from the same off-chain payer; confirm with Spark"
+        }
+      ]
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0x5337c56696fbdcabc68ca90a7ee60d8b3d2ae4a1b9303903e36590e970720384",
+      "log_index": 482,
+      "block": 26486947,
+      "timestamp": 1795546535,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "from": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+      "to": "0x92e4629a4510af5819d7d1601464c233599ff5ec",
+      "amount_usd": "89995",
+      "parts": [
+        {
+          "line_id": "funds-from-offchain",
+          "amount_usd": "89995",
+          "quality": "estimate",
+          "reason": "D-257 by type: provisionally treated as Spark-controlled funds returning on-chain; confirm with Spark"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,182 @@
+"""Native Grove closing balance rows from October 2026 (grove_balance)."""
+
+from datetime import date
+from decimal import Decimal as D
+
+import pytest
+
+from settle.revenue.entity import grove_balance as gb
+from settle.revenue.entity.build import row, subtotal
+from settle.revenue.entity.config import load
+from settle.revenue.entity.project import combine, known, signed
+
+OCT, NOV, DEC = date(2026, 10, 31), date(2026, 11, 30), date(2026, 12, 31)
+
+
+def value(cell):
+    return D(cell["value"] if cell["value"] is not None else cell["known_value"])
+
+
+def test_schedule_groups_cover_only_configured_wallets():
+    plan = gb.schedule()
+    wallets = {(ch, a) for ch, ws in load("grove")["wallets"].items() for a in ws}
+    grouped = [
+        (ch, a) for g in plan["cash_groups"] for ch, ws in g.get("wallets", {}).items() for a in ws
+    ]
+    assert len(grouped) == len(set(grouped))
+    assert set(grouped) <= wallets
+    assert not plan["cash_groups"][-1].get("wallets")
+
+
+def basin_fact(shares=999_999_990, total=1_000_000_000, pocket=None):
+    plan = gb.schedule()
+    pocket = pocket or plan["basin"]["pocket"]
+    return dict(
+        block=26316188,
+        basin=dict(
+            status="available",
+            pocket=pocket,
+            shares=shares,
+            total_shares=total,
+            balances={pocket: str(100_000_000 * 10**18)},
+        ),
+    )
+
+
+def test_basin_is_weighted_by_the_holders_shares():
+    plan = gb.schedule()
+    stock = known("100000000.00", recognition="closing_balance", refs=["ethereum:1:2:E41"])
+    cell = gb._basin(basin_fact(), stock, plan)
+    assert value(cell) == D("99999999.0")
+    assert cell["basis"] == "basin_share_weighted_pocket_usds"
+
+    moved = gb._basin(basin_fact(pocket="0x" + "1" * 40), stock, plan)
+    assert moved["status"] == "unavailable"
+    failed = gb._basin(dict(block=1, basin=dict(status="unavailable")), stock, plan)
+    assert failed["status"] == "unavailable"
+
+
+def test_arrakis_counts_the_usdc_leg_only():
+    plan = gb.schedule()
+    usdc = plan["arrakis"]["token"]
+    fact = dict(
+        block=26316188,
+        arrakis=dict(
+            status="available",
+            tokens=[usdc, "0xb30fe1cf884b48a22a50d22a9282004f2c5e9406"],
+            underlying=["52618345523", str(6 * 10**24)],
+        ),
+    )
+    assert value(gb._arrakis(fact, plan)) == D("52618.345523")
+
+
+def test_only_executed_cycles_are_open_at_the_cutoff():
+    plan = gb.schedule()
+    assert value(gb._settlement(plan, OCT, "receivable")) == D("2170826.00")
+    assert value(gb._settlement(plan, OCT, "payable")) == D("8866792.00")
+    assert gb._settlement(plan, NOV, "receivable")["status"] == "unavailable"
+
+
+def test_deposit_and_subscription_in_transit_only_at_november_close():
+    config = load("grove")
+    plan = gb.schedule()
+    assert sum(value(c) for c in gb._deposits(config, NOV)) == D(5_250_000)
+    assert gb._deposits(config, OCT) == [] and gb._deposits(config, DEC) == []
+    assert [value(c) for c in gb._in_transit(plan, NOV, "E14")] == [D("1230727.060456")]
+    assert gb._in_transit(plan, DEC, "E14") == []
+
+
+def test_nonstable_holdings_follow_the_reviewed_schedule():
+    plan = gb.schedule()
+    assert value(gb._nonstable(plan, OCT)).quantize(D("0.01")) == D("7328000.35")
+    assert gb._nonstable(plan, DEC)["status"] == "unavailable"
+
+
+def expense():
+    return dict(
+        id="grove-expenses-2026.v1",
+        lines=[dict(id="expenses.operating", values={"2026-10": "575783", "2026-11": "575783"})],
+    )
+
+
+def test_accrued_expenses_roll_forward_from_the_reviewed_anchor():
+    plan = gb.schedule()
+    paid = [dict(id="expenses-paid", metric=known("-648021.27", recognition="receipt"))]
+    october = gb._accrued_expenses(plan, OCT, expense(), paid, None)
+    assert value(october) == D("1898858.77")
+
+    paid = [dict(id="expenses-paid", metric=known("-548272", recognition="receipt"))]
+    prior = dict(revision="r" * 64, cutoff="2026-10-31", metric=october)
+    november = gb._accrued_expenses(plan, NOV, expense(), paid, prior)
+    assert value(november) == D("1926369.77")
+    assert "r" * 64 in november["source_paths"]
+
+    missing = gb._accrued_expenses(plan, NOV, expense(), paid, None)
+    assert missing["status"] == "partial"
+
+
+def native_balance():
+    """The subset of entity.build.balance_rows that the Grove ledger rewrites."""
+    c = lambda v: known(v, recognition="closing_balance")  # noqa: E731
+    rows = [
+        row("assets", "Assets", kind="section"),
+        row("assets.cash", "Cash", c("28499503"), depth=1),
+        row("assets.allocations", "Allocation assets", depth=1),
+        row("assets.venue.E14", "AUSD", c("230.525901"), parent="assets.allocations"),
+        row("assets.venue.E41", "Basin", known(reason="pending"), parent="assets.allocations"),
+        row("assets.other", "Other", known(reason="inventory"), depth=1),
+    ]
+    subtotal(rows, "assets.allocations", "Allocations", [("assets.venue.E14", 1), ("assets.venue.E41", 1)])
+    subtotal(rows, "assets.total", "Total assets", [(k, 1) for k in ("assets.cash", "assets.allocations", "assets.other")])
+    rows += [
+        row("liabilities.sky", "Debt", c("1336838487")),
+        row("liabilities.other", "Other", known(reason="inventory")),
+    ]
+    subtotal(rows, "liabilities.total", "Total", [("liabilities.sky", 1), ("liabilities.other", 1)])
+    rows += [
+        row("equity.capital", "Capital", c("25000000")),
+        row("equity.retained", "Retained", c("-1702377.35")),
+        row("equity.current", "Current", c("100")),
+        row("equity.token_awards", "Awards", c("5890449")),
+    ]
+    subtotal(rows, "equity.total", "Equity", [(k, 1) for k in ("equity.capital", "equity.retained", "equity.current", "equity.token_awards")])
+    subtotal(rows, "liabilities_equity.total", "L+E", [("liabilities.total", 1), ("equity.total", 1)])
+    subtotal(rows, "balance-gap", "Gap", [("assets.total", 1), ("liabilities_equity.total", -1)])
+    return rows
+
+
+def test_rows_fill_reference_ids_and_keep_every_subtotal_consistent(monkeypatch):
+    monkeypatch.setattr(
+        gb,
+        "_cash_groups",
+        lambda evidence, config, plan, measured: {
+            g["id"]: known("0", recognition="closing_balance") for g in plan["cash_groups"]
+        },
+    )
+    cash = [dict(id="expenses-paid", metric=known("-548272", recognition="receipt"))]
+    stocks = {"E41": known("100000000.00", recognition="closing_balance")}
+    prior = dict(revision="r" * 64, cutoff="2026-10-31", metric=known("1898858.77"))
+    result = gb.rows(
+        native_balance(), NOV, load("grove"), {}, cash, expense(), stocks, basin_fact(), prior
+    )
+    cells = {r["id"]: r["metric"] for r in result}
+    for r in result:
+        if r.get("components"):
+            expected = combine([signed(cells[t["id"]], t["sign"]) for t in r["components"]])
+            assert (expected["value"], expected["known_value"]) == (
+                r["metric"]["value"],
+                r["metric"]["known_value"],
+            ), r["id"]
+    assert value(cells["assets.venue.E41"]) == D("99999999.0")
+    assert value(cells["assets.venue.E14"]) == D("1230957.586357")
+    assert cells["reference.balance.ar.sky"]["status"] == "unavailable"
+    assert value(cells["reference.balance.ap.exp"]) == D("1926369.77")
+    assert value(cells["liabilities.other"]) == 0
+    assert {"assets.receivables", "assets.nonstable", "liabilities.payables"} <= {
+        c["id"] for r in result if r.get("components") for c in r["components"]
+    }
+
+
+def test_rows_leave_months_before_the_schedule_unchanged():
+    before = native_balance()
+    assert gb.rows(before, date(2026, 9, 30), load("grove"), {}, [], expense(), {}, None) == before

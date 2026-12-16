@@ -240,6 +240,19 @@ Morpho yield. From December it is tracked as reporting-only (E39, E45).
 boundary? If yes, settle E39/E45 monthly (and decide how the Aug–Nov
 rewards are treated); if no, keep the deferral until cash returns.
 
+#### G33. Grove retained earnings — native opening differs from the approved reference
+The native month documents roll retained earnings forward from the authored
+provisional 2025 opening (−1,702,377.35) plus native current-year income. At
+October–November that gives about −4.34M / −3.50M. The approved balance sheet
+carries September at 4,283,876.03 (accounting reference), and the approved
+income statement gives October −158,930.81 and November −1,167,475.46.
+
+The October–November release therefore shows retained earnings as approved
+September plus approved net income (4,124,945.22 / 2,957,469.76), applied when
+staging, not by the builder. Which opening is right for a native roll-forward
+from December: the reference's September closing, or a corrected 2025 opening?
+The answer moves Grove's retained earnings by about 8.5M.
+
 #### G27. Apr–Jul 2026 E22 ACRDX restatement — frozen Chronicle feed; acknowledge reconciliation
 The Chronicle feed MSC used for E22 (ACRDX, Plume) was
 `ChronicleVAO_Centrifuge_ACRDX_Consumer_2` (`0x51cc9463…`) — a consumer
@@ -420,6 +433,22 @@ headline gap (down to ~$36K of pure upstream `actual_revenue` drift).
 Cross-ref **PRD §17.13 item 8**.
 
 ### P2 — sanity checks / confirmations
+
+#### G32. Oct–Nov 2026 — confirm cash payments classified as expenses by type
+The October–November cash-flow reclassification books these Grove cash
+payments as **expenses paid** by payment type. There is no Grove decision
+for each payee yet. Records are in `entity/grove-payments.json`. None of
+this moves the reconciliation gap; it only decides the expenses-paid line.
+
+1. **FalconX wallet USDT payouts** (`0x134e2d2c…` log 528, 10.01 USDT;
+   `0x23bca964…` log 541, 56,016.28 USDT, October). Classified under
+   D-270 by type. Are these operating payments, or a transfer to a Grove
+   account at FalconX (which would make them internal cash)?
+2. **`0x50c60026…` / `0xc26acafc…`** (October, 10 + 10,057.86 USDC), classified
+   under D-168 by type. Please name the payee.
+3. **Foundation → `0xd94f…`** (November, 1.30 + 99,998.70). That address also
+   relays E36 allocation principal from the ALM. We treat this Foundation
+   cash as an operating outflow, not as ALM principal. Please confirm.
 
 #### G26. July 2026 — Maple redemption routed via Spark, Galaxy payout size
 **a. Maple redemption routed through Spark's ALM proxy — how do we
@@ -1078,6 +1107,22 @@ venue + a within-month end_date.
 
 
 ### P2 — sanity checks / confirmations
+
+#### S63. November 2026 — off-chain funds receipt and the SKY deposit intermediary
+Two November cash movements are classified under decisions already on
+file. Each still needs Spark to confirm the counterparty.
+
+1. **D-257, 90,000 USDC.** Coinbase Prime hot wallet `0xcd531ae9…` paid the
+   Spark Foundation 5 + 89,995 USDC on 2026-11-24
+   (`offchain-funds.spark-2026.v1.json`). Is this Spark's own money coming
+   back on-chain from its exchange account, like the September 1.2M?
+2. **D-278, 3,000,000 USDC.** The SPK long-term treasury (`0x46dce51a…`) sent
+   1 + 2,999,999 USDC to `0x856b110a…` on 2026-11-29. That wallet forwarded
+   exactly 3,000,000 USDC to Galaxy's collection address `0xc2444fd8…` on
+   2026-11-30 (`0x1da84823…`). We book this as the D-278 SKY deposit
+   (`investment-deposits.spark-2026.v1.json`). `0x856b110a` also received
+   the treasury's 600M SPK. Is it a Spark-controlled Safe? If so, should it
+   join the cash perimeter?
 
 #### S32. July 2026 — Grove's Maple redemption at Spark's ALM, Anchorage ±$10M transfers
 **a. Grove's Maple redemption arrived in Spark's ALM proxy — how do we
