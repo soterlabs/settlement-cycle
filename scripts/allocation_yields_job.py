@@ -5,8 +5,9 @@ Scheduled daily on Railway. For every prime with allocations and every
 completed month from ``YIELDS_FIRST_MONTH`` on, it does nothing when that month
 is already published, waits (status ``waiting_for_close``) until the month's
 close is merged to main, and otherwise runs the same pipeline as the manual
-October publication. Spark reports ``waiting_for_savings_audit`` until its
-Savings V2 funding audit is part of the pipeline (see SAVINGS_AUDIT_PENDING):
+October publication. Spark reports ``waiting_for_savings_audit``; with
+``YIELDS_SPARK_MODE=dry_run`` it runs the pipeline plus the Savings V2 audit
+steps and reports the result without publishing (see SAVINGS_AUDIT_PENDING):
 
   capture -> idle deductions -> readiness -> yields -> preview
   -> independent verification -> publish + store artifacts (one transaction)
@@ -61,6 +62,13 @@ CONTROLS = Path("reconciliation/monthly-allocation-controls")
 # fail at readiness after hours of work. Remove Spark here once the audit is a
 # pipeline step with evidence covering the month.
 SAVINGS_AUDIT_PENDING = frozenset({"spark"})
+# YIELDS_SPARK_MODE=dry_run runs Spark's full pipeline, with the Savings
+# evidence collected, audited and attached at the close pins, and reports the
+# readiness and independent-check result without ever publishing. Default:
+# hold (``waiting_for_savings_audit``). Before Spark can publish, ARTIFACTS
+# must also store the Savings evidence, audit and patched history it was
+# priced from.
+SPARK_MODES = ("hold", "dry_run")
 
 
 def months(first, today):
@@ -107,6 +115,43 @@ def run_step(name, args, *, root, attempts=1, pause=time.sleep, run=subprocess.r
     raise RuntimeError(f"step {name} failed")
 
 
+def savings_steps(prime, rel_control, inputs, work, *, root, run_step=run_step):
+    """Attach the Savings V2 principal audit to Spark's capture; return the history to price."""
+    history = inputs / "history.jsonl.gz"
+    if prime != "spark":
+        return history
+    savings = work / "savings"
+    run_step("savings_evidence", ["scripts/collect_spark_savings_evidence.py", "--provenance", rel_control,
+                                  "--output-dir", savings], root=root, attempts=3)
+    run_step("savings_audit", ["scripts/audit_spark_savings_principal.py", "--evidence-dir", savings,
+                               "--output", savings / "audit.json"], root=root)
+    patched_dir = work / "savings_history"
+    patched_dir.mkdir(parents=True, exist_ok=True)
+    patched = patched_dir / "history.jsonl.gz"
+    run_step("savings_patch", ["scripts/patch_spark_savings_funding.py", "--history", history,
+                               "--audit", savings / "audit.json", "--output", patched], root=root)
+    derive_manifest(inputs, patched, savings / "audit.json")
+    return patched
+
+
+def derive_manifest(inputs, patched, audit):
+    """Readiness binds a history to the month and close pins through the
+    ``pins.json`` beside it. The patched history keeps the capture's month and
+    pins, so its manifest is the capture's, re-bound to the patched bytes and
+    recording what it was derived from. The capture's own binding is checked
+    first, so a stale capture cannot be laundered through the patch."""
+    manifest = json.loads((inputs / "pins.json").read_text())
+    if manifest.get("history_sha256") != sha256(inputs / "history.jsonl.gz"):
+        raise ValueError("capture manifest does not match the captured history")
+    manifest["derived_from"] = {
+        "history_sha256": manifest["history_sha256"],
+        "savings_audit_sha256": sha256(audit),
+        "step": "scripts/patch_spark_savings_funding.py",
+    }
+    manifest["history_sha256"] = sha256(patched)
+    (patched.parent / "pins.json").write_text(json.dumps(manifest, indent=2) + "\n")
+
+
 def pipeline(root, prime, month, control, work, *, run_step=run_step):
     inputs = work / "inputs"
     rel_control = control.relative_to(root)
@@ -117,8 +162,9 @@ def pipeline(root, prime, month, control, work, *, run_step=run_step):
     run_step("idle", ["scripts/validate_allocation_financing.py", "--provenance", rel_control,
                       "--history-dir", inputs, "--capture-idle-only", "--block-resolver", "hypersync"],
              root=root, attempts=3)
+    history = savings_steps(prime, rel_control, inputs, work, root=root, run_step=run_step)
     run_step("readiness", ["scripts/report_allocation_capital_readiness.py", "--prime", prime, "--month", month,
-                           "--history", inputs / "history.jsonl.gz",
+                           "--history", history,
                            "--idle-deductions", inputs / "idle_deductions.json",
                            "--settlements-root", CONTROLS, "--apply-capital-adapters",
                            "--output", work / "readiness.json.gz", "--markdown", work / "readiness.md"], root=root)
@@ -150,6 +196,33 @@ def checked_document(root, prime, month, control, work):
         raise ValueError(f"independent verification failed: {report['problems'][:5]} "
                          f"missing={report['control_venues_without_row']}")
     return documents[0], report
+
+
+def dry_run_report(root, prime, month, control, work):
+    """What publication would have done; never writes to the database.
+
+    The work directory (capture checkpoints and every artifact) is kept for
+    inspection and for the next run to resume from.
+    """
+    # A kept work dir holds the last run's verification; never report it as this one's.
+    (work / "verification.json").unlink(missing_ok=True)
+    try:
+        _, report = checked_document(root, prime, month, control, work)
+        status = "dry_run_passed"
+    except ValueError:
+        if not (work / "verification.json").exists():
+            raise  # failed before the independent check (e.g. not reproducible)
+        report = json.loads((work / "verification.json").read_text())
+        status = "dry_run_failed"
+    rows = json.loads((work / "preview.json").read_text())[0]["allocations"]
+    counts = {}
+    for row in rows:
+        counts[row["borrowing_cost_status"]] = counts.get(row["borrowing_cost_status"], 0) + 1
+    return {"prime": prime, "month": month, "status": status,
+            **{k: report.get(k) for k in ("rows", "rows_with_cost", "rows_with_net_apy", "unallocated_difference")},
+            "cost_status": dict(sorted(counts.items())), "problems": report.get("problems", [])[:20],
+            "control_venues_without_row": report.get("control_venues_without_row", []),
+            "work_dir": str(work)}
 
 
 ARTIFACTS = ("inputs/history.jsonl.gz", "inputs/idle_deductions.json", "inputs/pins.json",
@@ -186,7 +259,7 @@ def compare(published, document):
 
 
 def process(root, prime, month, work_root, *, connect, code_version, check_published=False,
-            pipeline=pipeline, read=None):
+            pipeline=pipeline, read=None, spark_mode=None):
     from settle.revenue.allocations import read as read_published
     read = read or read_published
     with connect() as conn:
@@ -199,8 +272,14 @@ def process(root, prime, month, work_root, *, connect, code_version, check_publi
     control, reason = close_control(root, prime, month)
     if control is None:
         return {"prime": prime, "month": month, "status": reason}
+    dry_run = False
     if prime in SAVINGS_AUDIT_PENDING:
-        return {"prime": prime, "month": month, "status": "waiting_for_savings_audit"}
+        mode = spark_mode if spark_mode is not None else os.environ.get("YIELDS_SPARK_MODE", "hold")
+        if mode not in SPARK_MODES:
+            raise ValueError(f"YIELDS_SPARK_MODE must be one of {SPARK_MODES}")
+        if mode == "hold":
+            return {"prime": prime, "month": month, "status": "waiting_for_savings_audit"}
+        dry_run = True
     # A revised close (new control) must not resume a capture made for the old one.
     marker = work / "control.sha256"
     if work.exists() and (not marker.exists() or marker.read_text() != sha256(control)):
@@ -214,6 +293,8 @@ def process(root, prime, month, work_root, *, connect, code_version, check_publi
     versions.write_text(json.dumps([*seen, code_version] if code_version not in seen else seen) + "\n")
     # On failure the work directory is kept: capture checkpoints resume next run.
     pipeline(root, prime, month, control, work)
+    if dry_run:
+        return dry_run_report(root, prime, month, control, work)
     document, report = checked_document(root, prime, month, control, work)
     summary = {k: report[k] for k in ("rows", "rows_with_cost", "rows_with_net_apy", "unallocated_difference")}
     if check_published:
@@ -279,6 +360,10 @@ def main():
                 _log.error("ALERT allocation yields failed prime=%s month=%s error=%s: %s",
                            prime, month, type(exc).__name__, exc)
                 report = {"prime": prime, "month": month, "status": "failed", "error_type": type(exc).__name__}
+            if report["status"] == "dry_run_failed":
+                # Informational: nothing was published, so the job's exit code is unaffected.
+                _log.warning("dry run failed the independent check prime=%s month=%s problems=%s",
+                             prime, month, report["problems"][:5])
             reports.append(report)
             print(json.dumps(report), flush=True)
     if any(r["status"] in {"failed", "differs"} for r in reports):
