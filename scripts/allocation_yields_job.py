@@ -453,8 +453,7 @@ def main():
                            prime, month, type(exc).__name__, exc)
                 report = {"prime": prime, "month": month, "status": "failed", "error_type": type(exc).__name__}
             if report["status"] == "dry_run_failed":
-                # Informational: nothing was published, so the job's exit code is unaffected.
-                _log.warning("dry run failed the independent check prime=%s month=%s problems=%s",
+                _log.error("dry run failed the independent check prime=%s month=%s problems=%s",
                              prime, month, report["problems"][:5])
             reports.append(report)
             print(json.dumps(report), flush=True)
@@ -468,7 +467,8 @@ def main():
                 report = {"prime": "spark", "month": accept, "status": "failed", "error_type": type(exc).__name__}
             reports.append(report)
             print(json.dumps(report), flush=True)
-    if any(r["status"] in {"failed", "differs"} for r in reports):
+    # Finish the entire plan and emit diagnostics before failing the scheduled run.
+    if any(r["status"] in {"failed", "differs", "dry_run_failed", "acceptance_differs"} for r in reports):
         raise SystemExit(1)
 
 

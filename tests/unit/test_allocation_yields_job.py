@@ -377,3 +377,34 @@ def test_an_unpriced_venue_whose_status_changed_is_a_difference():
     assert job.compare_costs(doc('missing_capital_history'), doc('missing_capital_history'))['within_tolerance'] == 1
     changed = job.compare_costs(doc('missing_capital_history'), doc('capital_measurement_gap'))
     assert changed['within_tolerance'] == 0 and changed['differences'][0]['venue'] == 'S9'
+
+
+@pytest.mark.parametrize('dry_status,accept_status,failed', [
+    ('dry_run_failed', 'acceptance_matches', True),
+    ('dry_run_passed', 'acceptance_differs', True),
+    ('dry_run_passed', 'acceptance_matches', False),
+])
+def test_job_exit_after_all_reports(monkeypatch, tmp_path, capsys, dry_status, accept_status, failed):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+
+    monkeypatch.setattr('dotenv.load_dotenv', lambda: None)
+    monkeypatch.setattr('settle.revenue.store.capture_versions', lambda: SimpleNamespace(code='abc'))
+    monkeypatch.setattr('settle.revenue.worker.deadline', lambda seconds: nullcontext())
+    monkeypatch.setattr(job, 'single_instance', lambda connect: nullcontext(True))
+    monkeypatch.setenv('SETTLE_REQUIRE_POSTGRES', '1')
+    monkeypatch.setenv('YIELDS_SPARK_ACCEPTANCE', '2026-09')
+    monkeypatch.setattr('sys.argv', ['job', '--prime', 'spark', '--month', '2026-10',
+                                     '--month', '2026-11', '--work-dir', str(tmp_path)])
+    monkeypatch.setattr(job, 'process', lambda root, prime, month, *args, **kw: {
+        'month': month, 'status': dry_status if month == '2026-10' else 'dry_run_passed', 'problems': []})
+    monkeypatch.setattr(job, 'acceptance', lambda root, month, *args, **kw: {
+        'month': month, 'status': accept_status})
+    if failed:
+        with pytest.raises(SystemExit) as exc:
+            job.main()
+        assert exc.value.code == 1
+    else:
+        job.main()
+    reports = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert [r['month'] for r in reports] == ['2026-10', '2026-11', '2026-09']
