@@ -587,10 +587,66 @@ def spark_pending_msc(month):
     return cells
 
 
+DEPOSITS_REVIEWED_THROUGH = "2026-11"
+DEPOSIT_ROW = "other.investment_deposits"
+
+
+def spark_investment_deposits(report):
+    """D-278: deposits paid towards an investment sit in Other assets at the amount paid.
+
+    Spark's 3,000,000 USDC sent to Galaxy on 30 Nov 2026 is interim collateral
+    for the SKY forward purchase, returned or applied when the trade settles.
+    It is reviewed through November only: later months stay unavailable until
+    the return or the purchase is recorded.
+    """
+    from settle.revenue.cash_flow.reviewed import investment_deposits
+
+    records = investment_deposits()
+    lines = report["lines"]
+    if any(r["id"] == DEPOSIT_ROW for r in lines):
+        raise ValueError("Spark investment deposits are already on the balance sheet")
+    anchor = next(i for i, r in enumerate(lines) if r["id"] == "investment.arkis_safe")
+    template = lines[anchor]
+    values = {}
+    for period in report["periods"]:
+        month = period["key"]
+        cell = {k: template["values"][month][k] for k in ("unit",)}
+        refs = [period["sources"]["stocks"]] if period["sources"].get("stocks") else []
+        if period["state"] == "future" or month > DEPOSITS_REVIEWED_THROUGH:
+            cell.update(value=None, known_value=None, status="unavailable",
+                        recognition="closing_balance", quality="supported",
+                        basis="reviewed_investment_deposit_d278",
+                        reason="Deposit not reviewed after November 2026",
+                        source_paths=[], source_refs=[])
+        else:
+            paid = [r for r in records
+                    if datetime.fromtimestamp(r["timestamp"], UTC).strftime("%Y-%m") <= month]
+            cell.update(
+                value=str(-sum((D(r["amount_usd"]) for r in paid), D(0))),
+                known_value=None, status="available", recognition="closing_balance",
+                quality="supported", basis="reviewed_investment_deposit_d278", reason=None,
+                source_paths=[f"{r['chain']}:{r['tx_hash']}:{r['log_index']}" for r in paid]
+                + (["src/settle/revenue/cash_flow/investment-deposits.spark-2026.v1.json"]
+                   if paid else []),
+                source_refs=refs,
+            )
+        values[month] = cell
+    row = {
+        "id": DEPOSIT_ROW, "label": "Investment deposits paid", "parent": "assets",
+        "depth": template["depth"], "kind": template["kind"], "components": [],
+        "values": values, "total": None, "aggregation": "last",
+    }
+    lines.insert(anchor + 1, row)
+    totals = next(r for r in lines if r["id"] == "total_assets")["components"]
+    at = next(i for i, c in enumerate(totals) if c["id"] == "investment.arkis_safe")
+    totals.insert(at + 1, {"id": DEPOSIT_ROW, "sign": 1})
+
+
 def fill_spark_balance(report, cash):
     """November accrued expenses, tokens awarded and MSC #15 from the amended cash flow."""
     from settle.revenue import spark_opening_equity, spark_payables
 
+    spark_investment_deposits(report)
     lines = {r["id"]: r for r in report["lines"]}
     periods = report["periods"]
     cash_lines = {r["id"]: r for r in cash["lines"]}
