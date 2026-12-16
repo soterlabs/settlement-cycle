@@ -963,6 +963,16 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/spark_reporting_store.py': 'ca2e6921b3588f63d9d57fd2f073784d5ea9dfe47905125cc7186b42d35da96f',
         'src/settle/revenue/spark_rlusd_conversion.py': '1d9c73854dd8ac91920691934f72597b3e9d2a6ca572a3551388d94971a89438',
     })
+    # Reviewed reporting-only Morpho yield and inventory. No settlement calculation changes.
+    reporting_sources.update({
+        'src/settle/revenue/financial_spark_review.py': '97d4c25dd67889994b58dde820e9019d1194ae669e5a8d63ed7ddd98d5a1bb3e',
+        'src/settle/revenue/spark_curator_attribution.py': 'd9a58cb1b4ec867b975c52674ca23501af41923487ef4657ced7c8ed4d4cdf31',
+        'src/settle/revenue/spark_morpho_review.json': '19c376805ac21537e966bb23595f533d5be48af449bf50fbbaf68615eac73434',
+        'src/settle/revenue/spark_morpho_review.py': '0185bb87187394c24740afc3fae601b37685ee4f3f705f65ca2a02f8aa170032',
+        'src/settle/revenue/spark_reporting_job.py': '25e992684a6da519dd347a2ed7ddd643b8e3a58a9988f06f1b73ea7165ea10b5',
+        'src/settle/revenue/spark_reporting_store.py': '9dd2d7bd8e73b99d408357a1330a6b8ecee5555519a7de8679a116241339f7f0',
+        'src/settle/revenue/spark_treasury.py': '5dd25892ad987ac512b434a2abd3fc7bc75eef058b1920b2e306213dcbd7f885',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

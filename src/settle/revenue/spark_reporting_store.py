@@ -12,6 +12,11 @@ from .verification import canonical, digest
 
 
 def validate_document(document):
+    from .spark_morpho_review import blue_chip, base_income
+    if "blue_chip_usdt" in document and document["blue_chip_usdt"] != blue_chip(document):
+        raise ValueError("Invalid Blue Chip USDT evidence")
+    if "base_merkl" in document and document["base_merkl"] != base_income(document["treasury"]):
+        raise ValueError("Invalid Base MORPHO reward")
     if "reserve_replay" in document:
         from .spark_reserve_replay import monthly as reserve_month
 
