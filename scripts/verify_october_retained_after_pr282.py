@@ -933,7 +933,7 @@ def replay(wallet_inputs=None):
     # Grove's reporting accrual. No MSC formula reads them.
     reporting_sources.update({
         'src/settle/revenue/entity/grove-balance-2026.v1.json': '7350b7b62adf94954f11b6d7895642f21800c34ca37cee41a53f6b4205e24abd',
-        'src/settle/revenue/entity/grove_balance.py': '9b070e4d2ece69efa1e3f5119de75e0324fc54435d0652a2a83598136318ecc6',
+        'src/settle/revenue/entity/grove_balance.py': 'e8738c01f7422e92ce6c93489ca8ca933756b50c0d2c2c772fc607e13951f2b7',
     })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:

@@ -475,14 +475,20 @@ def rows(balance, cutoff, config, evidence, cash, expense, stocks, fact, prior=N
 
 
 def prior(conn, cutoff):
-    """The previous month's latest stored accrued-expense closing, if any."""
+    """The previous month's latest stored accrued-expense closing, if any.
+
+    Only documents that carry the accrued-expense row count: a later document
+    built without the native balance rows must not reset the roll-forward.
+    """
     from psycopg.rows import dict_row
 
     end = date(cutoff.year, cutoff.month, 1) - timedelta(days=1)
     with conn.cursor(row_factory=dict_row) as cur:
         cur.execute(
             "SELECT revision_id, document, document_hash FROM reporting_entity_months"
-            " WHERE prime='grove' AND cutoff=%s ORDER BY publication_order DESC LIMIT 1",
+            " WHERE prime='grove' AND cutoff=%s"
+            " AND document->'balance' @> '[{\"id\": \"reference.balance.ap.exp\"}]'::jsonb"
+            " ORDER BY publication_order DESC LIMIT 1",
             (end,),
         )
         item = cur.fetchone()
