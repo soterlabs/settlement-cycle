@@ -248,23 +248,58 @@ def test_spark_dry_run_reports_without_publishing(tmp_path, monkeypatch):
 
 def test_spark_pipeline_attaches_the_savings_audit_before_readiness(tmp_path):
     steps = []
+    work = tmp_path / 'spark/2026-10'
+    inputs = work / 'inputs'
+    control = ROOT / job.CONTROLS / 'spark/2026-10/provenance.json'
+    pins = json.loads(control.read_text())['pin_blocks_eom']
 
     def run_step(name, args, *, root, attempts=1):
         steps.append((name, [str(a) for a in args]))
+        if name == 'capture':
+            inputs.mkdir(parents=True, exist_ok=True)
+            (inputs / 'history.jsonl.gz').write_bytes(b'captured')
+            (inputs / 'pins.json').write_text(json.dumps({
+                'prime': 'spark', 'end': '2026-10-31', 'pins': pins,
+                'history_sha256': hashlib.sha256(b'captured').hexdigest()}))
+        if name == 'savings_audit':
+            Path(args[-1]).parent.mkdir(parents=True, exist_ok=True)
+            Path(args[-1]).write_text('{"audit": 1}')
+        if name == 'savings_patch':
+            Path(args[-1]).write_bytes(b'patched')
 
-    work = tmp_path / 'spark/2026-10'
-    control = ROOT / job.CONTROLS / 'spark/2026-10/provenance.json'
     job.pipeline(ROOT, 'spark', '2026-10', control, work, run_step=run_step)
     names = [n for n, _ in steps]
     assert names == ['capture', 'idle', 'savings_evidence', 'savings_audit', 'savings_patch',
                      'readiness', 'yields', 'preview']
     args = dict(steps)
     assert str(job.CONTROLS / 'spark/2026-10/provenance.json') in args['savings_evidence']
-    patched = str(work / 'history.savings.jsonl.gz')
-    assert args['savings_patch'][-1] == patched
-    assert args['readiness'][args['readiness'].index('--history') + 1] == patched
+    patched = work / 'savings_history/history.jsonl.gz'
+    assert args['savings_patch'][-1] == str(patched)
+    assert args['readiness'][args['readiness'].index('--history') + 1] == str(patched)
+    # Readiness accepts the patched history at the close pins, and only it.
+    readiness = script('report_allocation_capital_readiness')
+    manifest = json.loads((patched.parent / 'pins.json').read_text())
+    readiness.validate_history_manifest(manifest, prime='spark', end=date(2026, 10, 31),
+                                        control=json.loads(control.read_text()),
+                                        history_sha256=hashlib.sha256(b'patched').hexdigest())
+    assert manifest['derived_from']['history_sha256'] == hashlib.sha256(b'captured').hexdigest()
+
+    # A capture whose manifest does not bind it is not laundered through the patch.
+    (inputs / 'history.jsonl.gz').write_bytes(b'stale')
+    with pytest.raises(ValueError, match='capture manifest'):
+        job.derive_manifest(inputs, patched, work / 'savings/audit.json')
 
     steps.clear()
     job.pipeline(ROOT, 'obex', '2026-10', ROOT / job.CONTROLS / 'obex/2026-10/provenance.json',
-                 tmp_path / 'obex', run_step=run_step)
+                 tmp_path / 'obex', run_step=lambda name, args, **kw: steps.append((name, args)))
     assert [n for n, _ in steps] == ['capture', 'idle', 'readiness', 'yields', 'preview']
+
+
+def test_dry_run_never_reports_a_previous_verification(tmp_path, monkeypatch):
+    work = tmp_path / 'obex/2026-10'
+    work.mkdir(parents=True)
+    october_obex_pipeline()(ROOT, 'obex', '2026-10', None, work)
+    (work / 'verification.json').write_text(json.dumps({'problems': [], 'control_venues_without_row': []}))
+    (work / 'preview.json').write_text('[]\n')  # no longer reproducible
+    with pytest.raises(ValueError, match='not reproducible'):
+        job.dry_run_report(ROOT, 'obex', '2026-10', ROOT / job.CONTROLS / 'obex/2026-10/provenance.json', work)

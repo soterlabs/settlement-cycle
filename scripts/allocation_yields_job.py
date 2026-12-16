@@ -65,7 +65,9 @@ SAVINGS_AUDIT_PENDING = frozenset({"spark"})
 # YIELDS_SPARK_MODE=dry_run runs Spark's full pipeline, with the Savings
 # evidence collected, audited and attached at the close pins, and reports the
 # readiness and independent-check result without ever publishing. Default:
-# hold (``waiting_for_savings_audit``).
+# hold (``waiting_for_savings_audit``). Before Spark can publish, ARTIFACTS
+# must also store the Savings evidence, audit and patched history it was
+# priced from.
 SPARK_MODES = ("hold", "dry_run")
 
 
@@ -123,10 +125,31 @@ def savings_steps(prime, rel_control, inputs, work, *, root, run_step=run_step):
                                   "--output-dir", savings], root=root, attempts=3)
     run_step("savings_audit", ["scripts/audit_spark_savings_principal.py", "--evidence-dir", savings,
                                "--output", savings / "audit.json"], root=root)
-    patched = work / "history.savings.jsonl.gz"
+    patched_dir = work / "savings_history"
+    patched_dir.mkdir(parents=True, exist_ok=True)
+    patched = patched_dir / "history.jsonl.gz"
     run_step("savings_patch", ["scripts/patch_spark_savings_funding.py", "--history", history,
                                "--audit", savings / "audit.json", "--output", patched], root=root)
+    derive_manifest(inputs, patched, savings / "audit.json")
     return patched
+
+
+def derive_manifest(inputs, patched, audit):
+    """Readiness binds a history to the month and close pins through the
+    ``pins.json`` beside it. The patched history keeps the capture's month and
+    pins, so its manifest is the capture's, re-bound to the patched bytes and
+    recording what it was derived from. The capture's own binding is checked
+    first, so a stale capture cannot be laundered through the patch."""
+    manifest = json.loads((inputs / "pins.json").read_text())
+    if manifest.get("history_sha256") != sha256(inputs / "history.jsonl.gz"):
+        raise ValueError("capture manifest does not match the captured history")
+    manifest["derived_from"] = {
+        "history_sha256": manifest["history_sha256"],
+        "savings_audit_sha256": sha256(audit),
+        "step": "scripts/patch_spark_savings_funding.py",
+    }
+    manifest["history_sha256"] = sha256(patched)
+    (patched.parent / "pins.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
 
 def pipeline(root, prime, month, control, work, *, run_step=run_step):
@@ -181,12 +204,14 @@ def dry_run_report(root, prime, month, control, work):
     The work directory (capture checkpoints and every artifact) is kept for
     inspection and for the next run to resume from.
     """
+    # A kept work dir holds the last run's verification; never report it as this one's.
+    (work / "verification.json").unlink(missing_ok=True)
     try:
         _, report = checked_document(root, prime, month, control, work)
         status = "dry_run_passed"
     except ValueError:
         if not (work / "verification.json").exists():
-            raise
+            raise  # failed before the independent check (e.g. not reproducible)
         report = json.loads((work / "verification.json").read_text())
         status = "dry_run_failed"
     rows = json.loads((work / "preview.json").read_text())[0]["allocations"]
@@ -335,6 +360,10 @@ def main():
                 _log.error("ALERT allocation yields failed prime=%s month=%s error=%s: %s",
                            prime, month, type(exc).__name__, exc)
                 report = {"prime": prime, "month": month, "status": "failed", "error_type": type(exc).__name__}
+            if report["status"] == "dry_run_failed":
+                # Informational: nothing was published, so the job's exit code is unaffected.
+                _log.warning("dry run failed the independent check prime=%s month=%s problems=%s",
+                             prime, month, report["problems"][:5])
             reports.append(report)
             print(json.dumps(report), flush=True)
     if any(r["status"] in {"failed", "differs"} for r in reports):
