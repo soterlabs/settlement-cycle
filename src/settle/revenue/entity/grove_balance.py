@@ -168,17 +168,23 @@ def _settlement(plan, cutoff, leg):
     record = next((r for r in plan["sky_settlements"] if r["earned_month"] == month), None)
     if record is None:
         return known(
-            reason="MSC cycle for this earning month has not executed",
+            reason="No approved MSC cycle for this earning month",
             recognition="closing_balance",
         )
-    if record["executed_on"] <= str(cutoff):
+    refs = [record["source"], "msc-cycle:" + str(record["cycle"])]
+    if record["executed_on"] is None:
+        # Approved figures awaiting the spell (D-018): a reporting accrual only.
+        # When the cycle executes, record executed_on; the amounts must not move.
+        if record.get("review") != "approved_pending_execution":
+            raise ValueError("An unexecuted MSC cycle needs an approved pending review")
+        basis = "approved_msc_cycle_pending_execution"
+        refs.append(record["approval"])
+    elif record["executed_on"] <= str(cutoff):
         raise ValueError("An executed MSC cycle cannot remain open at the cutoff")
-    cell = known(
-        record[leg],
-        recognition="closing_balance",
-        refs=[record["source"], "msc-cycle:" + str(record["cycle"])],
-    )
-    cell["basis"] = "executed_msc_cycle_for_earning_month"
+    else:
+        basis = "executed_msc_cycle_for_earning_month"
+    cell = known(record[leg], recognition="closing_balance", refs=refs)
+    cell["basis"] = basis
     return cell
 
 
