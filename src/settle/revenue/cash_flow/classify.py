@@ -87,6 +87,7 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
     reviewed, reviewed_revision = reviewed_index(config)
     amendments_by_event = {}
     if reviewed_revision:
+        from ..spark_anchorage_expense import PAYMENT as anchorage_payment
         from ..spark_anchorage_receipt_interest import records as anchorage_remittances
         from ..spark_launch_liquidity import reviewed_returns
         from ..spark_stablecoin_incentives import records
@@ -94,7 +95,7 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
 
         amendments = (
             reviewed_returns() + records() + offchain_funds() + anchorage_remittances()
-            + investment_deposits()
+            + investment_deposits() + [anchorage_payment]
         )
         amendments_by_event = {identity(r): r for r in amendments}
         reviewed.update(amendments_by_event)

@@ -982,6 +982,13 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/spark_reporting_store.py': '74da99ab0de4af3913057fb15a7cc68d3496e84ac901a4e5d143eeff67d49af9',
         'src/settle/revenue/spark_susds_evidence.py': 'addeb7c97f54aa4ec1833796dde865a067495093ffd9f4e8a978c8dd8ba50eaa',
     })
+    # Reviewed reporting-only Anchorage escrow expense. No settlement calculation changes.
+    reporting_sources.update({
+        'src/settle/revenue/cash_flow/classify.py': 'fb576524f3565d882cfc01ee8519f53d019d373df4fa2bb8293302ed46e1c007',
+        'src/settle/revenue/cash_flow/job.py': 'b1ccb5b7c2f5feb9bcdca8318cfea7579d76cdbf8365e632dd1f9458bedf7fb9',
+        'src/settle/revenue/reporting_expenses.py': '664bf1e18cc7a4d84d04416b21d5cc0f91a72cdee7e6da047cf0757c93a27177',
+        'src/settle/revenue/spark_anchorage_expense.py': '38151e8475fffd3e61b804cd2c007740695d9bc35576b580601f830e50cec86b',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
