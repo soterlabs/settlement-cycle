@@ -106,6 +106,7 @@ def add_review_inputs(document, source):
 
     from .spark_maple_direct import monthly as maple_month
     from .spark_autumn_yield import monthly as pau_month
+    from .spark_conversions import monthly as pyusd_month
     from .spark_rlusd_conversion import monthly as rlusd_month
     from .spark_susds_evidence import monthly as susds_month
 
@@ -125,6 +126,7 @@ def add_review_inputs(document, source):
         ("anchorage_receipt_interest", anchorage_month),
         ("maple_direct_receipt", maple_month),
         ("pau_susdc", pau_month),
+        ("pyusd_conversion", pyusd_month),
         ("rlusd_conversion", rlusd_month),
         ("susds_evidence", susds_month),
     ):

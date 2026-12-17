@@ -220,7 +220,7 @@ def attach_susds_evidence(statement, lookup, supplements):
         )
         if evidence:
             cell["source_paths"] += evidence["source_paths"]
-        if evidence and month == "2026-04":
+        if evidence and (month == "2026-04" or evidence.get("kind") == "execution"):
             old = ethereum["values"][month]
             adjusted = combine([("sUSDS_share_yield", 1, old), ("verified_Curve_execution_result", 1, cell)])
             ethereum["values"][month] = {
@@ -240,6 +240,7 @@ def attach_receipt_and_conversion_rows(statement, supplements):
     from .financial import metric
     from .financial_spark import saved_component
     from .spark_maple_direct import METRIC as maple_direct
+    from .spark_conversions import METRIC as pyusd_conversion
     from .spark_rlusd_conversion import METRIC as rlusd_conversion
 
     from .spark_autumn_yield import KEY as pau_key
@@ -248,6 +249,7 @@ def attach_receipt_and_conversion_rows(statement, supplements):
         ("maple_direct_receipt", maple_direct, "Maple payments to the ALM", "Maple", "receipt"),
         ("base_merkl", REWARD, "Base MORPHO rewards", "Morpho vaults", "investment_return"),
         ("pau_susdc", pau_key, "sUSDC", "sUSDC", "investment_return"),
+        ("pyusd_conversion", pyusd_conversion, "PYUSD conversion result", "PYUSD", "investment_return"),
         ("rlusd_conversion", rlusd_conversion, "RLUSD conversion result", "RLUSD", "investment_return"),
     )
     for source, key, label, family, recognition in variants:
@@ -340,6 +342,7 @@ def presentation(statement):
         host = next(row for row in rows if row.get("metric_id") == "statement.family.maple")
         rows.insert(rows.index(host) + 1, dict(id=maple_direct, label="Maple payments to the ALM",
             parent=host["id"], depth=host["depth"] + 1, kind=None, metric_id=maple_direct))
+    from .spark_conversions import METRIC as pyusd_conversion
     from .spark_rlusd_conversion import METRIC as rlusd_conversion
 
     from .spark_autumn_yield import KEY as pau_key
@@ -352,6 +355,10 @@ def presentation(statement):
         host = next(row for row in rows if row.get("metric_id") == "statement.interest")
         rows.insert(rows.index(host) + 1, dict(id=pau_key, label="sUSDC",
             parent=host["id"], depth=host["depth"] + 1, kind=None, metric_id=pau_key))
+    if any(row["id"] == pyusd_conversion for row in statement["lines"]):
+        host = next(row for row in rows if row.get("metric_id") == "statement.interest")
+        rows.insert(rows.index(host) + 1, dict(id=pyusd_conversion, label="PYUSD conversion result",
+            parent=host["id"], depth=host["depth"] + 1, kind=None, metric_id=pyusd_conversion))
     if any(row["id"] == rlusd_conversion for row in statement["lines"]):
         host = next(row for row in rows if row.get("metric_id") == "statement.interest")
         rows.insert(rows.index(host) + 1, dict(id=rlusd_conversion, label="RLUSD conversion result",

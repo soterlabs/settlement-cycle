@@ -62,6 +62,12 @@ def validate_document(document):
         expected = pau_month(document["cutoff"])
         if expected is None or document["pau_susdc"] != expected:
             raise ValueError("Reviewed PAU sUSDC yield differs")
+    if "pyusd_conversion" in document:
+        from .spark_conversions import monthly as pyusd_month
+
+        expected = pyusd_month(document["cutoff"])
+        if expected is None or document["pyusd_conversion"] != expected:
+            raise ValueError("Reviewed PYUSD conversion result differs")
     if "rlusd_conversion" in document:
         from .spark_rlusd_conversion import monthly as rlusd_month
 

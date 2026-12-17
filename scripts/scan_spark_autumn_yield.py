@@ -74,7 +74,7 @@ def stock(n):
     return [n, shares, call("0x07a2d13a" + hex(shares)[2:].zfill(64))]
 
 
-def extract(stocks, vault, swaps, transfers):
+def extract(stocks, vault, swaps, transfers, *, asset=RLUSD):
     legs = defaultdict(list)
     for x in transfers:
         if set(x["topics"][1:]) == {topic(ALM), topic(MANAGER)}:
@@ -91,7 +91,7 @@ def extract(stocks, vault, swaps, transfers):
             int.from_bytes(bytes.fromhex(x["data"][2 + j : 66 + j]), "big", signed=True)
             for j in [0, 64]
         ]
-        first, second = legs[tx, RLUSD, a], legs[tx, USDS, b]
+        first, second = legs[tx, asset, a], legs[tx, USDS, b]
         candidates = [
             (i, j) for i in first for j in second if min(i, j) > index and abs(i - j) == 1
         ]
