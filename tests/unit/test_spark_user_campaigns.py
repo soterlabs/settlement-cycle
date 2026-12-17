@@ -20,7 +20,7 @@ def test_campaigns_flow_through_expense_cash_addback_and_awards():
         )
     )
     selected = snapshot("spark", 2026)
-    assert selected["snapshot"]["id"] == "spark-expenses-2026.v3"
+    assert selected["snapshot"]["id"] == "spark-expenses-2026.v4"
     assert snapshot("spark", 2026, CAMPAIGNS_ONLY)["snapshot"]["id"] == "spark-expenses-2026.v2"
     assert snapshot("spark", 2026, selected["revision_id"]) == selected
     assert snapshot("spark", 2026, LEGACY)["snapshot"] == expenses()
@@ -30,10 +30,10 @@ def test_campaigns_flow_through_expense_cash_addback_and_awards():
     for month, increase in amounts.items():
         total, cash, addback, revision = expense_inputs(month)
         previous_total, previous_cash, previous_addback, _ = expense_inputs(month, reviewed=False)
-        incentives = Decimal("500000") if month == "2026-04" else Decimal(0)
-        assert total - previous_total == increase + incentives
+        cash_delta = {"2026-03": Decimal("133500"), "2026-04": Decimal("500000")}.get(month, Decimal(0))
+        assert total - previous_total == increase + cash_delta
         assert addback - previous_addback == increase
-        assert cash - previous_cash == incentives
+        assert cash - previous_cash == cash_delta
         assert revision == selected["revision_id"]
         reviewed_cash.append(addback)
         legacy_cash.append(previous_addback)

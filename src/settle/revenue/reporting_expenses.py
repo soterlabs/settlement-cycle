@@ -94,6 +94,13 @@ def snapshot(prime, year, revision=None):
         ref = hashlib.sha256(
             json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
         ).hexdigest()
+    if revision != ref:
+        from .spark_anchorage_expense import apply as apply_anchorage
+
+        apply_anchorage(data)
+        ref = hashlib.sha256(
+            json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
+        ).hexdigest()
     if revision is not None and revision != ref:
         raise ValueError("Unknown expense input revision")
     lookup = {r["id"]: r for r in data["lines"]}
