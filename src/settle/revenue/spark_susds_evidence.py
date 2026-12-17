@@ -56,7 +56,9 @@ def proof():
 def monthly(cutoff):
     scope = SCOPES.get(cutoff)
     if scope is None:
-        return None
+        from .spark_conversions import monthly as conversion
+
+        return conversion(cutoff, "sUSDS")
     data = proof()
     with localcontext() as ctx:
         ctx.prec = 100
