@@ -954,6 +954,12 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/sky_core/project.py': '05d2355af70a04944373d0c7136414ec49f2577847d9ea5da6e444ea68172207',
         'src/settle/revenue/sky_core/taxonomy.py': '9dba722e29f199d239b1087a09dc8de40ca1a50d880b2b456981753cb91aeb66',
     })
+    # Prime statements in the Sheet layout (accounting-reference 505f039): a display pass over the dashboard
+    # publications that orders, labels and groups rows. No MSC formula reads it.
+    reporting_sources.update({
+        'src/settle/revenue/statement_layout.py': '772e8a2f505082983f7b011ca98aaa8a5e6f8880fabb707f29e808dbb1a981ca',
+        'src/settle/revenue/dashboard_publication_job.py': '8c28310264ad2ad6d2c763d9907a44d36bc957b89018237cce89d0c53ea116f1',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

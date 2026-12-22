@@ -11,6 +11,7 @@ from pathlib import Path
 
 from settle.revenue import approved_dashboard as approved
 from settle.revenue import dashboard_publications as candidates
+from settle.revenue import statement_layout
 from settle.revenue.entity.project import amount, combine, grove_reward_layout, inactive, known
 from settle.revenue.verification import digest
 
@@ -346,6 +347,28 @@ def stage_grove_merkl(root, base):
     write_release(root, entries, "Approved Grove income split using the aToken replay", base)
 
 
+def with_sheet_layout(entry):
+    """An approved statement in the Sheet layout: the same figures, re-projected under its own revision."""
+    meta, body = entry
+    report = approved.validate_statement(body, meta)
+    statement_layout.apply(meta["view"], meta["prime"], report)
+    revision, compressed = candidates.project(
+        report, meta["prime"], meta["year"], meta["view"], date.fromisoformat(meta["as_of"])
+    )
+    return {**meta, "revision": revision}, gzip.decompress(compressed)
+
+
+def stage_layout(root, base):
+    entries = [with_sheet_layout(entry) for entry in retained_statements(root, approved.SCOPES)]
+    entries.sort(key=lambda entry: (entry[0]["prime"], entry[0]["view"]))
+    write_release(
+        root,
+        entries,
+        "Approved statements in the Sheet layout of 22 Dec 2026 (accounting-reference 505f039)",
+        base,
+    )
+
+
 def stage_entries(entries, retained):
     statements = {}
     for row, body in entries:
@@ -411,6 +434,8 @@ def main():
     )
     merkl = commands.add_parser("stage-grove-merkl")
     merkl.add_argument("--base", default="origin/main")
+    layout = commands.add_parser("stage-layout")
+    layout.add_argument("--base", default="origin/main")
     rollback = commands.add_parser("rollback")
     rollback.add_argument("release")
     rollback.add_argument("--base", default="origin/main")
@@ -440,6 +465,8 @@ def main():
         )
     elif args.command == "stage-grove-merkl":
         stage_grove_merkl(root, args.base)
+    elif args.command == "stage-layout":
+        stage_layout(root, args.base)
     elif args.command == "rollback":
         pointer, _ = approved.release_pointer(root)
         pointer["commits"] = merged_ids(

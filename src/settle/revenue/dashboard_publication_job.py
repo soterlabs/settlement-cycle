@@ -14,6 +14,7 @@ from dotenv import load_dotenv
 from ..api.app import create_app
 from ..store.db import connect
 from . import dashboard_publications as store
+from . import statement_layout
 from .reporting_expenses import snapshot
 from .verification import PRIMES
 
@@ -50,6 +51,7 @@ async def refresh(conn, client, prime, view, as_of, code, force=False):
         report = response.json()
         if expense_revision and report["shared_expense_input"]["revision_id"] != expense_revision:
             raise ValueError("Selected Spark expenses differ")
+        report = statement_layout.apply(view, prime, report)
         revision, body = store.project(report, prime, store.YEAR, view, as_of)
         if store.fingerprint(conn, prime, view, as_of, code, expense_revision) != expected:
             return "inputs_advanced", None
