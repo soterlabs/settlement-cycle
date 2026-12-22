@@ -105,6 +105,7 @@ EXPENSE_GROUPS = {
     "expenses.custody": "L15b",
     "expenses.licence": "L15a",
     "reference.income.L15d": "L15d",
+    "expenses.launch_penalty": "L15d",
     "expenses.total": "L16",
 }
 OTHER_EXPENSE_ORDER = ("L15c", "L15b", "L15a", "L15d")
@@ -1389,6 +1390,10 @@ SPARK_TOTALS = {
     "liabilities": "total_liabilities",
     "equity": "total_equity",
 }
+# Rows only some payloads carry. The approved November balance sheet holds the
+# D-278 Galaxy deposit, staged with the October–November reconciliation (#377);
+# the live builder does not produce that line, so its candidates go without it.
+SPARK_OPTIONAL = {"other.investment_deposits"}
 # Subtotals of the old layout whose rows the Sheet's layout groups differently.
 SPARK_RETIRED = (
     "allocations.arkis",
@@ -1430,6 +1435,8 @@ def _spark_balance(report):
         line = by.get(key)
         if line is None:
             if rows is None:
+                if key in SPARK_OPTIONAL:
+                    return
                 raise ValueError(f"spark: balance sheet has no {key} line")
             line = {
                 "id": key,
@@ -1449,13 +1456,13 @@ def _spark_balance(report):
         for row in rows or ():
             place(row, key, depth + 1)
         if rows is not None and line["kind"] != "section":
-            line.update(kind="subtotal", components=[{"id": r[0], "sign": 1} for r in rows])
+            line.update(kind="subtotal", components=[{"id": r[0], "sign": 1} for r in rows if r[0] in by])
             subtotals.append(line)
 
     for section in SPARK_BALANCE:
         place(section, None, 0)
         face = by[SPARK_TOTALS[section[0]]]
-        face["components"] = [{"id": r[0], "sign": 1} for r in section[2]]
+        face["components"] = [{"id": r[0], "sign": 1} for r in section[2] if r[0] in by]
         out.append(face)
     # Rows under their subtotals first (place() lists a subtotal after the rows under it).
     for line in subtotals:

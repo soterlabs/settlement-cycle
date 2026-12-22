@@ -979,6 +979,11 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/INCOME_STATEMENT_GUIDE.md': 'a1e5ae2a0f095e966de8ea1f82104431bd57e3f96fb975f48666425fb6887922',
         'src/settle/revenue/statement_layout.py': 'ebd0345e2800c77052918679a4641ab3c8366e45855835c8740782a2a941e962',
     })
+    # The layout takes the live builder's current lines: Grove's launch penalty under its own id (#362), and a
+    # Spark balance sheet without the staged Galaxy deposit (#377). Display pass only.
+    reporting_sources.update({
+        'src/settle/revenue/statement_layout.py': '0825c672bb1edfb5399a9220e0509f7f06274ee2e89f8a652a4ef42f9a58fefe',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

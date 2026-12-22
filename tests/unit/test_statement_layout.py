@@ -10,6 +10,7 @@ import pytest
 
 from settle.revenue import approved_dashboard as approved
 from settle.revenue import statement_layout as layout
+from settle.revenue.balance_sheet import combine
 from settle.revenue.cash_flow.model import amount
 
 ROOT = Path(__file__).resolve().parents[2] / "reporting-publications"
@@ -396,6 +397,39 @@ def test_spark_balance_sheet_regroups_within_its_totals(before, after):
     for key in ("equity.of_which.subproxy", "equity.of_which.other"):
         assert new[key]["parent"] == "total_equity"
         assert all(c["status"] == "unavailable" for c in new[key]["values"].values())
+
+
+def test_the_layout_takes_the_live_builders_current_lines(before):
+    """Candidates built since #362 and #377: Grove's launch penalty under its own id,
+    and a Spark balance sheet without the staged Galaxy deposit."""
+    grove = deepcopy(before["grove", "income"])
+    for line in grove["lines"]:
+        if line["id"] == "reference.income.L15d":
+            line.update(id="expenses.launch_penalty", parent="expenses.other")
+    for row in grove["statement_rows"]:
+        if row["metric_id"] == "reference.income.L15d":
+            row.update(id="expenses.launch_penalty", metric_id="expenses.launch_penalty")
+    report = layout.apply("income", "grove", grove)
+    rows = {row["id"]: row for row in report["statement_rows"]}
+    assert rows["expenses.launch_penalty"]["parent"] == "expenses.other"
+    assert rows["expenses.launch_penalty"]["label"] == "Token launch penalty"
+
+    spark = deepcopy(before["spark", "balance-sheet"])
+    gone = next(x for x in spark["lines"] if x["id"] == "other.investment_deposits")
+    spark["lines"].remove(gone)
+    by = lines(spark)
+    for line in spark["lines"]:
+        if any(c["id"] == gone["id"] for c in line.get("components", [])):
+            # The live builder's total never held the deposit.
+            line["components"] = [c for c in line["components"] if c["id"] != gone["id"]]
+            for month in elapsed(spark):
+                line["values"][month] = combine(
+                    [(c["id"], c["sign"], by[c["id"]]["values"][month]) for c in line["components"]]
+                )
+    new = lines(layout.apply("balance-sheet", "spark", spark))
+    assert "other.investment_deposits" not in new
+    assert [c["id"] for c in new["investments"]["components"]] == ["investment.arkis_safe"]
+    assert amount(new["investments"]["values"]["2026-10"]) == 4000000
 
 
 def test_grove_other_assets_split_into_the_galaxy_deal_and_the_pool(before, after):
