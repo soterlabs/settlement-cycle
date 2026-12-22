@@ -33,8 +33,7 @@ extraction timestamp lives only in the sidecar
 provenance and per-snapshot checksums.
 
 The cluster sheet is extracted too — it is reference data (the reporting
-perimeter), not an API surface. The cash-flow sheet is a placeholder today;
-its snapshot records exactly that.
+perimeter), not an API surface.
 """
 
 from __future__ import annotations

@@ -21,10 +21,11 @@ from importlib.resources import files
 from typing import Any
 
 SNAPSHOT_SCHEMA = "sky-core-workbook-snapshot.v1"
+ESTIMATE_FILL = "FFF4CCCC"
+ESTIMATE_FONT = "FFCC0000"
 
 # Statement kind → snapshot file (statement kinds only; the cluster snapshot
-# is reference data, the cash-flow sheet a placeholder until the operator
-# writes it).
+# is reference data).
 SNAPSHOTS = {
     "income": "sky-core-income-statement.v1.json",
     "balance": "sky-core-balance-sheet.v1.json",
@@ -56,7 +57,11 @@ class Cell:
 
     @property
     def is_estimate(self) -> bool:
-        return self.font_color == "FFCC0000"
+        # The tab's legend (row 1, "Red cells = estimates") carries the
+        # marking: a light-red fill since the 22 Dec 2026 workbook. Red font
+        # is the earlier marking, still on the SPK/GROVE "at that price" memo
+        # rows (notes: "Estimate: units x price").
+        return self.fill_color == ESTIMATE_FILL or self.font_color == ESTIMATE_FONT
 
 
 @dataclass

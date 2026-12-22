@@ -113,10 +113,16 @@ def build(sheet: Sheet) -> Taxonomy:
     used: dict[str, int] = {}
     duplicates: list[str] = []
     pending: list[tuple[Line, list[int], str | None]] = []
+    last_figure_row = max((r.index for r in sheet.rows if _has_figures(r)), default=0)
 
     for row in sheet.rows:
         if row.index in _TITLE_ROWS or not row.label.strip():
             continue  # banner, title, spacer rows
+        if row.index > last_figure_row or _is_text_only(row):
+            # Explanatory text on the tab (the cash flow's "What counts as
+            # cash" table): headings after the last figure, and rows whose
+            # month columns hold only words. Not statement lines.
+            continue
         trimmed = row.label.strip()
         data_cols = {c for c in row.cells if c >= 3}
         is_section = not row.has_data and not any(row.cells[c].formula for c in data_cols)
@@ -125,7 +131,9 @@ def build(sheet: Sheet) -> Taxonomy:
                 region = "control"
             elif _MEMO_MARKER in trimmed.lower():
                 region = "memo"
-            else:
+            elif region != "control":
+                # Sub-headings inside a Check 1 block (the cash flow's "From
+                # balances" / "From the cash flow statement") stay controls.
                 region = "statement"
             kind = "section"
         elif region == "control":
@@ -199,7 +207,11 @@ def build(sheet: Sheet) -> Taxonomy:
             for r in refs
             if r in by_row and by_row[r].region == "statement"
         ]
-        if components:
+        if components and not line.external_refs:
+            # A rollup sums rows of its own statement. A formula that also
+            # reads another sheet (the cash flow's "Non-stable assets received
+            # (spent)" = minus the balance sheet change, less rows 7 and 28)
+            # is a derived leaf, not a subtotal of those rows.
             line.components = components
             if line.kind == "leaf":
                 low = line.label.strip().lower()
@@ -209,6 +221,23 @@ def build(sheet: Sheet) -> Taxonomy:
             # elsewhere (memo row, other sheet, or plain typed input).
             pass
     return Taxonomy(kind=sheet.kind, lines=lines, by_row=by_row, duplicate_ids=duplicates)
+
+
+def _data_cells(row: Row) -> list:
+    return [c for col, c in row.cells.items() if col >= 3]
+
+
+def _has_figures(row: Row) -> bool:
+    """A number or a formula in some month column."""
+    return any(
+        c.formula is not None or (c.value is not None and not isinstance(c.value, str))
+        for c in _data_cells(row)
+    )
+
+
+def _is_text_only(row: Row) -> bool:
+    """Words in the month columns and nothing else (a text table, not a line)."""
+    return not _has_figures(row) and any(isinstance(c.value, str) for c in _data_cells(row))
 
 
 def _row_notes(row: Row) -> list[str]:

@@ -30,6 +30,9 @@ _INCEPTION_YEAR = int(inception()[:4])
 _ASSETS = "balance.total_assets"
 _TLE = "balance.total_liabilities_and_equity"
 _EQUITY = "balance.total_equity"
+_CF_NET_INCREASE = "cashflow.net_increase_decrease_in_capital_and_stablecoin_balances"
+_CF_BEGIN = "cashflow.control.balances_beginning_of_period"
+_CF_END = "cashflow.control.balances_end_of_period"
 
 
 def _month_end(month: str) -> date:
@@ -224,6 +227,8 @@ def annual(kind: str, year: int, as_of: date, rows: list[dict], selection: dict 
     if kind == "balance":
         result["memos"] = memos
         result["controls"] = _controls(periods, chosen)
+    elif kind == "cash_flow":
+        result["controls"] = _cash_flow_controls(periods, chosen)
     if selection:
         result["selection"] = encode(
             {k: selection[k] for k in ("perimeter", "year", "as_of", "policy_version", "kind", "revisions")}
@@ -276,6 +281,48 @@ def _controls(periods: list[dict], chosen: list[dict | None]) -> list[dict]:
             entry["workbook"] = cached
         out.append(entry)
     return out
+
+
+def _cash_flow_controls(periods: list[dict], chosen: list[dict | None]) -> list[dict]:
+    """Cash flow Check 1 recomputed: the change in the four balances the
+    statement explains (surplus buffer, genesis capital, cash, Sky's own
+    stablecoins; on-chain at month end, carried in the control rows) less the
+    statement's own net increase. Tiers as the workbook's: gap over the
+    end-of-period balance, 1% or less good, under 3% okay, else bad."""
+    out = []
+    for period, item in zip(periods, chosen, strict=True):
+        entry = {"month": period["key"], "state": period["state"]}
+        if item is None:
+            out.append(entry)
+            continue
+        doc = {r["id"]: r for r in item["document"]["rows"]}
+        cached = {
+            c["id"]: c["value"] for c in item["document"].get("controls", []) if c.get("value") is not None
+        }
+        begin, end = _decimal(cached.get(_CF_BEGIN)), _decimal(cached.get(_CF_END))
+        net = _metric_value(doc, _CF_NET_INCREASE)
+        if begin is not None and end is not None and net is not None:
+            gap = (end - begin) - net
+            entry["gap"] = str(gap)
+            if end != 0:
+                ratio = abs(gap) / abs(end)
+                entry["gap_pct"] = str(ratio)
+                entry["status"] = "good" if ratio <= Decimal("0.01") else "okay" if ratio < Decimal("0.03") else "bad"
+            else:
+                entry["status"] = "n/a"
+        else:
+            entry["status"] = "n/a"
+        if cached:
+            entry["workbook"] = cached
+        out.append(entry)
+    return out
+
+
+def _decimal(value) -> Decimal | None:
+    try:
+        return Decimal(value) if isinstance(value, str) else None
+    except ArithmeticError:
+        return None
 
 
 def _metric_value(doc: dict, ident: str) -> Decimal | None:

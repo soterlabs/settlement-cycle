@@ -24,7 +24,6 @@ POLICY_VERSION = "sky-core.statements.v1"
 DOC_SCHEMA = "sky-core-month.v1"
 BRIDGE_LIMIT = Decimal("2")
 
-ESTIMATE_FONT = "FFCC0000"
 _SHEET_BY_NAME = {
     "Income Statement - Sky Core": "income",
     "Balance Sheet - Sky Core": "balance",
@@ -131,7 +130,10 @@ def evaluate(formula: str, col: int, own: _Grid, other: _Grid | None) -> Decimal
                 v = Decimal(0)
             elif not isinstance(v, Decimal):
                 return None
-            total = v if total is None else (total + v if op == "+" else total - v)
+            if total is None:
+                total = v if op == "+" else -v  # a leading "-" negates the first term
+            else:
+                total = total + v if op == "+" else total - v
         return total
     return None
 

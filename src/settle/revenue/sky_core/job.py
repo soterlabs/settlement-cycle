@@ -89,8 +89,6 @@ def run(*, dry_run: bool = False, output_dir: Path | None = None, kinds: tuple[s
                 conn.commit()
                 published += 1
                 print(json.dumps({"kind": kind, "month": month, "status": "published", "revision": revision}))
-        if not sheets["cash_flow"].months:
-            print(json.dumps({"kind": "cash_flow", "status": "placeholder", "note": "sheet not written yet (SC-001, SC-002)"}))
     print(json.dumps({"summary": {"published": published, "failed": failures, "dry_run": dry_run}}))
     return 1 if failures else 0
 
