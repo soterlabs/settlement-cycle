@@ -154,6 +154,22 @@ def test_entity_incentives_expense_holds_distribution_rewards_paid(after):
                 assert total == add(*parts), (prime, month)
 
 
+def test_spark_cash_flow_moves_interest_owed_to_users_into_payables(before, after):
+    old = lines(before["spark", "cash-flow"])
+    new = lines(after["spark", "cash-flow"])
+    ids = [line["id"] for line in after["spark", "cash-flow"]["lines"]]
+    owed = new[layout.INTEREST_OWED]
+    assert owed["parent"] == "payables" and owed["label"] == "Interest owed to users"
+    assert ids.index(layout.INTEREST_OWED) + 1 == ids.index("savings-interest-paid")
+    assert new["savings-interest-paid"]["label"] == "Interest paid to users"
+    assert cells(owed) == cells(old["other-non-cash"])
+    for month in elapsed(after["spark", "cash-flow"]):
+        assert new["other-non-cash"]["values"][month]["status"] == "unavailable"
+        for key in ("net-operating", "net-cash-change"):
+            assert amount(new[key]["values"][month]) == amount(old[key]["values"][month])
+    assert new["net-cash-change"]["label"] == layout.NET_CASH_CHANGE
+
+
 def test_grove_other_payables_sit_inside_accounts_payable(before, after):
     old = lines(before["grove", "balance-sheet"])
     new = lines(after["grove", "balance-sheet"])

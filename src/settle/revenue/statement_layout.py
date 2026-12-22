@@ -816,13 +816,140 @@ def _of_which(report):
     report["lines"][at:at] = rows
 
 
+# ---- cash flow (line_labels.py CF_ROW_17A/17B, CF_ROW_27; D-160, D-168, D-211, D-257): Spark.
+
+CF_LABELS = {
+    "deposits": "Net change in user deposits",
+    "funds-from-offchain": "Other contributions",
+    "savings-interest-paid": "Interest paid to users",
+}
+INTEREST_OWED = "interest-owed-to-users"
+NET_CASH_CHANGE = (
+    "Net increase (decrease) in cash and stablecoin balances"  # every prime's cash flow
+)
+CF_CHILDREN = {
+    "non-cash": [
+        "issuer-rewards-noncash",
+        "token-incentives",
+        "contributor-spk",
+        "non-stable-gains",
+        "non-stable-transfers",
+        "other-non-cash",
+        "allocation-yield-kept",
+    ],
+    "receivables": [
+        "earned-not-received",
+        "sky-allocation-receipts",
+        "sky-demand-receipts",
+        "external-receipts",
+    ],
+    "payables": [
+        "expenses-booked",
+        "expenses-paid",
+        INTEREST_OWED,
+        "savings-interest-paid",
+        "sky-settlement-noncash",
+    ],
+    "net-operating": ["net-income", "non-cash", "receivables", "payables"],
+    "net-investing": [
+        "allocation-changes",
+        "investments",
+        "sky-direct-deployments",
+        "treasury-disposals",
+    ],
+    "net-financing": [
+        "usds-drawn",
+        "deposits",
+        "sky-contributions",
+        "funds-from-offchain",
+        "buybacks",
+    ],
+    "net-cash-change": ["net-operating", "net-investing", "net-financing"],
+}
+
+
+def apply_cash_flow(prime, report):
+    lines = report["lines"]
+    by = {line["id"]: line for line in lines}
+    if "net-cash-change" in by:
+        by["net-cash-change"]["label"] = NET_CASH_CHANGE
+    if prime != "spark" or report.get("entity_reporting") or INTEREST_OWED in by:
+        return report  # the entity cash flows have no savings vaults and none of these rows
+    for key, label in CF_LABELS.items():
+        if key in by:
+            by[key]["label"] = label
+    source = by["other-non-cash"]
+    if not by.get("payables"):
+        raise ValueError("spark: cash flow has no Change in payables")
+    # Interest owed to users: the savings interest accrued in the month, added back (until 21 Dec 2026 in
+    # Other non-cash items, D-160). Other non-cash items keeps only what is still unresolved.
+    owed = deepcopy(source)
+    owed.update(
+        id=INTEREST_OWED,
+        label="Interest owed to users",
+        parent="payables",
+        depth=by["payables"]["depth"] + 1,
+    )
+    for cell in owed["values"].values():
+        if amount(cell) is not None:
+            cell["reason"] = "Interest accrued to users on the savings vaults, added back (D-160)"
+    for month, cell in source["values"].items():
+        if cell.get("status") == "future":
+            continue
+        source["values"][month] = {
+            **cell,
+            "value": None,
+            "known_value": None,
+            "status": "unavailable",
+            "reason": "Full-cluster noncash adjustments other than interest owed to users are unresolved",
+            "source_paths": [],
+        }
+    after = (
+        lines.index(by["expenses-paid"]) + 1
+        if "expenses-paid" in by
+        else lines.index(by["payables"]) + 1
+    )
+    lines.insert(after, owed)
+    by[INTEREST_OWED] = owed
+    if "savings-interest-paid" in by:  # Interest paid to users follows Interest owed to users
+        paid = by["savings-interest-paid"]
+        lines.remove(paid)
+        lines.insert(lines.index(owed) + 1, paid)
+    _cash_totals(report, by, [source, owed])
+    return report
+
+
+def _cash_totals(report, by, moved):
+    """Recompute the parents from their children, as the cash-flow projection does."""
+    before = {key: {m: amount(c) for m, c in by[key]["values"].items()} for key in CF_CHILDREN}
+    periods = report["periods"]
+    elapsed = [p for p in periods if p["state"] != "future"]
+    for line in moved:
+        line["total"] = total([(p["key"], 1, line["values"][p["key"]]) for p in elapsed])
+    for key, children in CF_CHILDREN.items():
+        for p in elapsed:
+            cell = total([(c, 1, by[c]["values"][p["key"]]) for c in children if c in by])
+            if by[key]["values"][p["key"]].get("source_ref"):
+                cell["source_ref"] = by[key]["values"][p["key"]]["source_ref"]
+            by[key]["values"][p["key"]] = cell
+        by[key]["total"] = total([(p["key"], 1, by[key]["values"][p["key"]]) for p in elapsed])
+    for key in CF_CHILDREN:
+        if key in ("non-cash", "payables"):
+            continue
+        for p in elapsed:
+            if amount(by[key]["values"][p["key"]]) != before[key][p["key"]]:
+                raise ValueError(
+                    f"spark: {key} {p['key']} would change; the layout moves amounts within it only"
+                )
+
+
 def rehash(report):
     report.pop("report_hash", None)
     report["report_hash"] = digest(report)
     return report
 
 
-PASSES = {"income": apply_income, "balance-sheet": apply_balance}
+PASSES = {"income": apply_income, "balance-sheet": apply_balance, "cash-flow": apply_cash_flow}
 
 
 def apply(view, prime, report):
