@@ -95,6 +95,7 @@ def prepare(statement, supplements=()):
             if p["state"] == "future":
                 funding["values"][month].update(value=None, known_value=None, status="future")
     apply_funding_correction(statement, lookup, supplements)
+    apply_rerun_exclusion(statement, lookup)
     if any(row['id'].startswith('fees.curator.') for row in statement['lines']):
         from .spark_curator_attribution import apply as attribute_fees
         attribute_fees(statement, supplements)
@@ -302,6 +303,29 @@ def apply_funding_correction(statement, lookup, supplements):
             correction = metric(reason="no Reconciliation IV entry selected")
         row["values"][month] = correction
     funding["components"].append({"id": row["id"], "sign": 1})
+    statement["lines"].append(row)
+
+
+def apply_rerun_exclusion(statement, lookup):
+    from .financial import metric
+    from .sky_rerun_exclusions import DECISION, applies, months, policy_hash
+
+    if not applies(statement.get("as_of", "")):
+        return
+    excluded = months("spark")
+    row = dict(id="funding.sky.rerun_after_settlement", label="Re-run after settlement, left out",
+               aggregation="leaf", values={})
+    funding = lookup["funding.sky.net"]
+    for period in statement["periods"]:
+        month = period["key"]
+        if period["state"] == "future":
+            row["values"][month] = {**metric(reason="future_period"), "status": "future"}
+            continue
+        row["values"][month] = metric(excluded.get(month, 0), basis="approved_D291_rerun_excluded_by_earning_month",
+                                      source_paths=[DECISION, policy_hash()])
+        funding["values"][month] = combine([("existing_funding", 1, funding["values"][month]),
+                                            (row["id"], 1, row["values"][month])])
+    funding["components"].append(dict(id=row["id"], sign=1))
     statement["lines"].append(row)
 
 

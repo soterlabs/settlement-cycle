@@ -34,6 +34,9 @@ def income_report(conn, cutoff, *, review=False):
     )
 
 
+OWN_TOKEN_EXPENSES = ("expenses.prime_token", "expenses.liquidity")
+
+
 def expense_inputs(month, *, reviewed=True):
     if reviewed:
         from ..reporting_expenses import snapshot
@@ -53,8 +56,10 @@ def expense_inputs(month, *, reviewed=True):
         return None, None, None, revision
     with localcontext() as ctx:
         ctx.prec = 100
+        # Own-token expenses: incentives, and SPK paid out for liquidity and listing (D-052).
+        # Neither is a cash-payable cost; both are added back and credited to Prime token expenses.
         token = sum(
-            (Decimal(r["values"][month]) for r in leaves if r["id"] == "expenses.prime_token"),
+            (Decimal(r["values"][month]) for r in leaves if r["id"] in OWN_TOKEN_EXPENSES),
             Decimal(0),
         )
         all_costs = sum((Decimal(r["values"][month]) for r in leaves), Decimal(0))

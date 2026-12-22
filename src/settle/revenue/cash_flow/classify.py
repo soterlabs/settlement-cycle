@@ -534,11 +534,14 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
                             )
                 elif rule.get("kind") == "investment":
                     if str(day) == "2026-04-10" and sign < 0:
+                        # D-237 (accounting-reference 505f039): an ordinary DevCo payment to the
+                        # Arkis SAFE payee, not part of the investment. Operating expenses stay on
+                        # accrual (D-298), so it reduces Expenses accrued, not yet paid.
                         append(
                             e,
-                            "excluded-immaterial",
-                            -value,
-                            reason="Approved immaterial Arkis follow-on exclusion; retained in reconciliation evidence",
+                            "expenses-paid",
+                            value * sign,
+                            reason="D-237: DevCo payment to the Arkis SAFE payee",
                         )
                     else:
                         append(

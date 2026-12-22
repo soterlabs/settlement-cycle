@@ -995,6 +995,22 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/spark_payables.py': 'f2e5293fbc8e7c59a92dcaeb742a7a7820652fb72fec53a9961dec0238335a52',
         'src/settle/revenue/statement_layout.py': '05e5e2cc7e24a546602f66966b11fc95fee35f4ccfddb64286b00e77ddf52171',
     })
+    # The Sheet's costs and Base rate of 15-22 Dec 2026: D-052's SPK for liquidity, D-237's Arkis payment
+    # as an expense paid, D-283's Sky-paid Grove cost, D-291's settlement re-runs left out. October's own
+    # figures do not move.
+    reporting_sources.update({
+        'src/settle/revenue/INCOME_STATEMENT_GUIDE.md': '9bfd70e5b39e44ae08e52d7dd3925e203f537c7d861a204be27c116d43e63a82',
+        'src/settle/revenue/cash_flow/build.py': 'e1a4dbc083b73629807371d58c58354864f9d7d0bc0e14b4bf9cb8c0bf3f1087',
+        'src/settle/revenue/cash_flow/classify.py': '387d21f64c21aba12c32c74573ba3794ff97601754d63b5ff805eedd46a99181',
+        'src/settle/revenue/entity/config.py': 'edc4d379274c83538b8eb1e7a103aefa6e11aa423c5749d5e1b4b75d33451b08',
+        'src/settle/revenue/entity/funding_corrections.py': '00560e2fae74005e6571afe2aa3a80a25c6d6eb6f0ae50b1679e9cb5673ed9d7',
+        'src/settle/revenue/entity/sky_paid_costs.py': '3b9fc2688bf04f013f044e967d87c3ff0e10b4b2fe5953f335324e3d745458d7',
+        'src/settle/revenue/financial_spark_review.py': '7b3dca25e3024cdc1646e29b5b8d5a934f9087b649c06600a44150801f433bc3',
+        'src/settle/revenue/reporting_expenses.py': 'df0d76696dc089c91abe187ebff2323177b82eddf989f30c73ce162a8e55d58c',
+        'src/settle/revenue/sky_rerun_exclusions.py': 'efc2f3aceef5aeeba4f8aeba3d7e385b38144be82572b787284a3d036d52423c',
+        'src/settle/revenue/spark_liquidity_tokens.py': '1f7428df506d8009b0a9cd507d39c2fd50ed3d15c293f1b176c76c92d964f083',
+        'src/settle/revenue/spark_liquidity_tokens.v1.json': 'ce5944f7ff1a2ae2e6c0e62b2c4e5cd1df9e10497877059a7e32955ce69e0cb3',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

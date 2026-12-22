@@ -14,6 +14,8 @@ from decimal import Decimal, localcontext
 from functools import lru_cache
 from pathlib import Path
 
+from ..sky_rerun_exclusions import DECISION as RERUN_DECISION
+from ..sky_rerun_exclusions import months as rerun_months
 from ..verification import digest
 from .official_sources import load, text
 from .posted_demand import number, source_tables
@@ -105,9 +107,13 @@ def grove():
     # Reviewed D-258: the full Sky charge was minted and the negative prime
     # share was also withheld. With no refund, this is an additional June cost.
     values["2026-06"] = values.get("2026-06", Decimal(0)) + number(negative[0])
+    # D-291: the Base rate is what Sky charged; what the 2 September re-run
+    # of the July report added is left out.
+    for month, excluded in rerun_months("grove").items():
+        values[month] = values.get(month, Decimal(0)) + excluded
     return dict(
         months={m: str(v.quantize(Decimal(".01"))) for m, v in values.items()},
-        source_refs=[*PROOFS, ref, june["content_sha256"]],
+        source_refs=[*PROOFS, ref, june["content_sha256"], RERUN_DECISION],
         input_hash=digest(dict(sources=sources, journal=journal)),
-        basis="daily_native_funding_charge_corrections_and_unrefunded_double_withholding",
+        basis="daily_native_funding_charge_corrections_and_unrefunded_double_withholding_less_rerun_additions",
     )
