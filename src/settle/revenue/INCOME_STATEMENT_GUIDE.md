@@ -217,3 +217,8 @@ code; the approved statements of 9 Dec take them from `scripts/stage_sheet_decem
     holds the Steakhouse vault and SKY staking, which the statements show on their own lines.
   The cash flow reverses the interest that is not cash: fee-token interest in Non-stable transfers,
   savings-token interest in Other non-cash. Savings ETH, net is in gains every month (D-239).
+- Spark's allocation revenue takes what the Sheet books and the engine does not measure
+  (`sheet_allocations.py`), from statements built on 22 Dec 2026: sUSDC at the Ethereum ALM Proxy
+  (D-056), 153,236.93 (October) and 125,127.34 (November); Spark Blue Chip USDC on XLayer (D-047),
+  6,389.04 (November); and the Uniswap v4 USDT / USDS fees the settlement did not charge (D-063),
+  from 26 May 2026. The cash flow reverses them as allocation yield kept.

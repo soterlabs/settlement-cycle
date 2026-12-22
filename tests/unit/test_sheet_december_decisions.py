@@ -165,3 +165,99 @@ def test_grove_books_the_sheets_unidentified_receipts_in_the_month_received():
     unidentified_receipts(rows, date(2026, 5, 31), {"prime": "grove"})
     assert D(rows[-1]["metric"]["value"]) == 0
     assert D(rows[0]["metric"]["value"]) == D("100")
+
+
+def test_the_sheets_spark_allocations_by_month():
+    from settle.revenue import sheet_allocations as sheet
+
+    income = {key: {m: str(v) for m, v in sheet.months(spec).items()} for key, spec in sheet.income().items()}
+    # D-056: the sUSDC the Ethereum ALM Proxy holds earns Allocation revenue (F1 L7 sUSDC).
+    assert income["susdc"] == {"2026-10": "153236.93", "2026-11": "125127.34"}
+    # D-047: Spark Blue Chip USDC on XLayer from November.
+    assert income["xlayer_morpho"] == {"2026-11": "6389.04"}
+    # D-063: the fees the settlement did not charge, from 26 May (the Sheet's F1 L7 S62).
+    assert income["uniswap_usdt_usds"]["2026-06"] == "5044.55"
+    assert income["uniswap_usdt_usds"]["2026-11"] == "-865.87"
+    balance = {key: {m: str(v) for m, v in sheet.months(spec).items()} for key, spec in sheet.balance().items()}
+    assert balance["xlayer_morpho"] == {"2026-11": "49228306.79"}
+    assert balance["usdg"]["2026-07"] == "50.04" and balance["usdg"]["2026-11"] == "3936.78"
+    assert balance["sdai"] == {"2026-02": "446.93"}
+
+
+def test_spark_takes_the_sheets_allocation_revenue_from_the_sheet_of_22_december():
+    from settle.revenue import sheet_allocations as sheet
+    from settle.revenue.financial_spark_review import apply_sheet_allocations, sheet_allocation_rows
+
+    periods = [dict(key="2026-11", state="complete"), dict(key="2026-12", state="future")]
+    report = dict(as_of="2026-12-22", periods=periods, lines=[])
+    apply_sheet_allocations(report)
+    rows = {r["id"]: r for r in report["lines"]}
+    susdc = rows["investment.susdc"]
+    assert susdc["family"] == "Other reviewed vaults"
+    assert D(susdc["values"]["2026-11"]["value"]) == D("125127.34")
+    assert susdc["values"]["2026-11"]["source_paths"] == ["accounting-reference:D-056", sheet.policy_hash()]
+    assert susdc["values"]["2026-12"]["status"] == "future"
+    assert rows["investment.morpho.xlayer_blue_chip_usdc"]["family"] == "Morpho vaults"
+    assert rows["investment.amm.uniswap_v4.usdt_usds_uncharged"]["family"] == "Uniswap v4"
+
+    def row(id, parent, depth, metric_id=None):
+        return dict(id=id, parent=parent, depth=depth, kind=None, metric_id=metric_id or id)
+
+    layout = [
+        row("interest", None, 1, "statement.interest"),
+        row("statement.family.morpho_vaults", "interest", 2),
+        row("investment.morpho.blue_chip_usdc", "statement.family.morpho_vaults", 3),
+        row("statement.family.uniswap_v4", "interest", 2),
+        row("investment.amm.uniswap_v4.usdt_usds", "statement.family.uniswap_v4", 3),
+        row("investment.amm.uniswap_v4.rlusd_usds", "statement.family.uniswap_v4", 3),
+        row("investment.susds", "interest", 2),
+        row("investment.susds.transit", "investment.susds", 3),
+        row("rewards", None, 1),
+    ]
+    sheet_allocation_rows(report, layout)
+    order = [(r["id"], r["parent"]) for r in layout]
+    assert order.index(("investment.morpho.xlayer_blue_chip_usdc", "statement.family.morpho_vaults")) == 3
+    assert order.index(("investment.amm.uniswap_v4.usdt_usds_uncharged", "statement.family.uniswap_v4")) == 6
+    assert order.index(("investment.susdc", "interest")) == 10
+
+    retained = dict(as_of="2026-12-09", periods=periods, lines=[])
+    apply_sheet_allocations(retained)
+    assert retained["lines"] == []
+
+
+def test_spark_balance_sheet_takes_the_uncollected_uniswap_fees_from_the_stored_closing():
+    from settle.revenue.balance_sheet import sheet_stock, stock, uniswap_fees
+    from settle.revenue import sheet_allocations as sheet
+
+    cell = stock("9964152.95", ref="stocks:a")
+    document = {"ownership": {"S62": {"excluded_sky_fees": "1060.31"}}}
+    moved = uniswap_fees(cell, document)
+    assert D(moved["value"]) == D("9965213.26")  # the Sheet's 30 Sep 2026 USDT / USDS
+    assert moved["source_refs"] == ["stocks:a"] and cell["value"] == "9964152.95"
+    assert uniswap_fees(cell, {"ownership": {}}) is cell
+    usdg = sheet_stock(sheet.balance()["usdg"], D("50.04"), "stocks:b")
+    assert usdg["source_refs"] == ["stocks:b"] and usdg["recognition"] == "closing_balance"
+    assert usdg["basis"] == sheet.BASIS
+    assert sheet_stock(sheet.balance()["usdg"], D("1"), None)["value"] is None
+
+
+def test_months_after_the_sheets_november_are_unknown_not_nil():
+    from datetime import date
+
+    from settle.revenue import sheet_allocations as sheet
+    from settle.revenue.balance_sheet import sheet_stock
+    from settle.revenue.entity.native_income import unidentified_receipts
+    from settle.revenue.entity.project import known
+    from settle.revenue.financial_spark_review import apply_sheet_allocations
+
+    assert sheet.through() == sheet_other_income.through() == "2026-11"
+    periods = [dict(key="2026-11", state="complete"), dict(key="2026-12", state="partial")]
+    report = dict(as_of="2026-12-22", periods=periods, lines=[])
+    apply_sheet_allocations(report)
+    december = report["lines"][0]["values"]["2026-12"]
+    assert december["status"] == "unavailable" and december["reason"] == sheet.BEYOND
+    assert sheet_stock(sheet.balance()["usdg"], None, "stocks:a")["status"] == "unavailable"
+    rows = [dict(id="statement.noninterest_income", metric=known("100"))]
+    unidentified_receipts(rows, date(2026, 12, 31), {"prime": "grove"})
+    assert rows[-1]["metric"]["status"] == "unavailable"
+    assert rows[0]["metric"]["status"] == "partial"

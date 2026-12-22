@@ -1,6 +1,7 @@
 {
   "schema_version": "sheet-other-income.v1",
   "year": 2026,
+  "through": "2026-11",
   "reference": "soterlabs/accounting-reference@505f039",
   "decisions": {
     "unidentified_receipts": "D-259",

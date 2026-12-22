@@ -45,6 +45,14 @@ def policy_hash():
     return digest(source())
 
 
+def through():
+    """The Sheet's last month. Later months are not in it: their amounts are unknown, not nil."""
+    return source()["through"]
+
+
+BEYOND = "After the Sheet of 22 Dec 2026, which runs to November 2026"
+
+
 def months(prime, row):
     """The row's amount by month, for ``prime``."""
     data = source()["primes"].get(prime, {})

@@ -111,6 +111,56 @@ def combine(terms):
     return result
 
 
+def sheet_allocation_lines(as_of, add):
+    """D-047, D-302 and D-069: the Sheet's XLayer Morpho vault, USDG at the ALM Proxies and sDAI
+    outside them (``sheet_allocations``), from statements built on 22 Dec 2026."""
+    from . import sheet_allocations
+    from .sky_rerun_exclusions import applies
+
+    if not applies(str(as_of)):
+        return []
+    lines = []
+    for key in ("xlayer_morpho", "usdg", "sdai"):
+        spec = sheet_allocations.balance()[key]
+        # The layout puts sDAI under Cash; the builder's measured cash is one line.
+        add(spec["line"], spec["label"], "assets" if spec["parent"] == "cash.total" else spec["parent"])
+        lines.append((spec, sheet_allocations.months(spec)))
+    return lines
+
+
+def sheet_through():
+    from . import sheet_allocations
+
+    return sheet_allocations.through()
+
+
+def sheet_stock(spec, value, ref):
+    from . import sheet_allocations
+
+    if not ref:
+        return stock(reason="Selected closing stock publication is unavailable")
+    if value is None:
+        return stock(reason=sheet_allocations.BEYOND)
+    cell = stock(value, ref=ref)
+    cell.update(basis=sheet_allocations.BASIS, source_paths=[
+        "accounting-reference:" + spec["decision"], sheet_allocations.policy_hash()])
+    return cell
+
+
+def uniswap_fees(cell, document):
+    """D-063: from the Sheet of 22 Dec 2026 the S62 fees earned and not collected are Spark's. The
+    stored closing kept them out as Sky's (``excluded_sky_fees``); they return to the position."""
+    fees = Decimal(document.get("ownership", {}).get("S62", {}).get("excluded_sky_fees", "0"))
+    if not fees or cell.get("value") is None:
+        return cell
+    cell = deepcopy(cell)
+    with localcontext() as ctx:
+        ctx.prec = 100
+        cell["value"] = str(Decimal(cell["value"]) + fees)
+    cell["source_paths"] = [*cell.get("source_paths", []), "accounting-reference:D-063"]
+    return cell
+
+
 def annual(year, as_of, inputs, *, selection=None):
     if year != 2026 or as_of.year != year:
         raise ValueError("Balance sheet policy supports Spark 2026")
@@ -305,6 +355,7 @@ def annual(year, as_of, inputs, *, selection=None):
         add("sky_debt_memo", "Sky debt reconciliation", kind="section")
         add("sky_debt_gross", "On-chain debt to Sky", "sky_debt_memo")
         add("sky_debt_sde", "Less: Sky direct exposure", "sky_debt_memo")
+    sheet_lines = sheet_allocation_lines(as_of, add) if v2 else []
     for row in layout:
         if row["kind"] == "subtotal":
             row["components"] = [
@@ -463,6 +514,8 @@ def annual(year, as_of, inputs, *, selection=None):
                             next(r for r in layout if r["id"] == "position." + venue)["label"] = (
                                 label
                             )
+                if sheet_lines:
+                    rows["position.S62"][month] = uniswap_fees(rows["position.S62"][month], document)
                 for venue, _ in savings:
                     rows["savings." + venue][month] = closing_cell(venue, "liabilities")
                     key = "idle." + venue
@@ -755,6 +808,11 @@ def annual(year, as_of, inputs, *, selection=None):
                 if ref
                 else stock(reason="Selected closing cash publication is unavailable")
             )
+        if sheet_lines:
+            ref = "stocks:" + selected["stocks"] if selected and selected.get("stocks") else None
+            for spec, amounts in sheet_lines:
+                rows[spec["line"]][month] = sheet_stock(
+                    spec, amounts.get(month, 0) if month <= sheet_through() else None, ref)
         # Child subtotals precede their parents in evaluation; each amount contributes once.
         for row in sorted(layout, key=lambda r: r["depth"], reverse=True):
             if row["components"]:

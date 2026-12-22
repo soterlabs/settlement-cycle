@@ -97,6 +97,7 @@ def prepare(statement, supplements=()):
     apply_funding_correction(statement, lookup, supplements)
     apply_rerun_exclusion(statement, lookup)
     apply_sheet_other_income(statement)
+    apply_sheet_allocations(statement)
     if any(row['id'].startswith('fees.curator.') for row in statement['lines']):
         from .spark_curator_attribution import apply as attribute_fees
         attribute_fees(statement, supplements)
@@ -348,6 +349,9 @@ def apply_sheet_other_income(statement):
             if period["state"] == "future":
                 row["values"][month] = {**metric(reason="future_period"), "status": "future"}
                 continue
+            if month > other.through():
+                row["values"][month] = metric(reason=other.BEYOND)
+                continue
             cell = metric(amounts.get(month, 0), basis="approved_sheet_other_income_by_month",
                           source_paths=["accounting-reference:" + decision, evidence])
             cell["recognition"] = recognition
@@ -378,6 +382,61 @@ def apply_sheet_other_income(statement):
                                              for c in reserves["components"]])
         eth["values"][month] = combine([(c["id"], c["sign"], lookup[c["id"]]["values"][month])
                                         for c in eth["components"]])
+
+
+def apply_sheet_allocations(statement):
+    """D-047, D-056 and D-063: allocation revenue the Sheet books and the engine does not measure
+    (``sheet_allocations``). Each is an ``investment.`` leaf, so the rollup adds it to its family and
+    to Allocation revenue."""
+    from . import sheet_allocations as sheet
+    from .financial import metric
+    from .sky_rerun_exclusions import applies
+
+    if not applies(statement.get("as_of", "")):
+        return
+    evidence = sheet.policy_hash()
+    for spec in sheet.income().values():
+        amounts = sheet.months(spec)
+        row = dict(id=spec["line"], label=spec["label"], family=spec["family"], aggregation="leaf", values={})
+        for period in statement["periods"]:
+            month = period["key"]
+            if period["state"] == "future":
+                row["values"][month] = {**metric(reason="future_period"), "status": "future"}
+                continue
+            row["values"][month] = metric(
+                amounts.get(month, 0), basis=sheet.BASIS,
+                source_paths=["accounting-reference:" + spec["decision"], evidence],
+            ) if month <= sheet.through() else metric(reason=sheet.BEYOND)
+        statement["lines"].append(row)
+
+
+def _after_descendants(rows, host):
+    """The index just past ``host`` and every row under it."""
+    under, at = {host["id"]}, rows.index(host) + 1
+    while at < len(rows) and rows[at].get("parent") in under:
+        under.add(rows[at]["id"])
+        at += 1
+    return at
+
+
+def sheet_allocation_rows(statement, rows):
+    from . import sheet_allocations as sheet
+
+    ids = {line["id"] for line in statement["lines"]}
+    specs = sheet.income()
+    placed = [
+        (specs["susdc"], "investment.susds", "sibling"),
+        (specs["xlayer_morpho"], "statement.family.morpho_vaults", "child"),
+        (specs["uniswap_usdt_usds"], "investment.amm.uniswap_v4.usdt_usds", "sibling"),
+    ]
+    for spec, anchor, how in placed:
+        if spec["line"] not in ids:
+            continue
+        host = next(row for row in rows if row.get("metric_id") == anchor)
+        parent = host if how == "child" else next(row for row in rows if row["id"] == host["parent"])
+        rows.insert(_after_descendants(rows, host), dict(
+            id=spec["line"], label=spec["label"], parent=parent["id"], depth=parent["depth"] + 1,
+            kind=None, metric_id=spec["line"]))
 
 
 def presentation(statement):
@@ -421,6 +480,7 @@ def presentation(statement):
         host = next(row for row in rows if row.get("metric_id") == "investment.susds")
         rows.insert(rows.index(host) + 1, dict(id=TRANSIT, label="sUSDS yield in transit",
             parent=host["id"], depth=host["depth"] + 1, kind=None, metric_id=TRANSIT))
+    sheet_allocation_rows(statement, rows)
     if any(r['id'] == 'expenses.launch_liquidity' for r in statement['lines']):
         rows.append(dict(id='launch-liquidity', label='Launch liquidity (net of returns)', parent='other-expenses', depth=2, kind=None, metric_id='expenses.launch_liquidity'))
     statement['statement_rows'] = rows

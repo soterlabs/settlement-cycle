@@ -1199,6 +1199,7 @@ SPARK_BALANCE = (
             "cash.total",
             "Cash",
             _r("cash", "Wallets and savings vaults"),
+            _r("cash.sdai", "sDAI outside the ALM Proxies"),
             _r("bridge_transit", "Assets in bridge transit"),
             _g(
                 "savings_idle",
@@ -1243,6 +1244,7 @@ SPARK_BALANCE = (
                 _r("position.S13"),
                 _r("position.S34", "Spark USDC (Base)"),
                 _r("position.S72", "Sentora RLUSD"),
+                _r("position.xlayer_blue_chip_usdc", "Spark Blue Chip USDC (XLayer)"),
             ),
             _g(
                 "allocations.maple",
@@ -1280,6 +1282,7 @@ SPARK_BALANCE = (
             _r("position.S23", "Anchorage"),
             _r("position.S28", "PYUSD"),
             _r("position.S64", "RLUSD"),
+            _r("position.usdg", "USDG"),
             _g(
                 "allocations.susds",
                 "sUSDS",
@@ -1403,6 +1406,10 @@ SPARK_TOTALS = {
 # older policies it stays one line.
 SPARK_OPTIONAL = {
     "other.investment_deposits",
+    # The Sheet's allocations of 22 Dec 2026 (sheet_allocations.py).
+    "cash.sdai",
+    "position.xlayer_blue_chip_usdc",
+    "position.usdg",
     "opening_capital.operating_wallets",
     "opening_capital.allocation_system",
 }

@@ -1024,6 +1024,21 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/sheet_other_income_2026.v1.json': '38f946264b39ad0dda0d921170dda38ddecfb62c025b3093be9bca21b5597c88',
         'src/settle/revenue/statement_layout.py': 'c7b342f688e25a310e58d25aa84425aa255d711dd02054418f07081cca67ad35',
     })
+    # The Sheet's Spark allocations of 22 Dec 2026: sUSDC and XLayer Morpho revenue (D-056, D-047), the
+    # Uniswap USDT / USDS fees the settlement did not charge (D-063), USDG and sDAI (D-302, D-069), and their
+    # rows; months after the Sheet's November are unknown. October's own figures do not move.
+    reporting_sources.update({
+        'src/settle/revenue/BALANCE_SHEET_GUIDE.md': '8d2d630764d5b4bd5325082c395c9a8702c3e4ef83dc94388eff3bbe0ee2d2ce',
+        'src/settle/revenue/INCOME_STATEMENT_GUIDE.md': 'e7e29be474b051d4b9504a4b3e9c29f1ac5598168687579ae07bd3e3c7d594c5',
+        'src/settle/revenue/balance_sheet.py': 'd8382522885ffcbd9ecfd79bf913ccde1ea800a2d76f2625d28d60146816cdd1',
+        'src/settle/revenue/entity/native_income.py': '421d318d0f013b3c61ae502793ef498d6b4f1806b438f81ee8355a9d9a2ba42e',
+        'src/settle/revenue/financial_spark_review.py': '390da27ba73614d2f9a70d2b8202cae950d4ef04f76bd70c821814bf5f99098e',
+        'src/settle/revenue/sheet_allocations.py': '9c12637ca0cdad5b31f4a767ac5663aecef85046f2d15a0e6c428401fe256e50',
+        'src/settle/revenue/sheet_allocations_2026.v1.json': '6f51f150adaad7defaed8ada69c10bd2c1c5f0fa78a94c5491aded39025a931c',
+        'src/settle/revenue/sheet_other_income.py': 'b8b09706c0c50c13e6058455337f8b4f8bf18d43785b191e4496784d7edeefd2',
+        'src/settle/revenue/sheet_other_income_2026.v1.json': '361109c317e8503141fc1b9ed8b0d285c3ad3814a0ad71e380174f1adf062b2d',
+        'src/settle/revenue/statement_layout.py': 'dc2b788c96c76a80a537466c2e700bdf489e945c0ab1058fe0523adf3b9d0834',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

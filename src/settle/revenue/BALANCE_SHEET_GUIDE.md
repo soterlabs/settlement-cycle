@@ -309,3 +309,21 @@ assets, and Expenses accrued, not yet paid opens at 1,116,976.10 (`spark_payable
 D-168, D-270, D-040). Retained closing documents keep the policy they were captured with, so v4
 selections stay reproducible; `balance_sheet_job --replay-opening-equity` carries v5 and payables
 v2 into the 2026 documents.
+
+### Spark's allocations, from the Sheet of 22 Dec 2026
+
+Balance sheets built on 22 Dec 2026 hold what the Sheet does and the closing snapshots do not
+measure (`sheet_allocations.py`):
+
+- Spark Blue Chip USDC on XLayer (D-047, Morpho vault `0xdb6c283f`), under Morpho vaults:
+  49,228,306.79 at 30 Nov 2026.
+- USDG held by the Ethereum and Robinhood ALM Proxies (D-070, D-302), under Allocations: from
+  50.04 at 31 Jul to 3,936.78 at 30 Nov 2026.
+- sDAI held outside the ALM Proxies (D-069, D-316), under Cash: 446.93 at the ALM Ops Multisig at
+  28 Feb 2026.
+- Uniswap v4 USDT / USDS: the fees earned and not collected are Spark's (D-063). The stored
+  closings kept them out as Sky's (`excluded_sky_fees`); the builder returns them to the position
+  (1,060.31 at 30 Sep, 3,631.80 at 31 Oct, 565.92 at 30 Nov 2026).
+
+Each pinned cell cites its decision and the input's hash, and the month's closing stock
+publication.

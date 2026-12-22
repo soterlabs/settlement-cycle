@@ -202,9 +202,11 @@ def unidentified_receipts(rows, cutoff, config):
     if "statement.noninterest_income" not in cells:
         raise ValueError("Unidentified receipts need the noninterest income line")
     key, label, _ = other.LINES["unidentified_receipts"]
+    month = str(cutoff)[:7]
     cell = known(
-        amounts.get(str(cutoff)[:7], 0),
+        amounts.get(month, 0) if month <= other.through() else None,
         recognition="receipt",
+        reason=other.BEYOND,
         refs=["accounting-reference:D-259", other.policy_hash()],
     )
     cell["basis"] = "approved_sheet_other_income_by_month"
