@@ -957,7 +957,7 @@ def replay(wallet_inputs=None):
     # Prime statements in the Sheet layout (accounting-reference 505f039): a display pass over the dashboard
     # publications that orders, labels and groups rows. No MSC formula reads it.
     reporting_sources.update({
-        'src/settle/revenue/statement_layout.py': 'ba60e49312097bdb78214a907e6858e7a59a263f98c0adb1028ea51cfae2654d',
+        'src/settle/revenue/statement_layout.py': 'd59050bb3acc6b3ee3bead8a559668e7553516c447226231c491f923cee8b436',
         'src/settle/revenue/dashboard_publication_job.py': '8c28310264ad2ad6d2c763d9907a44d36bc957b89018237cce89d0c53ea116f1',
     })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')

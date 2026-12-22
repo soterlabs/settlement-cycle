@@ -15,7 +15,7 @@ Applying the pass twice gives the same payload: a payload already in this layout
 from copy import deepcopy
 from decimal import Decimal, localcontext
 
-from .cash_flow.model import amount, total
+from .cash_flow.model import CHILDREN, amount, total
 from .verification import digest
 
 # is_layout.LABELS and line_labels.py, by the Sheet's row keys.
@@ -827,44 +827,16 @@ INTEREST_OWED = "interest-owed-to-users"
 NET_CASH_CHANGE = (
     "Net increase (decrease) in cash and stablecoin balances"  # every prime's cash flow
 )
+# The cash-flow model's subtotals, with Interest owed to users (row 17a) after Expenses paid in payables.
 CF_CHILDREN = {
-    "non-cash": [
-        "issuer-rewards-noncash",
-        "token-incentives",
-        "contributor-spk",
-        "non-stable-gains",
-        "non-stable-transfers",
-        "other-non-cash",
-        "allocation-yield-kept",
-    ],
-    "receivables": [
-        "earned-not-received",
-        "sky-allocation-receipts",
-        "sky-demand-receipts",
-        "external-receipts",
-    ],
-    "payables": [
-        "expenses-booked",
-        "expenses-paid",
+    key: [
+        *ids[: ids.index("expenses-paid") + 1],
         INTEREST_OWED,
-        "savings-interest-paid",
-        "sky-settlement-noncash",
-    ],
-    "net-operating": ["net-income", "non-cash", "receivables", "payables"],
-    "net-investing": [
-        "allocation-changes",
-        "investments",
-        "sky-direct-deployments",
-        "treasury-disposals",
-    ],
-    "net-financing": [
-        "usds-drawn",
-        "deposits",
-        "sky-contributions",
-        "funds-from-offchain",
-        "buybacks",
-    ],
-    "net-cash-change": ["net-operating", "net-investing", "net-financing"],
+        *ids[ids.index("expenses-paid") + 1 :],
+    ]
+    if key == "payables"
+    else list(ids)
+    for key, ids in CHILDREN.items()
 }
 
 

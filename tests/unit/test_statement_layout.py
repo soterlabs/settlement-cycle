@@ -213,3 +213,12 @@ def test_statements_without_the_sheet_rows_are_left_as_they_are(before, after):
         ("spark", "balance-sheet"),
     ):
         assert after[scope] == before[scope], scope
+
+
+def test_cash_flow_subtotals_follow_the_cash_flow_model():
+    from settle.revenue.cash_flow.model import CHILDREN
+
+    for key, ids in CHILDREN.items():
+        assert [i for i in layout.CF_CHILDREN[key] if i != layout.INTEREST_OWED] == ids, key
+    payables = layout.CF_CHILDREN["payables"]
+    assert payables[payables.index("expenses-paid") + 1] == layout.INTEREST_OWED
