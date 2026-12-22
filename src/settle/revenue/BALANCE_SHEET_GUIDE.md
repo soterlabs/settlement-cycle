@@ -327,3 +327,20 @@ measure (`sheet_allocations.py`):
 
 Each pinned cell cites its decision and the input's hash, and the month's closing stock
 publication.
+
+### Grove's trading desk and own pool, from the Sheet of 22 Dec 2026
+
+- FalconX's working wallet (`0x94b398ac`) is outside Grove's cluster (D-306): its cash is not in
+  Cash, and what it pays or takes in is not Grove's cash flow. The positions Grove's money funds
+  there stay allocations, by look-through (`config/grove.yaml` holder overrides).
+- What FalconX holds for Grove and is seen on-chain is in Other receivables at cost, not
+  re-priced, until it comes back or is expensed (D-307; `grove-balance-2026.v1.json`, `desk`):
+  2,254.27 at 31 Jan, 12,380.84 from February (the MON reward), 22,448.70 at 31 Oct (pool earnings
+  swept) and 122,448.70 at 30 Nov 2026 (the 100,000 sent on 13 Nov to buy GROVE, in the cash flow's
+  Purchases of investments).
+- GROVE traded through Grove's own pool is equity, not income (D-305): Token buybacks has one
+  child, Traded through Grove's own pool, net, the pool's USDC at month end less the 20,000 Grove
+  put in (August 2026). Other assets keeps the pool's USDC; there is no cash flow row.
+
+FalconX's six October payments are no longer Grove's expenses paid, so Expenses accrued, not yet
+paid carries them (218,382.27) until Grove pays them.

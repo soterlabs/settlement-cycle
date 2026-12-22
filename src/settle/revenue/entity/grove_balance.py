@@ -132,6 +132,40 @@ def _arrakis(fact, plan):
     return cell
 
 
+def _own_pool(fact, plan, cutoff):
+    """GROVE traded through Grove's own pool, net: equity, not income (D-305)."""
+    pool = plan["arrakis"]["own_pool"]
+    if str(cutoff)[:7] < pool["since"]:
+        return known("0", recognition="closing_balance", refs=[pool["decision"]])
+    held = _arrakis(fact, plan)
+    if held["status"] != "available":
+        return held
+    cell = combine([held, known("-" + pool["put_in"], refs=[pool["decision"]])])
+    cell.pop("components", None)
+    cell.pop("missing_components", None)
+    cell["recognition"] = "closing_balance"
+    cell["basis"] = "own_pool_usdc_less_put_in"
+    return cell
+
+
+def _desk(plan, cutoff, ref):
+    """What FalconX holds for Grove, at cost, while it holds it (D-307)."""
+    desk = plan["desk"]
+    month = str(cutoff)[:7]
+    held = [
+        item
+        for item in desk["items"]
+        if item["from"] <= month and (not item.get("until") or month < item["until"])
+    ]
+    if not held:
+        return None
+    return known(
+        sum((Decimal(item["amount"]) for item in held), Decimal(0)),
+        recognition="closing_balance",
+        refs=[SCHEDULE + "#" + ref, desk["decision"]],
+    )
+
+
 def _cash_groups(evidence, config, plan, measured):
     from .build import balance_cells
     from .cash_valuations import verified as verified_cash_values
@@ -319,7 +353,7 @@ def rows(balance, cutoff, config, evidence, cash, expense, stocks, fact, prior=N
         ("reference.balance.ar.sky", "Receivable from Sky", _settlement(plan, cutoff, "receivable")),
         ("reference.balance.ar.loans", "Accrued interest on loans", nil("ar.loans")),
         ("reference.balance.ar.rewards", "Rewards receivable", nil("ar.rewards")),
-        ("reference.balance.ar.other", "Other receivables", nil("ar.other")),
+        ("reference.balance.ar.other", "Other receivables", _desk(plan, cutoff, ref) or nil("ar.other")),
     ]
     other = combine([_arrakis(fact, plan), *_deposits(config, cutoff)])
     other.pop("components", None)
@@ -428,9 +462,16 @@ def rows(balance, cutoff, config, evidence, cash, expense, stocks, fact, prior=N
             row(
                 "equity.buybacks",
                 "Token buybacks, at cost",
-                nil("equity.buybacks"),
                 aggregation="last",
                 depth=1,
+            ),
+            row(
+                "equity.buybacks.own_pool",
+                plan["arrakis"]["own_pool"]["label"],
+                _own_pool(fact, plan, cutoff),
+                parent="equity.buybacks",
+                depth=2,
+                aggregation="last",
             ),
         ],
     )
@@ -453,6 +494,7 @@ def rows(balance, cutoff, config, evidence, cash, expense, stocks, fact, prior=N
             ("liabilities.other", 1),
         ],
     }
+    structure["equity.buybacks"] = [("equity.buybacks.own_pool", 1)]
     equity = [c["id"] for c in indexed["equity.total"]["components"]]
     structure["equity.total"] = [
         (k, 1)

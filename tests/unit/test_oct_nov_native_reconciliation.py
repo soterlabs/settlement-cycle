@@ -101,10 +101,16 @@ def test_reviewed_october_november_records_net_to_the_reviewed_totals():
         if r["Cast date"][:7] in {"2026-10", "2026-11"} and r.get("reporting_classification"):
             totals[r["Cast date"][:7], r["reporting_classification"]] += D(r.get("Amount") or r["USDS"])
         assert r.get("Chain", "ethereum") in {"ethereum", "monad"}
-    assert totals["2026-10", "operating_expenses_paid"] == D("-648021.272063")
+    # FalconX's working wallet is outside the cluster (D-306): what it paid out in October
+    # (218,382.27) is not Grove's cash paid, and the 100,000 sent to its relay on 13 Nov is
+    # held at the desk (D-307), not an expense.
+    assert totals["2026-10", "operating_expenses_paid"] == D("-429639")
     assert totals["2026-10", "partner_revenue_share_collection"] == D("2057003")
     assert totals["2026-10", "external_operating_receipt"] == D("1484740.589999")
-    assert totals["2026-11", "operating_expenses_paid"] == D("-548272")
+    assert totals["2026-11", "operating_expenses_paid"] == D("-448272")
+    assert totals["2026-11", "desk_receivable"] == D("-100000")
+    falconx = "0x94b398acb2fce988871218221ea6a4a2b26cccbc"
+    assert not [r for r in payments["records"] if r.get("Sending wallet", "").lower() == falconx]
 
 
 def test_pending_msc_cycle_feeds_only_its_earning_month_accruals():

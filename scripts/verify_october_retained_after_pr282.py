@@ -1039,6 +1039,17 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/sheet_other_income_2026.v1.json': '361109c317e8503141fc1b9ed8b0d285c3ad3814a0ad71e380174f1adf062b2d',
         'src/settle/revenue/statement_layout.py': 'dc2b788c96c76a80a537466c2e700bdf489e945c0ab1058fe0523adf3b9d0834',
     })
+    # Grove's trading desk and own pool, from the Sheet of 22 Dec 2026: FalconX's working wallet off the
+    # cluster (D-306), what the desk holds in Other receivables (D-307), and GROVE traded through Grove's own
+    # pool as a Token buybacks child (D-305). October's settlement figures do not move.
+    reporting_sources.update({
+        'src/settle/revenue/BALANCE_SHEET_GUIDE.md': 'c9fab24cd68658f5c754e246f0e8025dac94831b0e62de13f17ae19ff04222f6',
+        'src/settle/revenue/entity/build.py': '491959b21fa79da22ecf03791ff25055c5a1f3b70e9c067d2f2fe1b90397d367',
+        'src/settle/revenue/entity/grove-balance-2026.v1.json': 'e8870128d2b3b06fee17dc0e6825d7cc1533da480f2a4bbf9256be40d47b6b1a',
+        'src/settle/revenue/entity/grove-payments.json': '37d555b1237bbc4870554d96c06bbe16309d4ff8f3b2e182b38fd8afa12d3397',
+        'src/settle/revenue/entity/grove.json': '3e238c6bd938e8b4b4e7f0ad1ef71b339bc9ac2db04ff27d657cfb03a4e9259f',
+        'src/settle/revenue/entity/grove_balance.py': '5c4cebb7a7b5325bc17ad46938d26757b3b129aed9dacd102d3a661d598dcc30',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
