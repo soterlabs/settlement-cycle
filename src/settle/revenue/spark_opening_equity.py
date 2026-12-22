@@ -38,7 +38,7 @@ MOVEMENTS = {
     "sparklend_weth": "103750.71",
 }
 awards = sum(map(Decimal, CAMPAIGNS.values()))
-POLICY = {
+V4 = {
     **V3,
     "version": "spark-opening-equity.2025-restatement.v4",
     "source": "https://github.com/soterlabs/accounting-reference/compare/abce5e9...6806b3b",
@@ -52,9 +52,62 @@ POLICY = {
     "token_awards": str(Decimal(V3["token_awards"]) + awards),
 }
 
+# The Sheet's 31 December 2025 equity at accounting-reference 505f039, from v4 (afd038b).
+# Spark joins on 31 May 2025, with its operating wallets and its allocation system on
+# their own Opening balance lines (D-101 to D-106, D-088, D-103). Each movement is
+# named by the decision behind it. Total equity moves by -39,739.66: Lido wstETH
+# leaves Non-stable assets (D-249), and accrued expenses rise by 114,800.43
+# (D-168, D-270, D-040; spark_payables v2).
+RESTATEMENT = {
+    "operating_wallets": {
+        "remeasured_at_30_june_D104": "8399.70",
+        "joined_at_31_may_D102_D104": "355148.86",
+    },
+    "allocation_system": {"joined_at_30_june_D088_D103": "-1341568.07"},
+    "opening_earnings": {
+        "31_may_allocation_deficit_to_opening_balance_D088_D221": "657749.48",
+        "lido_wsteth_reward_tokens_off_statements_D249": "-247032.21",
+        "june_allocation_system_off_income_D089": "684183.55",
+        "unidentified_receipts_D259": "396889.55",
+        "other_interest_income_D028": "31225.02",
+        "nonstable_gains_and_stablecoin_swaps_D007_D157_D284": "22.20",
+        "eth_and_gas_paid_out_D007": "-81526.22",
+        "own_tokens_to_unidentified_payee_D052": "-195250.89",
+        "june_devco_operating_expenses_D102_D134": "-381020.20",
+        "june_tokens_paid_out_D102_D007": "-246202.63",
+        "june_wallet_gains_and_interest_D102_D007_D028": "107255.46",
+        "curve_susds_usdt_sky_charge_D061_D303": "8573.39",
+        "base_rate_nov_dec_D253": "8233.83",
+        "stablecoin_swap_and_other_interest_D284_D028": "-71.39",
+        "rounding_in_the_sheet_2025_lines": "0.02",
+    },
+    "token_awards": {"own_tokens_to_unidentified_payee_D052": "195250.89"},
+}
+
+
+def _moved(value, key):
+    return str(Decimal(value) + sum(map(Decimal, RESTATEMENT[key].values())))
+
+
+OPENING_PARTS = {
+    "operating_wallets": _moved(V4["opening_capital"], "operating_wallets"),
+    "allocation_system": _moved("0", "allocation_system"),
+}
+POLICY = {
+    **V4,
+    "version": "spark-opening-equity.2025-restatement.v5",
+    "source": "https://github.com/soterlabs/accounting-reference/compare/afd038b...505f039",
+    "basis": "Provisional 2025 restatement to the Sheet of 22 Dec 2026, from a 31 May 2025 start",
+    "restatement": RESTATEMENT,
+    "opening_parts": OPENING_PARTS,
+    "opening_capital": str(sum(map(Decimal, OPENING_PARTS.values()))),
+    "opening_earnings": _moved(V4["opening_earnings"], "opening_earnings"),
+    "token_awards": _moved(V4["token_awards"], "token_awards"),
+}
+
 
 def validate(policy):
-    if policy not in (POLICY, V3) and digest(policy) not in (
+    if policy not in (POLICY, V4, V3) and digest(policy) not in (
         LEGACY_POLICY_HASH,
         UNRECONSTRUCTED_POLICY_HASH,
     ):
@@ -80,10 +133,15 @@ def project(month, periods, cash_lines, policy=None):
                 reason="User-approved provisional opening (2026-12-05); independent replay pending",
                 source_paths=[policy["approval"], policy["source"]],
             )
-        elif policy == POLICY:
+        elif policy == V4:
             result.update(
                 basis=policy["basis"],
                 source_paths=[V3["source"], policy["approval"], policy["source"]],
+            )
+        elif policy == POLICY:
+            result.update(
+                basis=policy["basis"],
+                source_paths=[V3["source"], policy["approval"], V4["source"], policy["source"]],
             )
         return result
 
@@ -136,9 +194,14 @@ def project(month, periods, cash_lines, policy=None):
                 .get(key, metric(reason="Missing buyback cash history")),
             )
         )
+    parts = {
+        "opening_capital." + key: estimate(value)
+        for key, value in policy.get("opening_parts", {}).items()
+    }
     return {
         "opening_earnings": estimate(policy.get("opening_earnings")),
         "opening_capital": estimate(policy.get("opening_capital")),
+        **parts,
         "token_awards": total(awards),
         "buybacks_equity": total(buybacks),
     }

@@ -252,7 +252,12 @@ def test_opening_equity_is_closing_stock_with_selected_opening_and_cash_provenan
             assert all(ref in cell["source_refs"] for ref in expected_cash)
         assert line(report, key)["value"] is None  # Older stocks have no opening-policy input.
     assert Decimal(line(report, "buybacks_equity", "2026-02")["value"]) == -20
-    assert Decimal(line(report, "token_awards", "2026-02")["value"]) == Decimal("86205346.18")
+    assert Decimal(line(report, "token_awards", "2026-02")["value"]) == Decimal("86400597.07")
+    # v5: the Opening balance is its two parts (D-103), the Sheet's 31 Dec 2025 at 505f039.
+    assert Decimal(line(report, "opening_capital", "2026-02")["value"]) == Decimal("650485.09")
+    assert Decimal(line(report, "opening_capital.operating_wallets", "2026-02")["value"]) == Decimal("1992053.16")
+    assert Decimal(line(report, "opening_capital.allocation_system", "2026-02")["value"]) == Decimal("-1341568.07")
+    assert Decimal(line(report, "opening_earnings", "2026-02")["value"]) == Decimal("-68392290.84")
     assert (
         annual(2026, date(2026, 2, 28), data, selection=decode(report["selection"], "spark", 2026))
         == report

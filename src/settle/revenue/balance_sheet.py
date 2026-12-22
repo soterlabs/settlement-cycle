@@ -212,6 +212,11 @@ def annual(year, as_of, inputs, *, selection=None):
         for r in inputs.get("stocks", [])
     )
     has_opening_equity = any(r.get("document", {}).get("opening_equity") and r["revision_id"] in selected_stocks for r in inputs.get("stocks", []))
+    has_opening_parts = any(
+        r.get("document", {}).get("opening_equity", {}).get("opening_parts")
+        and r["revision_id"] in selected_stocks
+        for r in inputs.get("stocks", [])
+    )
     has_bridge_stocks = any("bridge_stocks" in r.get("document", {}) and r["revision_id"] in selected_stocks for r in inputs.get("stocks", []))
 
     selected_cash = {s["cash"] for _, _, _, _, s in monthly_sources if s}
@@ -285,7 +290,13 @@ def annual(year, as_of, inputs, *, selection=None):
     add("opening_earnings", "Opening retained earnings", "equity")
     add("current_earnings", "Current-year net income", "equity")
     if has_opening_equity:
-        add("opening_capital", "Opening operating capital (provisional)", "equity")
+        if has_opening_parts:
+            # D-103: the operating wallets and the allocation system join on lines of their own.
+            add("opening_capital", "Opening balance", "equity", "subtotal")
+            add("opening_capital.operating_wallets", "Operating wallets", "opening_capital")
+            add("opening_capital.allocation_system", "Allocation system", "opening_capital")
+        else:
+            add("opening_capital", "Opening operating capital (provisional)", "equity")
         add("token_awards", "Prime tokens awarded (provisional)", "equity")
         add("buybacks_equity", "Token buybacks, at cost", "equity")
     add("total_equity", "Total equity", kind="total")

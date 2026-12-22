@@ -287,3 +287,25 @@ the dashboard shows them nil or not, as the Sheet does. Token rows under Non-sta
 payload carries no per-token values, and Grove's per-token holdings cover October and November only.
 In a month the balance sheet does not cover (Total equity not applicable, as before Osero's
 30 June 2026 opening), the Of which rows are not applicable too, like every other row.
+
+### Spark's opening equity, restated to the Sheet of 22 Dec 2026
+
+Spark's 2026 equity rolls forward from a policy opening at 31 Dec 2025 (`spark_opening_equity.py`).
+Policy v5 is the Sheet's 31 December 2025 at accounting-reference 505f039, restated from v4
+(afd038b) by named movements, each with the decision behind it:
+
+- Spark's start moves from 30 June to 31 May 2025 (D-101 to D-106). The Opening balance is two
+  lines (D-103): Operating wallets 1,992,053.16 and Allocation system −1,341,568.07, the
+  allocation system's holdings less its vault debt when it joins (D-088). The allocation system's
+  2025 result before then leaves retained earnings (D-088, D-089, D-221).
+- Retained earnings take the Sheet's other 2025 changes: Lido wstETH reward tokens leave the
+  statements (D-249); unidentified receipts (D-259), other interest income (D-028), gas paid out
+  (D-007), SPK sent to an unidentified payee (D-052), June 2025's operating expenses, tokens paid
+  out and wallet gains (D-102, D-134, D-007), and the Nov–Dec 2025 Sky charges (D-061, D-253).
+- Add back: Prime token expenses takes D-052's 195,250.89.
+
+Total equity at 31 Dec 2025 is 43,658,391.32, down 39,739.66: the wstETH leaves Non-stable
+assets, and Expenses accrued, not yet paid opens at 1,116,976.10 (`spark_payables.py` v2;
+D-168, D-270, D-040). Retained closing documents keep the policy they were captured with, so v4
+selections stay reproducible; `balance_sheet_job --replay-opening-equity` carries v5 and payables
+v2 into the 2026 documents.

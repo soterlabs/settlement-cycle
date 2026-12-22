@@ -984,6 +984,17 @@ def replay(wallet_inputs=None):
     reporting_sources.update({
         'src/settle/revenue/statement_layout.py': '46eded4288958588e4c882bf1dc92558ee460e0015462b8135b2aea2c31dcc55',
     })
+    # Spark's opening equity restated to the Sheet of 22 Dec 2026 (accounting-reference 505f039): opening
+    # policy v5 with the Opening balance in two parts (D-103), payables v2, and their replay. October's own
+    # closing stocks do not move.
+    reporting_sources.update({
+        'src/settle/revenue/BALANCE_SHEET_GUIDE.md': '5b93d62d1237010cdc74eed5a652e877f0063b18d92b78e1b333d4717291f98e',
+        'src/settle/revenue/balance_sheet.py': '97854cad5c253b507d38e8850199714b1d2ce652aeeafb321da6a7acc6eade33',
+        'src/settle/revenue/balance_sheet_job.py': '2eb6f5ffce03a84cd5b37975d18b225af8df89868dc9b19e4ce85a558fae378b',
+        'src/settle/revenue/spark_opening_equity.py': '2d30123886b8a5a7673e6e7efb45da3a0807a6c0ba23492ec1d1a7a275df6330',
+        'src/settle/revenue/spark_payables.py': 'f2e5293fbc8e7c59a92dcaeb742a7a7820652fb72fec53a9961dec0238335a52',
+        'src/settle/revenue/statement_layout.py': '05e5e2cc7e24a546602f66966b11fc95fee35f4ccfddb64286b00e77ddf52171',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

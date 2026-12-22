@@ -652,10 +652,12 @@ def fill_spark_balance(report, cash):
     cash_lines = {r["id"]: r for r in cash["lines"]}
     by_key = {p["key"]: p for p in periods}
     for month in MONTHS:
-        payables = spark_payables.project(month, periods, cash_lines, spark_payables.POLICY)
+        payables = spark_payables.project(month, periods, cash_lines, spark_payables.V1)
         payables["source_paths"].extend(payables.get("source_refs", []))
         payables["source_refs"] = [by_key[month]["sources"]["stocks"]]
-        awards = spark_opening_equity.project(month, periods, cash_lines)["token_awards"]
+        awards = spark_opening_equity.project(
+            month, periods, cash_lines, spark_opening_equity.V4
+        )["token_awards"]
         awards.update(recognition="closing_balance", source_refs=sorted(
             {by_key[month]["sources"]["stocks"]}
             | {p["sources"]["cash"] for p in periods

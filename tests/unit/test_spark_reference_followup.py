@@ -59,9 +59,9 @@ def test_opening_equity_is_not_a_balance_sheet_plug():
         for k, v in [("token-incentives", "100"), ("contributor-spk", "200"), ("buybacks", "-10")]
     }
     result = equity("2026-07", periods, lines)
-    assert D(result["token_awards"]["value"]) == D("84946176.16")
+    assert D(result["token_awards"]["value"]) == D("85141427.05")
     assert D(result["buybacks_equity"]["value"]) == -70
-    assert result["opening_earnings"]["value"] == "-69135319.80"
+    assert result["opening_earnings"]["value"] == "-68392290.84"
     assert result["opening_earnings"]["quality"] == "estimate"
     assert POLICY["approval"] in result["opening_earnings"]["source_paths"]
     del lines["contributor-spk"]["values"]["2026-03"]
@@ -191,8 +191,55 @@ def test_missing_cash_award_month_is_partial_instead_of_crashing_the_balance_she
 
 
 def test_restatement_preserves_the_previous_selected_opening():
-    from settle.revenue.spark_opening_equity import V3
+    from settle.revenue.spark_opening_equity import V3, V4
 
     assert equity("2026-01", [], {}, V3)["opening_earnings"]["value"] == "-61828587.67"
-    assert POLICY["token_awards"] == "86204946.18"
-    assert sum(D(POLICY[k]) - D(V3[k]) for k in ("opening_earnings", "token_awards")) == D("-2714525.62")
+    assert equity("2026-01", [], {}, V4)["opening_earnings"]["value"] == "-69135319.80"
+    assert "opening_capital.operating_wallets" not in equity("2026-01", [], {}, V4)
+    assert V4["token_awards"] == "86204946.18"
+    assert sum(D(V4[k]) - D(V3[k]) for k in ("opening_earnings", "token_awards")) == D("-2714525.62")
+
+
+def test_v5_restates_the_opening_to_the_sheet_of_22_december():
+    """accounting-reference 505f039, Spark balance sheet at 31 Dec 2025."""
+    from settle.revenue.spark_opening_equity import V4
+
+    assert POLICY["opening_parts"] == {"operating_wallets": "1992053.16", "allocation_system": "-1341568.07"}
+    assert POLICY["opening_capital"] == "650485.09"
+    assert POLICY["opening_earnings"] == "-68392290.84"
+    assert POLICY["token_awards"] == "86400197.07"
+    moved = sum(D(POLICY[k]) - D(V4[k]) for k in ("opening_capital", "opening_earnings", "token_awards"))
+    assert moved == D("-39739.66")
+    assert D("25000000") + sum(D(POLICY[k]) for k in ("opening_capital", "opening_earnings", "token_awards")) == D("43658391.32")
+    parts = equity("2026-01", [], {})
+    assert parts["opening_capital.allocation_system"]["value"] == "-1341568.07"
+    assert parts["opening_capital.operating_wallets"]["quality"] == "estimate"
+
+
+def test_opening_equity_replay_carries_the_current_policies(monkeypatch):
+    from datetime import date
+
+    from settle.revenue import balance_sheet_job as job
+    from settle.revenue.spark_opening_equity import V4
+    from settle.revenue.spark_payables import POLICY as payables, V1
+
+    retained = {"cutoff": "2026-03-31", "opening_equity": V4, "operating_payables": V1, "errors": {}}
+    published = []
+    monkeypatch.setattr(
+        job, "year_rows", lambda conn, year, as_of: [
+            {"cutoff": "2026-03-31", "revision_id": "a" * 64, "document": retained}
+        ]
+    )
+    monkeypatch.setattr(job, "publish", lambda conn, doc, code: published.append(doc) or "b" * 64)
+    revision, document = job.replay_closing_evidence(None, date(2026, 3, 31), "code", "opening_equity")
+    assert revision == "b" * 64
+    assert document["opening_equity"] == POLICY and document["operating_payables"] == payables
+    assert document["cutoff"] == "2026-03-31" and "proof_hash" in document
+    # Replaying a document already on the current policies publishes nothing new.
+    monkeypatch.setattr(
+        job, "year_rows", lambda conn, year, as_of: [
+            {"cutoff": "2026-03-31", "revision_id": "c" * 64, "document": document}
+        ]
+    )
+    assert job.replay_closing_evidence(None, date(2026, 3, 31), "code", "opening_equity")[0] == "c" * 64
+    assert len(published) == 1

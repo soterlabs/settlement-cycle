@@ -1374,7 +1374,12 @@ SPARK_BALANCE = (
             _r("contributed_capital", "Contributions from Sky"),
             _r("funds_from_offchain", "Other contributions"),
         ),
-        _r("opening_capital", "Opening balance"),
+        _g(
+            "opening_capital",
+            "Opening balance",
+            _r("opening_capital.operating_wallets", "Operating wallets"),
+            _r("opening_capital.allocation_system", "Allocation system"),
+        ),
         _g(
             "retained_earnings",
             "Retained earnings",
@@ -1393,7 +1398,13 @@ SPARK_TOTALS = {
 # Rows only some payloads carry. The approved November balance sheet holds the
 # D-278 Galaxy deposit, staged with the October–November reconciliation (#377);
 # the live builder does not produce that line, so its candidates go without it.
-SPARK_OPTIONAL = {"other.investment_deposits"}
+# Opening balance has its two parts (D-103) only under the v5 opening policy; under
+# older policies it stays one line.
+SPARK_OPTIONAL = {
+    "other.investment_deposits",
+    "opening_capital.operating_wallets",
+    "opening_capital.allocation_system",
+}
 # Subtotals of the old layout whose rows the Sheet's layout groups differently.
 SPARK_RETIRED = (
     "allocations.arkis",
@@ -1455,7 +1466,7 @@ def _spark_balance(report):
         out.append(line)
         for row in rows or ():
             place(row, key, depth + 1)
-        if rows is not None and line["kind"] != "section":
+        if rows is not None and line["kind"] != "section" and any(r[0] in by for r in rows):
             line.update(kind="subtotal", components=[{"id": r[0], "sign": 1} for r in rows if r[0] in by])
             subtotals.append(line)
 
