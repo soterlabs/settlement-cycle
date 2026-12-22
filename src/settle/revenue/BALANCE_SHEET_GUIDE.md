@@ -259,5 +259,29 @@ For Grove, Obex and Osero, `statement_layout.py` gives the balance sheet the She
   A month where either SubProxy cash or Total equity is unknown shows neither row, not all of
   Total equity as Other.
 
-Total liabilities and Total equity do not move. Keel and Skybase keep their compact balance sheet
-(cash, receivable, debt, equity), and Spark's balance sheet keeps its own rows.
+Total liabilities and Total equity do not move.
+
+The rest of the Sheet's rows (23 Dec 2026), on every prime:
+
+- **Spark** is regrouped into the Sheet's tree (`balance_sheet_grid.json`): Cash holds measured
+  cash, assets in bridge transit and undeployed stablecoin savings deposits; Allocations by venue
+  family (SparkLend markets, Aave, Morpho vaults, Maple, Fluid, Uniswap v4, Curve, then single
+  venues); Accounts receivable (Receivable from Sky, Rewards receivable, Other receivables);
+  Non-stable assets (the Savings ETH vault's WETH and the other tokens); Investments (Arkis SAFE,
+  SKY (Galaxy deal)); Other assets (3F x Steakhouse vault, SparkLend deposits). User deposits sum
+  Savings USDC and Savings USDT over their chains; Accounts payable holds Payable to Sky, Expenses
+  accrued, not yet paid and Other payables (prepaid issuer rewards); Retained earnings is the
+  opening balance plus this year's income. The Sky debt memo reads "Sky direct exposure (not part of
+  the balance sheet)". Of which rows are blank: measured cash is not split by wallet.
+- **Grove, Obex, Osero** get Investments before Other assets. Grove's Other assets row (the Arrakis
+  vault's USDC leg plus the Galaxy deposits) splits into SKY (Galaxy deal), read from the pinned
+  `grove.json` deposits that built it and checked against the row's own sources, and the
+  GROVE/USDC pool, the rest.
+- **Keel, Skybase** get the Sheet's face lines they hold: Accounts receivable and Other assets;
+  Accounts payable; Retained earnings (opening plus current). The Sheet's nil face lines
+  (Investments, User deposits, Opening balance, Add back: Prime token expenses, Token buybacks) are
+  not added: the owner hides them on these two primes (23 Dec 2026).
+
+Investments, User deposits and the five equity lines carry `always` on Spark, Grove, Obex and Osero:
+the dashboard shows them nil or not, as the Sheet does. Token rows under Non-stable assets are not shown: Spark's
+payload carries no per-token values, and Grove's per-token holdings cover October and November only.

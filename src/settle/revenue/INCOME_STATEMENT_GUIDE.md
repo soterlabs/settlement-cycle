@@ -156,4 +156,23 @@ cells; the subtotals it adds (`statement.noninterest_revenue`, `statement.net_op
 payload's own coverage rules; Total net revenue and Net income are the lines they were. Token rows
 under Incentives and rewards and under Gains list the five largest by the sum of monthly absolute
 amounts, then "Other tokens". A Sheet row that needs a figure the payload does not carry belongs in
-the build, not in this pass.
+the build, not in this pass; splitting a payload line into the parts it was built from is the one
+exception, read from the same pinned input and checked against the line's own sources.
+
+The rest of the Sheet's rows (23 Dec 2026):
+
+- Shared rows (is_layout.py) show on every prime, nil where it has none: Curator fees, User
+  deposit rate, and Other income with Incentives and rewards and Gains. A row the payload lacks is
+  added as nil ("None."). These rows carry `always`, so the dashboard shows them even when nil.
+  Keel and Skybase keep no allocation rows. Two exceptions, from the owner (23 Dec 2026):
+  Governance Accessibility Rewards is Skybase's alone, so no other prime gets a nil row; and
+  Skybase's income statement keeps its rows as they were, with no nil or unmeasured rows added.
+- Gains (losses) on stablecoin swaps, Other interest income and Unidentified receipts sit under
+  Other income as unavailable: the engine does not measure them yet. They are not components of
+  Other income, so Other income and Total net revenue keep their figures.
+- Grove's Compensation and benefits splits into Cash and Prime tokens. Prime tokens is the
+  contributor grant (`grants.accrued` over the pinned `grove.json` terms the line was built with),
+  and Cash is the rest. The Adjusted block (D-281) follows Net income: Total expenses, Less: Prime
+  token expenses (the grant, Prime token incentives, Token liquidity and listing costs), Adjusted
+  expenses and Adjusted net income. Spark's split and Adjusted block are composed by the dashboard
+  with its expenses.
