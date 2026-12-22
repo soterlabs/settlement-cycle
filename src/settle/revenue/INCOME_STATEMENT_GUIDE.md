@@ -204,3 +204,16 @@ code; the approved statements of 9 Dec take them from `scripts/stage_sheet_decem
   token expenses.
 - Spark DevCo's 10 Apr 2026 payment to the Arkis SAFE payee is an ordinary expense paid (D-237),
   not an excluded investment outflow.
+- Other income takes the Sheet's last three rows (`sheet_other_income.py`), from statements built on
+  22 Dec 2026:
+  - Unidentified receipts (D-259): stablecoins from senders not identified, in the month received.
+    Spark 33,129.32 (January), 10,750 (July), 8,502.75 (September) and 90,050 (November); Grove
+    105.47 (March), 5,768.94 (April), 9,259.28 (June) and 6,500 (July). Each receipt is pinned to
+    its transaction. November's 90,000 from Coinbase Prime is no longer funds from off-chain.
+  - Gains (losses) on stablecoin swaps (D-284, D-297): the Sheet's monthly amounts for Spark.
+  - Other interest income (D-028, D-055, D-308): interest on savings tokens held outside the
+    allocation system, and the interest only on swept fee tokens over non-stable assets. That
+    interest leaves the reserve gains (`revaluation.ops_reserves_interest`). The Sheet's row also
+    holds the Steakhouse vault and SKY staking, which the statements show on their own lines.
+  The cash flow reverses the interest that is not cash: fee-token interest in Non-stable transfers,
+  savings-token interest in Other non-cash. Savings ETH, net is in gains every month (D-239).

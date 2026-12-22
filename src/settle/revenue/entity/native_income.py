@@ -167,6 +167,7 @@ def apply(rows, native, cutoff, config):
             ) if "unclassified.other_funding" not in lookup else None
             costs.append(("unclassified.other_funding", 1))
         subtotal(rows, funding, "Cost of capital", costs)
+    unidentified_receipts(rows, cutoff, config)
     net = (
         "statement.net_interest_income"
         if "statement.net_interest_income" in lookup
@@ -187,6 +188,31 @@ def apply(rows, native, cutoff, config):
             [("statement.net_revenue", 1), ("statement.noninterest_expense", -1)],
         )
     return rows
+
+
+def unidentified_receipts(rows, cutoff, config):
+    """D-259: stablecoins from outside senders not identified, Other income in the month received."""
+    from .. import sheet_other_income as other
+    from .build import row
+
+    amounts = other.months(config["prime"], "unidentified_receipts")
+    if not amounts:
+        return
+    cells = {r["id"]: r for r in rows}
+    if "statement.noninterest_income" not in cells:
+        raise ValueError("Unidentified receipts need the noninterest income line")
+    key, label, _ = other.LINES["unidentified_receipts"]
+    cell = known(
+        amounts.get(str(cutoff)[:7], 0),
+        recognition="receipt",
+        refs=["accounting-reference:D-259", other.policy_hash()],
+    )
+    cell["basis"] = "approved_sheet_other_income_by_month"
+    rows.append(row(key, label, cell, source_aggregation="leaf"))
+    income = cells["statement.noninterest_income"]
+    income["metric"] = combine([income["metric"], cell])
+    if income.get("components"):
+        income["components"].append(dict(id=key, sign=1))
 
 
 def refresh_families(rows):

@@ -96,6 +96,7 @@ def prepare(statement, supplements=()):
                 funding["values"][month].update(value=None, known_value=None, status="future")
     apply_funding_correction(statement, lookup, supplements)
     apply_rerun_exclusion(statement, lookup)
+    apply_sheet_other_income(statement)
     if any(row['id'].startswith('fees.curator.') for row in statement['lines']):
         from .spark_curator_attribution import apply as attribute_fees
         attribute_fees(statement, supplements)
@@ -327,6 +328,56 @@ def apply_rerun_exclusion(statement, lookup):
                                             (row["id"], 1, row["values"][month])])
     funding["components"].append(dict(id=row["id"], sign=1))
     statement["lines"].append(row)
+
+
+def apply_sheet_other_income(statement):
+    """D-259, D-284/D-297, D-028/D-308 and D-239 (``sheet_other_income``)."""
+    from . import sheet_other_income as other
+    from .financial import metric
+    from .sky_rerun_exclusions import applies
+
+    if not applies(statement.get("as_of", "")):
+        return
+    evidence = other.policy_hash()
+    lookup = {row["id"]: row for row in statement["lines"]}  # with the lines prepare added
+
+    def leaf(line_id, label, amounts, decision, recognition="accrual", **extra):
+        row = dict(id=line_id, label=label, aggregation="leaf", values={}, **extra)
+        for period in statement["periods"]:
+            month = period["key"]
+            if period["state"] == "future":
+                row["values"][month] = {**metric(reason="future_period"), "status": "future"}
+                continue
+            cell = metric(amounts.get(month, 0), basis="approved_sheet_other_income_by_month",
+                          source_paths=["accounting-reference:" + decision, evidence])
+            cell["recognition"] = recognition
+            row["values"][month] = cell
+        statement["lines"].append(row)
+        lookup[line_id] = row
+        return row
+
+    decisions = {"unidentified_receipts": "D-259", "stablecoin_swaps": "D-284", "other_interest": "D-028"}
+    for key, (line_id, label, recognition) in other.LINES.items():
+        # Non-interest income takes every line marked as unallocated income (statement_rollups).
+        leaf(line_id, label, other.months("spark", key), decisions[key], recognition,
+             unallocated_fee_income=True)
+    # D-308: the interest on swept fee tokens over non-stable assets is Other interest income; only
+    # their price change stays in the reserve gains.
+    interest = other.parts("spark", other.INTEREST_IN_NONSTABLE)
+    moved = leaf("revaluation.ops_reserves_interest", "Interest on swept fee tokens, in Other interest income",
+                 {month: -value for month, value in interest.items()}, "D-308")
+    reserves = lookup["gains.other_reserves"]
+    reserves["components"].append(dict(id=moved["id"], sign=1))
+    # D-239: Savings ETH, net (the vault's ETH less what it owes depositors) is a gain every month.
+    eth = lookup["gains.eth_weth"]
+    for period in statement["periods"]:
+        month = period["key"]
+        if period["state"] == "future":
+            continue
+        reserves["values"][month] = combine([(c["id"], c["sign"], lookup[c["id"]]["values"][month])
+                                             for c in reserves["components"]])
+        eth["values"][month] = combine([(c["id"], c["sign"], lookup[c["id"]]["values"][month])
+                                        for c in eth["components"]])
 
 
 def presentation(statement):

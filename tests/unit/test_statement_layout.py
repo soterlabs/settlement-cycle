@@ -559,3 +559,41 @@ def test_grove_compensation_and_adjusted_block(after):
         assert value("adjusted.net_income", month) == add(
             value("statement.net_revenue", month), -value("adjusted.expenses", month)
         )
+
+
+def test_other_income_takes_the_rows_the_build_measures(before, after):
+    """From the Sheet of 22 Dec 2026 Spark measures L5b and L5c (D-259, D-284, D-028): they leave
+    Noninterest revenue, which the rollup gave them, for Other income."""
+    from settle.revenue.financial import metric
+
+    def hundred():
+        return {**metric("100", basis="test"), "recognition": "accrual"}
+
+    spark = deepcopy(before["spark", "income"])
+    months = elapsed(spark)
+    by = lines(spark)
+    for _, metric_id, _, _ in layout.UNMEASURED:
+        spark["lines"].append(dict(
+            id=metric_id, label=metric_id, aggregation="leaf",
+            values={m: hundred() for m in months},
+        ))
+    income = by["statement.noninterest_income"]
+    for month in months:
+        income["values"][month] = combine(
+            [("statement.noninterest_income", 1, income["values"][month])]
+            + [(m, 1, hundred()) for _, m, _, _ in layout.UNMEASURED]
+        )
+    report = layout.apply("income", "spark", spark)
+    new, old = lines(report), lines(after["spark", "income"])
+    rows = {row["id"]: row for row in report["statement_rows"]}
+    extra = 100 * len(layout.UNMEASURED)
+    for month in months:
+        assert same(amount(new[layout.NONINTEREST]["values"][month]),
+                    amount(old[layout.NONINTEREST]["values"][month]))
+        assert same(amount(new[layout.OTHER_INCOME]["values"][month]),
+                    add(amount(old[layout.OTHER_INCOME]["values"][month]), extra))
+    for _, metric_id, row_id, _ in layout.UNMEASURED:
+        assert rows[row_id]["parent"] == "other-income"
+        assert metric_id in {c["id"] for c in new[layout.OTHER_INCOME]["components"]}
+        assert amount(new[metric_id]["values"][months[0]]) == 100
+    assert lines(layout.apply("income", "spark", deepcopy(report))) == new

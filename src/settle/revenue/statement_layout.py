@@ -289,7 +289,8 @@ def _income_layout(prime, report):
     if "revenue.services" in lines:
         retained.append(("revenue.services", 1))
     income.add(NONINTEREST, LABELS["L6"], retained)
-    other = [(slot[k], 1) for k in ("L4", "L5") if slot[k]]
+    measured = [metric_id for _, metric_id, _, _ in UNMEASURED if metric_id in lines]
+    other = [(slot[k], 1) for k in ("L4", "L5") if slot[k]] + [(m, 1) for m in measured]
     if other:
         income.add(OTHER_INCOME, LABELS["L5c"], other)
     income.add(
@@ -1663,7 +1664,7 @@ def _row_after(rows, anchor, row):
 def _shared_income(prime, report):
     if prime in SHARED_INCOME_EXEMPT:
         return report
-    if any(line["id"] == UNMEASURED[-1][1] for line in report["lines"]):
+    if any(row["id"] == UNMEASURED[-1][2] for row in report.get("statement_rows") or []):
         return report
     income = _Income(prime, report)
     lines = income.lines
@@ -1727,13 +1728,14 @@ def _shared_income(prime, report):
     elif "rewards" not in ids:
         nil("rewards", "revenue.other_rewards", LABELS["L4"], "other-income", 2, before="gains")
     for key, metric_id, row_id, what in UNMEASURED:
-        _income_line(
-            income,
-            metric_id,
-            LABELS[key],
-            lines[template],
-            reason="Not measured by the settlement engine yet: " + what,
-        )
+        if metric_id not in lines:  # a line the build measures is already in Other income
+            _income_line(
+                income,
+                metric_id,
+                LABELS[key],
+                lines[template],
+                reason="Not measured by the settlement engine yet: " + what,
+            )
         _row_after(
             rows,
             "other-income",

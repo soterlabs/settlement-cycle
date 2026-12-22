@@ -148,9 +148,10 @@ def test_reviewed_deposit_and_offchain_records_are_exact_november_events():
     deposits = investment_deposits()
     assert sum(D(r["amount_usd"]) for r in deposits) == -3000000
     assert {r["to"] for r in deposits} == {"0x856b110ac7924468be69d1eef378e74f1d593717"}
+    # D-259: the Sheet books November's 90,000 from Coinbase Prime as an unidentified receipt.
     received = [r for r in offchain_funds() if r["from"] == "0xcd531ae9efcce479654c4926dec5f6209531ca7b"]
-    assert sum(D(r["amount_usd"]) for r in received) == 90000
-    for record in deposits + received:
+    assert received == []
+    for record in deposits + offchain_funds():
         assert sum(D(p["amount_usd"]) for p in record["parts"]) == D(record["amount_usd"])
 
 

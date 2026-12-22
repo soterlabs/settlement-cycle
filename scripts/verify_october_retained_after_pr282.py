@@ -1011,6 +1011,19 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/spark_liquidity_tokens.py': '1f7428df506d8009b0a9cd507d39c2fd50ed3d15c293f1b176c76c92d964f083',
         'src/settle/revenue/spark_liquidity_tokens.v1.json': 'ce5944f7ff1a2ae2e6c0e62b2c4e5cd1df9e10497877059a7e32955ce69e0cb3',
     })
+    # The Sheet's Other income of 22 Dec 2026: D-259's unidentified receipts (November's Coinbase Prime
+    # receipt leaves funds from off-chain), D-284's stablecoin swaps, D-028/D-308's other interest, and the
+    # layout that shows them under Other income. October's own figures do not move.
+    reporting_sources.update({
+        'src/settle/revenue/INCOME_STATEMENT_GUIDE.md': 'ea7216e18236849a04d5caf2281859e2ecc4bc928a7d825921efb844dc51bdb2',
+        'src/settle/revenue/cash_flow/build.py': '0be26376a9a68d75bf76672edce0baafc42b0d867be3ae35ab91c9324fd41877',
+        'src/settle/revenue/cash_flow/offchain-funds.spark-2026.v1.json': '6c781e39d2f4f055ccdbd7e802a882ca8eb0142c898a6837eb212dcf9bcb6811',
+        'src/settle/revenue/entity/native_income.py': 'd5b6d41e00785e40dc073c7aa51e7e91de4c88bc5579ad01744a3b085a1ff0b9',
+        'src/settle/revenue/financial_spark_review.py': '89ed8c94ec4300d94aa94561e756081bde54a20c8186c7afa9bf0c9c1f88e7e0',
+        'src/settle/revenue/sheet_other_income.py': '94f9857afb0ddf1fecd94f00db93aebad81f79da89511f0d0c5bcf6f9be5fec3',
+        'src/settle/revenue/sheet_other_income_2026.v1.json': '38f946264b39ad0dda0d921170dda38ddecfb62c025b3093be9bca21b5597c88',
+        'src/settle/revenue/statement_layout.py': 'c7b342f688e25a310e58d25aa84425aa255d711dd02054418f07081cca67ad35',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
