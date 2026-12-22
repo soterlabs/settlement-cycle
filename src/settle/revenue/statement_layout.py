@@ -2015,6 +2015,48 @@ def rehash(report):
 
 
 PASSES = {"income": apply_income, "balance-sheet": apply_balance, "cash-flow": apply_cash_flow}
+STATEMENT_TOTALS = {"income": "statement.net_income", "balance-sheet": "equity.total"}
+
+
+def _months_not_covered(prime, view, report):
+    """A month an entity statement does not cover (its own total is not applicable, as before the
+    prime's statement lifecycle) shows every row as not applicable, not as a missing amount. A few
+    lines the projection derives, and the Of which rows, came out of such a month as unavailable;
+    no amount moves, and the year total of a line it touches is taken again without that month."""
+    if not report.get("entity_reporting"):
+        return
+    total = next((line for line in report["lines"] if line["id"] == STATEMENT_TOTALS[view]), None)
+    if total is None:
+        return
+    touched = []
+    for key, cell in total["values"].items():
+        if cell.get("applicability") != "not_applicable":
+            continue
+        for line in report["lines"]:
+            other = line["values"].get(key)
+            if (
+                other
+                and other.get("applicability") != "not_applicable"
+                and other.get("status") == "unavailable"
+                and other.get("value") is None
+                and other.get("known_value") is None
+            ):
+                other["applicability"] = "not_applicable"
+                other["reason"] = cell.get("reason")
+                for field in ("components", "component_ids", "missing_components"):
+                    other.pop(field, None)
+                touched.append(line)
+    income = _Income(prime, report)
+    for line in {id(line): line for line in touched}.values():
+        if view == "balance-sheet":
+            line["total"] = _entity_last(report, line)
+            continue
+        cells = [
+            line["values"][p["key"]]
+            for p in income._elapsed()
+            if line["values"][p["key"]].get("applicability") != "not_applicable"
+        ]
+        line["total"] = income._entity_total(cells)
 
 
 def apply(view, prime, report):
@@ -2023,6 +2065,8 @@ def apply(view, prime, report):
     before = deepcopy(report)
     if view in PASSES:
         PASSES[view](prime, report)
+    if view in STATEMENT_TOTALS:
+        _months_not_covered(prime, view, report)
     return report if report == before else rehash(report)
 
 def match_savings_coverage(cash, income):

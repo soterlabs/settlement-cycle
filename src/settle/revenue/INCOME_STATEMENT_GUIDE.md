@@ -176,3 +176,7 @@ The rest of the Sheet's rows (23 Dec 2026):
   token expenses (the grant, Prime token incentives, Token liquidity and listing costs), Adjusted
   expenses and Adjusted net income. Spark's split and Adjusted block are composed by the dashboard
   with its expenses.
+- A month an entity statement does not cover (Net income not applicable, as before Osero's July
+  2026 start) shows every row as not applicable. Osero's Cost of capital and External lending
+  rewards came out of the projection as unavailable there; the pass marks them not applicable and
+  takes their year totals again without those months. No amount moves.

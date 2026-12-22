@@ -972,6 +972,13 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/INCOME_STATEMENT_GUIDE.md': '3e7e866b17a53b722b58290e7dd355c26477133501ac6e1c734af2d99acd8637',
         'src/settle/revenue/statement_layout.py': '37fa8b93c198b270e8b9f2395341a0d1c6138987cd9057b28a023b9ce7f996a7',
     })
+    # Months an entity statement does not cover (before a prime's statement lifecycle) are not applicable in
+    # every row; no amount moves. Display pass only.
+    reporting_sources.update({
+        'src/settle/revenue/BALANCE_SHEET_GUIDE.md': 'be2b6c0784df9226cc35c8595119620aec6830985b3ca54a089d32dc3559064c',
+        'src/settle/revenue/INCOME_STATEMENT_GUIDE.md': 'a1e5ae2a0f095e966de8ea1f82104431bd57e3f96fb975f48666425fb6887922',
+        'src/settle/revenue/statement_layout.py': 'ebd0345e2800c77052918679a4641ab3c8366e45855835c8740782a2a941e962',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

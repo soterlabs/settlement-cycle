@@ -285,3 +285,5 @@ The rest of the Sheet's rows (23 Dec 2026), on every prime:
 Investments, User deposits and the five equity lines carry `always` on Spark, Grove, Obex and Osero:
 the dashboard shows them nil or not, as the Sheet does. Token rows under Non-stable assets are not shown: Spark's
 payload carries no per-token values, and Grove's per-token holdings cover October and November only.
+In a month the balance sheet does not cover (Total equity not applicable, as before Osero's
+30 June 2026 opening), the Of which rows are not applicable too, like every other row.

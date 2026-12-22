@@ -215,6 +215,40 @@ def test_equity_of_which_rows_split_total_equity(after):
         assert new["equity.of_which.other"]["values"]["2026-11"]["status"] == "unavailable"
 
 
+def test_months_a_statement_does_not_cover_are_not_applicable_throughout(before, after):
+    """Osero's statements start in July 2026 (its balance sheet on 30 June). Before that every row
+    is not applicable, the projection's Cost of capital and the Of which rows included."""
+    for (prime, view), report in after.items():
+        if view == "cash-flow" or not report.get("entity_reporting"):
+            continue
+        new = lines(report)
+        total = new[layout.STATEMENT_TOTALS[view]]
+        for month, cell in total["values"].items():
+            if cell.get("applicability") == "not_applicable":
+                for line in report["lines"]:
+                    assert line["values"][month].get("applicability") == "not_applicable", (
+                        prime,
+                        view,
+                        line["id"],
+                        month,
+                    )
+    income = lines(after["osero", "income"])
+    old = lines(before["osero", "income"])
+    for key in ("statement.funding", "rewards.lending.sparklend.usds"):
+        assert old[key]["values"]["2026-03"]["status"] == "unavailable"
+        assert old[key]["total"]["status"] == "partial"
+        assert income[key]["values"]["2026-03"]["applicability"] == "not_applicable"
+        assert income[key]["total"]["status"] == "available"
+    # Cost of capital is Base rate alone for Osero: the year total equals it again.
+    assert amount(income["statement.funding"]["total"]) == amount(
+        income["funding.sky.net"]["total"]
+    )
+    balance = lines(after["osero", "balance-sheet"])
+    for key in ("equity.of_which.subproxy", "equity.of_which.other"):
+        assert balance[key]["values"]["2026-05"]["applicability"] == "not_applicable"
+        assert amount(balance[key]["values"]["2026-06"]) is not None
+
+
 def test_cash_flow_subtotals_follow_the_cash_flow_model():
     from settle.revenue.cash_flow.model import CHILDREN
 
