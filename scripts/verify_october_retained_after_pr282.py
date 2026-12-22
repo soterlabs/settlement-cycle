@@ -955,8 +955,12 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/sky_core/taxonomy.py': '9dba722e29f199d239b1087a09dc8de40ca1a50d880b2b456981753cb91aeb66',
     })
     # Prime statements in the Sheet layout (accounting-reference 505f039): a display pass over the dashboard
-    # publications that orders, labels and groups rows. No MSC formula reads it.
+    # publications that orders, labels and groups rows. No MSC formula reads it. The three statement guides
+    # document the new rows; they are prose and no code reads them.
     reporting_sources.update({
+        'src/settle/revenue/BALANCE_SHEET_GUIDE.md': '67a5682798afa2250f1f75a413ab9388dcf05e65bdb107bdbedb61baa18f3b58',
+        'src/settle/revenue/CASH_FLOW_STATEMENT_GUIDE.md': 'a632e0eb4e4a1ad40299a7be33f2e7ae7d1e3219757bc959d7e022f2aca596b0',
+        'src/settle/revenue/INCOME_STATEMENT_GUIDE.md': '6fb0a6ae791d3b1ad574adc5ded2895429c9ec25fd760305d552342d67992146',
         'src/settle/revenue/statement_layout.py': 'd59050bb3acc6b3ee3bead8a559668e7553516c447226231c491f923cee8b436',
         'src/settle/revenue/dashboard_publication_job.py': '8c28310264ad2ad6d2c763d9907a44d36bc957b89018237cce89d0c53ea116f1',
     })
