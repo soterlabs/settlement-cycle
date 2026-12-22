@@ -635,13 +635,194 @@ def _check(prime, rows, lines):
         depth[row["id"]] = row["depth"]
 
 
+# ---- balance sheet (line_labels.py, equity_layout.py): Grove, Obex and Osero, whose lines follow the Sheet's rows.
+# Keel and Skybase keep their compact balance sheet (cash, receivable, debt, equity), which has none of these rows.
+
+BS_LABELS = {
+    "liabilities.deposits": "User deposits",
+    "liabilities.other": "Other payables",
+    "equity.offchain": "Other contributions",
+    "equity.opening": "Opening balance",
+    "equity.token_awards": "Add back: Prime token expenses",
+    "equity.buybacks": "Token buybacks",
+}
+EQUITY_ORDER = (
+    "equity.capital",
+    "equity.opening",
+    "equity.retained",
+    "equity.token_awards",
+    "equity.buybacks",
+)
+
+
+def _nil(line):
+    return all(not amount(cell) for cell in line["values"].values())
+
+
+def _move_under(report, child_id, parent_id):
+    """Put a line last under a parent. Where the line has an amount, the parent takes it in (the move is
+    within the face line's total: Total liabilities or Total equity keep their cells)."""
+    lines = report["lines"]
+    by = {line["id"]: line for line in lines}
+    child, parent = by.get(child_id), by.get(parent_id)
+    if not child or not parent:
+        return lines
+    if not _nil(child):
+        _absorb(report, parent, child)
+    lines.remove(child)
+    child = {**child, "parent": parent_id, "depth": parent["depth"] + 1}
+    at = lines.index(parent) + 1
+    while at < len(lines) and _descends(by, lines[at], parent_id):
+        at += 1
+    lines.insert(at, child)
+    return lines
+
+
+def _absorb(report, parent, child):
+    from .entity.project import combine
+
+    periods = report["periods"]
+    for period in periods:
+        month = period["key"]
+        cell = child["values"][month]
+        if period["state"] == "future" or not amount(cell):
+            continue
+        merged = total(
+            [(parent["id"], 1, parent["values"][month]), (child["id"], 1, cell)],
+            reason="Missing balance components",
+        )
+        merged.pop("components", None)
+        merged["recognition"] = parent["values"][month].get("recognition") or merged["recognition"]
+        if parent["values"][month].get("source_ref"):
+            merged["source_ref"] = parent["values"][month]["source_ref"]
+        parent["values"][month] = merged
+    elapsed = [p for p in periods if p["state"] != "future"]
+    pick = {"last": elapsed[-1:], "first": elapsed[:1]}.get(parent.get("aggregation"), elapsed)
+    cells = [
+        parent["values"][p["key"]]
+        for p in pick
+        if parent["values"][p["key"]].get("applicability") != "not_applicable"
+    ]
+    parent["total"] = combine(cells) if cells else parent["total"]
+
+
+def _descends(by, line, ancestor):
+    parent = line.get("parent")
+    while parent:
+        if parent == ancestor:
+            return True
+        parent = by[parent].get("parent") if parent in by else None
+    return False
+
+
+def apply_balance(prime, report):
+    lines = report["lines"]
+    by = {line["id"]: line for line in lines}
+    if (
+        "equity.opening" not in by
+        or "equity.of_which.subproxy" in by
+        or by["equity.opening"]["label"] == BS_LABELS["equity.opening"]
+    ):  # Keel, Skybase: the compact balance sheet
+        return report
+    for key, label in BS_LABELS.items():
+        if key in by:
+            by[key]["label"] = label
+    _move_under(report, "liabilities.other", "liabilities.payables")
+    _move_under(report, "equity.offchain", "equity.capital")
+    # Equity: the five face lines in the Sheet's order, each with the rows under it.
+    by = {line["id"]: line for line in lines}
+    start = lines.index(by["equity"]) + 1
+    end = lines.index(by["equity.total"])
+    block = lines[start:end]
+    face = [line for line in block if not line.get("parent")]
+    order = [by[k] for k in EQUITY_ORDER if k in by and by[k] in face]
+    order += [line for line in face if line not in order]
+    rebuilt = []
+    for top in order:
+        rebuilt.append(top)
+        rebuilt.extend(line for line in block if line is not top and _descends(by, line, top["id"]))
+    if len(rebuilt) != len(block):
+        raise ValueError(f"{prime}: equity rows the layout does not place")
+    lines[start:end] = rebuilt
+    _of_which(report)
+    return report
+
+
+def _of_which(report):
+    """D-312: below Total equity, outside every total, Of which: SubProxy (= Cash: SubProxy) and Of which: other."""
+    by = {line["id"]: line for line in report["lines"]}
+    cash = by.get("reference.balance.cash.0")
+    equity = by.get("equity.total")
+    if not cash or not equity or cash.get("label") != "SubProxy":
+        return
+    rows = []
+    for key, label, terms in (
+        ("equity.of_which.subproxy", "Of which: SubProxy", [("reference.balance.cash.0", 1)]),
+        (
+            "equity.of_which.other",
+            "Of which: other",
+            [("equity.total", 1), ("reference.balance.cash.0", -1)],
+        ),
+    ):
+        values = {}
+        for period in report["periods"]:
+            month = period["key"]
+            if period["state"] == "future":
+                values[month] = deepcopy(equity["values"][month])
+                continue
+            cells = [(t, s, by[t]["values"][month]) for t, s in terms]
+            cell = total(cells, reason="Missing balance components")
+            cell.pop("components", None)
+            if any(amount(c) is None for _, _, c in cells):
+                # A split with one side unknown would show all of Total equity as "other": show neither.
+                cell.update(
+                    value=None,
+                    known_value=None,
+                    status="unavailable",
+                    reason="SubProxy cash or Total equity is unavailable this month",
+                )
+            elif key == "equity.of_which.other":
+                cell["reason"] = "Total equity less SubProxy cash" + (
+                    "; some balance components are missing" if cell["status"] == "partial" else ""
+                )
+            cell["recognition"] = "closing_balance"
+            if period.get("revision"):
+                cell["source_ref"] = period["revision"]
+            values[month] = cell
+        elapsed = [p for p in report["periods"] if p["state"] != "future"][-1:]
+        line = {
+            key: value
+            for key, value in equity.items()
+            if key not in ("values", "total", "components")
+        }
+        line.update(
+            id=key,
+            label=label,
+            kind=None,
+            depth=1,
+            parent="equity.total",
+            values=values,
+        )
+        # Of which: other lists no components: the dashboard checks a line that does against the
+        # partial sum of its known parts, and this row shows nothing when one side is unknown.
+        # Its cells name the formula instead.
+        if key == "equity.of_which.subproxy":
+            line["components"] = [{"id": t, "sign": s} for t, s in terms]
+        from .entity.project import combine
+
+        line["total"] = combine([values[p["key"]] for p in elapsed])
+        rows.append(line)
+    at = report["lines"].index(equity) + 1
+    report["lines"][at:at] = rows
+
+
 def rehash(report):
     report.pop("report_hash", None)
     report["report_hash"] = digest(report)
     return report
 
 
-PASSES = {"income": apply_income}
+PASSES = {"income": apply_income, "balance-sheet": apply_balance}
 
 
 def apply(view, prime, report):

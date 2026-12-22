@@ -243,3 +243,21 @@ See [the Grove entity reporting contract](entity/README.md) for frozen cross-sta
 shared provisional expenses, month-end stock collection, lifetime vault redemption
 cost-basis proof, explicit missing ownership/treasury inputs and recurring replay.
 Use the per-prime perimeter and policy; never reuse Spark opening balances or token terms.
+
+## Sheet layout (22 Dec 2026)
+
+For Grove, Obex and Osero, `statement_layout.py` gives the balance sheet the Sheet's rows
+(accounting-reference 505f039: `line_labels.py`, `equity_layout.py`, `equity_of_which.py`):
+
+- labels User deposits, Other payables, Opening balance, Other contributions, Add back: Prime token
+  expenses and Token buybacks;
+- equity in the order contributed capital, opening balance, retained earnings, prime-token add-back,
+  token buybacks;
+- Other payables inside Accounts payable, and Other contributions inside Contributed capital, each
+  parent including its new child;
+- Of which rows under Total equity: SubProxy (the SubProxy cash line) and Other (total equity less it).
+  A month where either SubProxy cash or Total equity is unknown shows neither row, not all of
+  Total equity as Other.
+
+Total liabilities and Total equity do not move. Keel and Skybase keep their compact balance sheet
+(cash, receivable, debt, equity), and Spark's balance sheet keeps its own rows.

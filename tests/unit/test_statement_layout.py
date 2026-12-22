@@ -154,6 +154,42 @@ def test_entity_incentives_expense_holds_distribution_rewards_paid(after):
                 assert total == add(*parts), (prime, month)
 
 
+def test_grove_other_payables_sit_inside_accounts_payable(before, after):
+    old = lines(before["grove", "balance-sheet"])
+    new = lines(after["grove", "balance-sheet"])
+    assert new["liabilities.other"]["parent"] == "liabilities.payables"
+    assert new["liabilities.other"]["label"] == "Other payables"
+    for month in elapsed(after["grove", "balance-sheet"]):
+        parts = [
+            amount(old[k]["values"][month]) for k in ("liabilities.payables", "liabilities.other")
+        ]
+        if None not in parts:
+            assert amount(new["liabilities.payables"]["values"][month]) == add(*parts), month
+        assert amount(new["liabilities.total"]["values"][month]) == amount(
+            old["liabilities.total"]["values"][month]
+        )
+
+
+def test_equity_of_which_rows_split_total_equity(after):
+    for prime in ("grove", "obex", "osero"):
+        report = after[prime, "balance-sheet"]
+        new = lines(report)
+        for month in elapsed(report):
+            parts = [
+                amount(new[k]["values"][month])
+                for k in ("equity.of_which.subproxy", "equity.of_which.other")
+            ]
+            total = amount(new["equity.total"]["values"][month])
+            if total is not None and None not in parts:
+                assert add(*parts) == total, (prime, month)
+            if parts[0] is None or total is None:  # one side unknown: no split shown
+                assert parts[1] is None, (prime, month)
+    # Obex and Osero have no SubProxy cash for November: neither row shows an amount.
+    for prime in ("obex", "osero"):
+        new = lines(after[prime, "balance-sheet"])
+        assert new["equity.of_which.other"]["values"]["2026-11"]["status"] == "unavailable"
+
+
 def test_statements_without_the_sheet_rows_are_left_as_they_are(before, after):
     for scope in (
         ("keel", "balance-sheet"),
