@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+import gzip
 import json
 import os
 import shutil
@@ -52,6 +53,11 @@ async def refresh(conn, client, prime, view, as_of, code, force=False):
         if expense_revision and report["shared_expense_input"]["revision_id"] != expense_revision:
             raise ValueError("Selected Spark expenses differ")
         report = statement_layout.apply(view, prime, report)
+        if (prime, view) == ("spark", "cash-flow"):
+            latest = store.read(conn, prime, store.YEAR, "income")
+            if latest:
+                income = store.read(conn, prime, store.YEAR, "income", latest["revision"])
+                statement_layout.match_savings_coverage(report, json.loads(gzip.decompress(income["body_gzip"]))["report"])
         revision, body = store.project(report, prime, store.YEAR, view, as_of)
         if store.fingerprint(conn, prime, view, as_of, code, expense_revision) != expected:
             return "inputs_advanced", None

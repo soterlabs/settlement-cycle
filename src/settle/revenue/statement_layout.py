@@ -257,8 +257,11 @@ def apply_income(prime, report):
             raise ValueError(f"{prime}: income payload has no {key} line")
 
     # Noninterest revenue now holds L1-L3; Other income holds L4 and L5 (is_layout: L6 = L1+L2+L3, L5c = L4+L5+...).
-    moved = [(slot[k], -1) for k in ("L4", "L5") if slot[k]]
-    income.add(NONINTEREST, LABELS["L6"], [(slot["L6"], 1), *moved])
+    # Rebuild from the retained rows so excluded estimates cannot taint L6.
+    retained = [(slot[k], 1) for k in ("L1", "L2", "L3") if slot[k]]
+    if "revenue.services" in lines:
+        retained.append(("revenue.services", 1))
+    income.add(NONINTEREST, LABELS["L6"], retained)
     other = [(slot[k], 1) for k in ("L4", "L5") if slot[k]]
     if other:
         income.add(OTHER_INCOME, LABELS["L5c"], other)
@@ -310,6 +313,10 @@ def apply_income(prime, report):
     # Demand-side revenue, SparkLend fees, Curator fees, then Noninterest revenue (L1, L2, L3, L6)
     block("L1", "demand")
     _relabel_demand(income, rows)
+    chronicle = "demand.chronicle_points"
+    if prime == "grove" and chronicle in lines and not any(r.get("metric_id") == chronicle for r in rows):
+        rows.append({**_row(chronicle, "Chronicle Points", chronicle), "parent": "demand", "depth": 2})
+
     if slot["L2"]:
         block("L2", "protocol")
     if slot["L3"]:
@@ -931,3 +938,25 @@ def apply(view, prime, report):
     if view in PASSES:
         PASSES[view](prime, report)
     return report if report == before else rehash(report)
+
+def match_savings_coverage(cash, income):
+    """Use the savings accrual's own coverage only for the same amount and cutoff."""
+    by = {line["id"]: line for line in cash["lines"]}
+    owed = by.get(INTEREST_OWED)
+    savings = next((line for line in income["lines"] if line["id"] == "funding.savings"), None)
+    if not owed or not savings or income["prime"] != "spark" or cash["prime"] != "spark":
+        return
+    periods = {p["key"]: p for p in income["periods"]}
+    for p in cash["periods"]:
+        month = p["key"]
+        ref = periods.get(month, {})
+        source = savings["values"].get(month)
+        cell = owed["values"][month]
+        if (not ref.get("actual_cutoff") or ref["actual_cutoff"] != p.get("actual_cutoff")
+                or p.get("stale") or ref.get("stale") or not source or source["status"] != "available"
+                or amount(source) is None or amount(source) != amount(cell)):
+            continue
+        cell.update(status="available", value=source["value"], known_value=None,
+                    quality=source.get("quality") or "supported")
+    _cash_totals(cash, by, [owed])
+    rehash(cash)

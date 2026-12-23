@@ -961,8 +961,8 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/BALANCE_SHEET_GUIDE.md': '67a5682798afa2250f1f75a413ab9388dcf05e65bdb107bdbedb61baa18f3b58',
         'src/settle/revenue/CASH_FLOW_STATEMENT_GUIDE.md': 'a632e0eb4e4a1ad40299a7be33f2e7ae7d1e3219757bc959d7e022f2aca596b0',
         'src/settle/revenue/INCOME_STATEMENT_GUIDE.md': '6fb0a6ae791d3b1ad574adc5ded2895429c9ec25fd760305d552342d67992146',
-        'src/settle/revenue/statement_layout.py': 'd59050bb3acc6b3ee3bead8a559668e7553516c447226231c491f923cee8b436',
-        'src/settle/revenue/dashboard_publication_job.py': '8c28310264ad2ad6d2c763d9907a44d36bc957b89018237cce89d0c53ea116f1',
+        'src/settle/revenue/statement_layout.py': '97a826c555f9051349708615de5249caea3ce80ce4b60779b686fe2cdf84421b',
+        'src/settle/revenue/dashboard_publication_job.py': '2c354fb9e37abea068a70420a99b165dc6eb6b4f4b3fa735cdc27790dfd0fbbf',
     })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:

@@ -347,11 +347,13 @@ def stage_grove_merkl(root, base):
     write_release(root, entries, "Approved Grove income split using the aToken replay", base)
 
 
-def with_sheet_layout(entry):
+def with_sheet_layout(entry, spark_income):
     """An approved statement in the Sheet layout: the same figures, re-projected under its own revision."""
     meta, body = entry
     report = approved.validate_statement(body, meta)
     statement_layout.apply(meta["view"], meta["prime"], report)
+    if (meta["prime"], meta["view"]) == ("spark", "cash-flow"):
+        statement_layout.match_savings_coverage(report, spark_income)
     revision, compressed = candidates.project(
         report, meta["prime"], meta["year"], meta["view"], date.fromisoformat(meta["as_of"])
     )
@@ -359,7 +361,10 @@ def with_sheet_layout(entry):
 
 
 def stage_layout(root, base):
-    entries = [with_sheet_layout(entry) for entry in retained_statements(root, approved.SCOPES)]
+    retained = list(retained_statements(root, approved.SCOPES))
+    spark_income = next(approved.validate_statement(body, meta) for meta, body in retained
+                        if (meta["prime"], meta["view"]) == ("spark", "income"))
+    entries = [with_sheet_layout(entry, spark_income) for entry in retained]
     entries.sort(key=lambda entry: (entry[0]["prime"], entry[0]["view"]))
     write_release(
         root,

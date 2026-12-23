@@ -222,3 +222,24 @@ def test_cash_flow_subtotals_follow_the_cash_flow_model():
         assert [i for i in layout.CF_CHILDREN[key] if i != layout.INTEREST_OWED] == ids, key
     payables = layout.CF_CHILDREN["payables"]
     assert payables[payables.index("expenses-paid") + 1] == layout.INTEREST_OWED
+
+
+def test_savings_coverage_requires_matching_accrual(after):
+    cash = deepcopy(after["spark", "cash-flow"])
+    income = deepcopy(after["spark", "income"])
+    lines(income)["funding.savings"]["values"]["2026-09"]["value"] = "1"
+    layout.match_savings_coverage(cash, income)
+    owed = lines(cash)[layout.INTEREST_OWED]["values"]
+    assert owed["2026-10"]["status"] == "available"
+    assert owed["2026-09"]["status"] == "partial"
+    assert owed["2026-12"]["status"] == "partial"
+    assert lines(cash)["other-non-cash"]["values"]["2026-10"]["status"] == "unavailable"
+
+
+def test_grove_retained_coverage_and_chronicle(after):
+    report = after["grove", "income"]
+    new = lines(report)
+    assert new[layout.NONINTEREST]["values"]["2026-10"]["quality"] == "supported"
+    children = [new[r["metric_id"]] for r in report["statement_rows"] if r.get("parent") == "demand"]
+    for month in ("2026-10", "2026-11"):
+        assert abs(add(*(amount(c["values"][month]) for c in children)) - amount(new["statement.demand"]["values"][month])) <= Decimal("0.01")
