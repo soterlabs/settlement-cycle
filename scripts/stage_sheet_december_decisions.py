@@ -584,7 +584,6 @@ def spark_other_income(report):
         fill(report, line, amounts, OTHER_INCOME_DECISIONS[key], recognition)
         for parent, sign in (
             ("statement.noninterest_income", 1),
-            ("statement.noninterest_revenue", -1),
             ("statement.other_income", 1),
         ):
             lines[parent]["components"].append({"id": line_id, "sign": sign})
@@ -680,7 +679,6 @@ def grove_other_income(report):
     if any(cell.get("value") is not None for cell in line["values"].values()):
         raise ValueError(f"Grove's {line_id} already has amounts")
     fill(report, line, grove_receipts(), "D-259", recognition)
-    lines["statement.noninterest_revenue"]["components"].append({"id": line_id, "sign": -1})
     lines["statement.other_income"]["components"].append({"id": line_id, "sign": 1})
     deltas = {}
     for month, amount in grove_receipts().items():
@@ -690,7 +688,7 @@ def grove_other_income(report):
     lines = by_id(report)
     for month in elapsed(report):  # Grove's subtotals have no components: walk its chain by hand
         if not has_amount(report, line_id, month):
-            for key, _ in GROVE_RECEIPTS + (("statement.noninterest_revenue", 1),):
+            for key, _ in GROVE_RECEIPTS:
                 cell = lines[key]["values"][month]
                 if cell.get("status") == "available":
                     cell.update(status="partial", known_value=cell["value"], value=None, reason=other.BEYOND)

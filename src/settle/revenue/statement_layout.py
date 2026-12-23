@@ -1996,6 +1996,31 @@ def apply_cash_flow(prime, report):
             "reason": "Full-cluster noncash adjustments other than interest owed to users are unresolved",
             "source_paths": [],
         }
+        # Live D-028 publications also reverse interest retained in positions.
+        # Keep that reversal here. Only the depositor accrual belongs under payables.
+        refs = cell.get("source_paths", [])
+        if "accounting-reference:D-028" in refs:
+            from . import sheet_other_income as other
+
+            kept = other.parts("spark", other.INTEREST_IN_POSITIONS).get(month)
+            if not kept or other.policy_hash() not in refs or amount(cell) is None:
+                raise ValueError(f"Unverified D-028 cash-flow split for {month}")
+            accrual = owed["values"][month]
+            with localcontext() as ctx:
+                ctx.prec = 100
+                value = amount(cell) + kept
+            missing = "savings-accrual-unavailable" in refs
+            accrual.update(value=None, known_value=None if missing else str(value),
+                           status="unavailable" if missing else "partial",
+                           source_paths=[r for r in refs if r not in {
+                               "accounting-reference:D-028", other.policy_hash(), "savings-accrual-unavailable"}])
+            source["values"][month].update(
+                status="partial", known_value=str(-kept), quality="estimate",
+                source_paths=["accounting-reference:D-028", other.policy_hash()],
+                reason="Savings interest retained in positions reversed, other adjustments unresolved")
+            for part in (accrual, source["values"][month]):
+                part.pop("components", None)
+                part.pop("missing_components", None)
     after = (
         lines.index(by["expenses-paid"]) + 1
         if "expenses-paid" in by

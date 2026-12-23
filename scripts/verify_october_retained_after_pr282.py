@@ -1001,7 +1001,7 @@ def replay(wallet_inputs=None):
     reporting_sources.update({
         'src/settle/revenue/INCOME_STATEMENT_GUIDE.md': '9bfd70e5b39e44ae08e52d7dd3925e203f537c7d861a204be27c116d43e63a82',
         'src/settle/revenue/cash_flow/build.py': 'e1a4dbc083b73629807371d58c58354864f9d7d0bc0e14b4bf9cb8c0bf3f1087',
-        'src/settle/revenue/cash_flow/classify.py': '387d21f64c21aba12c32c74573ba3794ff97601754d63b5ff805eedd46a99181',
+        'src/settle/revenue/cash_flow/classify.py': '02a6b73d2da0a5a7f06b007511bcef51b4fd75b02bef872371a54228e3c4ca97',
         'src/settle/revenue/entity/config.py': 'edc4d379274c83538b8eb1e7a103aefa6e11aa423c5749d5e1b4b75d33451b08',
         'src/settle/revenue/entity/funding_corrections.py': '00560e2fae74005e6571afe2aa3a80a25c6d6eb6f0ae50b1679e9cb5673ed9d7',
         'src/settle/revenue/entity/sky_paid_costs.py': '3b9fc2688bf04f013f044e967d87c3ff0e10b4b2fe5953f335324e3d745458d7',
@@ -1016,7 +1016,7 @@ def replay(wallet_inputs=None):
     # layout that shows them under Other income. October's own figures do not move.
     reporting_sources.update({
         'src/settle/revenue/INCOME_STATEMENT_GUIDE.md': 'ea7216e18236849a04d5caf2281859e2ecc4bc928a7d825921efb844dc51bdb2',
-        'src/settle/revenue/cash_flow/build.py': '0be26376a9a68d75bf76672edce0baafc42b0d867be3ae35ab91c9324fd41877',
+        'src/settle/revenue/cash_flow/build.py': '62a547c990dd43f0a0b04dba316b01dea40c09a0bf7fda784d43bfba2a7b16df',
         'src/settle/revenue/cash_flow/offchain-funds.spark-2026.v1.json': '6c781e39d2f4f055ccdbd7e802a882ca8eb0142c898a6837eb212dcf9bcb6811',
         'src/settle/revenue/entity/native_income.py': 'd5b6d41e00785e40dc073c7aa51e7e91de4c88bc5579ad01744a3b085a1ff0b9',
         'src/settle/revenue/financial_spark_review.py': '89ed8c94ec4300d94aa94561e756081bde54a20c8186c7afa9bf0c9c1f88e7e0',
@@ -1036,8 +1036,8 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/sheet_allocations.py': '9c12637ca0cdad5b31f4a767ac5663aecef85046f2d15a0e6c428401fe256e50',
         'src/settle/revenue/sheet_allocations_2026.v1.json': '6f51f150adaad7defaed8ada69c10bd2c1c5f0fa78a94c5491aded39025a931c',
         'src/settle/revenue/sheet_other_income.py': 'b8b09706c0c50c13e6058455337f8b4f8bf18d43785b191e4496784d7edeefd2',
-        'src/settle/revenue/sheet_other_income_2026.v1.json': '361109c317e8503141fc1b9ed8b0d285c3ad3814a0ad71e380174f1adf062b2d',
-        'src/settle/revenue/statement_layout.py': 'dc2b788c96c76a80a537466c2e700bdf489e945c0ab1058fe0523adf3b9d0834',
+        'src/settle/revenue/sheet_other_income_2026.v1.json': 'cd2aa440bf04ecf1baf5eb26ea2c42075cfd9cdd3a4f43e007d6828a15384a60',
+        'src/settle/revenue/statement_layout.py': 'e8170774f5ee674304afba0707ad8ead479764e1362deefee938a2ea6f72ae4e',
     })
     # Grove's trading desk and own pool, from the Sheet of 22 Dec 2026: FalconX's working wallet off the
     # cluster (D-306), what the desk holds in Other receivables (D-307), and GROVE traded through Grove's own

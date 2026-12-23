@@ -597,3 +597,24 @@ def test_other_income_takes_the_rows_the_build_measures(before, after):
         assert metric_id in {c["id"] for c in new[layout.OTHER_INCOME]["components"]}
         assert amount(new[metric_id]["values"][months[0]]) == 100
     assert lines(layout.apply("income", "spark", deepcopy(report))) == new
+
+
+def test_savings_reversal_stays_out_of_depositor_accrual(before):
+    from settle.revenue import sheet_other_income as other
+    from settle.revenue.cash_flow.model import metric, total
+
+    report = deepcopy(before["spark", "cash-flow"])
+    old = lines(report)
+    month, kept = next((k, v) for k, v in other.parts("spark", other.INTEREST_IN_POSITIONS).items() if v)
+    cells = old["other-non-cash"]["values"]
+    accrued = amount(cells[month])
+    cells[month] = total([
+        ("depositor-interest", 1, cells[month]),
+        ("savings-token-interest", -1, metric(kept, refs=["accounting-reference:D-028", other.policy_hash()])),
+    ])
+    for key in ("non-cash", "net-operating", "net-cash-change"):
+        cell = old[key]["values"][month]
+        old[key]["values"][month] = metric(add(amount(cell), -kept))
+    layout.apply_cash_flow("spark", report)
+    assert amount(lines(report)[layout.INTEREST_OWED]["values"][month]) == accrued
+    assert amount(cells[month]) == -kept

@@ -200,6 +200,10 @@ def income_metrics(metrics, income, cutoff, *, config, reviewed):
                 ("fee-token-interest", -1, metric(in_kind, recognition="accrual", quality="estimate", refs=refs)),
             ], reason="Reverse noncash treasury fee and reward receipts, and fee-token interest, once")
         if kept:
+            # The dashboard splits this combined row back into its two components.
+            refs = ["accounting-reference:D-028", other.policy_hash()]
+            if amount(savings) is None:
+                refs.append("savings-accrual-unavailable")
             metrics["other-non-cash"] = total([
                 ("depositor-interest", 1, metrics["other-non-cash"]),
                 ("savings-token-interest", -1, metric(kept, recognition="accrual", quality="estimate", refs=refs)),

@@ -302,3 +302,15 @@ def test_reviewed_explicit_loan_split_is_supported_and_unsplit_rollover_is_provi
             )
         else:
             assert not any(r["line_id"] == "external-receipts" for r in rows)
+
+
+def test_arkis_operating_payment_is_scoped_to_the_verified_log():
+    tx = "0xe705d4e288b340d98dc983769e75bed44f1014454adc622fb33491116f043b0a"
+    row = event(24849433, TRANSFER, 5059_000000, None,
+                src="0x8a3c66b30e2bbe5c2b1cff1054d869171fb87766",
+                dst="0xd5ff8bdef23fc3c8ff6815c6b4051f9809c877a5")
+    row.update(tx_hash=tx, log_index=162, timestamp=1775825423,
+               address="0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48")
+    events = [row, dict(row, log_index=163)]
+    ledger = collect_ledger({"chains": {"ethereum": {"events": events}}}, config=load())
+    assert [leg["line_id"] for leg in ledger["entries"]] == ["expenses-paid", "investments"]
