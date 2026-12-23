@@ -7,7 +7,15 @@ cells; a new subtotal is a signed sum of lines already in the payload, with the 
 coverage rules; and the totals (Total net revenue, Net income) are the lines they were.
 
 Sources: ``is_layout.py`` (order, parents, labels), ``line_labels.py`` (shared labels),
-``is_token_rows.py`` (token rows: the five largest, then "Other tokens").
+``is_token_rows.py`` (token rows: the five largest, then "Other tokens"), ``equity_layout.py`` and
+the Sheet's Spark balance sheet tab (``Build/raw/tabs/balance_sheet_grid.json``).
+
+Rows the Sheet shows on every Prime Agent are added nil where a payload lacks them and carry
+``always``, except where the owner hides them (23 Dec 2026): GAR outside Skybase, Skybase's income
+rows, and the nil face lines of Keel's and Skybase's balance sheets. Rows the engine does not measure
+yet are added unavailable, outside every subtotal. Two
+Grove rows split a payload line into the parts it was built from, read from the pinned ``grove.json``
+the build used and checked against the line's own sources.
 
 Applying the pass twice gives the same payload: a payload already in this layout is returned as it is.
 """
@@ -28,7 +36,10 @@ LABELS = {
     "L3": "Curator fees",
     "L4": "Incentives and rewards",
     "L5": "Gains (losses) on non-stable assets",
+    "L5b": "Gains (losses) on stablecoin swaps",
     "L5c": "Other income",
+    "L5c.1": "Other interest income",
+    "L5c.2": "Unidentified receipts",
     "L6": "Noninterest revenue",
     "L7": "Allocation revenue",
     "L8": "Cost of capital",
@@ -49,6 +60,16 @@ LABELS = {
     "L15d": "Token launch penalty",
     "L16": "Total expenses",
     "L17": "Net income",
+    "L12a.1": "Cash",
+    "L12a.2": "Prime tokens",
+    "L18": "Adjusted: excludes Prime token expenses",
+    "L18a": "Total expenses",
+    "L18b": "Less: Prime token expenses",
+    "L18b.1": "Compensation and benefits",
+    "L18b.2": "Prime token incentives",
+    "L18b.3": "Token liquidity and listing costs",
+    "L18c": "Adjusted expenses",
+    "L18d": "Adjusted net income",
 }
 TOP_TOKENS = 5  # is_token_rows.TOP
 OTHER_TOKENS = "Other tokens"
@@ -84,6 +105,7 @@ EXPENSE_GROUPS = {
     "expenses.custody": "L15b",
     "expenses.licence": "L15a",
     "reference.income.L15d": "L15d",
+    "expenses.launch_penalty": "L15d",
     "expenses.total": "L16",
 }
 OTHER_EXPENSE_ORDER = ("L15c", "L15b", "L15a", "L15d")
@@ -242,8 +264,13 @@ def _rank(income, children):
 
 
 def apply_income(prime, report):
-    if any(line["id"] == NONINTEREST for line in report["lines"]):
-        return report
+    if not any(line["id"] == NONINTEREST for line in report["lines"]):
+        _income_layout(prime, report)
+    _shared_income(prime, report)
+    return report
+
+
+def _income_layout(prime, report):
     income = _Income(prime, report)
     lines = income.lines
     old = report.get("statement_rows") or _entity_rows(income)
@@ -723,14 +750,24 @@ def _descends(by, line, ancestor):
 
 
 def apply_balance(prime, report):
+    if not report.get("entity_reporting"):
+        return _spark_balance(report) if prime == "spark" else report
+    if report.get("business_model") == "demand_only":
+        return _compact_balance(prime, report)
+    by = {line["id"]: line for line in report["lines"]}
+    if "equity.opening" not in by:
+        return report
+    if (
+        "equity.of_which.subproxy" not in by
+        and by["equity.opening"]["label"] != BS_LABELS["equity.opening"]
+    ):
+        _entity_balance_layout(prime, report)
+    return _entity_balance_rest(prime, report)
+
+
+def _entity_balance_layout(prime, report):
     lines = report["lines"]
     by = {line["id"]: line for line in lines}
-    if (
-        "equity.opening" not in by
-        or "equity.of_which.subproxy" in by
-        or by["equity.opening"]["label"] == BS_LABELS["equity.opening"]
-    ):  # Keel, Skybase: the compact balance sheet
-        return report
     for key, label in BS_LABELS.items():
         if key in by:
             by[key]["label"] = label
@@ -821,6 +858,1062 @@ def _of_which(report):
         rows.append(line)
     at = report["lines"].index(equity) + 1
     report["lines"][at:at] = rows
+
+
+# ---- the rest of the Sheet's balance sheet (line_labels.py, equity_layout.py, D-078)
+
+# Rows the Sheet shows on every Prime Agent, nil where it has none: the dashboard shows a line that
+# carries this flag even when it has no amount.
+ALWAYS = "always"
+
+
+def _elapsed(report):
+    return [p for p in report["periods"] if p["state"] != "future"]
+
+
+def _bare(cell):
+    cell = deepcopy(cell)
+    cell.pop("components", None)
+    cell.pop("missing_components", None)
+    return cell
+
+
+def _entity_balance_cell(period, cells, recognition="closing_balance"):
+    """One month of an entity subtotal: the signed sum of its rows, as the entity projection sums them."""
+    if period["state"] == "future":
+        return _bare(cells[0][2])
+    live = [(t, s, c) for t, s, c in cells if c.get("applicability") != "not_applicable"]
+    if not live:
+        return _bare(cells[0][2])
+    cell = total(live, reason="Missing balance components")
+    cell.pop("components", None)
+    cell["recognition"] = recognition
+    if period.get("stale") and amount(cell) is not None and cell["status"] == "available":
+        cell.update(
+            value=None,
+            known_value=str(amount(cell)),
+            status="partial",
+            reason="Delayed entity source",
+        )
+    if period.get("revision"):
+        cell["source_ref"] = period["revision"]
+    return cell
+
+
+def _entity_last(report, line):
+    from .entity.project import combine, inactive
+
+    last = _elapsed(report)[-1:]
+    cells = [
+        line["values"][p["key"]]
+        for p in last
+        if line["values"][p["key"]].get("applicability") != "not_applicable"
+    ]
+    return combine(cells) if cells else inactive("No applicable elapsed period")
+
+
+def _entity_line(report, key, label, parent=None, depth=0, values=None):
+    line = {
+        "id": key,
+        "label": label,
+        "parent": parent,
+        "depth": depth,
+        "kind": None,
+        "aggregation": "last",
+        "check": False,
+        "values": values or {},
+    }
+    if values is not None:
+        line["total"] = _entity_last(report, line)
+    return line
+
+
+def _entity_sum(report, line, children):
+    """Fill an entity line with the sum of its rows (the face line of the rows under it)."""
+    line["values"] = {
+        p["key"]: _entity_balance_cell(p, [(c["id"], 1, c["values"][p["key"]]) for c in children])
+        for p in report["periods"]
+    }
+    line["total"] = _entity_last(report, line)
+    return line
+
+
+def _entity_nil(report, key, label, template, parent=None, depth=0, recognition="closing_balance"):
+    """A row the Sheet shows nil on this Prime Agent ("None."): 0 in every month the statement has a
+    source, as the template line has; the template's own cell in the months it has none."""
+    values = {}
+    for period in report["periods"]:
+        cell = template["values"][period["key"]]
+        if period["state"] == "future" or amount(cell) is None:
+            values[period["key"]] = _bare(cell)
+            continue
+        nil = {
+            "value": "0",
+            "known_value": None,
+            "status": "available",
+            "unit": "USD",
+            "recognition": recognition,
+            "quality": "supported",
+            "basis": "sheet_nil_row",
+            "reason": "None.",
+            "source_paths": [],
+        }
+        if period.get("stale"):
+            nil.update(
+                value=None, known_value="0", status="partial", reason="Delayed entity source"
+            )
+        if period.get("revision"):
+            nil["source_ref"] = period["revision"]
+        values[period["key"]] = nil
+    return {**_entity_line(report, key, label, parent, depth, values), ALWAYS: True}
+
+
+def _place(lines, line, after=None, before=None):
+    """Put a line after another line and the rows under it, or before a line."""
+    if line in lines:
+        lines.remove(line)
+    by = {x["id"]: x for x in lines}
+    if before is not None:
+        lines.insert(lines.index(by[before]), line)
+        return
+    at = lines.index(by[after]) + 1
+    while at < len(lines) and _descends(by, lines[at], after):
+        at += 1
+    lines.insert(at, line)
+
+
+def _same_totals(prime, before, report, keys):
+    by = {line["id"]: line for line in report["lines"]}
+    for key in keys:
+        for month, cell in by[key]["values"].items():
+            was = before[key]["values"][month]
+            if amount(cell) != amount(was) or cell["status"] != was["status"]:
+                raise ValueError(
+                    f"{prime}: {key} {month} would change; the layout moves amounts within it only"
+                )
+
+
+def _entity_balance_rest(prime, report):
+    """Grove, Obex, Osero: Investments (line_labels.INVESTMENTS) before Other assets; the shared rows."""
+    lines = report["lines"]
+    by = {line["id"]: line for line in lines}
+    if "assets.investments" in by:
+        return report
+    before = {k: deepcopy(by[k]) for k in ("assets.total", "liabilities.total", "equity.total")}
+    face = by["assets.other"]["depth"]
+    investments = _entity_line(report, "assets.investments", "Investments", depth=face)
+    _place(lines, investments, before="assets.other")
+    children = []
+    if "reference.balance.oa.eq" in by:
+        eq = by["reference.balance.oa.eq"]
+        eq.update(parent="assets.investments", depth=face + 1)
+        _place(lines, eq, after="assets.investments")
+        children.append(eq)
+    if prime == "grove":
+        children.append(_grove_galaxy(report, by))
+    _entity_sum(report, investments, children)
+    others = [line for line in lines if line.get("parent") == "assets.other"]
+    _entity_sum(report, by["assets.other"], others)
+    by["assets.investments"] = investments
+    for key in (
+        "assets.investments",
+        "liabilities.deposits",
+        "equity.capital",
+        "equity.opening",
+        "equity.retained",
+        "equity.token_awards",
+        "equity.buybacks",
+    ):
+        if key in by:
+            by[key][ALWAYS] = True
+    _same_totals(prime, before, report, before)
+    return report
+
+
+def _grove_galaxy(report, by):
+    """Split Grove's Other assets into SKY (Galaxy deal) and the GROVE/USDC pool (line_labels.py).
+
+    The entity build sums them into one row (grove_balance.rows: the Arrakis vault's USDC leg plus the
+    Galaxy deposits); the deposits are the pinned distribution facility movements of grove.json, so the
+    pool is that row less them. Every deposit must be among the row's own sources."""
+    import json
+    from datetime import date
+    from importlib.resources import files
+
+    from .entity.grove_balance import _deposits
+
+    config = json.loads(files("settle.revenue.entity").joinpath("grove.json").read_text())
+    other = by["reference.balance.oa.other"]
+    other["label"] = "GROVE/USDC pool"
+    sky = _entity_line(
+        report,
+        "reference.balance.inv.sky",
+        "SKY (Galaxy deal)",
+        "assets.investments",
+        by["assets.other"]["depth"] + 1,
+    )
+    for period in report["periods"]:
+        month = period["key"]
+        cell = other["values"][month]
+        if period["state"] == "future" or amount(cell) is None:
+            sky["values"][month] = _bare(cell)
+            continue
+        deposits = _deposits(config, date.fromisoformat(period["actual_cutoff"]))
+        refs = [ref for d in deposits for ref in d["source_paths"]]
+        events = [d["source_paths"][0] for d in deposits]
+        if any(event not in cell["source_paths"] for event in events):
+            raise ValueError(f"grove: {month} Other assets does not hold the Galaxy deposits")
+        paid = total([(str(i), 1, d) for i, d in enumerate(deposits)]) if deposits else None
+        held = amount(paid) if paid else Decimal(0)
+        part = {
+            **_bare(cell),
+            "basis": "distribution_facility_deposit_at_amount_paid",
+            "reason": None,
+            "quality": "supported",
+            "source_paths": sorted(set(refs)),
+        }
+        field = "value" if cell["status"] == "available" else "known_value"
+        part[field] = str(held)
+        sky["values"][month] = part
+        with localcontext() as ctx:
+            ctx.prec = 100
+            pool = amount(cell) - held
+        cell[field] = str(pool)
+        cell["source_paths"] = [p for p in cell["source_paths"] if p not in events]
+    sky["total"] = _entity_last(report, sky)
+    other["total"] = _entity_last(report, other)
+    _place(report["lines"], sky, after="assets.investments")
+    by[sky["id"]] = sky
+    return sky
+
+
+# Keel and Skybase: the compact balance sheet in the Sheet's rows (accounting-reference keel/skybase
+# statements_by_month.json), the face lines they hold; the lines the payload has keep their cells.
+COMPACT_LABELS = {
+    "assets.cash": "Cash",
+    "assets.sky_receivable": "Receivable from Sky",
+    "assets.other": "Other assets",
+    "assets.treasury": "Pendle sUSDS positions",
+    "assets.prepaid_expenses": "Prepaid expenses",
+    "liabilities.sky": "Debt to Sky",
+    "equity.capital": "Contributed capital",
+    "equity.retained": "Opening retained earnings",
+    "equity.current": "Current-year net income",
+}
+
+
+def _compact_balance(prime, report):
+    lines = report["lines"]
+    by = {line["id"]: line for line in lines}
+    if "assets.receivables" in by:
+        return report
+    if "liabilities.other" not in by or "equity.current" not in by:
+        raise ValueError(f"{prime}: compact balance sheet rows differ")
+    before = {k: deepcopy(by[k]) for k in ("assets.total", "liabilities.total", "equity.total")}
+    template = by["assets.total"]
+    face = by["assets.cash"]["depth"]  # the compact statement's face lines sit one level in
+    for key, label in COMPACT_LABELS.items():
+        if key in by:
+            by[key]["label"] = label
+    by["liabilities.other"]["label"] = (
+        "Expenses accrued, not yet paid" if prime == "skybase" else "Other payables"
+    )
+
+    def child(key, parent):
+        line = by[key]
+        line.update(parent=parent, depth=face + 1)
+        return line
+
+    def nil(key, label):
+        return _entity_nil(report, key, label, template, depth=face)
+
+    # Assets: Cash, Accounts receivable, Other assets. The Sheet's nil face lines (Investments, User
+    # deposits, Opening balance, Add back: Prime token expenses, Token buybacks) are not added: the
+    # owner hides them on Keel and Skybase (23 Dec 2026).
+    receivables = _entity_line(report, "assets.receivables", "Accounts receivable", depth=face)
+    _place(lines, receivables, after="assets.cash")
+    rec = [child("assets.sky_receivable", "assets.receivables")]
+    _place(lines, rec[0], after="assets.receivables")
+    _entity_sum(report, receivables, rec)
+    receivables["components"] = [{"id": "assets.sky_receivable", "sign": 1}]
+    other = by["assets.other"]
+    _place(lines, other, after="assets.receivables")
+    rest = [
+        child(t["id"], "assets.other")
+        for t in other.get("components") or []
+        if t["id"] != "assets.sky_receivable"
+    ]
+    for line in rest:
+        _place(lines, line, after="assets.other")
+    if rest:
+        _entity_sum(report, other, rest)
+        other["components"] = [{"id": line["id"], "sign": 1} for line in rest]
+    else:  # Keel: no other assets
+        empty = nil("assets.other", "Other assets")
+        other.update(values=empty["values"], total=empty["total"])
+        other.pop("components", None)
+    by["assets.total"]["components"] = [
+        {"id": k, "sign": 1} for k in ("assets.cash", "assets.receivables", "assets.other")
+    ]
+    # Liabilities: Debt to Sky, Accounts payable.
+    payables = _entity_line(report, "liabilities.payables", "Accounts payable", depth=face)
+    _place(lines, payables, after="liabilities.sky")
+    owed = child("liabilities.other", "liabilities.payables")
+    _place(lines, owed, after="liabilities.payables")
+    _entity_sum(report, payables, [owed])
+    payables["components"] = [{"id": "liabilities.other", "sign": 1}]
+    by["liabilities.total"]["components"] = [
+        {"id": k, "sign": 1} for k in ("liabilities.sky", "liabilities.payables")
+    ]
+    # Equity: Contributed capital, Retained earnings (the opening balance and this year's income).
+    retained = _entity_line(report, "equity.retained_earnings", "Retained earnings", depth=face)
+    _place(lines, retained, after="equity.capital")
+    parts = [child("equity.retained", retained["id"]), child("equity.current", retained["id"])]
+    for line in parts:
+        _place(lines, line, after=retained["id"])
+    _entity_sum(report, retained, parts)
+    retained["components"] = [{"id": line["id"], "sign": 1} for line in parts]
+    by["equity.total"]["components"] = [
+        {"id": k, "sign": 1} for k in ("equity.capital", retained["id"])
+    ]
+    _same_totals(prime, before, report, before)
+    return report
+
+
+# Spark: the Sheet's rows (accounting-reference Build/raw/tabs/balance_sheet_grid.json, the tab of
+# 30 Nov 2026). (line, label, rows under it); a line the payload lacks is a new subtotal of its rows.
+def _g(key, label, *rows):
+    return (key, label, rows)
+
+
+def _r(key, label=None):
+    return (key, label, None)
+
+
+SPARK_BALANCE = (
+    _g(
+        "assets",
+        None,
+        _g(
+            "cash.total",
+            "Cash",
+            _r("cash", "Wallets and savings vaults"),
+            _r("bridge_transit", "Assets in bridge transit"),
+            _g(
+                "savings_idle",
+                "Savings vaults, undeployed deposits outside measured cash",
+                _r("idle.S56", "Savings USDC"),
+                _r("idle.S57", "Savings USDT"),
+                _r("idle.S59", "Savings PYUSD"),
+                _r("idle.S60", "Savings USDC (Avalanche)"),
+                _r("idle.S63", "Savings USDG"),
+                _r("idle.arb_usdt", "Savings USDT (Arbitrum)"),
+                _r("idle.xlayer_usdc", "Savings USDC (XLayer)"),
+                _r("idle.xlayer_usdt", "Savings USDT (XLayer)"),
+            ),
+        ),
+        _g(
+            "allocations",
+            "Allocations",
+            _g(
+                "allocations.sparklend",
+                "SparkLend",
+                _r("position.S1", "USDS market"),
+                _r("position.S2", "USDC market"),
+                _r("position.S3", "USDT market"),
+                _r("position.S4", "DAI market"),
+                _r("position.S5", "PYUSD market"),
+                _r("position.S70", "RLUSD market"),
+                _r("position.S71", "USDG market"),
+                _r("position.sparklend_weth", "WETH market"),
+            ),
+            _g(
+                "allocations.aave",
+                "Aave",
+                *(_r("position." + k) for k in ("S6", "S7", "S8", "S9", "S35", "S41", "S54")),
+            ),
+            _g(
+                "allocations.morpho",
+                "Morpho vaults",
+                _r("position.S10", "Spark Blue Chip USDC"),
+                _r("position.S11"),
+                _r("position.S65", "Spark Blue Chip USDT"),
+                _r("position.S12"),
+                _r("position.S13"),
+                _r("position.S34", "Spark USDC (Base)"),
+                _r("position.S72", "Sentora RLUSD"),
+            ),
+            _g(
+                "allocations.maple",
+                "Maple",
+                _r("position.S14", "Maple syrupUSDC"),
+                _r("position.S15"),
+            ),
+            _r("position.S16", "Ethena sUSDe"),
+            _r("position.S30", "USDe"),
+            _g(
+                "allocations.fluid",
+                "Fluid",
+                _r("position.S17"),
+                _r("position.S36"),
+                _r("position.S42"),
+            ),
+            _g(
+                "allocations.uniswap",
+                "Uniswap v4",
+                _r("position.S61", "PYUSD / USDS"),
+                _r("position.S62", "USDT / USDS"),
+                _r("position.S66", "RLUSD / USDS"),
+            ),
+            _g(
+                "allocations.curve",
+                "Curve",
+                _r("position.S25", "PYUSD / USDS"),
+                _r("position.S24", "sUSDS / USDT"),
+            ),
+            _r("position.S18", "Arkis Spark Prime USDC 1"),
+            _r("position.S19", "BUIDL-I"),
+            _r("position.S20", "JTRSY"),
+            _r("position.S21", "USTB"),
+            _r("position.S22", "USCC"),
+            _r("position.S23", "Anchorage"),
+            _r("position.S28", "PYUSD"),
+            _r("position.S64", "RLUSD"),
+            _g(
+                "allocations.susds",
+                "sUSDS",
+                *(_r("position." + k) for k in ("S32", "S37", "S43", "S47", "S51")),
+            ),
+            _r("position.pau_susdc", "sUSDC"),
+            _g(
+                "allocations.psm",
+                "PSM3",
+                _r("position.psm.base", "PSM3 (Base)"),
+                _r("position.psm.arbitrum", "PSM3 (Arbitrum)"),
+                _r("position.psm.optimism", "PSM3 (Optimism)"),
+                _r("position.psm.unichain", "PSM3 (Unichain)"),
+            ),
+            _r("allocation_gaps", "Other allocation assets"),
+        ),
+        _g(
+            "receivables",
+            "Accounts receivable",
+            _r("msc_receivable", "Receivable from Sky"),
+            _g(
+                "reward_receivables",
+                "Rewards receivable",
+                *(_r("reward_receivable." + k) for k in ("S67", "S68", "S69")),
+            ),
+            _r("other_receivables", "Other receivables"),
+        ),
+        _g(
+            "nonstable_assets",
+            "Non-stable assets",
+            _r("idle.S58", "WETH (Savings ETH vault)"),
+            _r("nonstable", "Other non-stable tokens"),
+        ),
+        _g(
+            "investments",
+            "Investments",
+            _r("investment.arkis_safe", "Arkis SAFE"),
+            _r("other.investment_deposits", "SKY (Galaxy deal)"),
+        ),
+        _g(
+            "other_assets",
+            "Other assets",
+            _r("position.steakhouse", "3F x Steakhouse vault"),
+            _r("other.subproxy_stable_fees", "SparkLend deposits"),
+        ),
+    ),
+    _g(
+        "liabilities",
+        None,
+        _r("sky_debt", "Debt to Sky"),
+        _g(
+            "savings",
+            "User deposits",
+            _g(
+                "savings.usdc",
+                "Savings USDC",
+                _r("savings.S56", "Ethereum"),
+                _r("savings.S60", "Avalanche"),
+                _r("savings.xlayer_usdc", "XLayer"),
+            ),
+            _g(
+                "savings.usdt",
+                "Savings USDT",
+                _r("savings.S57", "Ethereum"),
+                _r("savings.arb_usdt", "Arbitrum"),
+                _r("savings.xlayer_usdt", "XLayer"),
+            ),
+            _r("savings.S58", "Savings ETH"),
+            _r("savings.S59", "Savings PYUSD"),
+            _r("savings.S63", "Savings USDG"),
+            _r("savings.eliminations", "Controlled-holder share eliminations"),
+        ),
+        _g(
+            "accounts_payable",
+            "Accounts payable",
+            _r("msc_payable", "Payable to Sky"),
+            _r("payables", "Expenses accrued, not yet paid"),
+            _g(
+                "reward_advances",
+                "Other payables",
+                _r("reward_advance.S67", "Prepaid issuer rewards: RLUSD"),
+                _r("reward_advance.S68", "Prepaid issuer rewards: PYUSD"),
+                _r("reward_advance.S69", "Prepaid issuer rewards: USDG"),
+            ),
+        ),
+    ),
+    _g(
+        "equity",
+        None,
+        _g(
+            "capital",
+            "Contributed capital",
+            _r("contributed_capital", "Contributions from Sky"),
+            _r("funds_from_offchain", "Other contributions"),
+        ),
+        _r("opening_capital", "Opening balance"),
+        _g(
+            "retained_earnings",
+            "Retained earnings",
+            _r("opening_earnings", "Opening retained earnings"),
+            _r("current_earnings", "Current-year net income"),
+        ),
+        _r("token_awards", "Add back: Prime token expenses"),
+        _r("buybacks_equity", "Token buybacks"),
+    ),
+)
+SPARK_TOTALS = {
+    "assets": "total_assets",
+    "liabilities": "total_liabilities",
+    "equity": "total_equity",
+}
+# Rows only some payloads carry. The approved November balance sheet holds the
+# D-278 Galaxy deposit, staged with the October–November reconciliation (#377);
+# the live builder does not produce that line, so its candidates go without it.
+SPARK_OPTIONAL = {"other.investment_deposits"}
+# Subtotals of the old layout whose rows the Sheet's layout groups differently.
+SPARK_RETIRED = (
+    "allocations.arkis",
+    "allocations.rwa",
+    "allocations.anchorage",
+    "allocations.amm",
+    "allocations.issuer_tokens",
+    "allocations.other_vaults",
+)
+SPARK_MEMO = {
+    "sky_debt_memo": "Sky direct exposure (not part of the balance sheet)",
+    "sky_debt_gross": "On-chain debt to Sky",
+    "sky_debt_sde": "Less: Sky direct exposure",
+}
+SPARK_ALWAYS = (
+    "capital",
+    "opening_capital",
+    "retained_earnings",
+    "token_awards",
+    "buybacks_equity",
+    "investments",
+    "savings",
+)
+
+
+def _spark_balance(report):
+    from .balance_sheet import combine, stock
+
+    lines = report["lines"]
+    by = {line["id"]: line for line in lines}
+    if "investments" in by:
+        return report
+    latest = _elapsed(report)[-1]["key"]
+    before = {k: deepcopy(by[k]) for k in SPARK_TOTALS.values()}
+    out, subtotals = [], []
+
+    def place(node, parent, depth):
+        key, label, rows = node
+        line = by.get(key)
+        if line is None:
+            if rows is None:
+                if key in SPARK_OPTIONAL:
+                    return
+                raise ValueError(f"spark: balance sheet has no {key} line")
+            line = {
+                "id": key,
+                "label": label,
+                "parent": None,
+                "depth": 0,
+                "kind": "subtotal",
+                "aggregation": "last",
+                "components": [],
+                "values": {},
+            }
+            by[key] = line
+        if label:
+            line["label"] = label
+        line.update(parent=parent, depth=depth)
+        out.append(line)
+        for row in rows or ():
+            place(row, key, depth + 1)
+        if rows is not None and line["kind"] != "section":
+            line.update(kind="subtotal", components=[{"id": r[0], "sign": 1} for r in rows if r[0] in by])
+            subtotals.append(line)
+
+    for section in SPARK_BALANCE:
+        place(section, None, 0)
+        face = by[SPARK_TOTALS[section[0]]]
+        face["components"] = [{"id": r[0], "sign": 1} for r in section[2] if r[0] in by]
+        out.append(face)
+    # Rows under their subtotals first (place() lists a subtotal after the rows under it).
+    for line in subtotals:
+        for period in report["periods"]:
+            month = period["key"]
+            cells = [(t["id"], 1, by[t["id"]]["values"][month]) for t in line["components"]]
+            line["values"][month] = (
+                deepcopy(cells[0][2]) if period["state"] == "future" else combine(cells)
+            )
+        line["total"] = deepcopy(line["values"][latest])
+    for key, face in before.items():
+        cells = {
+            p["key"]: combine(
+                [(t["id"], 1, by[t["id"]]["values"][p["key"]]) for t in by[key]["components"]]
+            )
+            for p in _elapsed(report)
+        }
+        for month, cell in cells.items():
+            was = face["values"][month]
+            if amount(cell) != amount(was) or cell["status"] != was["status"]:
+                raise ValueError(
+                    f"spark: {key} {month} would change; the layout moves amounts within it only"
+                )
+    # D-312: Of which: SubProxy and Of which: other, below Total equity. Spark's measured cash is not
+    # split by wallet in this statement, so both stay blank.
+    equity = by["total_equity"]
+    of_which = []
+    for key, label in (
+        ("equity.of_which.subproxy", "Of which: SubProxy"),
+        ("equity.of_which.other", "Of which: other"),
+    ):
+        values = {
+            p["key"]: deepcopy(equity["values"][p["key"]])
+            if p["state"] == "future"
+            else stock(reason="SubProxy cash is not split out of Spark's measured cash")
+            for p in report["periods"]
+        }
+        of_which.append(
+            {
+                "id": key,
+                "label": label,
+                "parent": "total_equity",
+                "depth": 1,
+                "kind": None,
+                "aggregation": "last",
+                "components": [],
+                "values": values,
+                "total": deepcopy(values[latest]),
+                ALWAYS: True,
+            }
+        )
+    at = out.index(equity) + 1
+    out[at:at] = of_which
+    placed = {line["id"] for line in out}
+    rest = [line for line in lines if line["id"] not in placed and line["id"] not in SPARK_RETIRED]
+    if any(line["id"] not in SPARK_MEMO and line["id"] != "liabilities_equity" for line in rest):
+        raise ValueError(
+            "spark: balance sheet lines the layout does not place: "
+            + str([line["id"] for line in rest if line["id"] not in SPARK_MEMO])
+        )
+    for line in rest:
+        if line["id"] in SPARK_MEMO:
+            line["label"] = SPARK_MEMO[line["id"]]
+    for key in SPARK_ALWAYS:
+        by[key][ALWAYS] = True
+    lines[:] = out + rest
+    return report
+
+
+# ---- the rest of the Sheet's income statement (is_layout.py, D-078, D-281)
+
+# Other income's last three rows (is_layout.py L5b, L5c.1, L5c.2). The settlement engine does not
+# measure them yet, so they show as unavailable and stay out of Other income.
+UNMEASURED = (
+    (
+        "L5b",
+        "other_income.stablecoin_swaps",
+        "stablecoin-swaps",
+        "swaps of one cash stablecoin for another (D-284, D-297)",
+    ),
+    (
+        "L5c.1",
+        "other_income.other_interest",
+        "other-interest-income",
+        "interest received outside the allocation system (D-028)",
+    ),
+    (
+        "L5c.2",
+        "other_income.unidentified_receipts",
+        "unidentified-receipts",
+        "stablecoins received from senders not identified",
+    ),
+)
+# Shared rows (is_layout.py: on every Prime Agent's statement, nil where it has none). Keel and Skybase
+# have no allocation business: their statements keep none of the allocation rows (dashboard #57).
+# Skybase keeps its income rows as they were: the owner hides the Sheet's nil rows there (23 Dec 2026).
+SHARED_INCOME_EXEMPT = {"skybase"}
+SHARED_ROWS = {
+    "interest", "interest-expense", "sky-funding", "funding.sky.net", "funding.savings",
+    "net-interest", "demand", "dr", "ar", "demand.distribution_rewards", "demand.agent_rate",
+    "curator", "noninterest-income", "net-operating-revenue", "other-income",
+    "rewards", "gains", "net-revenue", "operating", "expenses.operating", "incentives",
+    "expenses.prime_token", "own-token", "expenses.stablecoin", "stablecoin",
+    "expenses.distribution", "distribution", "expenses.other", "other-expenses",
+    "expenses.liquidity", "noninterest-expense", "net-income",
+}  # fmt: skip
+ALLOCATION_ROWS = {"interest", "interest-expense", "sky-funding", "funding.sky.net", "funding.savings", "net-interest"}  # fmt: skip
+
+
+def _income_cell(income, period, template, value=None, reason=None):
+    """A cell of a row the layout adds: nil (value "0") or unmeasured (value None), in the template
+    line's months, coverage and provenance."""
+    cell = template["values"][period["key"]]
+    if (
+        period["state"] == "future"
+        or cell.get("applicability") == "not_applicable"
+        or (value is not None and amount(cell) is None)
+    ):
+        out = deepcopy(cell)
+        out.pop("components", None)
+        for field in ("component_ids", "missing_components"):
+            out.pop(field, None)
+        return out
+    out = {
+        "value": value,
+        "known_value": None,
+        "status": "available" if value is not None else "unavailable",
+        "unit": "USD",
+        "recognition": "accrual",
+        "quality": "supported",
+        "basis": "sheet_nil_row" if value is not None else "not_measured",
+        "reason": "None." if value is not None else reason,
+        "source_paths": [],
+    }
+    if income.entity:
+        if value is not None and period.get("stale"):
+            out.update(
+                value=None, known_value=value, status="partial", reason="Delayed entity source"
+            )
+        if period.get("revision"):
+            out["source_ref"] = period["revision"]
+    else:
+        out["missing_components"] = []
+        out["source_refs"] = list(cell.get("source_refs") or []) if value is not None else []
+    return out
+
+
+def _income_line(income, key, label, template, value=None, reason=None):
+    values = {p["key"]: _income_cell(income, p, template, value, reason) for p in income.periods}
+    line = {"id": key, "label": label, "aggregation": "leaf", "values": values}
+    if income.entity:
+        line.update(
+            kind=None,
+            check=False,
+            depth=1,
+            parent=None,
+            source_aggregation="leaf",
+            annual_aggregation="sum",
+        )
+        cells = [
+            values[p["key"]]
+            for p in income._elapsed()
+            if values[p["key"]].get("applicability") != "not_applicable"
+        ]
+        line["total"] = income._entity_total(cells)
+    else:
+        from .statement_rollups import combine
+
+        line["total"] = combine(
+            [(p["key"], 1, values[p["key"]]) for p in income.periods if p["state"] != "future"]
+        )
+    income.report["lines"].append(line)
+    income.lines[key] = line
+    return line
+
+
+def _row_after(rows, anchor, row):
+    """Insert a layout row after another row and the rows under it."""
+    at = next(i for i, r in enumerate(rows) if r["id"] == anchor) + 1
+    under = {anchor}
+    while at < len(rows) and rows[at].get("parent") in under:
+        under.add(rows[at]["id"])
+        at += 1
+    rows.insert(at, row)
+
+
+def _shared_income(prime, report):
+    if prime in SHARED_INCOME_EXEMPT:
+        return report
+    if any(line["id"] == UNMEASURED[-1][1] for line in report["lines"]):
+        return report
+    income = _Income(prime, report)
+    lines = income.lines
+    rows = report["statement_rows"]
+    ids = {r["id"] for r in rows}
+    allocation = report.get("business_model") != "demand_only"
+    template = next(r["metric_id"] for r in rows if r["id"] == "net-revenue")
+
+    def nil(row_id, metric_id, label, parent, depth, after=None, before=None):
+        if metric_id not in lines:
+            _income_line(income, metric_id, label, lines[template], value="0")
+        row = {
+            "id": row_id,
+            "label": label,
+            "parent": parent,
+            "depth": depth,
+            "kind": None,
+            "metric_id": metric_id,
+        }
+        if before:
+            rows.insert(next(i for i, r in enumerate(rows) if r["id"] == before), row)
+        else:
+            _row_after(rows, after, row)
+        ids.add(row_id)
+
+    # Governance Accessibility Rewards (L1c) is Skybase's alone: no nil row elsewhere (owner, 23 Dec
+    # 2026), though the Sheet shows it on every prime.
+    # Curator fees (L3), after SparkLend fees.
+    if "curator" not in ids:
+        before = "revenue.services" if "revenue.services" in ids else "noninterest-income"
+        nil("curator", "revenue.curator_fees", LABELS["L3"], None, 1, before=before)
+    # User deposit rate (L8b), under Cost of capital.
+    if allocation and "interest-expense" in ids:
+        if not any(r.get("metric_id") == "funding.savings" for r in rows):
+            nil(
+                "funding.savings",
+                "funding.savings",
+                LABELS["L8b"],
+                "interest-expense",
+                2,
+                after="interest-expense",
+            )
+    # Other income (L5c) and its five rows.
+    if "other-income" not in ids:
+        parts = (
+            ("rewards", "revenue.other_rewards", LABELS["L4"]),
+            ("gains", "statement.gains", LABELS["L5"]),
+        )
+        for _, metric_id, label in parts:
+            if metric_id not in lines:
+                _income_line(income, metric_id, label, lines[template], value="0")
+        income.add(OTHER_INCOME, LABELS["L5c"], [(m, 1) for _, m, _ in parts])
+        _row_after(
+            rows,
+            "net-operating-revenue",
+            {**_row("other-income", LABELS["L5c"], OTHER_INCOME), "depth": 1},
+        )
+        ids.add("other-income")
+        for row_id, metric_id, label in parts:
+            nil(row_id, metric_id, label, "other-income", 2, after="other-income")
+    elif "rewards" not in ids:
+        nil("rewards", "revenue.other_rewards", LABELS["L4"], "other-income", 2, before="gains")
+    for key, metric_id, row_id, what in UNMEASURED:
+        _income_line(
+            income,
+            metric_id,
+            LABELS[key],
+            lines[template],
+            reason="Not measured by the settlement engine yet: " + what,
+        )
+        _row_after(
+            rows,
+            "other-income",
+            {
+                "id": row_id,
+                "label": LABELS[key],
+                "parent": "other-income",
+                "depth": 2,
+                "kind": None,
+                "metric_id": metric_id,
+            },
+        )
+        ids.add(row_id)
+    if prime == "grove":
+        _grove_adjusted(income, rows)
+    for row in rows:
+        shared = row["id"] in SHARED_ROWS or row["id"] in {r[2] for r in UNMEASURED}
+        if shared and (allocation or row["id"] not in ALLOCATION_ROWS):
+            row[ALWAYS] = True
+        if row.get("parent") in ("operating", "expenses.operating") and row["depth"] == 2:
+            row[ALWAYS] = True  # the Sheet's five Operating expenses rows (L12a-L12e)
+    _check(prime, rows, lines)
+    return report
+
+
+def _grove_adjusted(income, rows):
+    """Compensation in cash and in GROVE (L12a.1, L12a.2), and the Adjusted block (L18, D-281).
+
+    Grove's compensation line holds the contributor grant (grants.expenses: budget plus grant); the
+    grant is the pinned grove.json terms accrued to each month's cutoff (grants.accrued), the same
+    figure the line was built with. Every month that carries it names the terms among its sources."""
+    import json
+    from datetime import date
+    from importlib.resources import files
+
+    from .entity.grants import accrued
+    from .verification import digest
+
+    config = json.loads(files("settle.revenue.entity").joinpath("grove.json").read_text())
+    terms = config["contributor_grant"]
+    compensation = income.lines["expenses.compensation"]
+    tokens = {}
+    for period in income.periods:
+        month = period["key"]
+        cell = compensation["values"][month]
+        if period["state"] == "future" or amount(cell) is None:
+            tokens[month] = _bare(cell)
+            continue
+        grant = accrued(terms, date.fromisoformat(period["actual_cutoff"]))
+        if amount(grant) and month >= "2026-10" and digest(terms) not in cell["source_paths"]:
+            raise ValueError(
+                f"grove: {month} compensation was not built with the pinned grant terms"
+            )
+        grant.pop("grant_cumulative_value_usd", None)
+        grant["source_ref"] = period["revision"]
+        if period.get("stale"):
+            grant.update(value=None, known_value=grant["value"], status="partial")
+        tokens[month] = grant
+    line = {
+        "id": "expenses.compensation.prime_tokens",
+        "label": LABELS["L12a.2"],
+        "aggregation": "leaf",
+        "kind": None,
+        "check": False,
+        "depth": (compensation.get("depth") or 0) + 1,
+        "parent": "expenses.compensation",
+        "source_aggregation": "leaf",
+        "annual_aggregation": "sum",
+        "values": tokens,
+    }
+    line["total"] = income._entity_total(
+        [
+            tokens[p["key"]]
+            for p in income._elapsed()
+            if tokens[p["key"]].get("applicability") != "not_applicable"
+        ]
+    )
+    income.report["lines"].append(line)
+    income.lines[line["id"]] = line
+    cash = income.add(
+        "expenses.compensation.cash",
+        LABELS["L12a.1"],
+        [("expenses.compensation", 1), (line["id"], -1)],
+    )
+    for key, label in ((cash["id"], LABELS["L12a.1"]), (line["id"], LABELS["L12a.2"])):
+        _row_after(
+            rows,
+            "expenses.compensation",
+            {
+                "id": key,
+                "label": label,
+                "parent": "expenses.compensation",
+                "depth": 3,
+                "kind": None,
+                "metric_id": key,
+            },
+        )
+    for key, label, terms_ in (
+        ("adjusted.total_expenses", LABELS["L18a"], [("expenses.total", 1)]),
+        ("adjusted.less.compensation", LABELS["L18b.1"], [(line["id"], -1)]),
+        ("adjusted.less.incentives", LABELS["L18b.2"], [("expenses.prime_token", -1)]),
+        ("adjusted.less.liquidity", LABELS["L18b.3"], [("expenses.liquidity", -1)]),
+        (
+            "adjusted.less",
+            LABELS["L18b"],
+            [
+                ("adjusted.less.compensation", 1),
+                ("adjusted.less.incentives", 1),
+                ("adjusted.less.liquidity", 1),
+            ],
+        ),
+        (
+            "adjusted.expenses",
+            LABELS["L18c"],
+            [("adjusted.total_expenses", 1), ("adjusted.less", 1)],
+        ),
+        (
+            "adjusted.net_income",
+            LABELS["L18d"],
+            [("statement.net_revenue", 1), ("adjusted.expenses", -1)],
+        ),
+    ):
+        income.add(key, label, terms_)
+    rows.extend(
+        [
+            {
+                "id": "adjusted",
+                "label": LABELS["L18"],
+                "parent": None,
+                "depth": 0,
+                "kind": "section",
+                "metric_id": None,
+            },
+            {
+                "id": "adjusted.total-expenses",
+                "label": LABELS["L18a"],
+                "parent": None,
+                "depth": 1,
+                "kind": None,
+                "metric_id": "adjusted.total_expenses",
+            },
+            {
+                "id": "adjusted.less",
+                "label": LABELS["L18b"],
+                "parent": None,
+                "depth": 1,
+                "kind": None,
+                "metric_id": "adjusted.less",
+            },
+            {
+                "id": "adjusted.less.compensation",
+                "label": LABELS["L18b.1"],
+                "parent": "adjusted.less",
+                "depth": 2,
+                "kind": None,
+                "metric_id": "adjusted.less.compensation",
+            },
+            {
+                "id": "adjusted.less.incentives",
+                "label": LABELS["L18b.2"],
+                "parent": "adjusted.less",
+                "depth": 2,
+                "kind": None,
+                "metric_id": "adjusted.less.incentives",
+            },
+            {
+                "id": "adjusted.less.liquidity",
+                "label": LABELS["L18b.3"],
+                "parent": "adjusted.less",
+                "depth": 2,
+                "kind": None,
+                "metric_id": "adjusted.less.liquidity",
+            },
+            {
+                "id": "adjusted.expenses",
+                "label": LABELS["L18c"],
+                "parent": None,
+                "depth": 0,
+                "kind": "subtotal",
+                "metric_id": "adjusted.expenses",
+            },
+            {
+                "id": "adjusted.net-income",
+                "label": LABELS["L18d"],
+                "parent": None,
+                "depth": 0,
+                "kind": "subtotal",
+                "metric_id": "adjusted.net_income",
+            },
+        ]
+    )
 
 
 # ---- cash flow (line_labels.py CF_ROW_17A/17B, CF_ROW_27; D-160, D-168, D-211, D-257): Spark.
@@ -929,6 +2022,48 @@ def rehash(report):
 
 
 PASSES = {"income": apply_income, "balance-sheet": apply_balance, "cash-flow": apply_cash_flow}
+STATEMENT_TOTALS = {"income": "statement.net_income", "balance-sheet": "equity.total"}
+
+
+def _months_not_covered(prime, view, report):
+    """A month an entity statement does not cover (its own total is not applicable, as before the
+    prime's statement lifecycle) shows every row as not applicable, not as a missing amount. A few
+    lines the projection derives, and the Of which rows, came out of such a month as unavailable;
+    no amount moves, and the year total of a line it touches is taken again without that month."""
+    if not report.get("entity_reporting"):
+        return
+    total = next((line for line in report["lines"] if line["id"] == STATEMENT_TOTALS[view]), None)
+    if total is None:
+        return
+    touched = []
+    for key, cell in total["values"].items():
+        if cell.get("applicability") != "not_applicable":
+            continue
+        for line in report["lines"]:
+            other = line["values"].get(key)
+            if (
+                other
+                and other.get("applicability") != "not_applicable"
+                and other.get("status") == "unavailable"
+                and other.get("value") is None
+                and other.get("known_value") is None
+            ):
+                other["applicability"] = "not_applicable"
+                other["reason"] = cell.get("reason")
+                for field in ("components", "component_ids", "missing_components"):
+                    other.pop(field, None)
+                touched.append(line)
+    income = _Income(prime, report)
+    for line in {id(line): line for line in touched}.values():
+        if view == "balance-sheet":
+            line["total"] = _entity_last(report, line)
+            continue
+        cells = [
+            line["values"][p["key"]]
+            for p in income._elapsed()
+            if line["values"][p["key"]].get("applicability") != "not_applicable"
+        ]
+        line["total"] = income._entity_total(cells)
 
 
 def apply(view, prime, report):
@@ -937,6 +2072,8 @@ def apply(view, prime, report):
     before = deepcopy(report)
     if view in PASSES:
         PASSES[view](prime, report)
+    if view in STATEMENT_TOTALS:
+        _months_not_covered(prime, view, report)
     return report if report == before else rehash(report)
 
 def match_savings_coverage(cash, income):

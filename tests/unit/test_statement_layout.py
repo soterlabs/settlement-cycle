@@ -10,6 +10,7 @@ import pytest
 
 from settle.revenue import approved_dashboard as approved
 from settle.revenue import statement_layout as layout
+from settle.revenue.balance_sheet import combine
 from settle.revenue.cash_flow.model import amount
 
 ROOT = Path(__file__).resolve().parents[2] / "reporting-publications"
@@ -61,13 +62,20 @@ def elapsed(report):
 
 def test_no_total_or_figure_moves_except_the_regrouped_lines(before, after):
     regrouped = {
-        ("grove", "balance-sheet"): {"liabilities.payables"},
+        ("grove", "balance-sheet"): {
+            "liabilities.payables",
+            "assets.other",
+            "reference.balance.oa.other",
+        },
+        ("keel", "balance-sheet"): {"assets.other"},
+        ("skybase", "balance-sheet"): {"assets.other"},
+        ("spark", "balance-sheet"): {"allocations", "allocations.morpho", "savings_idle"},
         ("spark", "cash-flow"): {"non-cash", "other-non-cash", "payables"},
     }
     for scope, report in before.items():
         new = lines(after[scope])
         for line in report["lines"]:
-            if line["id"] in regrouped.get(scope, ()):
+            if line["id"] in regrouped.get(scope, ()) or line["id"] in layout.SPARK_RETIRED:
                 continue
             assert cells(new[line["id"]]) == cells(line), (scope, line["id"])
             assert amount(new[line["id"]]["total"]) == amount(line["total"]), (scope, line["id"])
@@ -95,7 +103,9 @@ def test_income_rows_follow_the_sheet(after):
         if view != "income":
             continue
         assert report["statement_rows"][0]["label"] == "Revenue", prime
-        labels = [row["label"] for row in report["statement_rows"]]
+        rows = report["statement_rows"]
+        end = next((i for i, row in enumerate(rows) if row["id"] == "adjusted"), len(rows))
+        labels = [row["label"] for row in rows[:end]]
         order = [
             "Net interest income",
             "Noninterest revenue",
@@ -206,13 +216,38 @@ def test_equity_of_which_rows_split_total_equity(after):
         assert new["equity.of_which.other"]["values"]["2026-11"]["status"] == "unavailable"
 
 
-def test_statements_without_the_sheet_rows_are_left_as_they_are(before, after):
-    for scope in (
-        ("keel", "balance-sheet"),
-        ("skybase", "balance-sheet"),
-        ("spark", "balance-sheet"),
-    ):
-        assert after[scope] == before[scope], scope
+def test_months_a_statement_does_not_cover_are_not_applicable_throughout(before, after):
+    """Osero's statements start in July 2026 (its balance sheet on 30 June). Before that every row
+    is not applicable, the projection's Cost of capital and the Of which rows included."""
+    for (prime, view), report in after.items():
+        if view == "cash-flow" or not report.get("entity_reporting"):
+            continue
+        new = lines(report)
+        total = new[layout.STATEMENT_TOTALS[view]]
+        for month, cell in total["values"].items():
+            if cell.get("applicability") == "not_applicable":
+                for line in report["lines"]:
+                    assert line["values"][month].get("applicability") == "not_applicable", (
+                        prime,
+                        view,
+                        line["id"],
+                        month,
+                    )
+    income = lines(after["osero", "income"])
+    old = lines(before["osero", "income"])
+    for key in ("statement.funding", "rewards.lending.sparklend.usds"):
+        assert old[key]["values"]["2026-03"]["status"] == "unavailable"
+        assert old[key]["total"]["status"] == "partial"
+        assert income[key]["values"]["2026-03"]["applicability"] == "not_applicable"
+        assert income[key]["total"]["status"] == "available"
+    # Cost of capital is Base rate alone for Osero: the year total equals it again.
+    assert amount(income["statement.funding"]["total"]) == amount(
+        income["funding.sky.net"]["total"]
+    )
+    balance = lines(after["osero", "balance-sheet"])
+    for key in ("equity.of_which.subproxy", "equity.of_which.other"):
+        assert balance[key]["values"]["2026-05"]["applicability"] == "not_applicable"
+        assert amount(balance[key]["values"]["2026-06"]) is not None
 
 
 def test_cash_flow_subtotals_follow_the_cash_flow_model():
@@ -243,3 +278,284 @@ def test_grove_retained_coverage_and_chronicle(after):
     children = [new[r["metric_id"]] for r in report["statement_rows"] if r.get("parent") == "demand"]
     for month in ("2026-10", "2026-11"):
         assert abs(add(*(amount(c["values"][month]) for c in children)) - amount(new["statement.demand"]["values"][month])) <= Decimal("0.01")
+SECTION_TOTALS = ("assets.total", "liabilities.total", "equity.total")
+
+
+def by_section(report):
+    """The face lines of each balance-sheet section: the rows directly under it."""
+    rows = report["lines"]
+    sections = [line["id"] for line in rows if line.get("kind") == "section"]
+    face = {}
+    for key in sections:
+        start = rows.index(next(line for line in rows if line["id"] == key)) + 1
+        face[key] = []
+        for line in rows[start:]:
+            if line.get("kind") in ("section", "total") or line["id"] in SECTION_TOTALS:
+                break
+            if not line.get("parent") or line.get("parent") == key:
+                face[key].append(line["label"])
+    return face
+
+
+COMPACT = ("keel", "skybase")
+
+
+def test_balance_sheets_follow_the_sheet_rows(after):
+    # line_labels.py: Cash, Allocations, Accounts receivable, Non-stable assets, Investments, Other
+    # assets; Debt to Sky, User deposits, Accounts payable; equity_layout.py's five face lines.
+    assets = [
+        "Cash",
+        "Allocations",
+        "Accounts receivable",
+        "Non-stable assets",
+        "Investments",
+        "Other assets",
+    ]
+    liabilities = ["Debt to Sky", "User deposits", "Accounts payable"]
+    equity = [
+        "Contributed capital",
+        "Opening balance",
+        "Retained earnings",
+        "Add back: Prime token expenses",
+        "Token buybacks",
+    ]
+    for prime in ("spark", "grove", "obex", "osero", "keel", "skybase"):
+        face = by_section(after[prime, "balance-sheet"])
+        present = [label for label in face["assets"]]
+        assert present == [label for label in assets if label in present], prime
+        assert [x for x in face["liabilities"] if x in liabilities] == [
+            x for x in liabilities if x in face["liabilities"]
+        ], prime
+        if prime in COMPACT:  # only the face lines they hold (owner, 23 Dec 2026)
+            assert present == ["Cash", "Accounts receivable", "Other assets"], prime
+            assert face["liabilities"] == ["Debt to Sky", "Accounts payable"], prime
+            assert face["equity"] == ["Contributed capital", "Retained earnings"], prime
+            continue
+        assert {"Cash", "Investments", "Other assets"} <= set(present), prime
+        assert {"Debt to Sky", "User deposits"} <= set(face["liabilities"]), prime
+        assert face["equity"] == equity, prime
+
+
+def test_shared_balance_sheet_rows_are_shown_when_nil(after):
+    for prime in COMPACT:
+        assert not any(line.get(layout.ALWAYS) for line in after[prime, "balance-sheet"]["lines"])
+    for prime in ("spark", "grove", "obex", "osero"):
+        flagged = {
+            line["label"]
+            for line in after[prime, "balance-sheet"]["lines"]
+            if line.get(layout.ALWAYS)
+        }
+        assert {
+            "Investments",
+            "User deposits",
+            "Contributed capital",
+            "Opening balance",
+            "Add back: Prime token expenses",
+            "Token buybacks",
+        } <= flagged, prime
+
+
+def test_spark_balance_sheet_regroups_within_its_totals(before, after):
+    old, new = lines(before["spark", "balance-sheet"]), lines(after["spark", "balance-sheet"])
+    report = after["spark", "balance-sheet"]
+    for line in report["lines"]:
+        # Every subtotal and face total is its rows; the dashboard checks the same perimeter.
+        if line["kind"] == "subtotal":
+            assert [c["id"] for c in line["components"]] == [
+                x["id"] for x in report["lines"] if x.get("parent") == line["id"]
+            ], line["id"]
+    for key, section in layout.SPARK_TOTALS.items():
+        assert [c["id"] for c in new[section]["components"]] == [
+            x["id"] for x in report["lines"] if x.get("parent") == key
+        ]
+    for month in elapsed(report):
+        value = lambda k, m=month: amount(new[k]["values"][m])  # noqa: E731
+        was = lambda k, m=month: amount(old[k]["values"][m])  # noqa: E731
+        # User deposits by token (the Sheet's Savings USDC and Savings USDT): the vaults on every chain.
+        for key, parts in (
+            ("savings.usdc", ("savings.S56", "savings.S60", "savings.xlayer_usdc")),
+            ("savings.usdt", ("savings.S57", "savings.arb_usdt", "savings.xlayer_usdt")),
+            ("investments", ("investment.arkis_safe", "other.investment_deposits")),
+        ):
+            if None not in [was(k) for k in parts]:
+                assert value(key) == add(*(was(k) for k in parts)), (key, month)
+        # 3F x Steakhouse moves from Morpho to Other assets, the WETH of Savings ETH to Non-stable assets.
+        assert same(
+            add(value("allocations.morpho"), value("position.steakhouse")),
+            was("allocations.morpho"),
+        )
+        if None not in (was("opening_earnings"), was("current_earnings")):
+            assert value("retained_earnings") == add(
+                was("opening_earnings"), was("current_earnings")
+            )
+    nov = lambda k: amount(new[k]["values"]["2026-11"])  # noqa: E731
+    assert nov("savings.usdc") == Decimal("268822926.936261") or same(
+        nov("savings.usdc"), Decimal("268822926.936261")
+    )
+    assert nov("investments") == 7000000
+    assert new["sky_debt_memo"]["label"] == "Sky direct exposure (not part of the balance sheet)"
+    for key in ("equity.of_which.subproxy", "equity.of_which.other"):
+        assert new[key]["parent"] == "total_equity"
+        assert all(c["status"] == "unavailable" for c in new[key]["values"].values())
+
+
+def test_the_layout_takes_the_live_builders_current_lines(before):
+    """Candidates built since #362 and #377: Grove's launch penalty under its own id,
+    and a Spark balance sheet without the staged Galaxy deposit."""
+    grove = deepcopy(before["grove", "income"])
+    for line in grove["lines"]:
+        if line["id"] == "reference.income.L15d":
+            line.update(id="expenses.launch_penalty", parent="expenses.other")
+    for row in grove["statement_rows"]:
+        if row["metric_id"] == "reference.income.L15d":
+            row.update(id="expenses.launch_penalty", metric_id="expenses.launch_penalty")
+    report = layout.apply("income", "grove", grove)
+    rows = {row["id"]: row for row in report["statement_rows"]}
+    assert rows["expenses.launch_penalty"]["parent"] == "expenses.other"
+    assert rows["expenses.launch_penalty"]["label"] == "Token launch penalty"
+
+    spark = deepcopy(before["spark", "balance-sheet"])
+    gone = next(x for x in spark["lines"] if x["id"] == "other.investment_deposits")
+    spark["lines"].remove(gone)
+    by = lines(spark)
+    for line in spark["lines"]:
+        if any(c["id"] == gone["id"] for c in line.get("components", [])):
+            # The live builder's total never held the deposit.
+            line["components"] = [c for c in line["components"] if c["id"] != gone["id"]]
+            for month in elapsed(spark):
+                line["values"][month] = combine(
+                    [(c["id"], c["sign"], by[c["id"]]["values"][month]) for c in line["components"]]
+                )
+    new = lines(layout.apply("balance-sheet", "spark", spark))
+    assert "other.investment_deposits" not in new
+    assert [c["id"] for c in new["investments"]["components"]] == ["investment.arkis_safe"]
+    assert amount(new["investments"]["values"]["2026-10"]) == 4000000
+
+
+def test_grove_other_assets_split_into_the_galaxy_deal_and_the_pool(before, after):
+    old, new = lines(before["grove", "balance-sheet"]), lines(after["grove", "balance-sheet"])
+    sky, pool = new["reference.balance.inv.sky"], new["reference.balance.oa.other"]
+    assert (sky["label"], pool["label"]) == ("SKY (Galaxy deal)", "GROVE/USDC pool")
+    assert sky["parent"] == "assets.investments" and pool["parent"] == "assets.other"
+    for month in elapsed(after["grove", "balance-sheet"]):
+        whole = amount(old["reference.balance.oa.other"]["values"][month])
+        if whole is None:
+            continue
+        assert add(amount(sky["values"][month]), amount(pool["values"][month])) == whole
+        assert amount(new["assets.investments"]["values"][month]) == add(
+            amount(sky["values"][month]), amount(old["reference.balance.oa.eq"]["values"][month])
+        )
+    # 30 Nov 2026: the 25 + 5,249,975 USDC paid on 28 Nov; the Arrakis USDC leg is the rest.
+    assert amount(sky["values"]["2026-11"]) == 5250000
+    assert same(amount(pool["values"]["2026-11"]), Decimal("44568.347753"))
+    assert amount(sky["values"]["2026-10"]) == 0
+
+
+def test_compact_balance_sheets_take_the_sheet_face_lines_they_hold(before, after):
+    for prime in COMPACT:
+        old, new = lines(before[prime, "balance-sheet"]), lines(after[prime, "balance-sheet"])
+        report = after[prime, "balance-sheet"]
+        for key in (
+            "assets.investments",
+            "liabilities.deposits",
+            "equity.opening",
+            "equity.token_awards",
+            "equity.buybacks",
+        ):
+            assert key not in new, (prime, key)
+        for key in ("assets.total", "liabilities.total", "equity.total"):
+            terms = new[key]["components"]
+            for month in elapsed(report):
+                total = amount(new[key]["values"][month])
+                parts = [amount(new[t["id"]]["values"][month]) for t in terms]
+                if total is not None and None not in parts:
+                    assert same(total, add(*parts)), (prime, key, month)
+                assert total == amount(old[key]["values"][month]), (prime, key, month)
+        # Retained earnings is the opening balance plus this year's income, as on the Sheet.
+        assert [c["id"] for c in new["equity.retained_earnings"]["components"]] == [
+            "equity.retained",
+            "equity.current",
+        ]
+
+
+def test_income_shows_the_sheet_shared_rows(after):
+    for (prime, view), report in after.items():
+        if view != "income":
+            continue
+        rows = {row["id"]: row for row in report["statement_rows"]}
+        new = lines(report)
+        # GAR is Skybase's alone (owner, 23 Dec 2026): no nil row on the other primes.
+        assert any(r.get("metric_id") == "demand.gar" for r in rows.values()) == (
+            prime == "skybase"
+        ), prime
+        if prime in layout.SHARED_INCOME_EXEMPT:  # Skybase keeps its rows as they were
+            assert not any(row.get(layout.ALWAYS) for row in rows.values()), prime
+            assert not any(m in new for _, m, _, _ in layout.UNMEASURED), prime
+            continue
+        for _, metric_id, row_id, _ in layout.UNMEASURED:
+            assert rows[row_id]["parent"] == "other-income", prime
+            assert rows[row_id].get(layout.ALWAYS), prime
+            assert all(
+                c["status"] in ("unavailable", "future") for c in new[metric_id]["values"].values()
+            ), (prime, metric_id)
+            # Not measured: outside Other income, which keeps its figures.
+            assert metric_id not in {c["id"] for c in new[layout.OTHER_INCOME]["components"]}
+        labels = {row["label"] for row in rows.values() if row.get(layout.ALWAYS)}
+        assert {
+            "Demand-side revenue",
+            "Curator fees",
+            "Other income",
+            "Incentives and rewards",
+            "Gains (losses) on non-stable assets",
+            "Total net revenue",
+            "Net income",
+        } <= labels, prime
+        allocation = {"Allocation revenue", "Cost of capital", "Net interest income"}
+        if report.get("business_model") == "demand_only":
+            assert not allocation & {row["label"] for row in rows.values()}, prime
+        else:
+            assert allocation <= labels, prime
+
+
+def test_grove_compensation_and_adjusted_block(after):
+    report = after["grove", "income"]
+    new = lines(report)
+    value = lambda k, m: amount(new[k]["values"][m])  # noqa: E731
+    rows = [row["id"] for row in report["statement_rows"]]
+    at = rows.index("expenses.compensation")
+    assert rows[at + 1 : at + 3] == [
+        "expenses.compensation.cash",
+        "expenses.compensation.prime_tokens",
+    ]
+    assert rows[rows.index("adjusted") :] == [
+        "adjusted",
+        "adjusted.total-expenses",
+        "adjusted.less",
+        "adjusted.less.compensation",
+        "adjusted.less.incentives",
+        "adjusted.less.liquidity",
+        "adjusted.expenses",
+        "adjusted.net-income",
+    ]
+    # The Sheet's Prime tokens (L12a.2) for August to November 2026, and its Cash (L12a.1).
+    for month, tokens, cash in (
+        ("2026-08", "311182.86", "594000"),
+        ("2026-09", "301144.70", "594000"),
+        ("2026-10", "311182.86", "343783"),
+        ("2026-11", "301144.70", "343783"),
+    ):
+        assert value("expenses.compensation.prime_tokens", month) == Decimal(tokens), month
+        assert value("expenses.compensation.cash", month) == Decimal(cash), month
+    for month in elapsed(report):
+        if value("expenses.compensation", month) is None:
+            continue
+        less = add(
+            value("expenses.compensation.prime_tokens", month),
+            value("expenses.prime_token", month),
+            value("expenses.liquidity", month),
+        )
+        assert value("adjusted.less", month) == -less, month
+        assert value("adjusted.expenses", month) == add(value("expenses.total", month), -less)
+        assert value("adjusted.net_income", month) == add(
+            value("statement.net_revenue", month), -value("adjusted.expenses", month)
+        )
