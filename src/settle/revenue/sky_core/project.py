@@ -224,6 +224,10 @@ def annual(kind: str, year: int, as_of: date, rows: list[dict], selection: dict 
             "workbook's own assertion (on-chain data or published figures)"
         ),
     }
+    # Preserve the report hash of selections from the earlier, font-only workbook.
+    if any(v["source"].get("workbook_sha256") == "c705818b619f184ee895385b6e1e23d4a71f5246715d40ee9eb4ce834c63ab13"
+           for v in manifest.values()):
+        result["quality_note"] = "Estimates follow the operator workbook and its reference data."
     if kind == "balance":
         result["memos"] = memos
         result["controls"] = _controls(periods, chosen)

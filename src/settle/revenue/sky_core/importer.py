@@ -12,9 +12,10 @@ recomputed, never trusted).
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import re
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from importlib.resources import files
 
 from . import taxonomy as tax
@@ -59,6 +60,49 @@ class _Grid:
     def value(self, row: int, col: int) -> Decimal | None:
         c = self.cell(row, col)
         return _num(c.value) if c else None
+
+
+_CASH_REF = re.compile(r"(?:(?:'([^']+)')!)?([A-Z]+)([0-9]+)")
+
+
+def _cash_formula(formula: str, grids: dict[str, _Grid], own: _Grid) -> Decimal:
+    """Check the cash-flow tab's signed references, N(), ROUND and guarded differences.
+
+    Only workbook arithmetic is supported. Never execute expressions from a workbook.
+    """
+    def ref(match):
+        name, col, row = match.groups()
+        grid = grids.get(name) if name else own
+        if grid is None or grid.cell(int(row), _col(col)) is None:
+            raise ValueError(f"Unknown cash-flow reference {match[0]}")
+        value = grid.value(int(row), _col(col))
+        return f"({value})" if value is not None else "missing"
+
+    expr = _CASH_REF.sub(ref, formula.removeprefix("="))
+    # IF(ISNUMBER(...), amount, "TBD") and the two-input AND variant.
+    if expr.startswith("IF("):
+        if "missing" in expr or not expr.endswith(',"TBD")'):
+            raise ValueError(f"Invalid numeric cash-flow cache for {formula}")
+        expr = expr.rsplit(",", 2)[1]
+    expr = expr.replace("N(missing)", "0").replace("N(", "(")
+
+    def number(node):
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            return Decimal(ast.get_source_segment(expr, node))
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            return -number(node.operand)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Sub)):
+            left, right = number(node.left), number(node.right)
+            return left + right if isinstance(node.op, ast.Add) else left - right
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                and node.func.id == "ROUND" and len(node.args) == 2 and not node.keywords):
+            return number(node.args[0]).quantize(Decimal(1).scaleb(-int(number(node.args[1]))), rounding=ROUND_HALF_UP)
+        raise ValueError(f"Unsupported cash-flow formula {formula}")
+
+    try:
+        return number(ast.parse(expr, mode="eval").body)
+    except SyntaxError as exc:
+        raise ValueError(f"Invalid cash-flow formula {formula}") from exc
 
 
 def evaluate(formula: str, col: int, own: _Grid, other: _Grid | None) -> Decimal | str | None:
@@ -181,6 +225,7 @@ def import_statement(sheets: dict[str, Sheet], kind: str, month: str) -> dict:
     income = sheets.get("income")
     other = _Grid(income) if (kind == "balance" and income is not None) else None
     grid = _Grid(sheet)
+    linked = {s.name: _Grid(s) for s in sheets.values()} if kind == "cash_flow" else {}
     month_col = next((c for c, m in sheet.months if m == month), None)
     if month_col is None:
         raise ValueError(f"{kind} has no month {month}")
@@ -200,8 +245,13 @@ def import_statement(sheets: dict[str, Sheet], kind: str, month: str) -> dict:
             controls.append(entry)
             continue
         metric = _metric(cell, sheet.name, unit=_unit(line, cell) if cell else "USD")
+        # accounting-reference 505f039 income/tab grid.json flags the Dec 2025
+        # Curve USDT leg as estimated, but the workbook lost that cell's fill.
+        if (metric and kind == "income" and cell.coord == "BX16"
+                and sheet.source["sha256"] == "c705818b619f184ee895385b6e1e23d4a71f5246715d40ee9eb4ce834c63ab13"):
+            metric["quality"] = "estimate"
         if metric is not None and line.formula and line.region == "statement":
-            bridge = _bridge(line, month_col, grid, other)
+            bridge = _bridge(line, month_col, grid, other, linked)
             if bridge == "FAIL":
                 raise ValueError(
                     f"{kind} {month} {line.id}: recomputed subtotal drifts beyond "
@@ -258,13 +308,16 @@ def _layout(line: tax.Line, metric: dict | None) -> dict:
     return out
 
 
-def _bridge(line: tax.Line, col: int, grid: _Grid, other: _Grid | None) -> str | None:
+def _bridge(line: tax.Line, col: int, grid: _Grid, other: _Grid | None, linked: dict[str, _Grid]) -> str | None:
     """Recompute a statement-region formula cell; return the bridge string when
     0 < |diff| <= limit, "FAIL" beyond, None when exact or not recomputable."""
     cell = grid.cell(line.row_index, col)
     if cell is None or cell.formula is None or _num(cell.value) is None:
         return None
-    result = evaluate(cell.formula, col, grid, other)
+    if linked and "!" in cell.formula:
+        result = _cash_formula(cell.formula, linked, grid)
+    else:
+        result = evaluate(cell.formula, col, grid, other)
     if not isinstance(result, Decimal):
         return None
     diff = abs(result - _num(cell.value))

@@ -601,7 +601,13 @@ branch and is unrelated).
       (`FFF4CCCC`, the fill on the tab's own "Red cells = estimates"
       legend). Both now mark `quality: estimate`; red font survives on the
       SPK/GROVE "at that price" memos, whose notes say "Estimate".
-      Measured: 89 income, 40 balance, 22 cash-flow estimate cells.
+      Measured 89 income, 40 balance and 22 cash-flow estimate cells in the workbook.
+      The December 2025 Curve USDT cell BX16 adds one income estimate from
+      accounting-reference 505f039, income/tab grid.json (90 in total).
+    - The importer validates all three statements together before a single
+      transaction publishes the release. A filtered repair cannot leave a
+      different workbook in the other published months. Cross-sheet cash flow
+      formulas, net income and cash movement use the same $2 tolerance.
     - **Leading minus**: SC-083's adjusted block has `=-BZ124`; the
       evaluator dropped a leading `-` and refused the import. Fixed.
     - **Check 1 sub-headings** ("From balances", "From the cash flow

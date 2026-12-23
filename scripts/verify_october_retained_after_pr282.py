@@ -942,16 +942,16 @@ def replay(wallet_inputs=None):
     # Sky Core slice 2 (Dec 2026): the 22 Dec workbook (accounting-reference 505f039) with its cash flow statement, estimate fill marking, leading-minus formulas and the cash flow Check 1. Sky Core reporting only; no MSC formula, input or sealed October output reads it.
     reporting_sources.update({
         'src/settle/api/sky_core.py': '28956735f7832b1dfc4b0ddde9b9105403786d40e101fac8f568928879b64569',
-        'src/settle/revenue/sky_core/importer.py': 'e63d2782e6e18ea0c23032f2e3fb55257ae96a1dffb59eab1f4cd707fa8defe2',
+        'src/settle/revenue/sky_core/importer.py': 'ba5c1eea22c1c0ea1144c9cfc2a802a61bd2909cce348ffd1258c8264e9f8ee6',
         'src/settle/revenue/sky_core/inputs/sky-core-balance-sheet.v1.json': 'a417167ea9dd90d42e7f414e2b43f278040120a06f2fc173f09d0f385924919f',
         'src/settle/revenue/sky_core/inputs/sky-core-cash-flow.v1.json': '9c6fcfab2ffd9b5c8aca553eb274e7ab80a044c4a6f0379870d1181af14ff138',
         'src/settle/revenue/sky_core/inputs/sky-core-cluster.v1.json': '9837aa28f9a4efdb873496129268d0a981c43765dbf6f3d7c2ce33ca55b2b168',
         'src/settle/revenue/sky_core/inputs/sky-core-financial-reporting.v1.xlsx': 'c705818b619f184ee895385b6e1e23d4a71f5246715d40ee9eb4ce834c63ab13',
         'src/settle/revenue/sky_core/inputs/sky-core-income-statement.v1.json': '9bd7bbc4fd7a1ab73eaced68b2b88b1bdd7ee2a52cbf287d521f998141fc9068',
         'src/settle/revenue/sky_core/inputs/sky-core-workbook.v1.source.json': 'bad97f38238eb3af6d7712fb3e053cd4be2e2b6c0a947eb9132d7d919c32abfd',
-        'src/settle/revenue/sky_core/job.py': 'ee5f53e342d6c83b7012013edcd9637ed6c372da572c58330516556bcebbeb62',
+        'src/settle/revenue/sky_core/job.py': '26fd552d9981d5c1c75194f8c03c9024aa4a2004a5ad07eec5c4ebaa86ad3046',
         'src/settle/revenue/sky_core/parse.py': 'db2a87e674fc90f25f676a627b378283ad93b3ffae9d49e3238e7f576dd73af7',
-        'src/settle/revenue/sky_core/project.py': '2a9f4a434ae716ee0af9e6f923f8d132486263a87808fb0b4d31054053c1e2ca',
+        'src/settle/revenue/sky_core/project.py': '05d2355af70a04944373d0c7136414ec49f2577847d9ea5da6e444ea68172207',
         'src/settle/revenue/sky_core/taxonomy.py': '9dba722e29f199d239b1087a09dc8de40ca1a50d880b2b456981753cb91aeb66',
     })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')

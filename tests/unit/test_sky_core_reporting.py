@@ -129,7 +129,7 @@ def test_import_census_and_states(docs):
     ]
     assert unavailable == []
 
-    # Estimate-marked cells become quality: estimate, and only those do.
+    # Workbook estimates plus the reference correction for BX16.
     estimates = {
         k: sum(
             1
@@ -139,7 +139,7 @@ def test_import_census_and_states(docs):
         )
         for k in docs
     }
-    assert estimates == {"income": 89, "balance": 40, "cash_flow": 22}
+    assert estimates == {"income": 90, "balance": 40, "cash_flow": 22}
     assert all(r["metric"]["quality"] == "supported" for r in docs["income"]["2019-11"]["rows"] if r.get("metric"))
 
     # Bridge: every nonzero recomputation stays within the documented bound.
@@ -152,13 +152,17 @@ def test_import_census_and_states(docs):
     assert bridges and max(bridges) <= BRIDGE_LIMIT
     assert max(bridges) == Decimal("1.08")
 
-    # Income and cash flow recompute exactly: no bridges at all. (SC-083's
-    # unary-minus rows, =-BZ124, included.)
+    # Income recomputes exactly. Cash flow uses rounded balance sheet inputs.
     for k in ("income", "cash_flow"):
-        assert not [
-            r for doc in docs[k].values() for r in doc["rows"]
+        differences = [
+            Decimal(r["metric"]["bridge"]) for doc in docs[k].values() for r in doc["rows"]
             if r.get("metric") and r["metric"].get("bridge")
         ]
+        if k == "income":
+            assert not differences
+        else:
+            assert len(differences) == 34
+            assert max(differences) == Decimal("0.08")
 
 
 def test_evaluate_leading_minus():
@@ -376,7 +380,8 @@ def test_job_uses_managed_connection(monkeypatch):
     monkeypatch.setattr(db, "connect", connect)
     monkeypatch.setattr(store, "publish", lambda *_: "abc")
     assert job.run(kinds=("income",), only_months=["2026-01"]) == 0
-    assert closed and conn.commit.called
+    assert closed
+    conn.commit.assert_called_once()
     with pytest.raises(ValueError):
         job.months_arg("2026-13")
 
@@ -393,3 +398,47 @@ def test_ytd_includes_estimate_marker_and_missing_closed_periods(rows):
     total = next(r for r in result["lines"] if r["id"] == "income.net_income")["total"]
     assert total["status"] == "partial" and total["quality"] == "estimate"
     assert total["reason"] == "not_published"
+
+
+def test_cash_flow_checks_both_source_sheets():
+    from dataclasses import replace
+
+    for kind, row in (("balance", 4), ("income", 142)):
+        sheets = {key: parse.load_sheet(key) for key in ("income", "balance", "cash_flow")}
+        source = sheets[kind]
+        cell = source.cell(row, 87)
+        target = next(r for r in source.rows if r.index == row)
+        target.cells[87] = replace(cell, value=cell.value + 100)
+        with pytest.raises(ValueError, match=r"cash_flow 2026-11.*drifts"):
+            importer.import_statement(sheets, "cash_flow", "2026-11")
+
+
+def test_atomic_release_and_failure(monkeypatch, docs):
+    from unittest.mock import MagicMock
+
+    from settle.revenue.sky_core import job, store
+    from settle.store import db
+
+    conn = MagicMock()
+    monkeypatch.setattr(db, "connect", lambda: conn)
+    conn.__enter__.return_value = conn
+    publish = MagicMock(return_value="abc")
+    monkeypatch.setattr(store, "publish", publish)
+    monkeypatch.setattr(job, "import_statement", lambda sheets, k, m: docs[k][m])
+    assert job.run() == 0
+    assert publish.call_count == 255
+    conn.commit.assert_called_once()
+    conn.reset_mock()
+    publish.reset_mock()
+
+    def fail_last(sheets, k, m):
+        if (k, m) == ("cash_flow", "2026-11"):
+            raise ValueError("invalid final month")
+        return docs[k][m]
+
+    monkeypatch.setattr(job, "import_statement", fail_last)
+    assert job.run() == 1
+    publish.assert_not_called()
+    conn.execute.return_value.fetchall.return_value = [("balance", "2026-01", "stale")]
+    with pytest.raises(ValueError, match="entire workbook"):
+        job._check_retained(conn, {("balance", "2026-01"): {}}, {})
