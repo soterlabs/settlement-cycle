@@ -90,7 +90,7 @@ def test_the_sheets_other_income_rows_by_month():
 
     # D-259: the Sheet's Unidentified receipts (F1 L5c.2), each pinned to its transaction.
     assert months("spark", "unidentified_receipts") == {
-        "2026-01": "33129.32", "2026-07": "10750.00", "2026-09": "8502.75", "2026-11": "90050.0",
+        "2026-01": "33129.32", "2026-03": "0.02", "2026-04": "0.01", "2026-05": "0.01", "2026-07": "10750.00", "2026-09": "8502.75", "2026-11": "90050.0",
     }
     assert months("grove", "unidentified_receipts") == {
         "2026-03": "105.47", "2026-04": "5768.94", "2026-06": "9259.28", "2026-07": "6500.0",

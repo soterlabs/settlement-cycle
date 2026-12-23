@@ -38,6 +38,54 @@
             "amount": "32929.32"
           },
           {
+            "month": "2026-03",
+            "date": "2026-03-13",
+            "chain": "ethereum",
+            "tx": "0x8e9334ba358ce5c933c5922a1dcf3368ec2ac2ebee5b2d1c066aab0032c77c41",
+            "log_index": 194,
+            "wallet": "DevCo (Phoenix Labs)",
+            "token": "USDC",
+            "sender": "0x2fa36362411578876ff4dc5423342eb9761840d3",
+            "amount": "0.01",
+            "units": "0.006"
+          },
+          {
+            "month": "2026-03",
+            "date": "2026-03-13",
+            "chain": "ethereum",
+            "tx": "0xfa98ea99d8f2ef1712983d2e9137681629a9e629508bd7ccb04867720105280e",
+            "log_index": 213,
+            "wallet": "DevCo (Phoenix Labs)",
+            "token": "USDC",
+            "sender": "0x014b4cd27f49b4a1ea7fd2ab04501471a9887418",
+            "amount": "0.01",
+            "units": "0.0065"
+          },
+          {
+            "month": "2026-04",
+            "date": "2026-04-02",
+            "chain": "ethereum",
+            "tx": "0x073e5122e0d6ff880b4c3703a42249ac9f76a91c598c9e46e81ddb35cf8560c4",
+            "log_index": 1728,
+            "wallet": "Spark Foundation",
+            "token": "USDS",
+            "sender": "0x198942c93638a74c24f9c8ca0db0101cbdab3d67",
+            "amount": "0.01",
+            "units": "0.007"
+          },
+          {
+            "month": "2026-05",
+            "date": "2026-05-12",
+            "chain": "ethereum",
+            "tx": "0xba3469c1a552b071ff6cd8eff5137eb53ed715bbecbc3844d8b53827b19be4f9",
+            "log_index": 840,
+            "wallet": "Spark Foundation",
+            "token": "USDS",
+            "sender": "0x198942c93638a74c24f9c8ca0db0101cbdab3d67",
+            "amount": "0.01",
+            "units": "0.0077"
+          },
+          {
             "month": "2026-07",
             "date": "2026-07-03",
             "chain": "ethereum",
@@ -104,8 +152,7 @@
             "sender": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
             "amount": "89995.0"
           }
-        ],
-        "left_out": "Dust of 0.02 (Mar), 0.01 (Apr) and 0.01 (May) 2026 on the Sheet's row, without a tx in its ledgers"
+        ]
       },
       "stablecoin_swaps": {
         "sheet_row": "F1 L5b",

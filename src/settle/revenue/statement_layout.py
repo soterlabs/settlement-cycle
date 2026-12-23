@@ -1446,7 +1446,7 @@ def _spark_balance(report):
     if "investments" in by:
         return report
     latest = _elapsed(report)[-1]["key"]
-    before = {k: deepcopy(by[k]) for k in SPARK_TOTALS.values()}
+    before = {k: deepcopy(by[k]) for k in (*SPARK_TOTALS.values(), "liabilities_equity")}
     out, subtotals = [], []
 
     def place(node, parent, depth):
@@ -1501,6 +1501,15 @@ def _spark_balance(report):
         }
         for month, cell in cells.items():
             was = face["values"][month]
+            # Reordering 100-digit sums can change the last decimal place. Preserve
+            # the strict dashboard sum, rejecting any change at accounting precision.
+            old, new = amount(was), amount(cell)
+            if (old is not None and new is not None and old != new
+                    and abs(old - new) <= Decimal("1e-80") and cell["status"] == was["status"]):
+                by[key]["values"][month] = cell
+                if month == latest:
+                    by[key]["total"] = deepcopy(cell)
+                continue
             if amount(cell) != amount(was) or cell["status"] != was["status"]:
                 raise ValueError(
                     f"spark: {key} {month} would change; the layout moves amounts within it only"

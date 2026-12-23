@@ -618,3 +618,20 @@ def test_savings_reversal_stays_out_of_depositor_accrual(before):
     layout.apply_cash_flow("spark", report)
     assert amount(lines(report)[layout.INTEREST_OWED]["values"][month]) == accrued
     assert amount(cells[month]) == -kept
+
+
+def test_spark_regrouping_only_allows_last_digit_roundoff(before):
+    for delta in ("1e-90", "0.01"):
+        report = deepcopy(before["spark", "balance-sheet"])
+        cell = lines(report)["total_assets"]["values"]["2026-01"]
+        key = "value" if cell.get("value") is not None else "known_value"
+        original = amount(cell)
+        with localcontext() as ctx:
+            ctx.prec = 120
+            cell[key] = str(original + Decimal(delta))
+        if delta == "0.01":
+            with pytest.raises(ValueError, match="total_assets"):
+                layout.apply_balance("spark", report)
+        else:
+            layout.apply_balance("spark", report)
+            assert amount(lines(report)["total_assets"]["values"]["2026-01"]) == original
