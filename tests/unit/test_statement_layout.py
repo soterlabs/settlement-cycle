@@ -635,3 +635,31 @@ def test_spark_regrouping_only_allows_last_digit_roundoff(before):
         else:
             layout.apply_balance("spark", report)
             assert amount(lines(report)["total_assets"]["values"]["2026-01"]) == original
+
+
+def test_native_grove_total_keeps_the_galaxy_component(before):
+    report = deepcopy(before["grove", "balance-sheet"])
+    old = lines(report)
+    old["assets.total"]["components"] = [{"id": "assets.other", "sign": 1}]
+    old["assets.other"]["components"] = [
+        {"id": key, "sign": 1} for key in ("reference.balance.oa.eq", "reference.balance.oa.other")
+    ]
+    layout.apply_balance("grove", report)
+    new = lines(report)
+    assert [t["id"] for t in new["assets.total"]["components"]] == ["assets.investments", "assets.other"]
+    assert [t["id"] for t in new["assets.other"]["components"]] == ["reference.balance.oa.other"]
+    assert {t["id"] for t in new["assets.investments"]["components"]} == {
+        "reference.balance.oa.eq", "reference.balance.inv.sky"
+    }
+
+
+def test_new_grove_lending_rewards_only_inactive_before_allocation():
+    absent = dict(status="unavailable", reason="Entity month/row not published")
+    inactive = dict(applicability="not_applicable", reason="Before first allocation")
+    rewards = dict(id="rewards.lending.venue.E46", values={
+        "a": dict(absent), "b": dict(absent), "c": dict(status="available", value="1")})
+    investment = dict(id="investment.venue.E46", values={"a": inactive, "b": {}, "c": inactive})
+    assert list(layout._preallocation_rewards({"lines": [investment, rewards]})) == [rewards]
+    assert rewards["values"]["a"]["applicability"] == "not_applicable"
+    assert rewards["values"]["b"] == absent
+    assert rewards["values"]["c"]["value"] == "1"

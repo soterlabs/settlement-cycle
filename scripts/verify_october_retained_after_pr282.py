@@ -1037,7 +1037,7 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/sheet_allocations_2026.v1.json': '6f51f150adaad7defaed8ada69c10bd2c1c5f0fa78a94c5491aded39025a931c',
         'src/settle/revenue/sheet_other_income.py': 'b8b09706c0c50c13e6058455337f8b4f8bf18d43785b191e4496784d7edeefd2',
         'src/settle/revenue/sheet_other_income_2026.v1.json': '72234cd4b6f1869fb74da00039c11d137a3090eb3da5f394eabaa58000ba2690',
-        'src/settle/revenue/statement_layout.py': '30ccc34352029835b9abf3569d985d2e868bb1b6b223400a4847e34597c6a27c',
+        'src/settle/revenue/statement_layout.py': '4d2402083dbf69d8f31a469bf2e3d697ee5f4c7673e4103b9b6ac5843b48964d',
     })
     # Grove's trading desk and own pool, from the Sheet of 22 Dec 2026: FalconX's working wallet off the
     # cluster (D-306), what the desk holds in Other receivables (D-307), and GROVE traded through Grove's own

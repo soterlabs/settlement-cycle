@@ -1015,6 +1015,15 @@ def _entity_balance_rest(prime, report):
     _entity_sum(report, investments, children)
     others = [line for line in lines if line.get("parent") == "assets.other"]
     _entity_sum(report, by["assets.other"], others)
+    # Native documents carry explicit component lists. Move the components
+    # with their rows so the investment is still counted once in total assets.
+    if by["assets.total"].get("components"):
+        terms = by["assets.total"]["components"]
+        index = next(i for i, t in enumerate(terms) if t["id"] == "assets.other")
+        terms.insert(index, {"id": "assets.investments", "sign": 1})
+    for parent, items in ((by["assets.other"], others), (investments, children)):
+        if items and (parent.get("components") or by["assets.total"].get("components")):
+            parent["components"] = [{"id": item["id"], "sign": 1} for item in items]
     by["assets.investments"] = investments
     for key in (
         "assets.investments",
@@ -2079,6 +2088,27 @@ PASSES = {"income": apply_income, "balance-sheet": apply_balance, "cash-flow": a
 STATEMENT_TOTALS = {"income": "statement.net_income", "balance-sheet": "equity.total"}
 
 
+def _preallocation_rewards(report):
+    """Later annual component lists include new venues such as E46.
+    A missing reward before the first allocation is inapplicable. Preserve
+    actual receipts and all missing cells after the first allocation."""
+    lines = {line["id"]: line for line in report["lines"]}
+    for key, line in lines.items():
+        if not key.startswith("rewards.lending.venue."):
+            continue
+        investment = lines.get(key.replace("rewards.lending.", "investment.", 1))
+        if not investment:
+            continue
+        for month, cell in line["values"].items():
+            position = investment["values"].get(month, {})
+            if (position.get("applicability") == "not_applicable"
+                    and position.get("reason") == "Before first allocation"
+                    and cell.get("reason") == "Entity month/row not published"
+                    and cell["status"] == "unavailable" and amount(cell) is None):
+                cell.update(applicability="not_applicable", reason=position["reason"])
+                yield line
+
+
 def _months_not_covered(prime, view, report):
     """A month an entity statement does not cover (its own total is not applicable, as before the
     prime's statement lifecycle) shows every row as not applicable, not as a missing amount. A few
@@ -2090,6 +2120,8 @@ def _months_not_covered(prime, view, report):
     if total is None:
         return
     touched = []
+    if view == "income" and prime == "grove":
+        touched.extend(_preallocation_rewards(report))
     for key, cell in total["values"].items():
         if cell.get("applicability") != "not_applicable":
             continue
