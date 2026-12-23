@@ -1,7 +1,7 @@
 """Read-only Sky Core statement endpoints; no provider calls or recomputation.
 
 Routes (PRD §6.4) — no ``prime`` parameter anywhere, the perimeter is the
-path. Cash flow 404s until the operator writes its sheet.
+path.
 """
 
 from __future__ import annotations
@@ -47,8 +47,6 @@ def report(reader, kind, year, cutoff, revision):
         raise HTTPException(422, "Completed UTC cutoff required")
     try:
         rows = reader.sky_core_year(kind, year, as_of, selection["revisions"] if selection else None)
-        if not rows and kind == "cash_flow":
-            raise LookupError("Sky Core cash flow statement not yet written (SC-001, SC-002)")
         if not rows:
             raise LookupError("No Sky Core months published for this year")
         return annual(kind, year, as_of, rows, selection)

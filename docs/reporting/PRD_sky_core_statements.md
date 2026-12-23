@@ -58,7 +58,7 @@ One workbook, four sheets (extraction census: 27,313 cells, 5,791 formulas,
 | `Income Statement - Sky Core` | `sky-core-income-statement.v1.json` | 111 rows, 85 months `Nov 2019 … Nov 2026` (headers are real dates, month starts) | 9,464 cells; 8,708 float + 366 int values; 1,190 formulas; 108 notes; 7912 non-default font-coloured cells |
 | `Balance Sheet - Sky Core` | `sky-core-balance-sheet.v1.json` | 208 rows (statement + memo/control sections), 85 month-ends (real dates) | 17,499 cells; 13,041 int/float values; 4,601 formulas; 136 notes; 262 red-font cells |
 | `Cluster` | `sky-core-cluster.v1.json` | 38-row perimeter definition (reference-only, §2.4) | 348 cells; 2 notes |
-| `Cash Flow Statement - Sky Core` | `sky-core-cash-flow.v1.json` | placeholder: "Layout not written yet: the reporting entity and the start of the statements are open (SC-001, SC-002)." | 2 cells |
+| `Cash Flow Statement - Sky Core` | `sky-core-cash-flow.v1.json` | placeholder in the 11 Dec 2026 workbook; written from the 22 Dec 2026 workbook (see §11.15) | 2 cells then; see the sidecar for the current census |
 
 Provenance: each snapshot is self-describing (`schema_version:
 sky-core-workbook-snapshot.v1`, source file + SHA-256 — the header style of
@@ -187,7 +187,7 @@ showing only its own side of each relationship.
 | --- | --- | --- |
 | Sky Core / income statement | The workbook's full statement, Nov 2019 → Oct 2026 complete + Nov 2026 partially TBD, per-month cells with provenance | Nov 2026+ completes as the workbook updates; row families migrate on-chain with `quality: supported` |
 | Sky Core / balance sheet | The workbook's full statement + memo and control blocks, `Latest` stock semantics | Receivable/payable rows complete; wallet and supply legs chain-derived |
-| Sky Core / cash flow | **Not yet available — the sheet is a placeholder (SC-001, SC-002 open)** | Same import pipeline, third statement kind; monthly totals, no event drill-down in the sheet phase |
+| Sky Core / cash flow | The workbook's indirect cash flow, Nov 2019 → Nov 2026 (written 15 Dec 2026, SC-071 to SC-081), monthly totals with the recomputed Check 1 | No event drill-down in the sheet phase |
 
 Sky Core is **not a prime** (never enters the `prime` vocabulary of the
 existing v3 endpoints), **not a scope** (`group`/`combined` aggregation of
@@ -591,6 +591,42 @@ branch and is unrelated).
     both stores are append-only, replays stay honest, but a full
     cross-statement pin would need a combined selection token — revisit if
     the dashboard ever pins both tabs together.
+
+15. **Slice 2: cash flow, from the 22 Dec 2026 workbook** (accounting-reference
+    505f039; its cash-flow tab matches `Build/raw/skycore/cash flow tab
+    grid.json` on every label and value cell, within $0.04). The census
+    tables above describe the 11 Dec v1 workbook; the sidecar carries the
+    current one. Findings:
+    - **Estimate marking moved from red font to a light-red fill**
+      (`FFF4CCCC`, the fill on the tab's own "Red cells = estimates"
+      legend). Both now mark `quality: estimate`; red font survives on the
+      SPK/GROVE "at that price" memos, whose notes say "Estimate".
+      Measured 89 income, 40 balance and 22 cash-flow estimate cells in the workbook.
+      The December 2025 Curve USDT cell BX16 adds one income estimate from
+      accounting-reference 505f039, income/tab grid.json (90 in total).
+    - The importer validates all three statements together before a single
+      transaction publishes the release. A filtered repair cannot leave a
+      different workbook in the other published months. Cross-sheet cash flow
+      formulas, net income and cash movement use the same $2 tolerance.
+    - **Leading minus**: SC-083's adjusted block has `=-BZ124`; the
+      evaluator dropped a leading `-` and refused the import. Fixed.
+    - **Check 1 sub-headings** ("From balances", "From the cash flow
+      statement") stay in the control region; only a memo heading leaves it.
+    - **Text tables are not lines**: rows whose month columns hold only
+      words, and headings after the last figure (the cash flow's "What
+      counts as cash" table), are skipped.
+    - **A formula that reads another sheet is a derived leaf**, even when it
+      also references rows of its own sheet ("Non-stable assets received
+      (spent)" = minus the balance sheet change, less rows 7 and 28).
+    - **Cash flow Check 1 is recomputed** in the projection: the change in
+      the four balances (on-chain at month end, carried in the control rows)
+      less the statement's net increase; tiers over the end-of-period
+      balance as the workbook's. Nov 2026: $99.09, good.
+    - No TBD cell is left: November's settlement posts are in (SC-024).
+    - Line ids stay path-derived (§5): the income statement relayout (Net
+      interest income first, Other income, the SC-083 block) renames many
+      ids, so year selections mix id sets only across revisions, never
+      within one.
 
 Related contracts: [v3 financial reporting
 API](../pipeline/financial-reporting-api.md), [financial reporting
