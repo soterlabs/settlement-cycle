@@ -84,20 +84,23 @@ grant data must retain its status; do not silently assume zero or certify costs.
 
 ## 5. Build the statement and verify
 
+Rows in the Sheet's order (accounting-reference `is_layout.py`):
+
 | Statement row | Calculation/source |
 |---|---|
-| Demand-side revenue | Published agent rate and DR; GAR only for an eligible prime (currently Skybase) |
-| SparkLend/protocol fees | Verified reserve treasury receipts, including nonstable receipts valued once |
-| Curator fees | External fees only, as above |
-| Other incentives/rewards | Programmes not tied to an allocation; exclude rewards already included below |
-| Net gains on non-stable assets | Genuine own price gains/losses, after matched Savings principal FX removal |
-| Noninterest revenue | Sum disjoint demand, fees, other rewards and gains |
 | Allocation revenue | Native yield + relevant own-fee rebate + allocation-linked issuer/lending rewards, each once; exclude Sky-owned yield using effective dates |
-| Cost of capital | Chargeable Sky funding plus depositor interest, excluding matched Savings principal FX |
+| Cost of capital | Base rate (chargeable Sky funding) plus user deposit rate (depositor interest), excluding matched Savings principal FX |
 | Net interest income | Allocation revenue − cost of capital |
-| Total net revenue | Noninterest revenue + net interest income |
-| Total noninterest expense | Approved cash/noncash expenses, including contributor compensation once |
-| Net income | Total net revenue − total noninterest expense |
+| Demand-side revenue | Published agent rate and DR; GAR only for an eligible prime (currently Skybase) |
+| SparkLend fees | Verified reserve treasury receipts, including nonstable receipts valued once |
+| Curator fees | External fees only, as above |
+| Noninterest revenue | Demand-side revenue + SparkLend fees + curator fees |
+| Net operating revenue | Net interest income + noninterest revenue |
+| Other income: Incentives and rewards | Programmes not tied to an allocation; exclude rewards already in allocation revenue |
+| Other income: Gains (losses) on non-stable assets | Genuine own price gains/losses, after matched Savings principal FX removal |
+| Total net revenue | Net operating revenue + other income |
+| Total expenses | Operating expenses + incentives expense (including DR paid to partners) + other expenses; contributor compensation once |
+| Net income | Total net revenue − total expenses |
 
 Category captions have no amount. Hidden dust rows retain their underlying
 revenue in totals/API evidence; hiding them must not erase historical data.
@@ -141,3 +144,16 @@ Use the per-prime perimeter and policy; never reuse Spark opening balances or to
 ## December 2026 Spark/Grove alignment
 
 Follow [the December 9 accounting rules](ACCOUNTING_RULES.md#december-9-reference-alignment-spark-and-grove) for retained allocation yield, noncash Sky obligations, issuer payment periods, capped JAAA, conversion results and pass-through payments. Keep principal out of income; net self-curator fees into allocation return, preserve the matched Savings ETH principal-FX elimination, and add own-token compensation back exactly once. Historical source coverage never authorizes extrapolating later months. Rebuild dependent reporting publications together; never recalculate MSC as a reporting side effect.
+
+## Sheet layout (22 Dec 2026)
+
+`statement_layout.py` lays every prime's published statements out in the Sheet's rows
+(accounting-reference 505f039: `is_layout.py`, `line_labels.py`, `is_token_rows.py`). It runs over
+the finished API payload in `dashboard_publication_job` and in
+`approved_dashboard_release.py stage-layout`, and it changes no figure. Payload lines keep their
+cells; the subtotals it adds (`statement.noninterest_revenue`, `statement.net_operating_revenue`,
+`statement.other_income`, `statement.incentives_expense`) are signed sums of payload lines under the
+payload's own coverage rules; Total net revenue and Net income are the lines they were. Token rows
+under Incentives and rewards and under Gains list the five largest by the sum of monthly absolute
+amounts, then "Other tokens". A Sheet row that needs a figure the payload does not carry belongs in
+the build, not in this pass.

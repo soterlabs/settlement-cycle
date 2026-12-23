@@ -181,3 +181,13 @@ The ordinary cash-flow worker also compares the issuer component revision for
 each completed month with its retained cash bridge. If a later issuer payment
 changes that month's source, the next cash-flow run republishes that month too;
 this avoids leaving an old cash reconciliation after income has finalized.
+
+## Sheet layout (22 Dec 2026)
+
+Every prime's cash flow ends on "Net increase (decrease) in cash and stablecoin balances"
+(accounting-reference 505f039). In Spark's cash flow, `statement_layout.py` moves the savings
+interest accrued to users out of Other non-cash items into Interest owed to users (row 17a, D-160)
+inside Change in payables, followed by Interest paid to users (row 17b, D-168). Other non-cash items
+then shows unavailable until its remaining full-cluster adjustments are resolved. Net cash from
+operating activities and every total below it are unchanged. Two more labels follow the Sheet: Net
+change in user deposits and Other contributions.
