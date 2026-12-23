@@ -380,6 +380,27 @@ def test_reviewed_centrifuge_cash_updates_sky_direct_financing_only():
     assert find(rows, "external-receipts")["value"] == "0"
 
 
+def test_cash_sent_to_a_trading_desk_is_a_purchase_of_investments():
+    # D-307: held at the desk in Other receivables until it comes back or is expensed (row 22).
+    c = config()
+    e = event(1, OWNER, OTHER, 100000)
+    payment = {
+        "Tx hash": e["tx_hash"],
+        "Log index": "1",
+        "Receiving wallet": OTHER,
+        "Sending wallet": OWNER,
+        "Amount": "-100000",
+        "Token": TOKEN,
+        "Kind": "other",
+        "reporting_classification": "desk_receivable",
+    }
+    rows, events, _ = cash_rows(evidence(c, [e]), income(), c, {"records": [payment]})
+    assert events[0]["line_id"] == "investments"
+    assert find(rows, "investments")["value"] == "-100000"
+    assert find(rows, "expenses-paid")["value"] == "0"
+    assert find(rows, "net-operating")["value"] == "0"
+
+
 def test_balance_rows_first_published_later_stay_under_their_parent():
     c = config()
 

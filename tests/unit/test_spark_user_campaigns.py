@@ -9,6 +9,8 @@ from settle.revenue.spark_opening_equity import project
 # The original dashboard expense revision is part of existing CSV selections.
 LEGACY = "0a886200d56bedc3fbf533f0bd2acc55f0ca98165421594cee3043401fcc15ae"
 CAMPAIGNS_ONLY = "61008e9c2b95f8e1dfd10e3a716d5602c0ef0af11428ea626d0b79b4438b0803"
+# The revision the approved Spark income statement of 9 Dec 2026 embeds.
+APPROVED = "b992e11693a56a7ffee7a5afa4af1234cccc14a52c9f7e283e251f1aabdd14a9"
 
 
 def test_campaigns_flow_through_expense_cash_addback_and_awards():
@@ -20,7 +22,8 @@ def test_campaigns_flow_through_expense_cash_addback_and_awards():
         )
     )
     selected = snapshot("spark", 2026)
-    assert selected["snapshot"]["id"] == "spark-expenses-2026.v3"
+    assert selected["snapshot"]["id"] == "spark-expenses-2026.v4"
+    assert snapshot("spark", 2026, APPROVED)["snapshot"]["id"] == "spark-expenses-2026.v3"
     assert snapshot("spark", 2026, CAMPAIGNS_ONLY)["snapshot"]["id"] == "spark-expenses-2026.v2"
     assert snapshot("spark", 2026, selected["revision_id"]) == selected
     assert snapshot("spark", 2026, LEGACY)["snapshot"] == expenses()
@@ -55,8 +58,10 @@ def test_campaigns_flow_through_expense_cash_addback_and_awards():
     assert closing_awards(reviewed_cash) - closing_awards(legacy_cash) == Decimal("503683.81")
     total, cash, addback, _ = expense_inputs("2026-06")
     previous_total, previous_cash, previous_addback, _ = expense_inputs("2026-06", reviewed=False)
-    assert total - previous_total == cash - previous_cash == Decimal("650424")
-    assert addback == previous_addback
+    assert cash - previous_cash == Decimal("650424")
+    # D-052: the 20m SPK given to the June liquidity is an own-token expense, not cash.
+    assert addback - previous_addback == Decimal("393819.84")
+    assert total - previous_total == Decimal("650424") + Decimal("393819.84")
     assert expense_inputs("2026-11")[:3] == (Decimal("1263265.59"), Decimal("1263265.59"), Decimal("0"))
     assert expense_inputs("2026-11", reviewed=False)[:3] == (None, None, None)
     for month in ("2026-09", "2026-10", "2026-12"):

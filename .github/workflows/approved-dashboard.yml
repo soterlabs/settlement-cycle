@@ -39,7 +39,7 @@ jobs:
         if: env.REVIEW_DATA == '1'
         with:
           repository: soterlabs/reporting-dashboard
-          ref: 429f5657612e31e69f8f6ef8ab57a43d5b114fa8
+          ref: 440acbbfee7420e3857a0344d1a343c70321e6e3
           path: .review-dashboard
           persist-credentials: false
       - uses: actions/setup-node@v4

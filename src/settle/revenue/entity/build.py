@@ -346,7 +346,8 @@ def cash_rows(evidence, income, config, payments, native=None):
                         else "expenses-paid"
                         if payment.get("reporting_classification") == "operating_expenses_paid"
                         else "investments"
-                        if payment.get("reporting_classification") == "investment_purchase"
+                        if payment.get("reporting_classification")
+                        in {"investment_purchase", "desk_receivable"}
                         else "partner-revenue-share-receipts"
                         if payment.get("reporting_classification") == "partner_revenue_share_collection"
                         else "external-receipts"

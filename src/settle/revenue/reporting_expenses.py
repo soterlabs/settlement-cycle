@@ -53,11 +53,13 @@ def snapshot(prime, year, revision=None):
         ref = hashlib.sha256(
             json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
         ).hexdigest()
-        if revision is not None and revision != ref and prime in {"grove", "osero"}:
-            data = expenses(prime, original=True)
-            ref = hashlib.sha256(
-                json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
-            ).hexdigest()
+        # Earlier revisions: before D-283's Sky-paid costs, then the workbook alone.
+        for earlier in (dict(sky_paid=False), dict(original=True)):
+            if revision is not None and revision != ref and prime in {"grove", "osero"}:
+                data = expenses(prime, **earlier)
+                ref = hashlib.sha256(
+                    json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
+                ).hexdigest()
         if revision is not None and revision != ref:
             raise ValueError("Unknown expense revision")
         return dict(schema_version="reporting-expenses.v1", revision_id=ref, snapshot=data)
@@ -91,6 +93,13 @@ def snapshot(prime, year, revision=None):
         from .spk_margin import market_inputs
 
         data["source"]["spk_margin_monthly_close_mean"] = market_inputs()
+        ref = hashlib.sha256(
+            json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
+        ).hexdigest()
+    if revision != ref:
+        from .spark_liquidity_tokens import apply as apply_liquidity_tokens
+
+        data = apply_liquidity_tokens(data)
         ref = hashlib.sha256(
             json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
         ).hexdigest()

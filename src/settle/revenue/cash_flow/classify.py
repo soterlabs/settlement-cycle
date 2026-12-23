@@ -533,12 +533,16 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
                                 suffix="loan-interest",
                             )
                 elif rule.get("kind") == "investment":
-                    if str(day) == "2026-04-10" and sign < 0:
+                    if (sign < 0 and e["chain"] == "ethereum" and e["log_index"] == 162
+                            and e["tx_hash"] == "0xe705d4e288b340d98dc983769e75bed44f1014454adc622fb33491116f043b0a"):
+                        # D-237 (accounting-reference 505f039): an ordinary DevCo payment to the
+                        # Arkis SAFE payee, not part of the investment. Operating expenses stay on
+                        # accrual (D-298), so it reduces Expenses accrued, not yet paid.
                         append(
                             e,
-                            "excluded-immaterial",
-                            -value,
-                            reason="Approved immaterial Arkis follow-on exclusion; retained in reconciliation evidence",
+                            "expenses-paid",
+                            value * sign,
+                            reason="D-237: DevCo payment to the Arkis SAFE payee",
                         )
                     else:
                         append(

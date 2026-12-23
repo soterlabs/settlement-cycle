@@ -180,3 +180,45 @@ The rest of the Sheet's rows (23 Dec 2026):
   2026 start) shows every row as not applicable. Osero's Cost of capital and External lending
   rewards came out of the projection as unavailable there; the pass marks them not applicable and
   takes their year totals again without those months. No amount moves.
+
+## The Sheet's decisions of 15 to 22 Dec 2026
+
+accounting-reference 505f039 records decisions that move figures. Live statements take them from
+code; the approved statements of 9 Dec take them from `scripts/stage_sheet_december_decisions.py`.
+
+- Base rate is what Sky charged (D-291). The June and July 2026 reports were re-run in September
+  with the rate formula that starts in August; settled months stand, so what the re-run added is
+  left out: Spark 53,607.89 (June) and 43,705.50 (July), Grove 39,939.59 (July)
+  (`sky_rerun_exclusions.py`). Spark's statement carries it as the Base rate component
+  `funding.sky.rerun_after_settlement` from statements built on 22 Dec 2026; earlier retained
+  selections reproduce. Grove's July correction is in its funding journal
+  (`entity/funding_corrections.py`). Nothing is owed, so Payable to Sky does not move; the cash flow
+  shows it in the gap, as the Sheet's check 1 does.
+- A cost Sky paid for a Prime Agent and a settlement took back is the Prime Agent's expense in the
+  month Sky paid it (D-283). Grove: 34,902 in April 2026 External services (paid 21 Apr 2026, taken
+  off MSC #10), in `entity/sky_paid_costs.py`. Owed to Sky in Other payables at 30 Apr and 31 May;
+  settled by offset, so no expense is paid in cash.
+- SPK sent for liquidity (D-052): 20,000,000 SPK on 17 Jun 2026, 393,819.84 at the day's
+  average price, booked in Token liquidity and listing costs (`spark_liquidity_tokens.py`, Spark
+  expenses v4). It is an own-token expense: added back in the cash flow and credited to Prime
+  token expenses.
+- Spark DevCo's 10 Apr 2026 payment to the Arkis SAFE payee is an ordinary expense paid (D-237),
+  not an excluded investment outflow.
+- Other income takes the Sheet's last three rows (`sheet_other_income.py`), from statements built on
+  22 Dec 2026:
+  - Unidentified receipts (D-259): stablecoins from senders not identified, in the month received.
+    Spark 33,129.32 (January), 10,750 (July), 8,502.75 (September) and 90,050 (November); Grove
+    105.47 (March), 5,768.94 (April), 9,259.28 (June) and 6,500 (July). Each receipt is pinned to
+    its transaction. November's 90,000 from Coinbase Prime is no longer funds from off-chain.
+  - Gains (losses) on stablecoin swaps (D-284, D-297): the Sheet's monthly amounts for Spark.
+  - Other interest income (D-028, D-055, D-308): interest on savings tokens held outside the
+    allocation system, and the interest only on swept fee tokens over non-stable assets. That
+    interest leaves the reserve gains (`revaluation.ops_reserves_interest`). The Sheet's row also
+    holds the Steakhouse vault and SKY staking, which the statements show on their own lines.
+  The cash flow reverses the interest that is not cash: fee-token interest in Non-stable transfers,
+  savings-token interest in Other non-cash. Savings ETH, net is in gains every month (D-239).
+- Spark's allocation revenue takes what the Sheet books and the engine does not measure
+  (`sheet_allocations.py`), from statements built on 22 Dec 2026: sUSDC at the Ethereum ALM Proxy
+  (D-056), 153,236.93 (October) and 125,127.34 (November); Spark Blue Chip USDC on XLayer (D-047),
+  6,389.04 (November); and the Uniswap v4 USDT / USDS fees the settlement did not charge (D-063),
+  from 26 May 2026. The cash flow reverses them as allocation yield kept.

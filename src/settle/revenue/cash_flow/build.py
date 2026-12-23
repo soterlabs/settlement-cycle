@@ -34,6 +34,9 @@ def income_report(conn, cutoff, *, review=False):
     )
 
 
+OWN_TOKEN_EXPENSES = ("expenses.prime_token", "expenses.liquidity")
+
+
 def expense_inputs(month, *, reviewed=True):
     if reviewed:
         from ..reporting_expenses import snapshot
@@ -53,8 +56,10 @@ def expense_inputs(month, *, reviewed=True):
         return None, None, None, revision
     with localcontext() as ctx:
         ctx.prec = 100
+        # Own-token expenses: incentives, and SPK paid out for liquidity and listing (D-052).
+        # Neither is a cash-payable cost; both are added back and credited to Prime token expenses.
         token = sum(
-            (Decimal(r["values"][month]) for r in leaves if r["id"] == "expenses.prime_token"),
+            (Decimal(r["values"][month]) for r in leaves if r["id"] in OWN_TOKEN_EXPENSES),
             Decimal(0),
         )
         all_costs = sum((Decimal(r["values"][month]) for r in leaves), Decimal(0))
@@ -180,6 +185,29 @@ def income_metrics(metrics, income, cutoff, *, config, reviewed):
         reason="Known depositor interest accrual add-back; other full-cluster noncash adjustments are unresolved",
         refs=savings.get("source_paths", []),
     )
+    if "other_income.other_interest" in income_lines:
+        # D-308: interest on swept fee tokens over non-stable assets is received in kind (row 8).
+        # D-028: interest that stays in savings tokens held outside cash (row 9).
+        from .. import sheet_other_income as other
+
+        month = period["key"]
+        refs = ["accounting-reference:D-308", "accounting-reference:D-028", other.policy_hash()]
+        in_kind = other.parts("spark", other.INTEREST_IN_NONSTABLE).get(month, Decimal(0))
+        kept = other.parts("spark", other.INTEREST_IN_POSITIONS).get(month, Decimal(0))
+        if in_kind:
+            metrics["non-stable-transfers"] = total([
+                ("treasury-receipts", 1, metrics["non-stable-transfers"]),
+                ("fee-token-interest", -1, metric(in_kind, recognition="accrual", quality="estimate", refs=refs)),
+            ], reason="Reverse noncash treasury fee and reward receipts, and fee-token interest, once")
+        if kept:
+            # The dashboard splits this combined row back into its two components.
+            refs = ["accounting-reference:D-028", other.policy_hash()]
+            if amount(savings) is None:
+                refs.append("savings-accrual-unavailable")
+            metrics["other-non-cash"] = total([
+                ("depositor-interest", 1, metrics["other-non-cash"]),
+                ("savings-token-interest", -1, metric(kept, recognition="accrual", quality="estimate", refs=refs)),
+            ], reason="Known depositor interest add-back less interest kept in savings tokens held outside cash")
     # Gross allocation revenue is not a Sky receivable. Use approved net
     # entitlements on the selected recognition policy; cash stays at execution.
     from .receivable import entitlement

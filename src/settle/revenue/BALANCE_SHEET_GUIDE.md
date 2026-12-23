@@ -287,3 +287,60 @@ the dashboard shows them nil or not, as the Sheet does. Token rows under Non-sta
 payload carries no per-token values, and Grove's per-token holdings cover October and November only.
 In a month the balance sheet does not cover (Total equity not applicable, as before Osero's
 30 June 2026 opening), the Of which rows are not applicable too, like every other row.
+
+### Spark's opening equity, restated to the Sheet of 22 Dec 2026
+
+Spark's 2026 equity rolls forward from a policy opening at 31 Dec 2025 (`spark_opening_equity.py`).
+Policy v5 is the Sheet's 31 December 2025 at accounting-reference 505f039, restated from v4
+(afd038b) by named movements, each with the decision behind it:
+
+- Spark's start moves from 30 June to 31 May 2025 (D-101 to D-106). The Opening balance is two
+  lines (D-103): Operating wallets 1,992,053.16 and Allocation system −1,341,568.07, the
+  allocation system's holdings less its vault debt when it joins (D-088). The allocation system's
+  2025 result before then leaves retained earnings (D-088, D-089, D-221).
+- Retained earnings take the Sheet's other 2025 changes: Lido wstETH reward tokens leave the
+  statements (D-249); unidentified receipts (D-259), other interest income (D-028), gas paid out
+  (D-007), SPK sent to an unidentified payee (D-052), June 2025's operating expenses, tokens paid
+  out and wallet gains (D-102, D-134, D-007), and the Nov–Dec 2025 Sky charges (D-061, D-253).
+- Add back: Prime token expenses takes D-052's 195,250.89.
+
+Total equity at 31 Dec 2025 is 43,658,391.32, down 39,739.66: the wstETH leaves Non-stable
+assets, and Expenses accrued, not yet paid opens at 1,116,976.10 (`spark_payables.py` v2;
+D-168, D-270, D-040). Retained closing documents keep the policy they were captured with, so v4
+selections stay reproducible; `balance_sheet_job --replay-opening-equity` carries v5 and payables
+v2 into the 2026 documents.
+
+### Spark's allocations, from the Sheet of 22 Dec 2026
+
+Balance sheets built on 22 Dec 2026 hold what the Sheet does and the closing snapshots do not
+measure (`sheet_allocations.py`):
+
+- Spark Blue Chip USDC on XLayer (D-047, Morpho vault `0xdb6c283f`), under Morpho vaults:
+  49,228,306.79 at 30 Nov 2026.
+- USDG held by the Ethereum and Robinhood ALM Proxies (D-070, D-302), under Allocations: from
+  50.04 at 31 Jul to 3,936.78 at 30 Nov 2026.
+- sDAI held outside the ALM Proxies (D-069, D-316), under Cash: 446.93 at the ALM Ops Multisig at
+  28 Feb 2026.
+- Uniswap v4 USDT / USDS: the fees earned and not collected are Spark's (D-063). The stored
+  closings kept them out as Sky's (`excluded_sky_fees`); the builder returns them to the position
+  (1,060.31 at 30 Sep, 3,631.80 at 31 Oct, 565.92 at 30 Nov 2026).
+
+Each pinned cell cites its decision and the input's hash, and the month's closing stock
+publication.
+
+### Grove's trading desk and own pool, from the Sheet of 22 Dec 2026
+
+- FalconX's working wallet (`0x94b398ac`) is outside Grove's cluster (D-306): its cash is not in
+  Cash, and what it pays or takes in is not Grove's cash flow. The positions Grove's money funds
+  there stay allocations, by look-through (`config/grove.yaml` holder overrides).
+- What FalconX holds for Grove and is seen on-chain is in Other receivables at cost, not
+  re-priced, until it comes back or is expensed (D-307; `grove-balance-2026.v1.json`, `desk`):
+  2,254.27 at 31 Jan, 12,380.84 from February (the MON reward), 22,448.70 at 31 Oct (pool earnings
+  swept) and 122,448.70 at 30 Nov 2026 (the 100,000 sent on 13 Nov to buy GROVE, in the cash flow's
+  Purchases of investments).
+- GROVE traded through Grove's own pool is equity, not income (D-305): Token buybacks has one
+  child, Traded through Grove's own pool, net, the pool's USDC at month end less the 20,000 Grove
+  put in (August 2026). Other assets keeps the pool's USDC; there is no cash flow row.
+
+FalconX's six October payments are no longer Grove's expenses paid, so Expenses accrued, not yet
+paid carries them (218,382.27) until Grove pays them.

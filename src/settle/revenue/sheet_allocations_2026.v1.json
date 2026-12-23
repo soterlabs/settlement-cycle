@@ -1,0 +1,108 @@
+{
+  "schema_version": "sheet-allocations.v1",
+  "year": 2026,
+  "through": "2026-11",
+  "prime": "spark",
+  "source": "https://github.com/soterlabs/accounting-reference/tree/505f039/Build/raw/tabs",
+  "income": {
+    "susdc": {
+      "line": "investment.susdc",
+      "label": "sUSDC",
+      "family": "Other reviewed vaults",
+      "decision": "D-056",
+      "holder": "0x8d719a830b00e5571db00d173505cd56c0ec224a",
+      "token": "0xbc65ad17c5c0a2a4d159fa5a503f4992c7b545fe",
+      "sheet_row": "L7.sUSDC.SUSDC",
+      "months": {
+        "2026-10": "153236.93",
+        "2026-11": "125127.34"
+      },
+      "note": "The Sheet's own sUSDC family; here a row under Allocation revenue, in the hidden Other reviewed vaults family."
+    },
+    "xlayer_morpho": {
+      "line": "investment.morpho.xlayer_blue_chip_usdc",
+      "label": "Spark Blue Chip USDC (XLayer)",
+      "family": "Morpho vaults",
+      "decision": "D-047",
+      "vault": "0xdb6c283f8026a2d1d69b90464011bafb0a1090f4",
+      "chain": "xlayer",
+      "sheet_row": "L7.Morpho vaults.X1",
+      "months": {
+        "2026-11": "6389.04"
+      }
+    },
+    "uniswap_usdt_usds": {
+      "line": "investment.amm.uniswap_v4.usdt_usds_uncharged",
+      "label": "USDT / USDS, fees the settlement did not charge",
+      "family": "Uniswap v4",
+      "decision": "D-063",
+      "venue": "S62",
+      "sheet_row": "L7.Uniswap v4.S62",
+      "note": "From 26 May 2026 Sky's part is what the settlement charged; the rest is Spark's (D-063, D-064, D-193). May is 26-31 May: the Sheet's 450.93 less the 363.22 before designation the statement already holds.",
+      "months": {
+        "2026-05": "87.71",
+        "2026-06": "5044.55",
+        "2026-07": "12638.48",
+        "2026-08": "13923.93",
+        "2026-09": "13885.63",
+        "2026-10": "14795.37",
+        "2026-11": "-865.87"
+      }
+    }
+  },
+  "balance": {
+    "xlayer_morpho": {
+      "line": "position.xlayer_blue_chip_usdc",
+      "label": "Spark Blue Chip USDC (XLayer)",
+      "parent": "allocations.morpho",
+      "decision": "D-047",
+      "vault": "0xdb6c283f8026a2d1d69b90464011bafb0a1090f4",
+      "chain": "xlayer",
+      "sheet_row": "Spark Blue Chip USDC (XLayer)",
+      "months": {
+        "2026-11": "49228306.79"
+      }
+    },
+    "usdg": {
+      "line": "position.usdg",
+      "label": "USDG",
+      "parent": "allocations",
+      "decision": "D-302",
+      "holders": "Ethereum and Robinhood ALM Proxies",
+      "sheet_row": "USDG",
+      "months": {
+        "2026-07": "50.04",
+        "2026-08": "1316.21",
+        "2026-09": "1319.57",
+        "2026-10": "3288.05",
+        "2026-11": "3936.78"
+      }
+    },
+    "uniswap_fees": {
+      "line": "position.S62.fees_uncollected",
+      "label": "USDT / USDS, fees earned not collected",
+      "parent": "allocations.uniswap",
+      "decision": "D-193",
+      "venue": "S62",
+      "sheet_row": "USDT / USDS",
+      "note": "Spark's from the Sheet of 22 Dec 2026 (D-063): live statements read them from the stored closing's ownership.S62.excluded_sky_fees; these are the Sheet's amounts, for the retained statements (allocation_revenue.json legs_at_close.fees_uncollected).",
+      "months": {
+        "2026-09": "1060.31",
+        "2026-10": "3631.80",
+        "2026-11": "565.92"
+      }
+    },
+    "sdai": {
+      "line": "cash.sdai",
+      "label": "sDAI outside the ALM Proxies",
+      "parent": "cash.total",
+      "decision": "D-069",
+      "holder": "ALM Ops Multisig",
+      "token": "0x83f20f44975d03b1b09e64809b757c47f942beea",
+      "note": "381.14318882591306 sDAI at convertToAssets, block 24558867 (other_assets_by_month.json).",
+      "months": {
+        "2026-02": "446.93"
+      }
+    }
+  }
+}

@@ -559,3 +559,107 @@ def test_grove_compensation_and_adjusted_block(after):
         assert value("adjusted.net_income", month) == add(
             value("statement.net_revenue", month), -value("adjusted.expenses", month)
         )
+
+
+def test_other_income_takes_the_rows_the_build_measures(before, after):
+    """From the Sheet of 22 Dec 2026 Spark measures L5b and L5c (D-259, D-284, D-028): they leave
+    Noninterest revenue, which the rollup gave them, for Other income."""
+    from settle.revenue.financial import metric
+
+    def hundred():
+        return {**metric("100", basis="test"), "recognition": "accrual"}
+
+    spark = deepcopy(before["spark", "income"])
+    months = elapsed(spark)
+    by = lines(spark)
+    for _, metric_id, _, _ in layout.UNMEASURED:
+        spark["lines"].append(dict(
+            id=metric_id, label=metric_id, aggregation="leaf",
+            values={m: hundred() for m in months},
+        ))
+    income = by["statement.noninterest_income"]
+    for month in months:
+        income["values"][month] = combine(
+            [("statement.noninterest_income", 1, income["values"][month])]
+            + [(m, 1, hundred()) for _, m, _, _ in layout.UNMEASURED]
+        )
+    report = layout.apply("income", "spark", spark)
+    new, old = lines(report), lines(after["spark", "income"])
+    rows = {row["id"]: row for row in report["statement_rows"]}
+    extra = 100 * len(layout.UNMEASURED)
+    for month in months:
+        assert same(amount(new[layout.NONINTEREST]["values"][month]),
+                    amount(old[layout.NONINTEREST]["values"][month]))
+        assert same(amount(new[layout.OTHER_INCOME]["values"][month]),
+                    add(amount(old[layout.OTHER_INCOME]["values"][month]), extra))
+    for _, metric_id, row_id, _ in layout.UNMEASURED:
+        assert rows[row_id]["parent"] == "other-income"
+        assert metric_id in {c["id"] for c in new[layout.OTHER_INCOME]["components"]}
+        assert amount(new[metric_id]["values"][months[0]]) == 100
+    assert lines(layout.apply("income", "spark", deepcopy(report))) == new
+
+
+def test_savings_reversal_stays_out_of_depositor_accrual(before):
+    from settle.revenue import sheet_other_income as other
+    from settle.revenue.cash_flow.model import metric, total
+
+    report = deepcopy(before["spark", "cash-flow"])
+    old = lines(report)
+    month, kept = next((k, v) for k, v in other.parts("spark", other.INTEREST_IN_POSITIONS).items() if v)
+    cells = old["other-non-cash"]["values"]
+    accrued = amount(cells[month])
+    cells[month] = total([
+        ("depositor-interest", 1, cells[month]),
+        ("savings-token-interest", -1, metric(kept, refs=["accounting-reference:D-028", other.policy_hash()])),
+    ])
+    for key in ("non-cash", "net-operating", "net-cash-change"):
+        cell = old[key]["values"][month]
+        old[key]["values"][month] = metric(add(amount(cell), -kept))
+    layout.apply_cash_flow("spark", report)
+    assert amount(lines(report)[layout.INTEREST_OWED]["values"][month]) == accrued
+    assert amount(cells[month]) == -kept
+
+
+def test_spark_regrouping_only_allows_last_digit_roundoff(before):
+    for delta in ("1e-90", "0.01"):
+        report = deepcopy(before["spark", "balance-sheet"])
+        cell = lines(report)["total_assets"]["values"]["2026-01"]
+        key = "value" if cell.get("value") is not None else "known_value"
+        original = amount(cell)
+        with localcontext() as ctx:
+            ctx.prec = 120
+            cell[key] = str(original + Decimal(delta))
+        if delta == "0.01":
+            with pytest.raises(ValueError, match="total_assets"):
+                layout.apply_balance("spark", report)
+        else:
+            layout.apply_balance("spark", report)
+            assert amount(lines(report)["total_assets"]["values"]["2026-01"]) == original
+
+
+def test_native_grove_total_keeps_the_galaxy_component(before):
+    report = deepcopy(before["grove", "balance-sheet"])
+    old = lines(report)
+    old["assets.total"]["components"] = [{"id": "assets.other", "sign": 1}]
+    old["assets.other"]["components"] = [
+        {"id": key, "sign": 1} for key in ("reference.balance.oa.eq", "reference.balance.oa.other")
+    ]
+    layout.apply_balance("grove", report)
+    new = lines(report)
+    assert [t["id"] for t in new["assets.total"]["components"]] == ["assets.investments", "assets.other"]
+    assert [t["id"] for t in new["assets.other"]["components"]] == ["reference.balance.oa.other"]
+    assert {t["id"] for t in new["assets.investments"]["components"]} == {
+        "reference.balance.oa.eq", "reference.balance.inv.sky"
+    }
+
+
+def test_new_grove_lending_rewards_only_inactive_before_allocation():
+    absent = dict(status="unavailable", reason="Entity month/row not published")
+    inactive = dict(applicability="not_applicable", reason="Before first allocation")
+    rewards = dict(id="rewards.lending.venue.E46", values={
+        "a": dict(absent), "b": dict(absent), "c": dict(status="available", value="1")})
+    investment = dict(id="investment.venue.E46", values={"a": inactive, "b": {}, "c": inactive})
+    assert list(layout._preallocation_rewards({"lines": [investment, rewards]})) == [rewards]
+    assert rewards["values"]["a"]["applicability"] == "not_applicable"
+    assert rewards["values"]["b"] == absent
+    assert rewards["values"]["c"]["value"] == "1"

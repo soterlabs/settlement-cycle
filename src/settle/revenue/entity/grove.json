@@ -30,10 +30,6 @@
         "label": "Grove Diamond PAU ALM",
         "role": "wallet"
       },
-      "0x94b398acb2fce988871218221ea6a4a2b26cccbc": {
-        "role": "wallet",
-        "label": "Grove alternative holder; config E30/E31/E32"
-      },
       "0xe3ec4cc359e68c9dce15bf667b1ad37df54a5a42": {
         "label": "Grove Foundation",
         "role": "wallet"
@@ -69,12 +65,6 @@
     },
     "plume": {
       "0x1db91ad50446a671e2231f77e00948e68876f812": {
-        "label": "Grove alm",
-        "role": "wallet"
-      }
-    },
-    "monad": {
-      "0x94b398acb2fce988871218221ea6a4a2b26cccbc": {
         "label": "Grove alm",
         "role": "wallet"
       }

@@ -4,7 +4,7 @@ from calendar import monthrange
 
 from .cash_flow.model import amount, metric, total
 
-POLICY = {
+V1 = {
     "version": "spark-operating-payables.v1",
     "opening": "1002175.67",
     "source": "accounting-reference@afd038b D-215, December 2025 closing operating accrual",
@@ -14,10 +14,20 @@ POLICY = {
         "2026-07": ["D-248 cash settlement of token award", "1260870.02"],
     },
 }
+# The Sheet's 31 Dec 2025 accrual at 505f039: +114,800.43. The signer wallet's
+# payments are DevCo payments (D-168, -50,018.24, and its June 2025 return,
+# +150,445.91), the Foundation pass-through is owed (D-270, +14,372.93), and the
+# licence booked and paid nets -0.17 (D-040).
+POLICY = {
+    **V1,
+    "version": "spark-operating-payables.v2",
+    "opening": "1116976.10",
+    "source": "accounting-reference@505f039 D-215, December 2025 closing operating accrual (D-168, D-270, D-040)",
+}
 
 
 def project(month, periods, cash_lines, policy):
-    if policy != POLICY or not month.startswith("2026-"):
+    if policy not in (POLICY, V1) or not month.startswith("2026-"):
         raise ValueError("Unsupported operating payable policy")
     terms = [("opening", 1, metric(policy["opening"], quality="estimate", refs=[policy["source"]]))]
     refs = set()

@@ -2087,60 +2087,6 @@
       "reporting_classification": "external_operating_receipt"
     },
     {
-      "Cast date": "2026-10-19",
-      "Amount": "-10.010815",
-      "Kind": "other",
-      "Receiving wallet": "0x2c58e28cb9b2b8afb7ed1f2235ca01e9b06e5755",
-      "Sending wallet": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
-      "Token": "0xdac17f958d2ee523a2206206994597c13d831ec7",
-      "Tx hash": "0x134e2d2cf478117b3b36a8ee9503c724e21cd40e4e1084010f7d7a6c2421f8b3",
-      "Log index": "528",
-      "Reference": "D-270 by type: Allora pass-through cash owed in accrued expenses, paid out; no decision on file; verified Ethereum transfer",
-      "Source": "Reviewed operating cash payment",
-      "reporting_classification": "operating_expenses_paid"
-    },
-    {
-      "Cast date": "2026-10-19",
-      "Amount": "-56016.277617",
-      "Kind": "other",
-      "Receiving wallet": "0x2c58e28cb9b2b8afb7ed1f2235ca01e9b06e5755",
-      "Sending wallet": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
-      "Token": "0xdac17f958d2ee523a2206206994597c13d831ec7",
-      "Tx hash": "0x23bca964130dd6a160f5ea81b973aa8b1a96c151d6241789c300a16e02f21b21",
-      "Log index": "541",
-      "Reference": "D-270 by type: Allora pass-through cash owed in accrued expenses, paid out; no decision on file; verified Ethereum transfer",
-      "Source": "Reviewed operating cash payment",
-      "reporting_classification": "operating_expenses_paid"
-    },
-    {
-      "Cast date": "2026-10-19",
-      "Amount": "-10.00113",
-      "Kind": "other",
-      "Receiving wallet": "0x2c58e28cb9b2b8afb7ed1f2235ca01e9b06e5755",
-      "Sending wallet": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
-      "Token": "0x754704bc059f8c67012fed69bc8a327a5aafb603",
-      "Chain": "monad",
-      "Tx hash": "0x06d525b9f77439b3a88f55e63239ec0bf2a8e33da7a630fb4f59ceac317956bd",
-      "Log index": "84",
-      "Reference": "D-168 by type: Grove's own cash in the FalconX wallet paid out; no decision on file; verified Monad transfer",
-      "Source": "Reviewed operating cash payment",
-      "reporting_classification": "operating_expenses_paid"
-    },
-    {
-      "Cast date": "2026-10-19",
-      "Amount": "-152278.12615",
-      "Kind": "other",
-      "Receiving wallet": "0x2c58e28cb9b2b8afb7ed1f2235ca01e9b06e5755",
-      "Sending wallet": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
-      "Token": "0x754704bc059f8c67012fed69bc8a327a5aafb603",
-      "Chain": "monad",
-      "Tx hash": "0xcf29d57cd1061f4ff59650fce15c06a39eaf343919f2a6e6431f26d167e86adc",
-      "Log index": "70",
-      "Reference": "D-168 by type: Grove's own cash in the FalconX wallet paid out; no decision on file; verified Monad transfer",
-      "Source": "Reviewed operating cash payment",
-      "reporting_classification": "operating_expenses_paid"
-    },
-    {
       "Cast date": "2026-10-20",
       "Amount": "12",
       "Kind": "other",
@@ -2254,32 +2200,6 @@
       "Tx hash": "0xe5962d154e58449f359ebbcc5858b6cb0ab8fd006482642ad504d4cafc842fd5",
       "Log index": "341",
       "Reference": "D-168 and Grove operating ledger, independently verified Ethereum receipt",
-      "Source": "Reviewed operating cash payment",
-      "reporting_classification": "operating_expenses_paid"
-    },
-    {
-      "Cast date": "2026-10-30",
-      "Amount": "-10",
-      "Kind": "other",
-      "Receiving wallet": "0xbb9fcefe1269d13c0dc13bdf9bf696f91e11c613",
-      "Sending wallet": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
-      "Token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
-      "Tx hash": "0x50c600266ae3ddd3c92a816e628b00aa3d702563ee621ea7db6c17b2875f67f4",
-      "Log index": "668",
-      "Reference": "D-168 by type: Grove's own cash in the FalconX wallet paid out; no decision on file; verified Ethereum transfer",
-      "Source": "Reviewed operating cash payment",
-      "reporting_classification": "operating_expenses_paid"
-    },
-    {
-      "Cast date": "2026-10-30",
-      "Amount": "-10057.856351",
-      "Kind": "other",
-      "Receiving wallet": "0xbb9fcefe1269d13c0dc13bdf9bf696f91e11c613",
-      "Sending wallet": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
-      "Token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
-      "Tx hash": "0xc26acafca0f49875d0ebe2f79c141bf0ba0753e97679e471f065f70b13a37070",
-      "Log index": "542",
-      "Reference": "D-168 by type: Grove's own cash in the FalconX wallet paid out; no decision on file; verified Ethereum transfer",
       "Source": "Reviewed operating cash payment",
       "reporting_classification": "operating_expenses_paid"
     },
@@ -2448,9 +2368,9 @@
       "Token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
       "Tx hash": "0x759856e28efc7484a68384d8c9d2efbb1be8b4491d7b7601f31cd7c9998eb1d7",
       "Log index": "348",
-      "Reference": "D-168 by type: Foundation operating outflow; the payee also relays E36 allocation principal from the ALM, but this is Foundation cash, not ALM principal; no decision on file; verified Ethereum transfer",
+      "Reference": "D-307 (accounting-reference 505f039): Foundation cash sent to FalconX's relay to buy GROVE; held at the desk in Other receivables until it comes back or is expensed; verified Ethereum transfer",
       "Source": "Reviewed operating cash payment",
-      "reporting_classification": "operating_expenses_paid"
+      "reporting_classification": "desk_receivable"
     },
     {
       "Cast date": "2026-11-13",
@@ -2461,9 +2381,9 @@
       "Token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
       "Tx hash": "0x41fbc78d96828b6f6313e57c1f50a87b40e52076a2a038a9988804e32f51a060",
       "Log index": "289",
-      "Reference": "D-168 by type: Foundation operating outflow; the payee also relays E36 allocation principal from the ALM, but this is Foundation cash, not ALM principal; no decision on file; verified Ethereum transfer",
+      "Reference": "D-307 (accounting-reference 505f039): Foundation cash sent to FalconX's relay to buy GROVE; held at the desk in Other receivables until it comes back or is expensed; verified Ethereum transfer",
       "Source": "Reviewed operating cash payment",
-      "reporting_classification": "operating_expenses_paid"
+      "reporting_classification": "desk_receivable"
     }
   ]
 }

@@ -1,0 +1,464 @@
+{
+  "schema_version": "sheet-other-income.v1",
+  "year": 2026,
+  "through": "2026-11",
+  "reference": "soterlabs/accounting-reference@505f039",
+  "decisions": {
+    "unidentified_receipts": "D-259",
+    "stablecoin_swaps": "D-284, D-297",
+    "other_interest": "D-028, D-055, D-308",
+    "savings_eth_net": "D-239"
+  },
+  "primes": {
+    "spark": {
+      "unidentified_receipts": {
+        "sheet_row": "F1 L5c.2",
+        "source": "https://github.com/soterlabs/accounting-reference/tree/505f039/Build/raw/operating_ledger_classified.json",
+        "receipts": [
+          {
+            "month": "2026-01",
+            "date": "2026-01-28",
+            "chain": "ethereum",
+            "tx": "0x1a861860c3260831a6013747ccc7b06d3235f58b75719c1eb2659e9fa4d86022",
+            "log_index": 183,
+            "wallet": "Foundation Contractor Safe",
+            "token": "USDC",
+            "sender": "0x05ff6964d21e5dae3b1010d5ae0465b3c450f381",
+            "amount": "200.0"
+          },
+          {
+            "month": "2026-01",
+            "date": "2026-01-29",
+            "chain": "ethereum",
+            "tx": "0xf1148cbb76475d1dd372ac146b28307113e2ed5a34623b4bee840af942f99112",
+            "log_index": 183,
+            "wallet": "Foundation Contractor Safe",
+            "token": "USDC",
+            "sender": "0x05ff6964d21e5dae3b1010d5ae0465b3c450f381",
+            "amount": "32929.32"
+          },
+          {
+            "month": "2026-03",
+            "date": "2026-03-13",
+            "chain": "ethereum",
+            "tx": "0x8e9334ba358ce5c933c5922a1dcf3368ec2ac2ebee5b2d1c066aab0032c77c41",
+            "log_index": 194,
+            "wallet": "DevCo (Phoenix Labs)",
+            "token": "USDC",
+            "sender": "0x2fa36362411578876ff4dc5423342eb9761840d3",
+            "amount": "0.01",
+            "units": "0.006"
+          },
+          {
+            "month": "2026-03",
+            "date": "2026-03-13",
+            "chain": "ethereum",
+            "tx": "0xfa98ea99d8f2ef1712983d2e9137681629a9e629508bd7ccb04867720105280e",
+            "log_index": 213,
+            "wallet": "DevCo (Phoenix Labs)",
+            "token": "USDC",
+            "sender": "0x014b4cd27f49b4a1ea7fd2ab04501471a9887418",
+            "amount": "0.01",
+            "units": "0.0065"
+          },
+          {
+            "month": "2026-04",
+            "date": "2026-04-02",
+            "chain": "ethereum",
+            "tx": "0x073e5122e0d6ff880b4c3703a42249ac9f76a91c598c9e46e81ddb35cf8560c4",
+            "log_index": 1728,
+            "wallet": "Spark Foundation",
+            "token": "USDS",
+            "sender": "0x198942c93638a74c24f9c8ca0db0101cbdab3d67",
+            "amount": "0.01",
+            "units": "0.007"
+          },
+          {
+            "month": "2026-05",
+            "date": "2026-05-12",
+            "chain": "ethereum",
+            "tx": "0xba3469c1a552b071ff6cd8eff5137eb53ed715bbecbc3844d8b53827b19be4f9",
+            "log_index": 840,
+            "wallet": "Spark Foundation",
+            "token": "USDS",
+            "sender": "0x198942c93638a74c24f9c8ca0db0101cbdab3d67",
+            "amount": "0.01",
+            "units": "0.0077"
+          },
+          {
+            "month": "2026-07",
+            "date": "2026-07-03",
+            "chain": "ethereum",
+            "tx": "0x25320a5eb636480551249869cb65fc1ab65141ed7ef847148e45d8b51d6b62ea",
+            "log_index": 235,
+            "wallet": "DevCo (Phoenix Labs)",
+            "token": "USDS",
+            "sender": "0x3defa44a2c8ebf392cedc5a3db4243b31a03c727",
+            "amount": "12.34"
+          },
+          {
+            "month": "2026-07",
+            "date": "2026-07-13",
+            "chain": "ethereum",
+            "tx": "0x143c910bef357abb41289319980923a06fba7e9a74c5e52290851014470868fd",
+            "log_index": 139,
+            "wallet": "DevCo (Phoenix Labs)",
+            "token": "USDS",
+            "sender": "0x3defa44a2c8ebf392cedc5a3db4243b31a03c727",
+            "amount": "10737.66"
+          },
+          {
+            "month": "2026-09",
+            "date": "2026-09-16",
+            "chain": "ethereum",
+            "tx": "0x79665985ef2ad9798917d16ed6202d12eb70b000c67c9cd619b539be964752d1",
+            "log_index": 120,
+            "wallet": "Spark Foundation",
+            "token": "USDC",
+            "sender": "0x4dba569bb78e4ccc0196122c2c3d4f3df9b912d7",
+            "amount": "8502.75"
+          },
+          {
+            "month": "2026-11",
+            "date": "2026-11-10",
+            "chain": "ethereum",
+            "tx": "0xd69e06b78a3e27c001475958d9d40d628dd7637bb1232b24fb6395c46ce9aeed",
+            "log_index": 896,
+            "wallet": "Spark ALM Proxy",
+            "token": "USDC",
+            "sender": "0x4c2c0f0bb2631b02ac9299c59690914ee7a200b8",
+            "amount": "50",
+            "source": "Build/raw/alm_ledger_classified.json (ALM outside senders)"
+          },
+          {
+            "month": "2026-11",
+            "date": "2026-11-24",
+            "chain": "ethereum",
+            "tx": "0x57a921f484387d49b9439de6aa9c614a6aceaf16d89abbc5ea2f6eb265a52a8a",
+            "log_index": 2815,
+            "wallet": "Spark Foundation",
+            "token": "USDC",
+            "sender": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+            "amount": "5.0"
+          },
+          {
+            "month": "2026-11",
+            "date": "2026-11-24",
+            "chain": "ethereum",
+            "tx": "0x5337c56696fbdcabc68ca90a7ee60d8b3d2ae4a1b9303903e36590e970720384",
+            "log_index": 482,
+            "wallet": "Spark Foundation",
+            "token": "USDC",
+            "sender": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
+            "amount": "89995.0"
+          }
+        ]
+      },
+      "stablecoin_swaps": {
+        "sheet_row": "F1 L5b",
+        "source": "https://github.com/soterlabs/accounting-reference/tree/505f039/Build/raw/statements_by_month.json#income_statement.L5b",
+        "months": {
+          "2026-03": "-2.90",
+          "2026-04": "-1366.00",
+          "2026-06": "567.29",
+          "2026-07": "52051.80",
+          "2026-08": "-10964.13",
+          "2026-09": "-19152.04",
+          "2026-10": "108278.09",
+          "2026-11": "72365.24"
+        }
+      },
+      "other_interest": {
+        "sheet_row": "F1 L5c.1",
+        "source": "https://github.com/soterlabs/accounting-reference/tree/505f039/Build/raw/statements_by_month.json#income_statement.L5c.1",
+        "measured_elsewhere": {
+          "steakhouse_usdc": "investment.steakhouse_usdc (D-285)",
+          "sky_staking": "investment.sky_staking"
+        },
+        "parts": {
+          "steakhouse_usdc": {
+            "2026-01": "914.08",
+            "2026-02": "2602.16",
+            "2026-03": "2802.66",
+            "2026-04": "627.18"
+          },
+          "subproxy_savings_tokens": {
+            "2026-01": "3192.13",
+            "2026-02": "2790.84",
+            "2026-03": "1225.85"
+          },
+          "cash_savings_tokens": {
+            "2026-01": "5749.26",
+            "2026-02": "1393.33",
+            "2026-03": "1558.34",
+            "2026-04": "1127.57",
+            "2026-05": "1996.87",
+            "2026-06": "944.00",
+            "2026-07": "652.19",
+            "2026-08": "643.65",
+            "2026-09": "637.41",
+            "2026-10": "690.22",
+            "2026-11": "677.61"
+          },
+          "swept_savings_tokens": {
+            "2026-02": "0.62",
+            "2026-03": "0.06"
+          },
+          "nonstable_fee_tokens": {
+            "2026-02": "248.89",
+            "2026-03": "20.66",
+            "2026-04": "118.44",
+            "2026-05": "61.07",
+            "2026-06": "65.45",
+            "2026-07": "112.13",
+            "2026-08": "0.88",
+            "2026-09": "57.74",
+            "2026-10": "91.93",
+            "2026-11": "161.40"
+          },
+          "sky_staking": {
+            "2026-03": "2095.07"
+          }
+        }
+      }
+    },
+    "grove": {
+      "unidentified_receipts": {
+        "sheet_row": "F1 L5c.2",
+        "source": "https://github.com/soterlabs/accounting-reference/tree/505f039/Build/raw/grove/operating_ledger.json",
+        "receipts": [
+          {
+            "month": "2026-03",
+            "date": "2026-03-05",
+            "chain": "ethereum",
+            "tx": "0x5db04989cbb916034a55ca271ceae69d24149d57a795c4bb04c09ebd146fcb58",
+            "wallet": "Grove Reimbursements Safe",
+            "token": "USDC",
+            "sender": "0xa0f62e380b71a4b9c3639aabf10465c1d44b9ea8",
+            "amount": "0.75"
+          },
+          {
+            "month": "2026-03",
+            "date": "2026-03-16",
+            "chain": "ethereum",
+            "tx": "0xb85586590bfb0e8938e23e12fd2e7770398a5975c83945fda2e34a9b8d514201",
+            "wallet": "Grove Reimbursements Safe",
+            "token": "USDC",
+            "sender": "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43",
+            "amount": "16.83"
+          },
+          {
+            "month": "2026-03",
+            "date": "2026-03-19",
+            "chain": "ethereum",
+            "tx": "0x0ef13dd23eabcf5e5bf9346fb47fe502327d71a3702e211eefc322bbf8b0227d",
+            "wallet": "Grove Reimbursements Safe",
+            "token": "USDC",
+            "sender": "0xeaff7973696f155531931a1221c562c4b75fe160",
+            "amount": "0.75"
+          },
+          {
+            "month": "2026-03",
+            "date": "2026-03-19",
+            "chain": "ethereum",
+            "tx": "0x5525f9e8294615ef9b3917766f98eeea3966c4c2f8062c08b84763cd50657ec3",
+            "wallet": "Grove Reimbursements Safe",
+            "token": "USDC",
+            "sender": "0x6d0ed6c6f826bef217e04ab5fa2ea2d77d1e0559",
+            "amount": "2.24"
+          },
+          {
+            "month": "2026-03",
+            "date": "2026-03-19",
+            "chain": "ethereum",
+            "tx": "0x95c4a7c1a6f276ea70e1c0c39a7572cd8adf16fcc5aec53db1d663a9839be377",
+            "wallet": "Grove Reimbursements Safe",
+            "token": "USDC",
+            "sender": "0x33c4453732a1672a5ea3aaff0d97fd617116d917",
+            "amount": "0.75"
+          },
+          {
+            "month": "2026-03",
+            "date": "2026-03-23",
+            "chain": "ethereum",
+            "tx": "0xbf53b8a9c829123e4d57b3e300d48eb19c2dd6ee971118f8861a9e73d0d42e25",
+            "wallet": "Grove Reimbursements Safe",
+            "token": "USDC",
+            "sender": "0x964a9ad06e9c01b67369865f1092861aa85c9c22",
+            "amount": "7.48"
+          },
+          {
+            "month": "2026-03",
+            "date": "2026-03-23",
+            "chain": "ethereum",
+            "tx": "0xd498867c7d6b8d7f60c24e0c46532bace2a18a5dfb7444fa9f7645d9b4eab381",
+            "wallet": "Grove Reimbursements Safe",
+            "token": "USDC",
+            "sender": "0xe8f651afa24c691c623968f9ad5e963d9d97c244",
+            "amount": "5.61"
+          },
+          {
+            "month": "2026-03",
+            "date": "2026-03-24",
+            "chain": "ethereum",
+            "tx": "0xf3f870fe15ce5a98c539e68d69fcf338cf76f22148e51b1c37b8f8f17a9a3b05",
+            "wallet": "Grove Reimbursements Safe",
+            "token": "USDC",
+            "sender": "0x16f98b5a96862643ddf16c48f83322d597f53791",
+            "amount": "37.4"
+          },
+          {
+            "month": "2026-03",
+            "date": "2026-03-25",
+            "chain": "ethereum",
+            "tx": "0x85a80e32ce5e5d13225e246332613d223c4ad245a28efe3adcd46a0af5bc6097",
+            "wallet": "Grove Reimbursements Safe",
+            "token": "USDC",
+            "sender": "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43",
+            "amount": "5.61"
+          },
+          {
+            "month": "2026-03",
+            "date": "2026-03-25",
+            "chain": "ethereum",
+            "tx": "0x9d53c8e01a643bb8a6b2c758894abd0b8934465c99efd52c9bd6e3ac5b9005ac",
+            "wallet": "Grove Reimbursements Safe",
+            "token": "USDC",
+            "sender": "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43",
+            "amount": "9.35"
+          },
+          {
+            "month": "2026-03",
+            "date": "2026-03-25",
+            "chain": "ethereum",
+            "tx": "0xa667610e7f79fc6a7edda187ed65fb07da1272dba122c890e377ed3dbfa3c3c7",
+            "wallet": "Grove Reimbursements Safe",
+            "token": "USDC",
+            "sender": "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43",
+            "amount": "3.74"
+          },
+          {
+            "month": "2026-03",
+            "date": "2026-03-31",
+            "chain": "ethereum",
+            "tx": "0x06b842f2e258684567596cfbc9d633068f3f6bc2ad7a955ed20c9af57347a7c2",
+            "wallet": "Grove Reimbursements Safe",
+            "token": "USDC",
+            "sender": "0x141464ba68d28799b56630bc9c24e1e8f5b95668",
+            "amount": "3.74"
+          },
+          {
+            "month": "2026-03",
+            "date": "2026-03-31",
+            "chain": "ethereum",
+            "tx": "0xd7141cc06bad56d467b66b8801575436089bb427e66127e17aba64973c2a3430",
+            "wallet": "Grove Reimbursements Safe",
+            "token": "USDC",
+            "sender": "0x440419ec462f0566650ec96f5b70144dda802a23",
+            "amount": "11.22"
+          },
+          {
+            "month": "2026-04",
+            "date": "2026-04-01",
+            "chain": "ethereum",
+            "tx": "0xbd31eb60cba3e9e8b9ad5c345c8b8ecc70fbece863f759dea70a39207595f06c",
+            "wallet": "Grove Reimbursements Safe",
+            "token": "USDC",
+            "sender": "0xce99c2d1c773f2a6f4bd50621d43fc396bede441",
+            "amount": "126.22"
+          },
+          {
+            "month": "2026-04",
+            "date": "2026-04-03",
+            "chain": "ethereum",
+            "tx": "0x722029a8d6386a692df91cb001ba747b5dea83939dc74a424ca16ae8b649587d",
+            "wallet": "Grove Reimbursements Safe",
+            "token": "USDC",
+            "sender": "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43",
+            "amount": "3.74"
+          },
+          {
+            "month": "2026-04",
+            "date": "2026-04-06",
+            "chain": "ethereum",
+            "tx": "0x29acee403554ed571c6700da7258c56a780d06ebbae14987ef7d7312cca8153f",
+            "wallet": "Grove Reimbursements Safe",
+            "token": "USDC",
+            "sender": "0xae812aa3ce088851b7b9ef56575c61341690cdde",
+            "amount": "3.74"
+          },
+          {
+            "month": "2026-04",
+            "date": "2026-04-06",
+            "chain": "ethereum",
+            "tx": "0x62098086524eb0aac34f52848c7a21c5914fdd878d9e9c639d711b253e2a2eda",
+            "wallet": "Grove Reimbursements Safe",
+            "token": "USDC",
+            "sender": "0x55fe002aeff02f77364de339a1292923a15844b8",
+            "amount": "495.55"
+          },
+          {
+            "month": "2026-04",
+            "date": "2026-04-06",
+            "chain": "ethereum",
+            "tx": "0xf4abbcc1f436cae164e6ab4ae7d1d833e86972334a711b365b7fc0a83e390b12",
+            "wallet": "Grove Reimbursements Safe",
+            "token": "USDC",
+            "sender": "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43",
+            "amount": "126.23"
+          },
+          {
+            "month": "2026-04",
+            "date": "2026-04-22",
+            "chain": "ethereum",
+            "tx": "0xa11db7c7ced20e2a5a3ad3fa40784674e7cd0a05ecff673c13d1dffa2748a4db",
+            "wallet": "Grove Reimbursements Safe",
+            "token": "USDC",
+            "sender": "0x7b82d922c5c0e24367c5f53b91eb5828ad4c982c",
+            "amount": "5013.46"
+          },
+          {
+            "month": "2026-06",
+            "date": "2026-06-01",
+            "chain": "ethereum",
+            "tx": "0x256ae15ff2b1ad33ad4a945c95f3a98066851bc6b6c3c490e61155fa075f2292",
+            "wallet": "Grove Foundation",
+            "token": "USDC",
+            "sender": "0x4c2c0f0bb2631b02ac9299c59690914ee7a200b8",
+            "amount": "5.0"
+          },
+          {
+            "month": "2026-06",
+            "date": "2026-06-01",
+            "chain": "ethereum",
+            "tx": "0xd8eda7a3054eb462183129c945877346b15706edd9de6d348c4a979a97e18409",
+            "wallet": "Grove Foundation",
+            "token": "USDC",
+            "sender": "0x4c2c0f0bb2631b02ac9299c59690914ee7a200b8",
+            "amount": "4348.95"
+          },
+          {
+            "month": "2026-06",
+            "date": "2026-06-05",
+            "chain": "ethereum",
+            "tx": "0x2b513ea18c0251009cc782eb88e9f8fa53299c18a900f18594f7c0b7af660ad4",
+            "wallet": "Grove Foundation",
+            "token": "USDC",
+            "sender": "0x30d3bbae8623d0e9c0db5c27b82dcda39de40997",
+            "amount": "4905.33"
+          },
+          {
+            "month": "2026-07",
+            "date": "2026-07-09",
+            "chain": "ethereum",
+            "tx": "0x1ecd8e41f5c2bd0447ae5982a1fd5ae1f184deab7e95e282b192789eb0102359",
+            "wallet": "Grove Foundation",
+            "token": "USDC",
+            "sender": "0x4c2c0f0bb2631b02ac9299c59690914ee7a200b8",
+            "amount": "6500.0"
+          }
+        ]
+      }
+    }
+  }
+}

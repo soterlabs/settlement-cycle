@@ -289,7 +289,8 @@ def _income_layout(prime, report):
     if "revenue.services" in lines:
         retained.append(("revenue.services", 1))
     income.add(NONINTEREST, LABELS["L6"], retained)
-    other = [(slot[k], 1) for k in ("L4", "L5") if slot[k]]
+    measured = [metric_id for _, metric_id, _, _ in UNMEASURED if metric_id in lines]
+    other = [(slot[k], 1) for k in ("L4", "L5") if slot[k]] + [(m, 1) for m in measured]
     if other:
         income.add(OTHER_INCOME, LABELS["L5c"], other)
     income.add(
@@ -1014,6 +1015,15 @@ def _entity_balance_rest(prime, report):
     _entity_sum(report, investments, children)
     others = [line for line in lines if line.get("parent") == "assets.other"]
     _entity_sum(report, by["assets.other"], others)
+    # Native documents carry explicit component lists. Move the components
+    # with their rows so the investment is still counted once in total assets.
+    if by["assets.total"].get("components"):
+        terms = by["assets.total"]["components"]
+        index = next(i for i, t in enumerate(terms) if t["id"] == "assets.other")
+        terms.insert(index, {"id": "assets.investments", "sign": 1})
+    for parent, items in ((by["assets.other"], others), (investments, children)):
+        if items and (parent.get("components") or by["assets.total"].get("components")):
+            parent["components"] = [{"id": item["id"], "sign": 1} for item in items]
     by["assets.investments"] = investments
     for key in (
         "assets.investments",
@@ -1198,6 +1208,7 @@ SPARK_BALANCE = (
             "cash.total",
             "Cash",
             _r("cash", "Wallets and savings vaults"),
+            _r("cash.sdai", "sDAI outside the ALM Proxies"),
             _r("bridge_transit", "Assets in bridge transit"),
             _g(
                 "savings_idle",
@@ -1242,6 +1253,7 @@ SPARK_BALANCE = (
                 _r("position.S13"),
                 _r("position.S34", "Spark USDC (Base)"),
                 _r("position.S72", "Sentora RLUSD"),
+                _r("position.xlayer_blue_chip_usdc", "Spark Blue Chip USDC (XLayer)"),
             ),
             _g(
                 "allocations.maple",
@@ -1279,6 +1291,7 @@ SPARK_BALANCE = (
             _r("position.S23", "Anchorage"),
             _r("position.S28", "PYUSD"),
             _r("position.S64", "RLUSD"),
+            _r("position.usdg", "USDG"),
             _g(
                 "allocations.susds",
                 "sUSDS",
@@ -1374,7 +1387,12 @@ SPARK_BALANCE = (
             _r("contributed_capital", "Contributions from Sky"),
             _r("funds_from_offchain", "Other contributions"),
         ),
-        _r("opening_capital", "Opening balance"),
+        _g(
+            "opening_capital",
+            "Opening balance",
+            _r("opening_capital.operating_wallets", "Operating wallets"),
+            _r("opening_capital.allocation_system", "Allocation system"),
+        ),
         _g(
             "retained_earnings",
             "Retained earnings",
@@ -1393,7 +1411,17 @@ SPARK_TOTALS = {
 # Rows only some payloads carry. The approved November balance sheet holds the
 # D-278 Galaxy deposit, staged with the October–November reconciliation (#377);
 # the live builder does not produce that line, so its candidates go without it.
-SPARK_OPTIONAL = {"other.investment_deposits"}
+# Opening balance has its two parts (D-103) only under the v5 opening policy; under
+# older policies it stays one line.
+SPARK_OPTIONAL = {
+    "other.investment_deposits",
+    # The Sheet's allocations of 22 Dec 2026 (sheet_allocations.py).
+    "cash.sdai",
+    "position.xlayer_blue_chip_usdc",
+    "position.usdg",
+    "opening_capital.operating_wallets",
+    "opening_capital.allocation_system",
+}
 # Subtotals of the old layout whose rows the Sheet's layout groups differently.
 SPARK_RETIRED = (
     "allocations.arkis",
@@ -1427,7 +1455,7 @@ def _spark_balance(report):
     if "investments" in by:
         return report
     latest = _elapsed(report)[-1]["key"]
-    before = {k: deepcopy(by[k]) for k in SPARK_TOTALS.values()}
+    before = {k: deepcopy(by[k]) for k in (*SPARK_TOTALS.values(), "liabilities_equity")}
     out, subtotals = [], []
 
     def place(node, parent, depth):
@@ -1455,7 +1483,7 @@ def _spark_balance(report):
         out.append(line)
         for row in rows or ():
             place(row, key, depth + 1)
-        if rows is not None and line["kind"] != "section":
+        if rows is not None and line["kind"] != "section" and any(r[0] in by for r in rows):
             line.update(kind="subtotal", components=[{"id": r[0], "sign": 1} for r in rows if r[0] in by])
             subtotals.append(line)
 
@@ -1482,6 +1510,15 @@ def _spark_balance(report):
         }
         for month, cell in cells.items():
             was = face["values"][month]
+            # Reordering 100-digit sums can change the last decimal place. Preserve
+            # the strict dashboard sum, rejecting any change at accounting precision.
+            old, new = amount(was), amount(cell)
+            if (old is not None and new is not None and old != new
+                    and abs(old - new) <= Decimal("1e-80") and cell["status"] == was["status"]):
+                by[key]["values"][month] = cell
+                if month == latest:
+                    by[key]["total"] = deepcopy(cell)
+                continue
             if amount(cell) != amount(was) or cell["status"] != was["status"]:
                 raise ValueError(
                     f"spark: {key} {month} would change; the layout moves amounts within it only"
@@ -1652,7 +1689,7 @@ def _row_after(rows, anchor, row):
 def _shared_income(prime, report):
     if prime in SHARED_INCOME_EXEMPT:
         return report
-    if any(line["id"] == UNMEASURED[-1][1] for line in report["lines"]):
+    if any(row["id"] == UNMEASURED[-1][2] for row in report.get("statement_rows") or []):
         return report
     income = _Income(prime, report)
     lines = income.lines
@@ -1716,13 +1753,14 @@ def _shared_income(prime, report):
     elif "rewards" not in ids:
         nil("rewards", "revenue.other_rewards", LABELS["L4"], "other-income", 2, before="gains")
     for key, metric_id, row_id, what in UNMEASURED:
-        _income_line(
-            income,
-            metric_id,
-            LABELS[key],
-            lines[template],
-            reason="Not measured by the settlement engine yet: " + what,
-        )
+        if metric_id not in lines:  # a line the build measures is already in Other income
+            _income_line(
+                income,
+                metric_id,
+                LABELS[key],
+                lines[template],
+                reason="Not measured by the settlement engine yet: " + what,
+            )
         _row_after(
             rows,
             "other-income",
@@ -1976,6 +2014,31 @@ def apply_cash_flow(prime, report):
             "reason": "Full-cluster noncash adjustments other than interest owed to users are unresolved",
             "source_paths": [],
         }
+        # Live D-028 publications also reverse interest retained in positions.
+        # Keep that reversal here. Only the depositor accrual belongs under payables.
+        refs = cell.get("source_paths", [])
+        if "accounting-reference:D-028" in refs:
+            from . import sheet_other_income as other
+
+            kept = other.parts("spark", other.INTEREST_IN_POSITIONS).get(month)
+            if not kept or other.policy_hash() not in refs or amount(cell) is None:
+                raise ValueError(f"Unverified D-028 cash-flow split for {month}")
+            accrual = owed["values"][month]
+            with localcontext() as ctx:
+                ctx.prec = 100
+                value = amount(cell) + kept
+            missing = "savings-accrual-unavailable" in refs
+            accrual.update(value=None, known_value=None if missing else str(value),
+                           status="unavailable" if missing else "partial",
+                           source_paths=[r for r in refs if r not in {
+                               "accounting-reference:D-028", other.policy_hash(), "savings-accrual-unavailable"}])
+            source["values"][month].update(
+                status="partial", known_value=str(-kept), quality="estimate",
+                source_paths=["accounting-reference:D-028", other.policy_hash()],
+                reason="Savings interest retained in positions reversed, other adjustments unresolved")
+            for part in (accrual, source["values"][month]):
+                part.pop("components", None)
+                part.pop("missing_components", None)
     after = (
         lines.index(by["expenses-paid"]) + 1
         if "expenses-paid" in by
@@ -2025,6 +2088,27 @@ PASSES = {"income": apply_income, "balance-sheet": apply_balance, "cash-flow": a
 STATEMENT_TOTALS = {"income": "statement.net_income", "balance-sheet": "equity.total"}
 
 
+def _preallocation_rewards(report):
+    """Later annual component lists include new venues such as E46.
+    A missing reward before the first allocation is inapplicable. Preserve
+    actual receipts and all missing cells after the first allocation."""
+    lines = {line["id"]: line for line in report["lines"]}
+    for key, line in lines.items():
+        if not key.startswith("rewards.lending.venue."):
+            continue
+        investment = lines.get(key.replace("rewards.lending.", "investment.", 1))
+        if not investment:
+            continue
+        for month, cell in line["values"].items():
+            position = investment["values"].get(month, {})
+            if (position.get("applicability") == "not_applicable"
+                    and position.get("reason") == "Before first allocation"
+                    and cell.get("reason") == "Entity month/row not published"
+                    and cell["status"] == "unavailable" and amount(cell) is None):
+                cell.update(applicability="not_applicable", reason=position["reason"])
+                yield line
+
+
 def _months_not_covered(prime, view, report):
     """A month an entity statement does not cover (its own total is not applicable, as before the
     prime's statement lifecycle) shows every row as not applicable, not as a missing amount. A few
@@ -2036,6 +2120,8 @@ def _months_not_covered(prime, view, report):
     if total is None:
         return
     touched = []
+    if view == "income" and prime == "grove":
+        touched.extend(_preallocation_rewards(report))
     for key, cell in total["values"].items():
         if cell.get("applicability") != "not_applicable":
             continue

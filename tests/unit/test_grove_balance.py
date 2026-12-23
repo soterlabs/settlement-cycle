@@ -194,3 +194,68 @@ def test_rows_fill_reference_ids_and_keep_every_subtotal_consistent(monkeypatch)
 def test_rows_leave_months_before_the_schedule_unchanged():
     before = native_balance()
     assert gb.rows(before, date(2026, 9, 30), load("grove"), {}, [], expense(), {}, None) == before
+
+
+FALCONX = "0x94b398acb2fce988871218221ea6a4a2b26cccbc"
+
+
+def test_falconx_is_outside_the_cluster_and_holds_grove_items_at_cost():
+    # D-306: FalconX's working wallet is not a Grove wallet; D-307: what it holds for Grove,
+    # seen on-chain, is in Other receivables at cost until it comes back or is expensed.
+    plan = gb.schedule()
+    assert all(FALCONX not in wallets for wallets in load("grove")["wallets"].values())
+    assert all(
+        FALCONX not in ws for g in plan["cash_groups"] for ws in g.get("wallets", {}).values()
+    )
+    held = {
+        cutoff: gb._desk(plan, date.fromisoformat(cutoff), "h")
+        for cutoff in ("2025-12-31", "2026-01-31", "2026-02-28", "2026-09-30", "2026-10-31", "2026-11-30")
+    }
+    assert held["2025-12-31"] is None
+    assert {k: value(v) for k, v in held.items() if v} == {
+        "2026-01-31": D("2254.27"),
+        "2026-02-28": D("12380.84"),
+        "2026-09-30": D("12380.84"),
+        "2026-10-31": D("22448.70"),
+        "2026-11-30": D("122448.70"),
+    }
+    assert "accounting-reference:D-307" in held["2026-11-30"]["source_paths"]
+
+
+def test_own_pool_trading_is_the_pool_usdc_less_what_grove_put_in():
+    # D-305: equity, not income; Grove put 20,000 USDC in, August 2026.
+    plan = gb.schedule()
+    usdc = plan["arrakis"]["token"]
+    fact = dict(
+        block=26316188,
+        arrakis=dict(status="available", tokens=[usdc, "0x" + "2" * 40], underlying=["52618345523", "1"]),
+    )
+    assert value(gb._own_pool(fact, plan, OCT)) == D("32618.345523")
+    assert gb._own_pool(fact, plan, OCT)["basis"] == "own_pool_usdc_less_put_in"
+    assert value(gb._own_pool(fact, plan, date(2026, 7, 31))) == 0
+    assert gb._own_pool(dict(block=1), plan, OCT)["status"] == "unavailable"
+
+
+def test_rows_put_the_own_pool_under_token_buybacks(monkeypatch):
+    monkeypatch.setattr(
+        gb,
+        "_cash_groups",
+        lambda evidence, config, plan, measured: {
+            g["id"]: known("0", recognition="closing_balance") for g in plan["cash_groups"]
+        },
+    )
+    fact = basin_fact()
+    fact["arrakis"] = dict(
+        status="available",
+        tokens=[gb.schedule()["arrakis"]["token"], "0x" + "2" * 40],
+        underlying=["44568345523", "1"],
+    )
+    cash = [dict(id="expenses-paid", metric=known("-448272", recognition="receipt"))]
+    prior = dict(revision="r" * 64, cutoff="2026-10-31", metric=known("2117241.04"))
+    result = gb.rows(native_balance(), NOV, load("grove"), {}, cash, expense(), {}, fact, prior)
+    by = {r["id"]: r for r in result}
+    assert by["equity.buybacks.own_pool"]["parent"] == "equity.buybacks"
+    assert by["equity.buybacks"]["components"] == [dict(id="equity.buybacks.own_pool", sign=1)]
+    assert value(by["equity.buybacks"]["metric"]) == D("24568.345523")
+    assert "equity.buybacks" in {c["id"] for c in by["equity.total"]["components"]}
+    assert value(by["reference.balance.ar.other"]["metric"]) == D("122448.70")

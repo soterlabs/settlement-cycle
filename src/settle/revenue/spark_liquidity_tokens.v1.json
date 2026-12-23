@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "decision": "D-052",
+  "reference": "accounting-reference@505f039 D-052 (60d8f49): own tokens sent to a payee not identified are a payment, booked in Token liquidity and listing costs when sent at the day's average price, and credited to Prime token expenses",
+  "records": [
+    {
+      "chain": "ethereum",
+      "tx_hash": "0xbc33d4f9597d257dca0df0655b9070378b0e3347a03d9057635b1c66d3ffddc2",
+      "log_index": 283,
+      "block": 25337827,
+      "timestamp": 1781706035,
+      "token": "0xc20059e0317de91738d13af027dfc4a50781b066",
+      "from": "0x089693ed9d9a5ac907bd1a1565867646ffaabcd6",
+      "to": "0x57a99eaca6c4d922b061c73cc0b87dac0b244e54",
+      "quantity": "10"
+    },
+    {
+      "chain": "ethereum",
+      "tx_hash": "0xb26885dde0848e965e2cb95481f9729190b19d828e5408451ab38ae9aa54d5db",
+      "log_index": 266,
+      "block": 25339513,
+      "timestamp": 1781726327,
+      "token": "0xc20059e0317de91738d13af027dfc4a50781b066",
+      "from": "0x089693ed9d9a5ac907bd1a1565867646ffaabcd6",
+      "to": "0x57a99eaca6c4d922b061c73cc0b87dac0b244e54",
+      "quantity": "19999990"
+    }
+  ],
+  "months": {
+    "2026-06": {
+      "quantity": "20000000",
+      "day_average_price_implied": "0.019690992",
+      "amount_usd": "393819.84"
+    }
+  }
+}

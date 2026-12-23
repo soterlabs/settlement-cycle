@@ -984,6 +984,72 @@ def replay(wallet_inputs=None):
     reporting_sources.update({
         'src/settle/revenue/statement_layout.py': '46eded4288958588e4c882bf1dc92558ee460e0015462b8135b2aea2c31dcc55',
     })
+    # Spark's opening equity restated to the Sheet of 22 Dec 2026 (accounting-reference 505f039): opening
+    # policy v5 with the Opening balance in two parts (D-103), payables v2, and their replay. October's own
+    # closing stocks do not move.
+    reporting_sources.update({
+        'src/settle/revenue/BALANCE_SHEET_GUIDE.md': '5b93d62d1237010cdc74eed5a652e877f0063b18d92b78e1b333d4717291f98e',
+        'src/settle/revenue/balance_sheet.py': '97854cad5c253b507d38e8850199714b1d2ce652aeeafb321da6a7acc6eade33',
+        'src/settle/revenue/balance_sheet_job.py': '2eb6f5ffce03a84cd5b37975d18b225af8df89868dc9b19e4ce85a558fae378b',
+        'src/settle/revenue/spark_opening_equity.py': '2d30123886b8a5a7673e6e7efb45da3a0807a6c0ba23492ec1d1a7a275df6330',
+        'src/settle/revenue/spark_payables.py': 'f2e5293fbc8e7c59a92dcaeb742a7a7820652fb72fec53a9961dec0238335a52',
+        'src/settle/revenue/statement_layout.py': '05e5e2cc7e24a546602f66966b11fc95fee35f4ccfddb64286b00e77ddf52171',
+    })
+    # The Sheet's costs and Base rate of 15-22 Dec 2026: D-052's SPK for liquidity, D-237's Arkis payment
+    # as an expense paid, D-283's Sky-paid Grove cost, D-291's settlement re-runs left out. October's own
+    # figures do not move.
+    reporting_sources.update({
+        'src/settle/revenue/INCOME_STATEMENT_GUIDE.md': '9bfd70e5b39e44ae08e52d7dd3925e203f537c7d861a204be27c116d43e63a82',
+        'src/settle/revenue/cash_flow/build.py': 'e1a4dbc083b73629807371d58c58354864f9d7d0bc0e14b4bf9cb8c0bf3f1087',
+        'src/settle/revenue/cash_flow/classify.py': '02a6b73d2da0a5a7f06b007511bcef51b4fd75b02bef872371a54228e3c4ca97',
+        'src/settle/revenue/entity/config.py': 'edc4d379274c83538b8eb1e7a103aefa6e11aa423c5749d5e1b4b75d33451b08',
+        'src/settle/revenue/entity/funding_corrections.py': '00560e2fae74005e6571afe2aa3a80a25c6d6eb6f0ae50b1679e9cb5673ed9d7',
+        'src/settle/revenue/entity/sky_paid_costs.py': '3b9fc2688bf04f013f044e967d87c3ff0e10b4b2fe5953f335324e3d745458d7',
+        'src/settle/revenue/financial_spark_review.py': '7b3dca25e3024cdc1646e29b5b8d5a934f9087b649c06600a44150801f433bc3',
+        'src/settle/revenue/reporting_expenses.py': 'df0d76696dc089c91abe187ebff2323177b82eddf989f30c73ce162a8e55d58c',
+        'src/settle/revenue/sky_rerun_exclusions.py': 'efc2f3aceef5aeeba4f8aeba3d7e385b38144be82572b787284a3d036d52423c',
+        'src/settle/revenue/spark_liquidity_tokens.py': '1f7428df506d8009b0a9cd507d39c2fd50ed3d15c293f1b176c76c92d964f083',
+        'src/settle/revenue/spark_liquidity_tokens.v1.json': 'ce5944f7ff1a2ae2e6c0e62b2c4e5cd1df9e10497877059a7e32955ce69e0cb3',
+    })
+    # The Sheet's Other income of 22 Dec 2026: D-259's unidentified receipts (November's Coinbase Prime
+    # receipt leaves funds from off-chain), D-284's stablecoin swaps, D-028/D-308's other interest, and the
+    # layout that shows them under Other income. October's own figures do not move.
+    reporting_sources.update({
+        'src/settle/revenue/INCOME_STATEMENT_GUIDE.md': 'ea7216e18236849a04d5caf2281859e2ecc4bc928a7d825921efb844dc51bdb2',
+        'src/settle/revenue/cash_flow/build.py': '62a547c990dd43f0a0b04dba316b01dea40c09a0bf7fda784d43bfba2a7b16df',
+        'src/settle/revenue/cash_flow/offchain-funds.spark-2026.v1.json': '6c781e39d2f4f055ccdbd7e802a882ca8eb0142c898a6837eb212dcf9bcb6811',
+        'src/settle/revenue/entity/native_income.py': 'd5b6d41e00785e40dc073c7aa51e7e91de4c88bc5579ad01744a3b085a1ff0b9',
+        'src/settle/revenue/financial_spark_review.py': '89ed8c94ec4300d94aa94561e756081bde54a20c8186c7afa9bf0c9c1f88e7e0',
+        'src/settle/revenue/sheet_other_income.py': '94f9857afb0ddf1fecd94f00db93aebad81f79da89511f0d0c5bcf6f9be5fec3',
+        'src/settle/revenue/sheet_other_income_2026.v1.json': '38f946264b39ad0dda0d921170dda38ddecfb62c025b3093be9bca21b5597c88',
+        'src/settle/revenue/statement_layout.py': 'c7b342f688e25a310e58d25aa84425aa255d711dd02054418f07081cca67ad35',
+    })
+    # The Sheet's Spark allocations of 22 Dec 2026: sUSDC and XLayer Morpho revenue (D-056, D-047), the
+    # Uniswap USDT / USDS fees the settlement did not charge (D-063), USDG and sDAI (D-302, D-069), and their
+    # rows; months after the Sheet's November are unknown. October's own figures do not move.
+    reporting_sources.update({
+        'src/settle/revenue/BALANCE_SHEET_GUIDE.md': '8d2d630764d5b4bd5325082c395c9a8702c3e4ef83dc94388eff3bbe0ee2d2ce',
+        'src/settle/revenue/INCOME_STATEMENT_GUIDE.md': 'e7e29be474b051d4b9504a4b3e9c29f1ac5598168687579ae07bd3e3c7d594c5',
+        'src/settle/revenue/balance_sheet.py': 'd8382522885ffcbd9ecfd79bf913ccde1ea800a2d76f2625d28d60146816cdd1',
+        'src/settle/revenue/entity/native_income.py': '421d318d0f013b3c61ae502793ef498d6b4f1806b438f81ee8355a9d9a2ba42e',
+        'src/settle/revenue/financial_spark_review.py': '390da27ba73614d2f9a70d2b8202cae950d4ef04f76bd70c821814bf5f99098e',
+        'src/settle/revenue/sheet_allocations.py': '9c12637ca0cdad5b31f4a767ac5663aecef85046f2d15a0e6c428401fe256e50',
+        'src/settle/revenue/sheet_allocations_2026.v1.json': '6f51f150adaad7defaed8ada69c10bd2c1c5f0fa78a94c5491aded39025a931c',
+        'src/settle/revenue/sheet_other_income.py': 'b8b09706c0c50c13e6058455337f8b4f8bf18d43785b191e4496784d7edeefd2',
+        'src/settle/revenue/sheet_other_income_2026.v1.json': '72234cd4b6f1869fb74da00039c11d137a3090eb3da5f394eabaa58000ba2690',
+        'src/settle/revenue/statement_layout.py': '4d2402083dbf69d8f31a469bf2e3d697ee5f4c7673e4103b9b6ac5843b48964d',
+    })
+    # Grove's trading desk and own pool, from the Sheet of 22 Dec 2026: FalconX's working wallet off the
+    # cluster (D-306), what the desk holds in Other receivables (D-307), and GROVE traded through Grove's own
+    # pool as a Token buybacks child (D-305). October's settlement figures do not move.
+    reporting_sources.update({
+        'src/settle/revenue/BALANCE_SHEET_GUIDE.md': 'c9fab24cd68658f5c754e246f0e8025dac94831b0e62de13f17ae19ff04222f6',
+        'src/settle/revenue/entity/build.py': '491959b21fa79da22ecf03791ff25055c5a1f3b70e9c067d2f2fe1b90397d367',
+        'src/settle/revenue/entity/grove-balance-2026.v1.json': 'e8870128d2b3b06fee17dc0e6825d7cc1533da480f2a4bbf9256be40d47b6b1a',
+        'src/settle/revenue/entity/grove-payments.json': '37d555b1237bbc4870554d96c06bbe16309d4ff8f3b2e182b38fd8afa12d3397',
+        'src/settle/revenue/entity/grove.json': '3e238c6bd938e8b4b4e7f0ad1ef71b339bc9ac2db04ff27d657cfb03a4e9259f',
+        'src/settle/revenue/entity/grove_balance.py': '5c4cebb7a7b5325bc17ad46938d26757b3b129aed9dacd102d3a661d598dcc30',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
