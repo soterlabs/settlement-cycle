@@ -105,7 +105,7 @@ def test_grove_awards_keep_opening_vesting_and_booked_own_token_costs_separate()
 
     rows = balance(cutoff)
     opening = find(rows, "equity.retained")
-    assert opening["value"] == "-1702377.35"
+    assert opening["value"] == "-1878617.29"
     assert opening["quality"] == "estimate"
     assert opening["basis"] == "authored_provisional_opening_pending_independent_replay"
     contributor = D(find(rows, "equity.token_awards.contributor")["value"])

@@ -9,12 +9,12 @@
   "opening_earnings": {
     "method": "approved_provisional_opening.v1",
     "as_of": "2025-12-31",
-    "value_usd": "-1702377.35",
+    "value_usd": "-1878617.29",
     "source_refs": [
-      "https://github.com/soterlabs/settlement-cycle/pull/323",
+      "https://github.com/soterlabs/accounting-reference/blob/3f86bfc54904774d03835e06ea25d8b52f607c40/Build/raw/grove/statements_by_month.json",
       "https://github.com/soterlabs/settlement-cycle/pull/324#issuecomment-7586779399"
     ],
-    "rationale": "Approved December 2025 retained earnings, rolled forward from the June opening under D-183 and D-221"
+    "rationale": "Provisional December 2025 retained earnings, rolled forward from the June opening under D-183 and D-221"
   },
   "wallets": {
     "ethereum": {

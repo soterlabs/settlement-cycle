@@ -1,0 +1,852 @@
+{
+  "buidl": {
+    "2026-07": {
+      "position": "716141828.02",
+      "pending": "0.0",
+      "sky_parts": [
+        {
+          "amount": "2112558.19",
+          "what": "settlement report grove 2026-07, venue E10, sd_revenue (Sky's share of the venue 100.00%)",
+          "estimate": false
+        }
+      ],
+      "inflow": "0.0"
+    },
+    "2026-08": {
+      "position": "643254421.77",
+      "pending": "24986500.5",
+      "sky_parts": [
+        {
+          "amount": "2111592.75",
+          "what": "settlement report grove 2026-08, venue E10, sd_revenue (Sky's share of the venue 100.00%)",
+          "estimate": false
+        },
+        {
+          "amount": "-25000.37",
+          "what": "correction settled later, placed in the month it belongs to: forum 28273 (Reconciliation III, 2 Oct 2026) and settlement-cycle reconciliation/2026-01_to_2026-08/data.json,",
+          "estimate": false
+        },
+        {
+          "amount": "1000.18",
+          "what": "correction settled later, placed in the month it belongs to: forum 28405 (Reconciliation IV, 13 Nov 2026) and settlement-cycle reconciliation/2026-01_to_2026-09/data.json,",
+          "estimate": false
+        }
+      ],
+      "inflow": "-49975998.808216"
+    },
+    "2026-09": {
+      "position": "119263243.897325",
+      "pending": "0.0",
+      "sky_parts": [
+        {
+          "amount": "733817.5",
+          "what": "settlement report grove 2026-09, venue E10, sd_revenue (Sky's share of the venue 100.00%)",
+          "estimate": false
+        }
+      ],
+      "inflow": "-549723995.373452"
+    }
+  },
+  "wallets": {
+    "2025-12": [
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "PLUME",
+        "units": "450.0",
+        "price": "0.01658",
+        "value": "7.461"
+      },
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.1",
+        "price": "2970.64",
+        "value": "297.064"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.05",
+        "price": "2970.64",
+        "value": "148.532"
+      },
+      {
+        "wallet": "DevCo",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "1.7874264366e-05",
+        "price": "2970.64",
+        "value": "0.05309800469621424"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "avalanche",
+        "token": "AVAX",
+        "units": "53240.78",
+        "price": "12.32",
+        "value": "655926.4096"
+      }
+    ],
+    "2026-01": [
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "PLUME",
+        "units": "450.0",
+        "price": "0.01204",
+        "value": "5.418"
+      },
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.1",
+        "price": "2441.82742641",
+        "value": "244.182742641"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.05",
+        "price": "2441.82742641",
+        "value": "122.0913713205"
+      },
+      {
+        "wallet": "DevCo",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "1.7874264366e-05",
+        "price": "2441.82742641",
+        "value": "0.04364586895580175"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "avalanche",
+        "token": "AVAX",
+        "units": "116654.07",
+        "price": "10.12",
+        "value": "1180539.1884"
+      }
+    ],
+    "2026-02": [
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "PLUME",
+        "units": "450.0",
+        "price": "0.00938",
+        "value": "4.221"
+      },
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.1",
+        "price": "1961.880857",
+        "value": "196.1880857"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.050000002",
+        "price": "1961.880857",
+        "value": "98.09404677376172"
+      },
+      {
+        "wallet": "DevCo",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "1.7874264366e-05",
+        "price": "1961.880857",
+        "value": "0.035067177092612645"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "avalanche",
+        "token": "AVAX",
+        "units": "116654.07",
+        "price": "9.16",
+        "value": "1068551.2812"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "plume",
+        "token": "PLUME",
+        "units": "10.0",
+        "price": "0.00938",
+        "value": "0.0938"
+      }
+    ],
+    "2026-03": [
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "PLUME",
+        "units": "450.0",
+        "price": "0.01037",
+        "value": "4.6665"
+      },
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.1",
+        "price": "2105.59270197",
+        "value": "210.559270197"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.050000002",
+        "price": "2105.59270197",
+        "value": "105.27963930968541"
+      },
+      {
+        "wallet": "DevCo",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "1.7874264366e-05",
+        "price": "2105.59270197",
+        "value": "0.03763592060213203"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "avalanche",
+        "token": "AVAX",
+        "units": "203874.4",
+        "price": "8.91",
+        "value": "1816520.904"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "plume",
+        "token": "PLUME",
+        "units": "10.0",
+        "price": "0.01037",
+        "value": "0.1037"
+      }
+    ],
+    "2026-04": [
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "PLUME",
+        "units": "450.0",
+        "price": "0.0116",
+        "value": "5.22"
+      },
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.1",
+        "price": "2256.7254",
+        "value": "225.67254"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.050000002",
+        "price": "2256.7254",
+        "value": "112.8362745134508"
+      },
+      {
+        "wallet": "DevCo",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "1.7884264366e-05",
+        "price": "2256.7254",
+        "value": "0.040359873655067095"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "avalanche",
+        "token": "AVAX",
+        "units": "203874.4",
+        "price": "9.09",
+        "value": "1853218.296"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "plume",
+        "token": "PLUME",
+        "units": "10.0",
+        "price": "0.0116",
+        "value": "0.116"
+      }
+    ],
+    "2026-05": [
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "PLUME",
+        "units": "450.0",
+        "price": "0.01287",
+        "value": "5.7915"
+      },
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.1",
+        "price": "1998.27",
+        "value": "199.827"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.050000002",
+        "price": "1998.27",
+        "value": "99.91350399654"
+      },
+      {
+        "wallet": "DevCo",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "1.7884264366e-05",
+        "price": "1998.27",
+        "value": "0.03573758895464682"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "avalanche",
+        "token": "AVAX",
+        "units": "289920.04",
+        "price": "8.983",
+        "value": "2604351.71932"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "plume",
+        "token": "PLUME",
+        "units": "10.0",
+        "price": "0.01287",
+        "value": "0.1287"
+      }
+    ],
+    "2026-06": [
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "PLUME",
+        "units": "450.0",
+        "price": "0.0096",
+        "value": "4.32"
+      },
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "CFG",
+        "units": "16875000.0",
+        "price": "0.1951",
+        "value": "3292312.5"
+      },
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.1",
+        "price": "1567.03301964",
+        "value": "156.703301964"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.050000002",
+        "price": "1567.03301964",
+        "value": "78.35165411606604"
+      },
+      {
+        "wallet": "DevCo",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "1.7884264366e-05",
+        "price": "1567.03301964",
+        "value": "0.02802523279349303"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "avalanche",
+        "token": "AVAX",
+        "units": "289920.04",
+        "price": "6.538",
+        "value": "1895497.22152"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "plume",
+        "token": "PLUME",
+        "units": "10.0",
+        "price": "0.0096",
+        "value": "0.096"
+      }
+    ],
+    "2026-07": [
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "PLUME",
+        "units": "450.0",
+        "price": "0.01098",
+        "value": "4.941"
+      },
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "CFG",
+        "units": "16875000.0",
+        "price": "0.1749",
+        "value": "2951437.5"
+      },
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.04999888060761232",
+        "price": "1861.96547515",
+        "value": "93.09618948752099"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.050000002",
+        "price": "1861.96547515",
+        "value": "93.09827748143096"
+      },
+      {
+        "wallet": "Grove Foundation",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "1.173867060388901",
+        "price": "1861.96547515",
+        "value": "2185.699938859954"
+      },
+      {
+        "wallet": "DevCo",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "1.7884264366e-05",
+        "price": "1861.96547515",
+        "value": "0.033299882797947405"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "avalanche",
+        "token": "AVAX",
+        "units": "404347.9",
+        "price": "6.386",
+        "value": "2582165.6894"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "plume",
+        "token": "PLUME",
+        "units": "10.0",
+        "price": "0.01098",
+        "value": "0.1098"
+      }
+    ],
+    "2026-08": [
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "PLUME",
+        "units": "450.0",
+        "price": "0.01452",
+        "value": "6.534"
+      },
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "CFG",
+        "units": "33750000.0",
+        "price": "0.108",
+        "value": "3645000.0"
+      },
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.04999888060761232",
+        "price": "2466.06838126",
+        "value": "123.30065856482652"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.050000002",
+        "price": "2466.06838126",
+        "value": "123.30342399513677"
+      },
+      {
+        "wallet": "Grove Foundation",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "1.173867060388901",
+        "price": "2466.06838126",
+        "value": "2894.8364414276916"
+      },
+      {
+        "wallet": "DevCo",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "1.7884264366e-05",
+        "price": "2466.06838126",
+        "value": "0.04410381887508752"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "avalanche",
+        "token": "AVAX",
+        "units": "404347.9",
+        "price": "7.233",
+        "value": "2924648.3607"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "plume",
+        "token": "PLUME",
+        "units": "10.0",
+        "price": "0.01452",
+        "value": "0.1452"
+      }
+    ],
+    "2026-09": [
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "PLUME",
+        "units": "450.0",
+        "price": "0.01884",
+        "value": "8.478"
+      },
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "CFG",
+        "units": "33750000.0",
+        "price": "0.1496",
+        "value": "5049000.0"
+      },
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.04999888060761232",
+        "price": "2689.75076492",
+        "value": "134.48452735946898"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.050000002",
+        "price": "2689.75076492",
+        "value": "134.48754362550153"
+      },
+      {
+        "wallet": "Grove Foundation",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "1.173867060388901",
+        "price": "2689.75076492",
+        "value": "3157.409823595438"
+      },
+      {
+        "wallet": "DevCo",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "1.7884264366e-05",
+        "price": "2689.75076492",
+        "value": "0.04810421375848"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "avalanche",
+        "token": "AVAX",
+        "units": "404347.9",
+        "price": "10.937",
+        "value": "4422352.9823"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "plume",
+        "token": "PLUME",
+        "units": "10.0",
+        "price": "0.01884",
+        "value": "0.1884"
+      }
+    ],
+    "2026-10": [
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "PLUME",
+        "units": "450.0",
+        "price": "0.01552",
+        "value": "6.984"
+      },
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "CFG",
+        "units": "33750000.0",
+        "price": "0.0949",
+        "value": "3202875.0"
+      },
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.04999888060761232",
+        "price": "2250.67",
+        "value": "112.53098061713482"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.050000002",
+        "price": "2250.67",
+        "value": "112.53350450134"
+      },
+      {
+        "wallet": "Grove Foundation",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "1.173867060388901",
+        "price": "2250.67",
+        "value": "2641.9873768054877"
+      },
+      {
+        "wallet": "DevCo",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "1.7884264366e-05",
+        "price": "2250.67",
+        "value": "0.04025157728062522"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "avalanche",
+        "token": "AVAX",
+        "units": "480481.63",
+        "price": "8.579",
+        "value": "4122051.90377"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "plume",
+        "token": "PLUME",
+        "units": "10.0",
+        "price": "0.01552",
+        "value": "0.1552"
+      }
+    ],
+    "2026-11": [
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "PLUME",
+        "units": "450.0",
+        "price": "0.01073",
+        "value": "4.8285"
+      },
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "CFG",
+        "units": "33750000.0",
+        "price": "0.0536",
+        "value": "1809000.0"
+      },
+      {
+        "wallet": "SubProxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.04999888060761232",
+        "price": "1664.42861451",
+        "value": "83.21956757677908"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "0.050000002",
+        "price": "1664.42861451",
+        "value": "83.22143405435723"
+      },
+      {
+        "wallet": "Grove Foundation",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "1.173867060388901",
+        "price": "1664.42861451",
+        "value": "1953.8179249420248"
+      },
+      {
+        "wallet": "DevCo",
+        "chain": "ethereum",
+        "token": "ETH",
+        "units": "1.7884264366e-05",
+        "price": "1664.42861451",
+        "value": "0.029767081360231942"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "avalanche",
+        "token": "AVAX",
+        "units": "480481.63",
+        "price": "6.586",
+        "value": "3164452.01518"
+      },
+      {
+        "wallet": "ALM Proxy",
+        "chain": "plume",
+        "token": "PLUME",
+        "units": "10.0",
+        "price": "0.01073",
+        "value": "0.1073"
+      }
+    ]
+  },
+  "receipts": [
+    {
+      "month": "2026-01",
+      "token": "AVAX",
+      "units": "63413.29",
+      "price": "12.45",
+      "tx": "0x70d5b5ccab71b10db7e58a39cfb511e455045870216746a0962b2e3bfdbda67d",
+      "kind": "native transfer",
+      "time_utc": "2026-01-21 20:42:34"
+    },
+    {
+      "month": "2026-03",
+      "token": "AVAX",
+      "units": "87220.33",
+      "price": "8.82",
+      "tx": "0x8163fbf23216eca8b64a74acd3b627f20651f3167b7ad0b814474c3d2df7b536",
+      "kind": "native transfer",
+      "time_utc": "2026-03-31 17:47:28"
+    },
+    {
+      "month": "2026-05",
+      "token": "AVAX",
+      "units": "86045.64000000001",
+      "price": "8.852",
+      "tx": "0x713c46df8c517c1796556c626e63ce48320bf6049c62b2b4ed2c1491a3a773e4",
+      "kind": "native transfer",
+      "time_utc": "2026-05-29 21:14:06"
+    },
+    {
+      "month": "2026-07",
+      "token": "AVAX",
+      "units": "114427.86",
+      "price": "6.7",
+      "tx": "0x5bac684bde4d77e376f53947287bf02a2395af0deec115dce340813457f56917",
+      "kind": "native transfer",
+      "time_utc": "2026-07-15 19:47:19"
+    },
+    {
+      "month": "2026-10",
+      "token": "AVAX",
+      "units": "76133.73",
+      "price": "10.166",
+      "tx": "0x79abefd7a236396bfbbff35bb09911173e617f0124d86c78a93593703efd93d2",
+      "kind": "native transfer",
+      "time_utc": "2026-10-09 18:47:30"
+    },
+    {
+      "month": "2026-06",
+      "token": "CFG",
+      "units": "100.725",
+      "price": "0.2365",
+      "tx": "0xe5174c287970cf87b49b5d55706ada8348837ef60dd16109736a6589ae14e68a",
+      "kind": "ERC-20 transfer",
+      "time_utc": "2026-06-04 13:17:23"
+    },
+    {
+      "month": "2026-06",
+      "token": "CFG",
+      "units": "5000000.0",
+      "price": "0.2037",
+      "tx": "0x3d92ccaece9f37f4400e624c4f5d078515a155748b3eb043c08f3da62f70d41c",
+      "kind": "ERC-20 transfer",
+      "time_utc": "2026-06-05 12:58:35"
+    },
+    {
+      "month": "2026-06",
+      "token": "CFG",
+      "units": "5000000.0",
+      "price": "0.21",
+      "tx": "0xe27f9674878e4f56d8617a1e9612c544a21e01118025478992958306e8da1c73",
+      "kind": "ERC-20 transfer",
+      "time_utc": "2026-06-05 13:28:23"
+    },
+    {
+      "month": "2026-06",
+      "token": "CFG",
+      "units": "6874899.275",
+      "price": "0.2069",
+      "tx": "0x4722cc54d462eea9740ed799343093d12f4da888b0e8d9d8434d616b7fd2f0e5",
+      "kind": "ERC-20 transfer",
+      "time_utc": "2026-06-05 14:20:35"
+    },
+    {
+      "month": "2026-08",
+      "token": "CFG",
+      "units": "5000000.0",
+      "price": "0.1697",
+      "tx": "0xb673f024b79105b4bfa8419e7941d672586478e0d8dbf71ffeac5727b0ab0455",
+      "kind": "ERC-20 transfer",
+      "time_utc": "2026-08-04 17:09:11"
+    },
+    {
+      "month": "2026-08",
+      "token": "CFG",
+      "units": "5000000.0",
+      "price": "0.17",
+      "tx": "0xedf39ba18bfd307eca710335d024afc5862600b450eea40ee0508f5511f68dc3",
+      "kind": "ERC-20 transfer",
+      "time_utc": "2026-08-05 09:08:11"
+    },
+    {
+      "month": "2026-08",
+      "token": "CFG",
+      "units": "6875000.0",
+      "price": "0.1712",
+      "tx": "0x4c51924b5dc6b46fd168c4e22169410fc9974cebf1cfa052db33bcbfb589a04c",
+      "kind": "ERC-20 transfer",
+      "time_utc": "2026-08-05 12:43:11"
+    },
+    {
+      "month": "2026-02",
+      "token": "MON",
+      "units": "709910.4341312334",
+      "price": "0.01744",
+      "tx": "0x6d7cd0371e44eb221958ab1f239aaf175ca117fbd833d75b7262a1012be4daf2",
+      "kind": "ERC-20 transfer (WMON, unwrapped to MON on 10 Feb 2026)",
+      "time_utc": "2026-02-05 22:34:31"
+    },
+    {
+      "month": "2026-02",
+      "token": "PLUME",
+      "units": "10.0",
+      "price": "0.01037",
+      "tx": "0xed85a0d3a4645fe983041f43bea5f1dcb3079b9dd9ab2b0b3d0c09c3d2a7161d",
+      "kind": "native transfer",
+      "time_utc": "2026-02-18 20:17:26"
+    }
+  ]
+}
