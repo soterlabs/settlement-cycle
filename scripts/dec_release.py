@@ -53,7 +53,7 @@ def number(cell):
     return D(v) if v is not None else None
 
 
-def entity(prime, calculate, details, base):
+def entity(prime, calculate, details, base, extra=None):
     data = json.loads((ROOT / f"dec_{prime}_evidence.json").read_text(), parse_float=D)
     rows = run(prime, calculate)
     source = data["reference"] + " and scripts/dec_" + prime + "_evidence.json"
@@ -125,5 +125,8 @@ def entity(prime, calculate, details, base):
             ]:
                 if abs(number(lines[v][k]["values"][m]) - row[check]) > D("0.00001"):
                     raise ValueError((m, k))
+
+        if extra:
+            extra(docs["income"], {r["month"]: r for r in rows})
 
     stage_prime(prime, data["release"], amend, base)
