@@ -1050,6 +1050,12 @@ def replay(wallet_inputs=None):
         'src/settle/revenue/entity/grove.json': '3e238c6bd938e8b4b4e7f0ad1ef71b339bc9ac2db04ff27d657cfb03a4e9259f',
         'src/settle/revenue/entity/grove_balance.py': '5c4cebb7a7b5325bc17ad46938d26757b3b129aed9dacd102d3a661d598dcc30',
     })
+    # Grove's provisional December 2025 opening retained earnings from the December reconciliation (PR 405):
+    # -1,878,617.29, rolled forward from accounting-reference 3f86bfc5 under D-183 and D-221. October's
+    # settlement figures do not move.
+    reporting_sources.update({
+        'src/settle/revenue/entity/grove.json': '2d385977575aee8a513b0897cee5dd79bb7a763fb1a8912fb7f08d907bbef004',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
