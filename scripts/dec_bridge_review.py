@@ -5,7 +5,7 @@ from decimal import Decimal as D
 from pathlib import Path
 from sys import argv
 
-from scripts.dec_spark import OBS, stage
+from scripts.dec_spark import BASE, stage
 
 
 def compare(directory):
@@ -21,23 +21,31 @@ def compare(directory):
         )
     )
 
-    def value(key, m):
-        c = cf[key]["values"][m]
+    (original,) = [
+        m
+        for m in stage.approved.release_manifest(directory, BASE)["statements"]
+        if m["prime"] == "spark" and m["view"] == "cash-flow"
+    ]
+    before = stage.by_id(
+        stage.approved.validate_statement(
+            (directory / "statements" / (original["revision"] + ".json")).read_bytes(), original
+        )
+    )
+
+    def value(lines, key, m):
+        c = lines[key]["values"][m]
         return D(c["value"] if c["value"] is not None else c["known_value"])
 
-    # Both series use the same December opening for the test. The first
-    # difference includes any opening precision discrepancy.
-    prev = running = D("388386.65")
+    previous_shift = D(0)
     for n in range(1, 12):
         m = f"2026-{n:02}"
-        moves = OBS["bridge"][m]
-        delta = -sum(map(D, moves.values()), D(0))
-        running += delta
-        stock = value("cash-in-transit", m)
-        gap = value("reconciliation-gap", m)
-        change = delta - (stock - prev)
-        yield [m, stock, running, change, gap, gap + change]
-        prev = stock
+        matched = value(before, "cash-in-transit", m)
+        aggregate = value(cf, "cash-in-transit", m)
+        shift = aggregate - matched
+        change = shift - previous_shift
+        gap = value(cf, "reconciliation-gap", m)
+        yield [m, matched, aggregate, change, gap - change, gap]
+        previous_shift = shift
 
 
 if __name__ == "__main__":

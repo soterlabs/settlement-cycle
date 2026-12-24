@@ -16,15 +16,17 @@ records and closing valuations. The script refuses a different Spark baseline.
 - D-196 provisionally nets the 133,500 USDC Anchorage funding against March
   receipts. The two April outflows to external recipients do not establish
   a final expense classification. Do not apply a second charge under #394.
-- Count sUSDS shares in transit as allocations. For stablecoin cash, use
-  authenticated bridge claims. Compare them to the cash-only all-chain ledger
-  with `PYTHONPATH=src python -m scripts.dec_bridge_review reporting-publications /tmp/control.csv`.
-  December 2025 opening of 388,386.65 is shared for comparison. The January
-  movement differs by ten cents, February through September agree and
-  October differs by one dollar. Five X Layer CCTP pairs cross November
-  close for 281,212.938020. The aggregate method would add 10,046.083198
-  to November cash movement. Do not book that adjustment without matching
-  the remaining messages and fees. A low residual does not prove ownership.
+- Count sUSDS shares in transit as allocations. Under D-252, carry the
+  December 2025 cash transit opening of 388,386.65 forward by cash sent
+  less cash received across the ALMs. Preserve the reference ledger's
+  archived movements through September, including the eleven-cent negative
+  April rounding residual. From October, use the unrounded USDC, USDS and
+  USDT legs and round each close to cents. November closes at 311,257.91.
+  Aggregate flows can include unmatched messages, so keep the estimate flag.
+  Compare against matched claims with
+  `PYTHONPATH=src python -m scripts.dec_bridge_review reporting-publications /tmp/control.csv`.
+  The method adds 10,046.09 to November measured cash movement and 10,044.97
+  to closing assets. No income or MSC adjustment is made for bridge transfers.
 
 Deploy reporting-dashboard #85 first. Do not also apply overlapping Spark
 adjustments from older PRs without comparing the affected transactions.

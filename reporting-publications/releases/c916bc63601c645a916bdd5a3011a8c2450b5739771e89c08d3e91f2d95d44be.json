@@ -126,7 +126,7 @@
       "as_of": "2026-12-09",
       "prime": "spark",
       "published_at": "2026-12-13 12:17:24.343908+00:00",
-      "revision": "fd52b98390f2687c16aaf1e0b008ccab23f2d2d580a9df097224193ac40164e7",
+      "revision": "402cdb52937f139184e42927f079cd47104047237ae8a41458acf0976cc3f630",
       "view": "balance-sheet",
       "year": 2026
     },
@@ -134,7 +134,7 @@
       "as_of": "2026-12-09",
       "prime": "spark",
       "published_at": "2026-12-13 12:17:24.370545+00:00",
-      "revision": "0b0ba37c5e1af7807510f5cb2dcd0dc0f1e45beef4f23d5d48119832d8dc0c26",
+      "revision": "a5e8d6fc4def252f988c1ed0ca91b12861961fc19b75895f9d1673fc1313484c",
       "view": "cash-flow",
       "year": 2026
     },

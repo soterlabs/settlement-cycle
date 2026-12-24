@@ -22,14 +22,13 @@ def test_spark_replay_reproduces_reviewed_statements():
         replay.amend(docs)
     for doc in docs.values():
         st.statement_layout.rehash(doc)
-    assert docs == load("e3f64efef92452b30018c7947fa9ed3c317687f695a7fde5ce56fb1d21380b59")
+    assert docs == load("c916bc63601c645a916bdd5a3011a8c2450b5739771e89c08d3e91f2d95d44be")
 
 
 def test_escrow_and_cash_control():
     import json
     from decimal import Decimal
     from pathlib import Path
-
 
     escrow = "0x49506c3aa028693458d6ee816b2ec28522946872"
     alm = "0x1601843c5e9bc251a3272907010afa41fa18347e"
@@ -45,3 +44,21 @@ def test_escrow_and_cash_control():
         == 133500000000
     )
     assert dict(replay.weth_yield())["2026-11"] == Decimal("47494.35")
+
+
+def test_bridge_cash_excludes_susds_and_preserves_archived_closes():
+    from copy import deepcopy
+    from decimal import Decimal as D
+
+    import pytest
+
+    closes = dict(replay.bridge_closes(replay.OBS))
+    assert len(closes) == 11
+    assert closes["2026-03"] == D("557246.25")
+    assert closes["2026-09"] == D("603659.65")
+    assert closes["2026-10"] == D("51033.24")
+    assert closes["2026-11"] == D("311257.91")
+    bad = deepcopy(replay.OBS)
+    bad["bridge"]["2026-11"]["sUSDS"] = "100"
+    with pytest.raises(ValueError, match="scope"):
+        dict(replay.bridge_closes(bad))

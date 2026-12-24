@@ -485,24 +485,41 @@ def prior_share_payable(reports):
     )
 
 
-def bridge_sensitivity(reports):
-    """Illustrative only. Aggregate bridge flows can contain unmatched legs."""
+def bridge_closes(obs):
+    """D-252. Roll cash-token sends less receipts, preserving the archived months."""
+    running = D(obs["bridge_opening"])
+    for n in range(1, 12):
+        m = f"2026-{n:02}"
+        legs = obs["bridge"][m]
+        if not legs or set(legs) - {"USDS", "USDC", "USDT"}:
+            raise ValueError(f"Check cash bridge scope for {m}")
+        movement = -sum(map(D, legs.values()))
+        if n <= 9:
+            # The reference freezes its first nine months. March's archived
+            # movement differs by one cent from today's rounded ledger.
+            recorded = D(obs["bridge_archived_movements"][m])
+            if abs(recorded - round(movement, 2)) > D("0.01"):
+                raise ValueError(f"Archived cash bridge movement differs for {m}")
+            movement = recorded
+        running = round(running + movement, 2)
+        yield m, running
+
+
+def bridge_cash(reports):
     cf = reports["spark", "cash-flow"]
     cells = stage.by_id(cf)["cash-in-transit"]["values"]
-
-    def stock(m):
-        v = cells[m]
-        return D(v["value"] if v["value"] is not None else v["known_value"])
-
-    running = stock("2026-09")
     shifts = {}
-    for m in ("2026-10", "2026-11"):
-        running -= sum(map(D, OBS["bridge"][m].values()))
-        shifts[m] = running - stock(m)
-        cells[m].update(
-            quality="estimate", reason="Sensitivity from aggregate stablecoin bridge legs"
+    source = SOURCE + "alm_ledger_classified.json#check_bridge_legs_net_by_month_all_chains_done"
+    for m, running in bridge_closes(OBS):
+        cell = cells[m]
+        matched = D(cell["value"] if cell["value"] is not None else cell["known_value"])
+        shifts[m] = running - matched
+        cell.update(
+            quality="estimate",
+            basis="D252_cumulative_cash_bridge_legs",
+            reason="Net interchain cash sent less received. Individual messages may remain unmatched.",
+            source_paths=[SOURCE + "reference/cash_in_transit_by_month.json", source],
         )
-    source = SOURCE + "alm_ledger_classified.json (aggregate bridge sensitivity)"
     stage.move(
         cf, {("cash-in-transit", m): v for m, v in shifts.items()}, source, aggregation="last"
     )
@@ -654,6 +671,7 @@ def amend(docs):
     spark_positions(reports, anchorage=True)
     otc(reports)
     prior_share_payable(reports)
+    bridge_cash(reports)
     base_reward(reports)
 
 
