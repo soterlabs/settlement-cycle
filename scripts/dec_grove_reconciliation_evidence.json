@@ -1,0 +1,677 @@
+{
+  "source": "soterlabs/accounting-reference@3f86bfc54904774d03835e06ea25d8b52f607c40/Build/raw/",
+  "grove_2025_income": {
+    "2025-07": "157992.88",
+    "2025-08": "41990.67",
+    "2025-09": "136603.88",
+    "2025-10": "-443806.31",
+    "2025-11": "-1438161.85",
+    "2025-12": "-333236.56"
+  },
+  "desk_assets": {
+    "2026-01": [
+      {
+        "token": "LA",
+        "units": "284576.74",
+        "price": "0.2532"
+      },
+      {
+        "token": "ALLO",
+        "units": "25010.000000535947",
+        "price": "0.0682"
+      },
+      {
+        "token": "ETH",
+        "units": "0.08839071725999159",
+        "price": "2441.82742641"
+      },
+      {
+        "token": "MON",
+        "units": "341.3560177648855",
+        "price": "0.01807"
+      }
+    ],
+    "2026-02": [
+      {
+        "token": "LA",
+        "units": "284576.74",
+        "price": "0.2233"
+      },
+      {
+        "token": "ALLO",
+        "units": "25010.000000535947",
+        "price": "0.1109"
+      },
+      {
+        "token": "ETH",
+        "units": "0.0871320788165055",
+        "price": "1961.880857"
+      },
+      {
+        "token": "MON",
+        "units": "710100.8048551611",
+        "price": "0.02112"
+      }
+    ],
+    "2026-03": [
+      {
+        "token": "LA",
+        "units": "284576.74",
+        "price": "0.1899"
+      },
+      {
+        "token": "ALLO",
+        "units": "25010.000000535947",
+        "price": "0.1052"
+      },
+      {
+        "token": "ETH",
+        "units": "0.08709413039609687",
+        "price": "2105.59270197"
+      },
+      {
+        "token": "MON",
+        "units": "0.000735",
+        "price": "0.02493"
+      }
+    ],
+    "2026-04": [
+      {
+        "token": "ALLO",
+        "units": "25010.000000535947",
+        "price": "0.1224"
+      },
+      {
+        "token": "ETH",
+        "units": "0.08706747178683734",
+        "price": "2256.7254"
+      },
+      {
+        "token": "MON",
+        "units": "372.6515161822959",
+        "price": "0.02718"
+      }
+    ],
+    "2026-05": [
+      {
+        "token": "ALLO",
+        "units": "25010.000000535947",
+        "price": "0.2725"
+      },
+      {
+        "token": "ETH",
+        "units": "0.08706747178683734",
+        "price": "1998.27"
+      },
+      {
+        "token": "MON",
+        "units": "372.6515161822959",
+        "price": "0.0238"
+      }
+    ],
+    "2026-06": [
+      {
+        "token": "ETH",
+        "units": "0.08563635756220944",
+        "price": "1567.03301964"
+      },
+      {
+        "token": "MON",
+        "units": "372.636862034796",
+        "price": "0.01834"
+      }
+    ],
+    "2026-07": [
+      {
+        "token": "ETH",
+        "units": "0.08563635756220944",
+        "price": "1861.96547515"
+      },
+      {
+        "token": "MON",
+        "units": "372.61535281825604",
+        "price": "0.02073"
+      }
+    ],
+    "2026-08": [
+      {
+        "token": "ETH",
+        "units": "0.08563635756220944",
+        "price": "2466.06838126"
+      },
+      {
+        "token": "MON",
+        "units": "372.61535281825604",
+        "price": "0.02646"
+      }
+    ],
+    "2026-09": [
+      {
+        "token": "ETH",
+        "units": "0.08563635756220944",
+        "price": "2689.75076492"
+      },
+      {
+        "token": "MON",
+        "units": "372.61535281825604",
+        "price": "0.03173"
+      }
+    ],
+    "2026-10": [
+      {
+        "token": "ALLO",
+        "units": "9.995634430152016",
+        "price": "0.1684"
+      },
+      {
+        "token": "ETH",
+        "units": "0.0845693054804829",
+        "price": "2250.67"
+      },
+      {
+        "token": "MON",
+        "units": "372.59484309569626",
+        "price": "0.01931"
+      }
+    ],
+    "2026-11": [
+      {
+        "token": "ALLO",
+        "units": "9.995634430152016",
+        "price": "0.1155"
+      },
+      {
+        "token": "ETH",
+        "units": "0.0829975775601519",
+        "price": "1664.42861451"
+      },
+      {
+        "token": "MON",
+        "units": "372.59484309569626",
+        "price": "0.00913"
+      }
+    ]
+  },
+  "grove_logs": [
+    {
+      "month": "2026-01",
+      "tx": "0xa1d6d69eb0c2a3ffd32722936d9849028dfe34c5f493e491246c97081776a719",
+      "index": 45,
+      "block": 24228945,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0xbafead7c60ea473758ed6c6021505e8bbd7e8e5d",
+      "recipient": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "raw": 9944740002963,
+      "wallet": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "kind": "desk"
+    },
+    {
+      "month": "2026-01",
+      "tx": "0x77647d91749b93f483bc11015901a4d4afce9ba1704abff9e83cd8a3f5fc0c5b",
+      "index": 241,
+      "block": 24229130,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "recipient": "0xbafead7c60ea473758ed6c6021505e8bbd7e8e5d",
+      "raw": 8185000,
+      "wallet": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "kind": "desk"
+    },
+    {
+      "month": "2026-01",
+      "tx": "0x3aaf7edb85653ed80ae3413999c9518b1f56ec60f725f9449037b0294b15f9bc",
+      "index": 70,
+      "block": 24229177,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "recipient": "0xbafead7c60ea473758ed6c6021505e8bbd7e8e5d",
+      "raw": 9002014811358,
+      "wallet": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "kind": "desk"
+    },
+    {
+      "month": "2026-01",
+      "tx": "0x225699188338de0ba88a2e815e7843d6e303abea789d308bf07e80c02afb8559",
+      "index": 784,
+      "block": 24229217,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0xa19d9d64ece53a3a85e2c30725d31d09bec157a9",
+      "recipient": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "raw": 1500000000000,
+      "wallet": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "kind": "desk"
+    },
+    {
+      "month": "2026-01",
+      "tx": "0x19bb38c1e4e75ceb74139b40cd3ca2b2f2df7ccb3e4587d61becc0e677ec0387",
+      "index": 322,
+      "block": 24229229,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "recipient": "0xbafead7c60ea473758ed6c6021505e8bbd7e8e5d",
+      "raw": 2200492509443,
+      "wallet": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "kind": "desk"
+    },
+    {
+      "month": "2026-01",
+      "tx": "0xea847de23cc48f3f93647c3dcbbd6258598db8d35c559fba80e92293757b0a66",
+      "index": 141,
+      "block": 24234554,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0xbafead7c60ea473758ed6c6021505e8bbd7e8e5d",
+      "recipient": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "raw": 9573907070743,
+      "wallet": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "kind": "desk"
+    },
+    {
+      "month": "2026-01",
+      "tx": "0xe5e7761486ed39549f8dda1a2cd0dbe3a70a70a0623765a9abf0f65962f3853a",
+      "index": 36,
+      "block": 24234597,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "recipient": "0xbafead7c60ea473758ed6c6021505e8bbd7e8e5d",
+      "raw": 5815000,
+      "wallet": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "kind": "desk"
+    },
+    {
+      "month": "2026-01",
+      "tx": "0xd06e30abd05397b01d4d1ac4b0e7c67373dee040e6d94f55862dc6a45bcf5f40",
+      "index": 706,
+      "block": 24234619,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0xa19d9d64ece53a3a85e2c30725d31d09bec157a9",
+      "recipient": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "raw": 2700000000000,
+      "wallet": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "kind": "desk"
+    },
+    {
+      "month": "2026-01",
+      "tx": "0x1aa43fa2548ae145990d9d6a3904683270c41ac4124e96774582c4067d123d67",
+      "index": 464,
+      "block": 24234643,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "recipient": "0xa19d9d64ece53a3a85e2c30725d31d09bec157a9",
+      "raw": 21000000000,
+      "wallet": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "kind": "desk"
+    },
+    {
+      "month": "2026-01",
+      "tx": "0x89088da76a03dbc928342196ebe5643a942f5eee9fe7b6235eb2e28e4b385402",
+      "index": 670,
+      "block": 24234653,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0xa19d9d64ece53a3a85e2c30725d31d09bec157a9",
+      "recipient": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "raw": 3000000000,
+      "wallet": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "kind": "desk"
+    },
+    {
+      "month": "2026-01",
+      "tx": "0x6189bc14bc9a7e35e6f68df1bf09771b8e8434c56f271fe40d34c8980058cf45",
+      "index": 98,
+      "block": 24234716,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "recipient": "0xbafead7c60ea473758ed6c6021505e8bbd7e8e5d",
+      "raw": 12501737584714,
+      "wallet": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "kind": "desk"
+    },
+    {
+      "month": "2026-02",
+      "tx": "0xb527a649d9af5305059fa4bbd95d09887e73ad0af4c6e90002836bc6f476fd20",
+      "index": 41,
+      "block": 24377630,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0xbafead7c60ea473758ed6c6021505e8bbd7e8e5d",
+      "recipient": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "raw": 11745741721051,
+      "wallet": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "kind": "desk"
+    },
+    {
+      "month": "2026-02",
+      "tx": "0xd09f506bc8c39f740868659a503e6724630f6b10040b6a35dd76708a7e11f407",
+      "index": 1126,
+      "block": 24377742,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "recipient": "0xa19d9d64ece53a3a85e2c30725d31d09bec157a9",
+      "raw": 2800000000000,
+      "wallet": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "kind": "desk"
+    },
+    {
+      "month": "2026-02",
+      "tx": "0x7fe5e26724d209522dc2f3b95d5aa7f5731e79f1cc5b69022e38fc164f532fc4",
+      "index": 674,
+      "block": 24378151,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "recipient": "0xa19d9d64ece53a3a85e2c30725d31d09bec157a9",
+      "raw": 8947995992177,
+      "wallet": "0x94b398acb2fce988871218221ea6a4a2b26cccbc",
+      "kind": "desk"
+    },
+    {
+      "month": "2026-06",
+      "tx": "0x256ae15ff2b1ad33ad4a945c95f3a98066851bc6b6c3c490e61155fa075f2292",
+      "index": 910,
+      "block": 25224305,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0x4c2c0f0bb2631b02ac9299c59690914ee7a200b8",
+      "recipient": "0xe3ec4cc359e68c9dce15bf667b1ad37df54a5a42",
+      "raw": 5000000,
+      "wallet": "0xe3ec4cc359e68c9dce15bf667b1ad37df54a5a42",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-06",
+      "tx": "0xd8eda7a3054eb462183129c945877346b15706edd9de6d348c4a979a97e18409",
+      "index": 413,
+      "block": 25224489,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0x4c2c0f0bb2631b02ac9299c59690914ee7a200b8",
+      "recipient": "0xe3ec4cc359e68c9dce15bf667b1ad37df54a5a42",
+      "raw": 4348950000,
+      "wallet": "0xe3ec4cc359e68c9dce15bf667b1ad37df54a5a42",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-06",
+      "tx": "0x2b513ea18c0251009cc782eb88e9f8fa53299c18a900f18594f7c0b7af660ad4",
+      "index": 738,
+      "block": 25252204,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0x30d3bbae8623d0e9c0db5c27b82dcda39de40997",
+      "recipient": "0xe3ec4cc359e68c9dce15bf667b1ad37df54a5a42",
+      "raw": 4905330000,
+      "wallet": "0xe3ec4cc359e68c9dce15bf667b1ad37df54a5a42",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-07",
+      "tx": "0x09013a9bdf511b3d752a50f598aa787d6b3e18af1060ec31cc8639b55079189f",
+      "index": 287,
+      "block": 25468243,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0xe3ec4cc359e68c9dce15bf667b1ad37df54a5a42",
+      "recipient": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+      "raw": 80010000000,
+      "wallet": "0xe3ec4cc359e68c9dce15bf667b1ad37df54a5a42",
+      "kind": "swap"
+    },
+    {
+      "month": "2026-07",
+      "tx": "0x09013a9bdf511b3d752a50f598aa787d6b3e18af1060ec31cc8639b55079189f",
+      "index": 297,
+      "block": 25468243,
+      "token": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "sender": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+      "recipient": "0xe3ec4cc359e68c9dce15bf667b1ad37df54a5a42",
+      "raw": 80059569673,
+      "wallet": "0xe3ec4cc359e68c9dce15bf667b1ad37df54a5a42",
+      "kind": "swap"
+    },
+    {
+      "month": "2026-07",
+      "tx": "0x1ecd8e41f5c2bd0447ae5982a1fd5ae1f184deab7e95e282b192789eb0102359",
+      "index": 1567,
+      "block": 25494298,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0x4c2c0f0bb2631b02ac9299c59690914ee7a200b8",
+      "recipient": "0xe3ec4cc359e68c9dce15bf667b1ad37df54a5a42",
+      "raw": 6500000000,
+      "wallet": "0xe3ec4cc359e68c9dce15bf667b1ad37df54a5a42",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-07",
+      "tx": "0xa58a9845131dbe7e44a9d78674cdbd029cfa227f16649363997a075276e4fa9d",
+      "index": 84,
+      "block": 25554254,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0xe3ec4cc359e68c9dce15bf667b1ad37df54a5a42",
+      "recipient": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+      "raw": 4000000000,
+      "wallet": "0xe3ec4cc359e68c9dce15bf667b1ad37df54a5a42",
+      "kind": "investment"
+    },
+    {
+      "month": "2026-03",
+      "tx": "0x5db04989cbb916034a55ca271ceae69d24149d57a795c4bb04c09ebd146fcb58",
+      "index": 840,
+      "block": 24594069,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0xa0f62e380b71a4b9c3639aabf10465c1d44b9ea8",
+      "recipient": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "raw": 750000,
+      "wallet": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-03",
+      "tx": "0xb85586590bfb0e8938e23e12fd2e7770398a5975c83945fda2e34a9b8d514201",
+      "index": 502,
+      "block": 24671020,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43",
+      "recipient": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "raw": 16830000,
+      "wallet": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-03",
+      "tx": "0x5525f9e8294615ef9b3917766f98eeea3966c4c2f8062c08b84763cd50657ec3",
+      "index": 265,
+      "block": 24693104,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0x6d0ed6c6f826bef217e04ab5fa2ea2d77d1e0559",
+      "recipient": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "raw": 2244000,
+      "wallet": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-03",
+      "tx": "0x0ef13dd23eabcf5e5bf9346fb47fe502327d71a3702e211eefc322bbf8b0227d",
+      "index": 361,
+      "block": 24693714,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0xeaff7973696f155531931a1221c562c4b75fe160",
+      "recipient": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "raw": 748000,
+      "wallet": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-03",
+      "tx": "0x95c4a7c1a6f276ea70e1c0c39a7572cd8adf16fcc5aec53db1d663a9839be377",
+      "index": 450,
+      "block": 24693786,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0x33c4453732a1672a5ea3aaff0d97fd617116d917",
+      "recipient": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "raw": 748000,
+      "wallet": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-03",
+      "tx": "0xd498867c7d6b8d7f60c24e0c46532bace2a18a5dfb7444fa9f7645d9b4eab381",
+      "index": 120,
+      "block": 24721023,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0xe8f651afa24c691c623968f9ad5e963d9d97c244",
+      "recipient": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "raw": 5610000,
+      "wallet": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-03",
+      "tx": "0xbf53b8a9c829123e4d57b3e300d48eb19c2dd6ee971118f8861a9e73d0d42e25",
+      "index": 348,
+      "block": 24721040,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0x964a9ad06e9c01b67369865f1092861aa85c9c22",
+      "recipient": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "raw": 7480000,
+      "wallet": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-03",
+      "tx": "0xf3f870fe15ce5a98c539e68d69fcf338cf76f22148e51b1c37b8f8f17a9a3b05",
+      "index": 35,
+      "block": 24729221,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0x16f98b5a96862643ddf16c48f83322d597f53791",
+      "recipient": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "raw": 37400000,
+      "wallet": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-03",
+      "tx": "0x85a80e32ce5e5d13225e246332613d223c4ad245a28efe3adcd46a0af5bc6097",
+      "index": 118,
+      "block": 24734256,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43",
+      "recipient": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "raw": 5610000,
+      "wallet": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-03",
+      "tx": "0x9d53c8e01a643bb8a6b2c758894abd0b8934465c99efd52c9bd6e3ac5b9005ac",
+      "index": 771,
+      "block": 24736929,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43",
+      "recipient": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "raw": 9350000,
+      "wallet": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-03",
+      "tx": "0xa667610e7f79fc6a7edda187ed65fb07da1272dba122c890e377ed3dbfa3c3c7",
+      "index": 816,
+      "block": 24736935,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43",
+      "recipient": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "raw": 3740000,
+      "wallet": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-03",
+      "tx": "0xd7141cc06bad56d467b66b8801575436089bb427e66127e17aba64973c2a3430",
+      "index": 181,
+      "block": 24777707,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0x440419ec462f0566650ec96f5b70144dda802a23",
+      "recipient": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "raw": 11220000,
+      "wallet": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-03",
+      "tx": "0x06b842f2e258684567596cfbc9d633068f3f6bc2ad7a955ed20c9af57347a7c2",
+      "index": 584,
+      "block": 24777710,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0x141464ba68d28799b56630bc9c24e1e8f5b95668",
+      "recipient": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "raw": 3740000,
+      "wallet": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-04",
+      "tx": "0xbd31eb60cba3e9e8b9ad5c345c8b8ecc70fbece863f759dea70a39207595f06c",
+      "index": 188,
+      "block": 24784564,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0xce99c2d1c773f2a6f4bd50621d43fc396bede441",
+      "recipient": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "raw": 126225000,
+      "wallet": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-04",
+      "tx": "0x722029a8d6386a692df91cb001ba747b5dea83939dc74a424ca16ae8b649587d",
+      "index": 19,
+      "block": 24800306,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43",
+      "recipient": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "raw": 3740000,
+      "wallet": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-04",
+      "tx": "0xf4abbcc1f436cae164e6ab4ae7d1d833e86972334a711b365b7fc0a83e390b12",
+      "index": 63,
+      "block": 24820963,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43",
+      "recipient": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "raw": 126230000,
+      "wallet": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-04",
+      "tx": "0x62098086524eb0aac34f52848c7a21c5914fdd878d9e9c639d711b253e2a2eda",
+      "index": 765,
+      "block": 24821628,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0x55fe002aeff02f77364de339a1292923a15844b8",
+      "recipient": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "raw": 495550000,
+      "wallet": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-04",
+      "tx": "0x29acee403554ed571c6700da7258c56a780d06ebbae14987ef7d7312cca8153f",
+      "index": 361,
+      "block": 24821877,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0xae812aa3ce088851b7b9ef56575c61341690cdde",
+      "recipient": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "raw": 3740000,
+      "wallet": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "kind": "receipt"
+    },
+    {
+      "month": "2026-04",
+      "tx": "0xa11db7c7ced20e2a5a3ad3fa40784674e7cd0a05ecff673c13d1dffa2748a4db",
+      "index": 660,
+      "block": 24936791,
+      "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sender": "0x7b82d922c5c0e24367c5f53b91eb5828ad4c982c",
+      "recipient": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "raw": 5013460000,
+      "wallet": "0x1e12328d9726f6bdb53b8b2526da3ed5dca5058e",
+      "kind": "receipt"
+    }
+  ]
+}
