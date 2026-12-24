@@ -1,0 +1,151 @@
+{
+  "schema_version": "approved-dashboard-release.v1",
+  "source": "obex | 2026 closes through November | accounting-reference 3f86bfc5 and reviewed evidence",
+  "statements": [
+    {
+      "as_of": "2026-12-09",
+      "prime": "grove",
+      "published_at": "2026-12-10 13:28:39.032634+00:00",
+      "revision": "49e3c2802e2912fbb9b2430ff2ec903aa4cb5ef3c69b6bdd4c47ea9ca5db3487",
+      "view": "balance-sheet",
+      "year": 2026
+    },
+    {
+      "as_of": "2026-12-09",
+      "prime": "grove",
+      "published_at": "2026-12-11 14:38:01.334561+00:00",
+      "revision": "6ddd087c6e20b7cd753d2516401bcc2f2e325551edc3cdcffc886f26b8e50829",
+      "view": "cash-flow",
+      "year": 2026
+    },
+    {
+      "as_of": "2026-12-09",
+      "prime": "grove",
+      "published_at": "2026-12-10 13:28:38.640705+00:00",
+      "revision": "c2237d8bfcbfdad36bee23611f17ad93cecda29c84e1c0109ce571c0a72a674d",
+      "view": "income",
+      "year": 2026
+    },
+    {
+      "as_of": "2026-12-09",
+      "prime": "keel",
+      "published_at": "2026-12-10T16:45:40.484440+00:00",
+      "revision": "6e7a374414811847a6ca04fa00afdc5a94d25c81fab51848390238f04e86a6db",
+      "view": "balance-sheet",
+      "year": 2026
+    },
+    {
+      "as_of": "2026-12-09",
+      "prime": "keel",
+      "published_at": "2026-12-10T16:45:40.484440+00:00",
+      "revision": "cdbca8771ac4a89d84293adcd408fc7dfa9920e91c94e19d02a66967ccd038cc",
+      "view": "cash-flow",
+      "year": 2026
+    },
+    {
+      "as_of": "2026-12-09",
+      "prime": "keel",
+      "published_at": "2026-12-10T16:45:40.484440+00:00",
+      "revision": "7ea4b378523080510a821ec448e2be5c72205b2518f9161c7c8140a5391dd072",
+      "view": "income",
+      "year": 2026
+    },
+    {
+      "as_of": "2026-12-09",
+      "prime": "obex",
+      "published_at": "2026-12-10 13:57:26.736754+00:00",
+      "revision": "0496fa19d80d41933867eaf4b99442d8b2c93a525f5dfe1e3e5c282b81946f62",
+      "view": "balance-sheet",
+      "year": 2026
+    },
+    {
+      "as_of": "2026-12-09",
+      "prime": "obex",
+      "published_at": "2026-12-10T16:45:40.484440+00:00",
+      "revision": "aac2a72b7d564826efea41ed846cdcee87bdb65c11291ba73b11393fd3943b92",
+      "view": "cash-flow",
+      "year": 2026
+    },
+    {
+      "as_of": "2026-12-09",
+      "prime": "obex",
+      "published_at": "2026-12-10T16:45:40.484440+00:00",
+      "revision": "931ebbfeff350c3d7d840949ea410fcb813d1c6c21f4a5c3174de84d8ba69370",
+      "view": "income",
+      "year": 2026
+    },
+    {
+      "as_of": "2026-12-09",
+      "prime": "osero",
+      "published_at": "2026-12-10 13:53:39.111302+00:00",
+      "revision": "e030e18c06c8ebcdaf8e6e16d1b2cce5b26fef3db2635990a5fb4ca5c73517e2",
+      "view": "balance-sheet",
+      "year": 2026
+    },
+    {
+      "as_of": "2026-12-09",
+      "prime": "osero",
+      "published_at": "2026-12-10T20:41:54.153723+00:00",
+      "revision": "ff3c8a7836870c7e5a15ad0d48c6246f2a8c8c865c82eaf9fd8576a69fe7eeba",
+      "view": "cash-flow",
+      "year": 2026
+    },
+    {
+      "as_of": "2026-12-09",
+      "prime": "osero",
+      "published_at": "2026-12-10T16:45:40.484440+00:00",
+      "revision": "d8459c54b072dbe00ec5cac915a807d966060968f60ab4961934d8d39178b424",
+      "view": "income",
+      "year": 2026
+    },
+    {
+      "as_of": "2026-12-09",
+      "prime": "skybase",
+      "published_at": "2026-12-10T19:52:33.065587+00:00",
+      "revision": "987b7fcae30a6d5548bb69a3e79cbfa9fd3112d8ab0c98ad4e08aacbb8a7030d",
+      "view": "balance-sheet",
+      "year": 2026
+    },
+    {
+      "as_of": "2026-12-09",
+      "prime": "skybase",
+      "published_at": "2026-12-10T19:27:59.448151+00:00",
+      "revision": "1dd5ad633847a2a3e689f10a4c82d9072ff5c177f4d5b078e06e477b8f1101c0",
+      "view": "cash-flow",
+      "year": 2026
+    },
+    {
+      "as_of": "2026-12-09",
+      "prime": "skybase",
+      "published_at": "2026-12-10T16:45:40.484440+00:00",
+      "revision": "e2872ca417dd2dd9caf8d8523b5c04fb947d674059574a365591790adf76fe23",
+      "view": "income",
+      "year": 2026
+    },
+    {
+      "as_of": "2026-12-09",
+      "prime": "spark",
+      "published_at": "2026-12-13 12:17:24.343908+00:00",
+      "revision": "5855ab2714763ba350a9b687763be177afd23848cdc73d54e24dec94cee82138",
+      "view": "balance-sheet",
+      "year": 2026
+    },
+    {
+      "as_of": "2026-12-09",
+      "prime": "spark",
+      "published_at": "2026-12-13 12:17:24.370545+00:00",
+      "revision": "d16eec825e1b5641f185c55d10b89f34e42aa463dc2fb706861e2b3ef9b817db",
+      "view": "cash-flow",
+      "year": 2026
+    },
+    {
+      "as_of": "2026-12-09",
+      "prime": "spark",
+      "published_at": "2026-12-13 12:17:24.401456+00:00",
+      "revision": "fd1a0b91df8088fcbf0a210afcff10136bb745add7e298f88260a854cb9737a5",
+      "view": "income",
+      "year": 2026
+    }
+  ],
+  "year": 2026
+}
