@@ -1,0 +1,2092 @@
+{
+  "source": "soterlabs/accounting-reference@3f86bfc54904774d03835e06ea25d8b52f607c40/Build/raw/",
+  "transit": {
+    "2026-06": {
+      "susds_units_in_transit": "20000.0",
+      "usds_per_susds_at_the_ethereum_month_end_block": "1.1015195955650123",
+      "in_transit_at_month_end": "22030.391911",
+      "legs_open_at_the_month_end": [
+        {
+          "sent_utc": "2026-06-22 14:09",
+          "chain": "unichain",
+          "susds": "10000.0",
+          "tx": "0x6ba2c8158c8b1bc1e9daeafc5903f0d46978ccbb37d92eb80fea931582236625"
+        },
+        {
+          "sent_utc": "2026-06-22 14:09",
+          "chain": "optimism",
+          "susds": "10000.0",
+          "tx": "0x8f10a77f52f7c583a8606120736ddd5766f6cb24027808d8f0238d856ca21d77"
+        }
+      ]
+    },
+    "2026-11": {
+      "susds_units_in_transit": "3155353.528917",
+      "usds_per_susds_at_the_ethereum_month_end_block": "1.1181927047806768",
+      "in_transit_at_month_end": "3528293.297039",
+      "legs_open_at_the_month_end": [
+        {
+          "sent_utc": "2026-11-23 14:21",
+          "chain": "unichain",
+          "susds": "76969.45438482545",
+          "tx": "0x8f8e61dc66bd9124b8f7de41ef8945b2bfd6d65d289942759a9b957f6f2b2d6a"
+        },
+        {
+          "sent_utc": "2026-11-23 14:21",
+          "chain": "optimism",
+          "susds": "3078384.074532034",
+          "tx": "0xa49904db3a64cafc30ddcf879c6fa2c5b4822fbe8760445e02efbd428448aa87"
+        }
+      ]
+    }
+  },
+  "eth": {
+    "2026-10": {
+      "block": 26316188,
+      "interest_eth": "29.257623952193498",
+      "eth_usd": "2250.67"
+    },
+    "2026-11": {
+      "block": 26531541,
+      "interest_eth": "32.05411172997617",
+      "eth_usd": "1664.42861451"
+    }
+  },
+  "payouts": {
+    "0x079f8ca50331f104e2be7662148d7b0843008bbfc3441de022c7be3568fba6fb": {
+      "month": "2026-05",
+      "token": "wstETH",
+      "units": "83.56413",
+      "block": 25173311,
+      "eth_usd_chainlink": "2124.3358459",
+      "steth_per_wsteth": "1.235343299148851",
+      "value_when_sent": "219296.01",
+      "carrying_value": "232569.1"
+    },
+    "0xdb0e2e695fc0a05dd41569b7b03a78e99dc2dabebb4be4fad486051be7e3d9cc": {
+      "month": "2026-10",
+      "token": "ETH",
+      "units": "10.0",
+      "block": 26099322,
+      "eth_usd_chainlink": "2700.08649286",
+      "steth_per_wsteth": "1.0",
+      "value_when_sent": "27000.86",
+      "carrying_value": "26897.51"
+    }
+  },
+  "gas": [
+    {
+      "wallet": "Spark Foundation",
+      "month": "2026-05",
+      "usd": "106.74"
+    },
+    {
+      "wallet": "SubProxy",
+      "month": "2026-01",
+      "usd": "148.58"
+    },
+    {
+      "wallet": "SubProxy",
+      "month": "2026-04",
+      "usd": "105.28"
+    },
+    {
+      "wallet": "SubProxy",
+      "month": "2026-05",
+      "usd": "0.05"
+    },
+    {
+      "wallet": "SubProxy",
+      "month": "2026-06",
+      "usd": "0.07"
+    },
+    {
+      "wallet": "SubProxy",
+      "month": "2026-07",
+      "usd": "156.75"
+    },
+    {
+      "wallet": "SubProxy",
+      "month": "2026-10",
+      "usd": "268.98"
+    },
+    {
+      "wallet": "SubProxy",
+      "month": "2026-11",
+      "usd": "2.04"
+    }
+  ],
+  "held": [
+    {
+      "token": "EURC",
+      "wallet": "DevCo (Phoenix Labs)",
+      "months": {
+        "2026-01": {
+          "price_change": "0.47"
+        },
+        "2026-02": {
+          "price_change": "-0.35"
+        },
+        "2026-03": {
+          "price_change": "-2.77"
+        },
+        "2026-04": {
+          "price_change": "1.91"
+        },
+        "2026-05": {
+          "price_change": "-0.85"
+        },
+        "2026-06": {
+          "price_change": "-3.02"
+        },
+        "2026-07": {
+          "price_change": "1.4"
+        },
+        "2026-08": {
+          "price_change": "1.06"
+        },
+        "2026-09": {
+          "price_change": "-3.65"
+        },
+        "2026-10": {
+          "price_change": "-0.2"
+        },
+        "2026-11": {
+          "price_change": "-5.4"
+        }
+      }
+    },
+    {
+      "token": "SKY",
+      "wallet": "DevCo (Phoenix Labs)",
+      "months": {
+        "2026-01": {
+          "price_change": "365.44"
+        },
+        "2026-02": {
+          "price_change": "813.08"
+        },
+        "2026-03": {
+          "price_change": "676.46"
+        },
+        "2026-04": {
+          "price_change": "576.49"
+        },
+        "2026-05": {
+          "price_change": "-1270.72"
+        },
+        "2026-06": {
+          "price_change": "-1760.57"
+        },
+        "2026-07": {
+          "price_change": "482.07"
+        },
+        "2026-08": {
+          "price_change": "1235.17"
+        },
+        "2026-09": {
+          "price_change": "1102.99"
+        },
+        "2026-10": {
+          "price_change": "-1059.67"
+        },
+        "2026-11": {
+          "price_change": "-2024.93"
+        }
+      }
+    },
+    {
+      "token": "ETH",
+      "wallet": "DevCo (Phoenix Labs)",
+      "months": {
+        "2026-01": {
+          "price_change": "-6294.85"
+        },
+        "2026-02": {
+          "price_change": "-5713.16"
+        },
+        "2026-03": {
+          "price_change": "1710.71"
+        },
+        "2026-04": {
+          "price_change": "1799.05"
+        },
+        "2026-05": {
+          "price_change": "-3076.59"
+        },
+        "2026-06": {
+          "price_change": "-5133.34"
+        },
+        "2026-07": {
+          "price_change": "3510.8"
+        },
+        "2026-08": {
+          "price_change": "7191.09"
+        },
+        "2026-09": {
+          "price_change": "2662.66"
+        },
+        "2026-10": {
+          "price_change": "-5226.71"
+        },
+        "2026-11": {
+          "price_change": "-6978.47"
+        }
+      }
+    },
+    {
+      "token": "LINK",
+      "wallet": "DevCo Contractor Safe",
+      "months": {
+        "2026-01": {
+          "price_change": "-685.3"
+        },
+        "2026-02": {
+          "price_change": "-351.91"
+        },
+        "2026-03": {
+          "price_change": "-21.61"
+        },
+        "2026-04": {
+          "price_change": "101.87"
+        },
+        "2026-05": {
+          "price_change": "11.73"
+        },
+        "2026-06": {
+          "price_change": "-601.03"
+        },
+        "2026-07": {
+          "price_change": "299.44"
+        },
+        "2026-08": {
+          "price_change": "973.63"
+        },
+        "2026-09": {
+          "price_change": "938.75"
+        },
+        "2026-10": {
+          "price_change": "-832.25"
+        },
+        "2026-11": {
+          "price_change": "-759.09"
+        }
+      }
+    },
+    {
+      "token": "wstETH",
+      "wallet": "DevCo Contractor Safe",
+      "months": {
+        "2026-01": {
+          "price_change": "-53536.38"
+        },
+        "2026-02": {
+          "price_change": "-48782.08"
+        },
+        "2026-03": {
+          "price_change": "15208.58"
+        },
+        "2026-04": {
+          "price_change": "16018.63"
+        },
+        "2026-05": {
+          "price_change": "-0.31"
+        },
+        "2026-06": {
+          "price_change": "-0.53"
+        },
+        "2026-07": {
+          "price_change": "0.37"
+        },
+        "2026-08": {
+          "price_change": "0.75"
+        },
+        "2026-09": {
+          "price_change": "0.28"
+        },
+        "2026-10": {
+          "price_change": "-0.54"
+        },
+        "2026-11": {
+          "price_change": "-0.73"
+        }
+      }
+    },
+    {
+      "token": "ETH",
+      "wallet": "DevCo Contractor Safe",
+      "months": {
+        "2026-01": {
+          "price_change": "-16398.48"
+        },
+        "2026-02": {
+          "price_change": "-14883.14"
+        },
+        "2026-03": {
+          "price_change": "4456.5"
+        },
+        "2026-04": {
+          "price_change": "4686.62"
+        },
+        "2026-05": {
+          "price_change": "-8014.7"
+        },
+        "2026-06": {
+          "price_change": "-13372.66"
+        },
+        "2026-07": {
+          "price_change": "9145.86"
+        },
+        "2026-08": {
+          "price_change": "18733.23"
+        },
+        "2026-09": {
+          "price_change": "6936.39"
+        },
+        "2026-10": {
+          "price_change": "-9225.09"
+        },
+        "2026-11": {
+          "price_change": "-12316.93"
+        }
+      }
+    },
+    {
+      "token": "ETH",
+      "wallet": "Foundation Contractor Safe",
+      "months": {
+        "2026-01": {
+          "price_change": "-26.44"
+        },
+        "2026-02": {
+          "price_change": "-24.0"
+        },
+        "2026-03": {
+          "price_change": "7.19"
+        },
+        "2026-04": {
+          "price_change": "7.56"
+        },
+        "2026-05": {
+          "price_change": "-12.92"
+        },
+        "2026-06": {
+          "price_change": "-21.56"
+        },
+        "2026-07": {
+          "price_change": "14.75"
+        },
+        "2026-08": {
+          "price_change": "30.21"
+        },
+        "2026-09": {
+          "price_change": "11.18"
+        },
+        "2026-10": {
+          "price_change": "-21.95"
+        },
+        "2026-11": {
+          "price_change": "-29.31"
+        }
+      }
+    },
+    {
+      "token": "ETH",
+      "wallet": "SPK Bridging & Staking Multisig",
+      "months": {
+        "2026-01": {
+          "price_change": "-5.34"
+        },
+        "2026-02": {
+          "price_change": "-4.85"
+        },
+        "2026-03": {
+          "price_change": "1.45"
+        },
+        "2026-04": {
+          "price_change": "1.53"
+        },
+        "2026-05": {
+          "price_change": "-2.61"
+        },
+        "2026-06": {
+          "price_change": "-4.36"
+        },
+        "2026-07": {
+          "price_change": "2.98"
+        },
+        "2026-08": {
+          "price_change": "6.1"
+        },
+        "2026-09": {
+          "price_change": "2.26"
+        },
+        "2026-10": {
+          "price_change": "-4.43"
+        },
+        "2026-11": {
+          "price_change": "-5.92"
+        }
+      }
+    },
+    {
+      "token": "ETH",
+      "wallet": "Spark Assets Foundation",
+      "months": {
+        "2026-01": {
+          "price_change": "-0.08"
+        },
+        "2026-02": {
+          "price_change": "-0.07"
+        },
+        "2026-03": {
+          "price_change": "0.02"
+        },
+        "2026-04": {
+          "price_change": "0.02"
+        },
+        "2026-05": {
+          "price_change": "-0.04"
+        },
+        "2026-06": {
+          "price_change": "-0.06"
+        },
+        "2026-07": {
+          "price_change": "0.04"
+        },
+        "2026-08": {
+          "price_change": "0.09"
+        },
+        "2026-09": {
+          "price_change": "0.03"
+        },
+        "2026-10": {
+          "price_change": "-0.07"
+        },
+        "2026-11": {
+          "price_change": "-0.09"
+        }
+      }
+    },
+    {
+      "token": "ETH",
+      "wallet": "Spark Foundation",
+      "months": {
+        "2026-01": {
+          "price_change": "-26.44"
+        },
+        "2026-02": {
+          "price_change": "-24.0"
+        },
+        "2026-03": {
+          "price_change": "7.19"
+        },
+        "2026-04": {
+          "price_change": "7.56"
+        },
+        "2026-05": {
+          "price_change": "-0.7"
+        },
+        "2026-06": {
+          "price_change": "-1.16"
+        },
+        "2026-07": {
+          "price_change": "0.8"
+        },
+        "2026-08": {
+          "price_change": "1.63"
+        },
+        "2026-09": {
+          "price_change": "0.6"
+        },
+        "2026-10": {
+          "price_change": "-1.19"
+        },
+        "2026-11": {
+          "price_change": "-1.58"
+        }
+      }
+    },
+    {
+      "token": "ETH",
+      "wallet": "Spark Rewards Multisig",
+      "months": {
+        "2026-01": {
+          "price_change": "-0.53"
+        },
+        "2026-02": {
+          "price_change": "-0.48"
+        },
+        "2026-03": {
+          "price_change": "0.14"
+        },
+        "2026-04": {
+          "price_change": "0.15"
+        },
+        "2026-05": {
+          "price_change": "-0.26"
+        },
+        "2026-06": {
+          "price_change": "-0.43"
+        },
+        "2026-07": {
+          "price_change": "0.29"
+        },
+        "2026-08": {
+          "price_change": "0.6"
+        },
+        "2026-09": {
+          "price_change": "0.22"
+        },
+        "2026-10": {
+          "price_change": "-0.44"
+        },
+        "2026-11": {
+          "price_change": "-0.59"
+        }
+      }
+    },
+    {
+      "token": "spWETH",
+      "wallet": "SubProxy",
+      "months": {
+        "2026-01": {
+          "price_change": "-0.06"
+        },
+        "2026-02": {
+          "price_change": "-0.05"
+        },
+        "2026-03": {
+          "price_change": "0.02"
+        },
+        "2026-04": {
+          "price_change": "0.02"
+        },
+        "2026-05": {
+          "price_change": "-0.03"
+        },
+        "2026-06": {
+          "price_change": "-0.05"
+        },
+        "2026-07": {
+          "price_change": "0.03"
+        },
+        "2026-08": {
+          "price_change": "0.07"
+        },
+        "2026-09": {
+          "price_change": "0.02"
+        },
+        "2026-10": {
+          "price_change": "-0.05"
+        },
+        "2026-11": {
+          "price_change": "-0.07"
+        }
+      }
+    },
+    {
+      "token": "sprsETH",
+      "wallet": "SubProxy",
+      "months": {
+        "2026-01": {
+          "price_change": "-0.06"
+        },
+        "2026-02": {
+          "price_change": "-0.05"
+        },
+        "2026-03": {
+          "price_change": "0.02"
+        },
+        "2026-04": {
+          "price_change": "0.02"
+        },
+        "2026-05": {
+          "price_change": "-0.03"
+        },
+        "2026-06": {
+          "price_change": "-0.05"
+        },
+        "2026-07": {
+          "price_change": "0.03"
+        },
+        "2026-08": {
+          "price_change": "0.07"
+        },
+        "2026-09": {
+          "price_change": "0.02"
+        },
+        "2026-10": {
+          "price_change": "-0.05"
+        },
+        "2026-11": {
+          "price_change": "-0.06"
+        }
+      }
+    },
+    {
+      "token": "rsETH",
+      "wallet": "SubProxy",
+      "months": {
+        "2026-01": {
+          "price_change": "-0.5"
+        },
+        "2026-02": {
+          "price_change": "-0.46"
+        },
+        "2026-03": {
+          "price_change": "0.14"
+        },
+        "2026-04": {
+          "price_change": "0.15"
+        },
+        "2026-05": {
+          "price_change": "-0.24"
+        },
+        "2026-06": {
+          "price_change": "-0.41"
+        },
+        "2026-07": {
+          "price_change": "0.29"
+        },
+        "2026-08": {
+          "price_change": "0.6"
+        },
+        "2026-09": {
+          "price_change": "0.21"
+        },
+        "2026-10": {
+          "price_change": "-0.42"
+        },
+        "2026-11": {
+          "price_change": "-0.57"
+        }
+      }
+    },
+    {
+      "token": "spLBTC",
+      "wallet": "SubProxy",
+      "months": {
+        "2026-01": {
+          "price_change": "-0.86"
+        },
+        "2026-02": {
+          "price_change": "-1.18"
+        },
+        "2026-03": {
+          "price_change": "0.12"
+        },
+        "2026-04": {
+          "price_change": "0.8"
+        },
+        "2026-05": {
+          "price_change": "-0.26"
+        },
+        "2026-06": {
+          "price_change": "-1.51"
+        },
+        "2026-07": {
+          "price_change": "0.43"
+        },
+        "2026-08": {
+          "price_change": "1.57"
+        },
+        "2026-09": {
+          "price_change": "0.51"
+        },
+        "2026-10": {
+          "price_change": "-0.62"
+        },
+        "2026-11": {
+          "price_change": "-1.79"
+        }
+      }
+    },
+    {
+      "token": "spezETH",
+      "wallet": "SubProxy",
+      "months": {
+        "2026-01": {
+          "price_change": "-0.06"
+        },
+        "2026-02": {
+          "price_change": "-0.05"
+        },
+        "2026-03": {
+          "price_change": "0.02"
+        },
+        "2026-04": {
+          "price_change": "0.02"
+        },
+        "2026-05": {
+          "price_change": "-0.03"
+        },
+        "2026-06": {
+          "price_change": "-0.05"
+        },
+        "2026-07": {
+          "price_change": "0.03"
+        },
+        "2026-08": {
+          "price_change": "0.07"
+        },
+        "2026-09": {
+          "price_change": "0.02"
+        },
+        "2026-10": {
+          "price_change": "-0.05"
+        },
+        "2026-11": {
+          "price_change": "-0.06"
+        }
+      }
+    },
+    {
+      "token": "spcbBTC",
+      "wallet": "SubProxy",
+      "months": {
+        "2026-01": {
+          "price_change": "-86.3"
+        },
+        "2026-02": {
+          "price_change": "-118.38"
+        },
+        "2026-03": {
+          "price_change": "12.0"
+        },
+        "2026-04": {
+          "price_change": "79.98"
+        },
+        "2026-05": {
+          "price_change": "-26.06"
+        },
+        "2026-06": {
+          "price_change": "-151.19"
+        },
+        "2026-07": {
+          "price_change": "43.46"
+        },
+        "2026-08": {
+          "price_change": "156.61"
+        },
+        "2026-09": {
+          "price_change": "51.37"
+        },
+        "2026-10": {
+          "price_change": "-61.98"
+        },
+        "2026-11": {
+          "price_change": "-178.66"
+        }
+      }
+    },
+    {
+      "token": "ezETH",
+      "wallet": "SubProxy",
+      "months": {
+        "2026-01": {
+          "price_change": "-0.5"
+        },
+        "2026-02": {
+          "price_change": "-0.46"
+        },
+        "2026-03": {
+          "price_change": "0.14"
+        },
+        "2026-04": {
+          "price_change": "0.16"
+        },
+        "2026-05": {
+          "price_change": "-0.25"
+        },
+        "2026-06": {
+          "price_change": "-0.42"
+        },
+        "2026-07": {
+          "price_change": "0.29"
+        },
+        "2026-08": {
+          "price_change": "0.6"
+        },
+        "2026-09": {
+          "price_change": "0.21"
+        },
+        "2026-10": {
+          "price_change": "-0.42"
+        },
+        "2026-11": {
+          "price_change": "-0.57"
+        }
+      }
+    },
+    {
+      "token": "WETH",
+      "wallet": "SubProxy",
+      "months": {
+        "2026-01": {
+          "price_change": "-1.0"
+        },
+        "2026-02": {
+          "price_change": "-0.91"
+        },
+        "2026-03": {
+          "price_change": "0.27"
+        },
+        "2026-04": {
+          "price_change": "0.29"
+        },
+        "2026-05": {
+          "price_change": "-0.49"
+        },
+        "2026-06": {
+          "price_change": "-0.82"
+        },
+        "2026-07": {
+          "price_change": "0.56"
+        },
+        "2026-08": {
+          "price_change": "1.15"
+        },
+        "2026-09": {
+          "price_change": "0.42"
+        },
+        "2026-10": {
+          "price_change": "-0.83"
+        },
+        "2026-11": {
+          "price_change": "-1.11"
+        }
+      }
+    },
+    {
+      "token": "cbBTC",
+      "wallet": "SubProxy",
+      "months": {
+        "2026-01": {
+          "price_change": "-2.59"
+        },
+        "2026-02": {
+          "price_change": "-3.55"
+        },
+        "2026-03": {
+          "price_change": "0.36"
+        },
+        "2026-04": {
+          "price_change": "2.4"
+        },
+        "2026-05": {
+          "price_change": "-0.78"
+        },
+        "2026-06": {
+          "price_change": "-4.54"
+        },
+        "2026-07": {
+          "price_change": "1.3"
+        },
+        "2026-08": {
+          "price_change": "4.7"
+        },
+        "2026-09": {
+          "price_change": "1.54"
+        },
+        "2026-10": {
+          "price_change": "-1.86"
+        },
+        "2026-11": {
+          "price_change": "-5.36"
+        }
+      }
+    },
+    {
+      "token": "weETH",
+      "wallet": "SubProxy",
+      "months": {
+        "2026-01": {
+          "price_change": "-5.68"
+        },
+        "2026-02": {
+          "price_change": "-5.18"
+        },
+        "2026-03": {
+          "price_change": "1.55"
+        },
+        "2026-04": {
+          "price_change": "1.76"
+        },
+        "2026-05": {
+          "price_change": "-2.78"
+        },
+        "2026-06": {
+          "price_change": "-4.69"
+        },
+        "2026-07": {
+          "price_change": "3.28"
+        },
+        "2026-08": {
+          "price_change": "6.76"
+        },
+        "2026-09": {
+          "price_change": "2.41"
+        },
+        "2026-10": {
+          "price_change": "-4.75"
+        },
+        "2026-11": {
+          "price_change": "-6.45"
+        }
+      }
+    },
+    {
+      "token": "sptBTC",
+      "wallet": "SubProxy",
+      "months": {
+        "2026-01": {
+          "price_change": "-0.86"
+        },
+        "2026-02": {
+          "price_change": "-1.18"
+        },
+        "2026-03": {
+          "price_change": "0.12"
+        },
+        "2026-04": {
+          "price_change": "0.8"
+        },
+        "2026-05": {
+          "price_change": "-0.26"
+        },
+        "2026-06": {
+          "price_change": "-1.51"
+        },
+        "2026-07": {
+          "price_change": "0.43"
+        },
+        "2026-08": {
+          "price_change": "1.57"
+        },
+        "2026-09": {
+          "price_change": "0.51"
+        },
+        "2026-10": {
+          "price_change": "-0.62"
+        },
+        "2026-11": {
+          "price_change": "-1.79"
+        }
+      }
+    },
+    {
+      "token": "ETH",
+      "wallet": "SubProxy",
+      "months": {
+        "2026-01": {
+          "price_change": "-290.75"
+        },
+        "2026-02": {
+          "price_change": "-263.88"
+        },
+        "2026-03": {
+          "price_change": "79.01"
+        },
+        "2026-04": {
+          "price_change": "75.54"
+        },
+        "2026-05": {
+          "price_change": "-129.17"
+        },
+        "2026-06": {
+          "price_change": "-215.51"
+        },
+        "2026-07": {
+          "price_change": "117.89"
+        },
+        "2026-08": {
+          "price_change": "241.47"
+        },
+        "2026-09": {
+          "price_change": "89.41"
+        },
+        "2026-10": {
+          "price_change": "-131.6"
+        },
+        "2026-11": {
+          "price_change": "-175.18"
+        }
+      }
+    }
+  ],
+  "staked": {
+    "2025-12": "238424.3",
+    "2026-01": "252019.04",
+    "2026-02": "282266.28",
+    "2026-03": "307430.99",
+    "2026-04": "328876.78",
+    "2026-05": "281605.14",
+    "2026-06": "216110.77",
+    "2026-07": "234044.24",
+    "2026-08": "279993.6",
+    "2026-09": "321025.72",
+    "2026-10": "281605.14",
+    "2026-11": "206276.28"
+  },
+  "spark_cash": {
+    "2026-01": {
+      "venues": {
+        "Anchorage (S23): received (interest and principal, not separated: D-031)": [
+          "891780.0",
+          "0.0"
+        ],
+        "S1": [
+          "266342992.61723",
+          "644615837.080377"
+        ],
+        "S10": [
+          "9171283.032736",
+          "0.0"
+        ],
+        "S14": [
+          "200841396.030407",
+          "0.0"
+        ],
+        "S2": [
+          "44720415.557454",
+          "45053031.476401"
+        ],
+        "S25": [
+          "5601.893912",
+          "635.016176"
+        ],
+        "S3": [
+          "420358147.948372",
+          "300991739.985796"
+        ],
+        "S32": [
+          "816036039.006915",
+          "593228267.906847"
+        ],
+        "S34": [
+          "396785712.585899",
+          "228749174.442397"
+        ],
+        "S4": [
+          "34986830.853941",
+          "6606367.125242"
+        ],
+        "S54": [
+          "31020.369983",
+          "0.0"
+        ],
+        "S6": [
+          "17894.273585",
+          "17894.271143"
+        ],
+        "SD Curve sUSDS/USDT pool (S24), USDT added or removed as liquidity (designated)": [
+          "25179.785326",
+          "1307.24679"
+        ],
+        "SD Curve sUSDS/USDT pool (S24), USDT the ALM swapped for sUSDS through the pool (designated)": [
+          "0.0",
+          "85022104.878591"
+        ],
+        "SD PSM3 USDC, arbitrum (designated)": [
+          "60415781.665612",
+          "49679267.294466"
+        ],
+        "SD PSM3 USDC, base (designated)": [
+          "42358170.988825",
+          "45878359.090178"
+        ],
+        "SD PSM3 USDC, optimism (designated)": [
+          "11944729.086781",
+          "50310012.871478"
+        ],
+        "SD PSM3 USDC, unichain (designated)": [
+          "357835.226053",
+          "1717951.210361"
+        ],
+        "SubProxy governance payload: USDS turned into sUSDS and bridged to L2 ALM Proxies (from raw/vault_flows.json, not an ALM transfer)": [
+          "0.0",
+          "350000000.0"
+        ]
+      },
+      "sky_direct_income": "2023.08",
+      "pyusd_vault": "-236821.55",
+      "usdg": {
+        "opening": 0,
+        "closing": 0,
+        "net_deposits": "0.0"
+      },
+      "steakhouse": [
+        {
+          "tx": "0x7ff14631e8e60d03b53886577d54c2d3d9f03e1e9bb39f0c6ce2d268bcd82c18",
+          "log_index": 249,
+          "value": "-557900.0"
+        },
+        {
+          "tx": "0x98e1b040905c5ddf44238ab21bf2ed74c0b5ab69b63149a4c8283d083504de50",
+          "log_index": 228,
+          "value": "-550000.0"
+        }
+      ]
+    },
+    "2026-02": {
+      "venues": {
+        "Anchorage (S23): received (interest and principal, not separated: D-031)": [
+          "891780.0",
+          "0.0"
+        ],
+        "S1": [
+          "542908340.012603",
+          "260883358.360861"
+        ],
+        "S10": [
+          "1001.470763",
+          "0.0"
+        ],
+        "S14": [
+          "585996.972172",
+          "99997653.795853"
+        ],
+        "S15": [
+          "102188.042597",
+          "54997380.544831"
+        ],
+        "S18": [
+          "5051570.332002",
+          "0.0"
+        ],
+        "S2": [
+          "20159550.410835",
+          "24291039.954244"
+        ],
+        "S25": [
+          "7870.425773",
+          "0.0"
+        ],
+        "S3": [
+          "322556445.695599",
+          "435834471.435565"
+        ],
+        "S32": [
+          "494861863.62715",
+          "799347574.517399"
+        ],
+        "S34": [
+          "7595275.509406",
+          "7589348.713758"
+        ],
+        "S4": [
+          "96837319.667938",
+          "36836020.323563"
+        ],
+        "S54": [
+          "20223.900559",
+          "0.0"
+        ],
+        "S61": [
+          "0.0",
+          "62598.501241"
+        ],
+        "S62": [
+          "0.0",
+          "75618.560879"
+        ],
+        "SD Curve sUSDS/USDT pool (S24), USDT added or removed as liquidity (designated)": [
+          "23057.538949",
+          "0.0"
+        ],
+        "SD Curve sUSDS/USDT pool (S24), USDT the ALM swapped for sUSDS through the pool (designated)": [
+          "44731106.418959",
+          "143624462.569832"
+        ],
+        "SD PSM3 USDC, arbitrum (designated)": [
+          "98034767.063967",
+          "65812222.7856"
+        ],
+        "SD PSM3 USDC, base (designated)": [
+          "119031557.155372",
+          "121215211.589307"
+        ],
+        "SD PSM3 USDC, optimism (designated)": [
+          "27850501.077815",
+          "52545462.003367"
+        ],
+        "SD PSM3 USDC, unichain (designated)": [
+          "213206.50139",
+          "964908.09121"
+        ],
+        "Uniswap USDT/USDS pool (S62), USDT added or removed as liquidity (before 26 May 2026)": [
+          "0.0",
+          "144381.438989"
+        ]
+      },
+      "sky_direct_income": "3731.28",
+      "pyusd_vault": "257400.4",
+      "usdg": {
+        "opening": 0,
+        "closing": 0,
+        "net_deposits": "0.0"
+      },
+      "steakhouse": []
+    },
+    "2026-03": {
+      "venues": {
+        "Anchorage (S23): paid out": [
+          "0.0",
+          "133500.0"
+        ],
+        "Anchorage (S23): received (interest and principal, not separated: D-031)": [
+          "805479.0",
+          "0.0"
+        ],
+        "S1": [
+          "241124730.852813",
+          "115483585.153473"
+        ],
+        "S10": [
+          "195426404.081218",
+          "195421389.206457"
+        ],
+        "S11": [
+          "30212.087322",
+          "70209.853642"
+        ],
+        "S14": [
+          "100410408.437393",
+          "0.0"
+        ],
+        "S15": [
+          "75176358.957018",
+          "120004876.017658"
+        ],
+        "S2": [
+          "79907499.799557",
+          "31955235.278777"
+        ],
+        "S25": [
+          "4599.575792",
+          "0.0"
+        ],
+        "S28": [
+          "99.98",
+          "24659722.222222"
+        ],
+        "S3": [
+          "1230815107.919858",
+          "1177704700.23501"
+        ],
+        "S32": [
+          "1049755883.280542",
+          "1627956288.936305"
+        ],
+        "S34": [
+          "1636375.530212",
+          "1630960.315746"
+        ],
+        "S4": [
+          "3762420.390556",
+          "9238744.394801"
+        ],
+        "S54": [
+          "34266022.539342",
+          "34246753.84015"
+        ],
+        "S9": [
+          "422411279.656453",
+          "917847458.124939"
+        ],
+        "SD Curve sUSDS/USDT pool (S24), USDT added or removed as liquidity (designated)": [
+          "32325.158182",
+          "0.0"
+        ],
+        "SD Curve sUSDS/USDT pool (S24), USDT the ALM swapped for sUSDS through the pool (designated)": [
+          "8556665.700229",
+          "0.0"
+        ],
+        "SD PSM3 USDC, arbitrum (designated)": [
+          "140843085.348139",
+          "125606370.572402"
+        ],
+        "SD PSM3 USDC, base (designated)": [
+          "158238057.585532",
+          "155541794.970659"
+        ],
+        "SD PSM3 USDC, optimism (designated)": [
+          "33975297.181796",
+          "42133338.689042"
+        ],
+        "SD PSM3 USDC, unichain (designated)": [
+          "786868.007393",
+          "1818457.517719"
+        ]
+      },
+      "sky_direct_income": "5979.89",
+      "pyusd_vault": "-403572.59",
+      "usdg": {
+        "opening": 0,
+        "closing": 0,
+        "net_deposits": "0.0"
+      },
+      "steakhouse": []
+    },
+    "2026-04": {
+      "venues": {
+        "S1": [
+          "449715622.376746",
+          "446479963.643066"
+        ],
+        "S10": [
+          "362288199.334275",
+          "362004398.22187"
+        ],
+        "S11": [
+          "1800962231.076584",
+          "1852459523.92802"
+        ],
+        "S14": [
+          "100439732.01131",
+          "105572222.210632"
+        ],
+        "S15": [
+          "301554528.960862",
+          "278243092.721036"
+        ],
+        "S18": [
+          "10175188.220109",
+          "0.0"
+        ],
+        "S2": [
+          "69663290.479895",
+          "78840712.008878"
+        ],
+        "S25": [
+          "10597.760001",
+          "2303.976943"
+        ],
+        "S28": [
+          "0.0",
+          "118868966.219878"
+        ],
+        "S3": [
+          "4337669884.515949",
+          "4732043327.814914"
+        ],
+        "S32": [
+          "1526764898.732709",
+          "2017824064.573849"
+        ],
+        "S34": [
+          "230594803.993148",
+          "230585953.905279"
+        ],
+        "S4": [
+          "38632740.107099",
+          "51359300.521978"
+        ],
+        "S54": [
+          "18950651.337524",
+          "8945503.111189"
+        ],
+        "S9": [
+          "1808207175.426484",
+          "1312118516.366309"
+        ],
+        "SD Curve sUSDS/USDT pool (S24), USDT added or removed as liquidity (designated)": [
+          "22978.799444",
+          "0.0"
+        ],
+        "SD Curve sUSDS/USDT pool (S24), USDT the ALM swapped for sUSDS through the pool (designated)": [
+          "248472259.700308",
+          "105316217.433743"
+        ],
+        "SD PSM3 USDC, arbitrum (designated)": [
+          "175984169.383876",
+          "195144145.409871"
+        ],
+        "SD PSM3 USDC, base (designated)": [
+          "119034625.422536",
+          "121996227.988325"
+        ],
+        "SD PSM3 USDC, optimism (designated)": [
+          "13369255.685826",
+          "24562710.899522"
+        ],
+        "SD PSM3 USDC, unichain (designated)": [
+          "25890.010239",
+          "117748.636523"
+        ]
+      },
+      "sky_direct_income": "12587.56",
+      "pyusd_vault": "323702.39",
+      "usdg": {
+        "opening": 0,
+        "closing": 0,
+        "net_deposits": "0.0"
+      },
+      "steakhouse": [
+        {
+          "tx": "0xb53acf3fd94c71c783e95e58d20701ebeceaf4352298bca962aa86f01d755846",
+          "log_index": 444,
+          "value": "561386.57"
+        },
+        {
+          "tx": "0x007cd50c9db6d66c6d7b66a16e0fd037056e421f3c73f5e4e6af533f6a983922",
+          "log_index": 347,
+          "value": "553459.51"
+        }
+      ]
+    },
+    "2026-05": {
+      "venues": {
+        "Anchorage (S23): paid out": [
+          "0.0",
+          "105270838.694857"
+        ],
+        "Anchorage (S23): received (interest and principal, not separated: D-031)": [
+          "6162610.28",
+          "0.0"
+        ],
+        "S1": [
+          "678273920.585146",
+          "1080006773.332137"
+        ],
+        "S10": [
+          "449083775.259265",
+          "451874888.773191"
+        ],
+        "S11": [
+          "1480961917.879506",
+          "1500982067.798268"
+        ],
+        "S14": [
+          "6858826.704747",
+          "6429790.691592"
+        ],
+        "S15": [
+          "77023222.052478",
+          "0.0"
+        ],
+        "S18": [
+          "5000000.0",
+          "20000000.0"
+        ],
+        "S2": [
+          "105920536.056696",
+          "108839002.200652"
+        ],
+        "S25": [
+          "5589.556624",
+          "1511.241636"
+        ],
+        "S28": [
+          "417761205.48",
+          "0.0"
+        ],
+        "S3": [
+          "2091278478.944984",
+          "1908109572.555797"
+        ],
+        "S32": [
+          "4342034883.843503",
+          "3942505518.021253"
+        ],
+        "S34": [
+          "9606215.428561",
+          "9603168.685634"
+        ],
+        "S4": [
+          "40836658.140506",
+          "41025845.794997"
+        ],
+        "S62": [
+          "146461.057718",
+          "68227.801861"
+        ],
+        "SD Curve sUSDS/USDT pool (S24), USDT added or removed as liquidity (designated)": [
+          "25608154.854166",
+          "23072517.349367"
+        ],
+        "SD Curve sUSDS/USDT pool (S24), USDT the ALM swapped for sUSDS through the pool (designated)": [
+          "229502538.908326",
+          "478921066.927769"
+        ],
+        "SD PSM3 USDC, arbitrum (designated)": [
+          "56668908.746939",
+          "58964752.342426"
+        ],
+        "SD PSM3 USDC, base (designated)": [
+          "32185857.65418",
+          "41136673.362587"
+        ],
+        "SD PSM3 USDC, optimism (designated)": [
+          "4085444.70701",
+          "5535878.009415"
+        ],
+        "SD PSM3 USDC, unichain (designated)": [
+          "7542.521643",
+          "159089.674997"
+        ],
+        "SD Uniswap USDT/USDS pool (S62), USDT added or removed as liquidity (designated)": [
+          "1326707.848019",
+          "2431772.197224"
+        ]
+      },
+      "sky_direct_income": "40533.96",
+      "pyusd_vault": "86182.04",
+      "usdg": {
+        "opening": 0,
+        "closing": 0,
+        "net_deposits": "0.0"
+      },
+      "steakhouse": []
+    },
+    "2026-06": {
+      "venues": {
+        "Anchorage (S23): paid out": [
+          "0.0",
+          "10000000.0"
+        ],
+        "Anchorage (S23): received (interest and principal, not separated: D-031)": [
+          "1435964.694857",
+          "0.0"
+        ],
+        "PSM3 USDS, base": [
+          "81390618.210418",
+          "0.0"
+        ],
+        "PSM3 USDS, optimism": [
+          "10414256.586332",
+          "0.0"
+        ],
+        "PSM3 USDS, unichain": [
+          "10100828.814819",
+          "0.0"
+        ],
+        "S1": [
+          "1228952626.301017",
+          "1166650384.72625"
+        ],
+        "S10": [
+          "1120954639.675517",
+          "1118090364.781797"
+        ],
+        "S11": [
+          "1441977718.913749",
+          "1370000788.107872"
+        ],
+        "S14": [
+          "413179.026393",
+          "0.0"
+        ],
+        "S18": [
+          "0.0",
+          "5000000.0"
+        ],
+        "S2": [
+          "37732065.972134",
+          "32258287.280775"
+        ],
+        "S25": [
+          "68038410.853813",
+          "2643.101411"
+        ],
+        "S3": [
+          "1970615476.391437",
+          "2001476471.400483"
+        ],
+        "S32": [
+          "778534451.899089",
+          "371325639.717064"
+        ],
+        "S34": [
+          "117595967.308066",
+          "117591625.103854"
+        ],
+        "S4": [
+          "25477195.493335",
+          "28663291.539963"
+        ],
+        "S61": [
+          "714.822824",
+          "40129954.647046"
+        ],
+        "S62": [
+          "3924.460206",
+          "125168.396692"
+        ],
+        "S65": [
+          "890764700.455422",
+          "936641145.124501"
+        ],
+        "SD Curve sUSDS/USDT pool (S24), USDT added or removed as liquidity (designated)": [
+          "45195353.887493",
+          "0.0"
+        ],
+        "SD PSM3 USDC, arbitrum (designated)": [
+          "55091603.916852",
+          "37888536.573904"
+        ],
+        "SD PSM3 USDC, base (designated)": [
+          "39828900.386416",
+          "29356687.640299"
+        ],
+        "SD PSM3 USDC, optimism (designated)": [
+          "9890209.776938",
+          "6048363.400007"
+        ],
+        "SD PSM3 USDC, unichain (designated)": [
+          "9974407.539176",
+          "40171.087113"
+        ],
+        "SD Uniswap USDT/USDS pool (S62), USDT added or removed as liquidity (designated)": [
+          "10875.050155",
+          "48634379.296055"
+        ]
+      },
+      "sky_direct_income": "21041.5",
+      "pyusd_vault": "2014.41",
+      "usdg": {
+        "opening": 0,
+        "closing": "440178.182106",
+        "net_deposits": "440178.182106"
+      },
+      "steakhouse": []
+    },
+    "2026-07": {
+      "venues": {
+        "Anchorage (S23): paid out": [
+          "0.0",
+          "20000017.287194"
+        ],
+        "Anchorage (S23): received (interest and principal, not separated: D-031)": [
+          "21235424.287194",
+          "0.0"
+        ],
+        "S1": [
+          "911590253.389439",
+          "1174649272.087606"
+        ],
+        "S10": [
+          "257209258.315118",
+          "257333251.910592"
+        ],
+        "S14": [
+          "206449661.481579",
+          "100928938.340794"
+        ],
+        "S2": [
+          "18550277.608024",
+          "22805081.654239"
+        ],
+        "S3": [
+          "2323114096.39344",
+          "2162744884.048967"
+        ],
+        "S32": [
+          "3373877485.272416",
+          "2251166610.618408"
+        ],
+        "S34": [
+          "32661420.215592",
+          "32658553.751691"
+        ],
+        "S4": [
+          "1809573.027064",
+          "20581710.474036"
+        ],
+        "S61": [
+          "1267.492771",
+          "69.632404"
+        ],
+        "S62": [
+          "12734.280839",
+          "22738.728066"
+        ],
+        "S65": [
+          "707268662.118604",
+          "722135154.296744"
+        ],
+        "SD PSM3 USDC, arbitrum (designated)": [
+          "65059611.536214",
+          "22908489.106582"
+        ],
+        "SD PSM3 USDC, base (designated)": [
+          "6329561.135995",
+          "7157842.019248"
+        ],
+        "SD PSM3 USDC, optimism (designated)": [
+          "329460.966215",
+          "398482.741527"
+        ],
+        "SD PSM3 USDC, unichain (designated)": [
+          "10642.702816",
+          "2081.08288"
+        ],
+        "SD Uniswap USDT/USDS pool (S62), USDT added or removed as liquidity (designated)": [
+          "60765.588022",
+          "43106.24371"
+        ]
+      },
+      "sky_direct_income": "-5204.76",
+      "pyusd_vault": "2071.11",
+      "usdg": {
+        "opening": "440178.182106",
+        "closing": "21718295.241778",
+        "net_deposits": "21248630.033505"
+      },
+      "steakhouse": []
+    },
+    "2026-08": {
+      "venues": {
+        "Anchorage (S23): received (interest and principal, not separated: D-031)": [
+          "51267944.0",
+          "0.0"
+        ],
+        "S1": [
+          "1153120604.616066",
+          "1081157586.773029"
+        ],
+        "S10": [
+          "397782086.932565",
+          "408019572.000433"
+        ],
+        "S2": [
+          "17374934.541597",
+          "13149492.991389"
+        ],
+        "S3": [
+          "2051868687.253719",
+          "2023437622.011457"
+        ],
+        "S32": [
+          "259836143.074361",
+          "388414722.907859"
+        ],
+        "S34": [
+          "311878522.570557",
+          "594879758.143671"
+        ],
+        "S4": [
+          "2713811.36469",
+          "16245343.499591"
+        ],
+        "S61": [
+          "7144.84779",
+          "0.0"
+        ],
+        "S62": [
+          "7913.938803",
+          "13946.05521"
+        ],
+        "S64": [
+          "0.0",
+          "258758333.333333"
+        ],
+        "S65": [
+          "1050718830.013416",
+          "1022375505.909305"
+        ],
+        "S66": [
+          "2888221.632106",
+          "15948931.269942"
+        ],
+        "SD PSM3 USDC, arbitrum (designated)": [
+          "89850604.996442",
+          "53988664.899269"
+        ],
+        "SD PSM3 USDC, base (designated)": [
+          "5346456.329046",
+          "6314558.239441"
+        ],
+        "SD PSM3 USDC, optimism (designated)": [
+          "375299.201645",
+          "1046852.115117"
+        ],
+        "SD PSM3 USDC, unichain (designated)": [
+          "53925.296618",
+          "43376.572368"
+        ],
+        "SD Uniswap USDT/USDS pool (S62), USDT added or removed as liquidity (designated)": [
+          "33444.865787",
+          "25597.055707"
+        ]
+      },
+      "sky_direct_income": "-7825.94",
+      "pyusd_vault": 0,
+      "usdg": {
+        "opening": "21718295.241778",
+        "closing": "18793652.393643",
+        "net_deposits": "-2989119.295235"
+      },
+      "steakhouse": []
+    },
+    "2026-09": {
+      "venues": {
+        "Anchorage (S23): paid out": [
+          "0.0",
+          "10000008.639471"
+        ],
+        "Anchorage (S23): received (interest and principal, not separated: D-031)": [
+          "11024279.639471",
+          "0.0"
+        ],
+        "PSM3 USDS, arbitrum": [
+          "9326272.779061",
+          "0.0"
+        ],
+        "PSM3 USDS, base": [
+          "1778866.820551",
+          "0.0"
+        ],
+        "S1": [
+          "1377470013.112652",
+          "2026595866.744457"
+        ],
+        "S10": [
+          "945318309.437533",
+          "973751320.176029"
+        ],
+        "S2": [
+          "9561931.251385",
+          "29002075.947881"
+        ],
+        "S3": [
+          "812415100.89789",
+          "760522161.448575"
+        ],
+        "S32": [
+          "228723213.515194",
+          "292299149.425948"
+        ],
+        "S34": [
+          "284916126.508871",
+          "318931995.511822"
+        ],
+        "S4": [
+          "33234608.311575",
+          "2252918.796121"
+        ],
+        "S61": [
+          "1731.126549",
+          "0.0"
+        ],
+        "S62": [
+          "14424.612474",
+          "6006.384649"
+        ],
+        "S64": [
+          "0.0",
+          "103283943.327559"
+        ],
+        "S65": [
+          "2135849622.835376",
+          "2181255216.176149"
+        ],
+        "SD PSM3 USDC, arbitrum (designated)": [
+          "108355545.321795",
+          "24506723.558101"
+        ],
+        "SD PSM3 USDC, base (designated)": [
+          "1996918.881655",
+          "3020578.79124"
+        ],
+        "SD PSM3 USDC, optimism (designated)": [
+          "353212.881339",
+          "565325.314285"
+        ],
+        "SD PSM3 USDC, unichain (designated)": [
+          "14918.415145",
+          "39549.704238"
+        ],
+        "SD Uniswap USDT/USDS pool (S62), USDT added or removed as liquidity (designated)": [
+          "17255.650204",
+          "3951.688387"
+        ]
+      },
+      "sky_direct_income": "3875.85",
+      "pyusd_vault": 0,
+      "usdg": {
+        "opening": "18793652.393643",
+        "closing": "13983708.579765",
+        "net_deposits": "-4872755.847556"
+      },
+      "steakhouse": []
+    },
+    "2026-10": {
+      "venues": {
+        "Anchorage (S23): received (interest and principal, not separated: D-031)": [
+          "967807.0",
+          "0.0"
+        ],
+        "S1": [
+          "1133660381.591793",
+          "1008875638.347585"
+        ],
+        "S10": [
+          "1214265434.839827",
+          "1175731464.917868"
+        ],
+        "S2": [
+          "21301911.183258",
+          "35138660.726539"
+        ],
+        "S3": [
+          "261255997.640063",
+          "242416197.14085"
+        ],
+        "S32": [
+          "639743335.859983",
+          "699052175.573592"
+        ],
+        "S34": [
+          "580986807.811426",
+          "705924423.334547"
+        ],
+        "S4": [
+          "47046784.226599",
+          "33078390.277618"
+        ],
+        "S61": [
+          "5060.609071",
+          "133.813381"
+        ],
+        "S62": [
+          "1166322.622533",
+          "8990475.59381"
+        ],
+        "S64": [
+          "0.0",
+          "176200000.0"
+        ],
+        "S65": [
+          "3055559430.908396",
+          "3013488470.663585"
+        ],
+        "S66": [
+          "1170954.10999",
+          "7773476.775953"
+        ],
+        "SD PSM3 USDC, arbitrum (designated)": [
+          "40977620.089203",
+          "27512134.66148"
+        ],
+        "SD PSM3 USDC, base (designated)": [
+          "3528476.667719",
+          "3850947.567153"
+        ],
+        "SD PSM3 USDC, optimism (designated)": [
+          "240795.424056",
+          "565591.441814"
+        ],
+        "SD PSM3 USDC, unichain (designated)": [
+          "0.0",
+          "24321.330197"
+        ],
+        "SD Uniswap USDT/USDS pool (S62), USDT added or removed as liquidity (designated)": [
+          "4881167.208545",
+          "2034997.314204"
+        ],
+        "SUSDC": [
+          "13860181.864878",
+          "86608631.823289"
+        ]
+      },
+      "sky_direct_income": "8887.41",
+      "pyusd_vault": 0,
+      "usdg": {
+        "opening": "13983708.579765",
+        "closing": "12769278.750614",
+        "net_deposits": "-1245933.018061"
+      },
+      "steakhouse": []
+    },
+    "2026-11": {
+      "venues": {
+        "S1": [
+          "1900795667.504174",
+          "1273660224.852673"
+        ],
+        "S10": [
+          "340886130.932517",
+          "339873202.74772"
+        ],
+        "S2": [
+          "51704580.37884",
+          "25668502.537462"
+        ],
+        "S28": [
+          "218137068.526424",
+          "0.0"
+        ],
+        "S3": [
+          "158277337.17455",
+          "163593362.174355"
+        ],
+        "S32": [
+          "703862351.731167",
+          "453301253.303723"
+        ],
+        "S34": [
+          "1275475703.157075",
+          "829410649.981314"
+        ],
+        "S4": [
+          "38474403.391549",
+          "13516550.648617"
+        ],
+        "S62": [
+          "5013864.356254",
+          "15649889.39391"
+        ],
+        "S64": [
+          "136801204.219583",
+          "164399337.474775"
+        ],
+        "S65": [
+          "599729467.208832",
+          "628939602.92407"
+        ],
+        "S66": [
+          "53.320385",
+          "18200255.014217"
+        ],
+        "SD PSM3 USDC, arbitrum (designated)": [
+          "23589681.943349",
+          "27119551.217939"
+        ],
+        "SD PSM3 USDC, base (designated)": [
+          "1169470.506989",
+          "4727926.909221"
+        ],
+        "SD PSM3 USDC, optimism (designated)": [
+          "1135184.813164",
+          "2156310.572435"
+        ],
+        "SD PSM3 USDC, unichain (designated)": [
+          "29344.494345",
+          "25624.249826"
+        ],
+        "SD Uniswap USDT/USDS pool (S62), USDT added or removed as liquidity (designated)": [
+          "25058993.933747",
+          "9402897.272337"
+        ],
+        "SUSDC": [
+          "93233819.132585",
+          "44502514.889724"
+        ],
+        "X1": [
+          "984001.087801",
+          "50205918.843359"
+        ]
+      },
+      "sky_direct_income": "17501.92",
+      "pyusd_vault": "691.22",
+      "usdg": {
+        "opening": "12769278.750614",
+        "closing": "6057252.809738",
+        "net_deposits": "-6735796.561904"
+      },
+      "steakhouse": []
+    }
+  }
+}

@@ -1,0 +1,2235 @@
+{
+  "grove_share": {
+    "date": "2026-02-13 20:48:59 UTC",
+    "month": "2026-02",
+    "amount": "78394.0",
+    "tx": "0x3d3bc8343cd0b21fa080fc62c2c877b9fd79c61d8c8a7b281b005c3ce87b1158"
+  },
+  "bridge": {
+    "2026-01": {
+      "USDC": "-269717.561225"
+    },
+    "2026-02": {
+      "USDC": "641894.907282"
+    },
+    "2026-03": {
+      "USDC": "-541036.95825"
+    },
+    "2026-04": {
+      "USDC": "557246.360719"
+    },
+    "2026-05": {
+      "USDC": "-24582.832645"
+    },
+    "2026-06": {
+      "USDC": "24582.832645",
+      "USDS": "-30000.0"
+    },
+    "2026-07": {
+      "USDC": "0.0",
+      "USDS": "0.0"
+    },
+    "2026-08": {
+      "USDC": "0.0"
+    },
+    "2026-09": {
+      "USDC": "-573659.762129"
+    },
+    "2026-10": {
+      "USDC": "552625.406196",
+      "USDS": "1.0"
+    },
+    "2026-11": {
+      "USDC": "-270224.665285",
+      "USDS": "10000.0",
+      "USDT": "0.0"
+    }
+  },
+  "weth": {
+    "2026-09": {
+      "by_holder": {
+        "0x1601843c": "19039.922855770605",
+        "0x8D719A83": "0.0",
+        "0xe5c63184": "0.0"
+      },
+      "units": "19039.922855770605",
+      "value": "51212647.06532677"
+    },
+    "2026-10": {
+      "by_holder": {
+        "0x1601843c": "21958.33141039315",
+        "0x8D719A83": "0.0",
+        "0xe5c63184": "0.0"
+      },
+      "units": "21958.33141039315",
+      "value": "49420957.75542956"
+    },
+    "2026-11": {
+      "by_holder": {
+        "0x1601843c": "23346.00953343509",
+        "0x8D719A83": "0.0",
+        "0xe5c63184": "0.0"
+      },
+      "units": "23346.00953343509",
+      "value": "38857766.30207262"
+    }
+  },
+  "lending": [
+    {
+      "venue": "S1",
+      "month": "2026-01",
+      "opening": "177429260.51",
+      "closing": "556639355.91",
+      "inflow": "378272844.46",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "68663.65"
+      }
+    },
+    {
+      "venue": "S1",
+      "month": "2026-02",
+      "opening": "556639355.91",
+      "closing": "275418608.32",
+      "inflow": "-282024981.65",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "88702.95"
+      }
+    },
+    {
+      "venue": "S1",
+      "month": "2026-03",
+      "opening": "275418608.32",
+      "closing": "150752807.53",
+      "inflow": "-125641145.7",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "67250.32",
+        "from_another_cluster_wallet": "633100.32"
+      }
+    },
+    {
+      "venue": "S1",
+      "month": "2026-04",
+      "opening": "150752807.53",
+      "closing": "147862782.13",
+      "inflow": "-3235658.73",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "32397.57"
+      }
+    },
+    {
+      "venue": "S1",
+      "month": "2026-05",
+      "opening": "147862782.13",
+      "closing": "550178045.36",
+      "inflow": "401732852.75",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "17361.06"
+      }
+    },
+    {
+      "venue": "S1",
+      "month": "2026-06",
+      "opening": "550178045.36",
+      "closing": "488789298.21",
+      "inflow": "-62302241.57",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "111757.55"
+      }
+    },
+    {
+      "venue": "S1",
+      "month": "2026-07",
+      "opening": "488789298.21",
+      "closing": "753071837.68",
+      "inflow": "263059018.7",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "100695.02"
+      }
+    },
+    {
+      "venue": "S1",
+      "month": "2026-08",
+      "opening": "753071837.68",
+      "closing": "682636576.91",
+      "inflow": "-71963017.84",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "197782.43"
+      }
+    },
+    {
+      "venue": "S1",
+      "month": "2026-09",
+      "opening": "682636576.91",
+      "closing": "1334095102.95",
+      "inflow": "649125853.63",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "219616.85"
+      }
+    },
+    {
+      "venue": "S1",
+      "month": "2026-10",
+      "opening": "1334095102.95",
+      "closing": "1212644510.17",
+      "inflow": "-124784743.24",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "331810.03"
+      }
+    },
+    {
+      "venue": "S1",
+      "month": "2026-11",
+      "opening": "1212644510.17",
+      "closing": "588466671.82",
+      "inflow": "-627135442.65",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "277634.02"
+      }
+    },
+    {
+      "venue": "S2",
+      "month": "2026-01",
+      "opening": "43177397.52",
+      "closing": "43659321.09",
+      "inflow": "332615.92",
+      "non_yield": {}
+    },
+    {
+      "venue": "S2",
+      "month": "2026-02",
+      "opening": "43659321.09",
+      "closing": "47958113.07",
+      "inflow": "4131489.54",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "55712.45"
+      }
+    },
+    {
+      "venue": "S2",
+      "month": "2026-03",
+      "opening": "47958113.07",
+      "closing": "37220.76",
+      "inflow": "-47952264.52",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "1303.45"
+      }
+    },
+    {
+      "venue": "S2",
+      "month": "2026-04",
+      "opening": "37220.76",
+      "closing": "9229822.11",
+      "inflow": "9177421.53",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "682.86"
+      }
+    },
+    {
+      "venue": "S2",
+      "month": "2026-05",
+      "opening": "9229822.11",
+      "closing": "12183497.21",
+      "inflow": "2918466.14",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "490.86"
+      }
+    },
+    {
+      "venue": "S2",
+      "month": "2026-06",
+      "opening": "12183497.21",
+      "closing": "6740456.35",
+      "inflow": "-5473778.69",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "5863.53"
+      }
+    },
+    {
+      "venue": "S2",
+      "month": "2026-07",
+      "opening": "6740456.35",
+      "closing": "11026528.09",
+      "inflow": "4254804.05",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "8871.02"
+      }
+    },
+    {
+      "venue": "S2",
+      "month": "2026-08",
+      "opening": "11026528.09",
+      "closing": "6825075.31",
+      "inflow": "-4225441.55",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "11088.49"
+      }
+    },
+    {
+      "venue": "S2",
+      "month": "2026-09",
+      "opening": "6825075.31",
+      "closing": "26311446.79",
+      "inflow": "19440144.7",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "8798.58"
+      }
+    },
+    {
+      "venue": "S2",
+      "month": "2026-10",
+      "opening": "26311446.79",
+      "closing": "40269686.76",
+      "inflow": "13836749.54",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "15514.71"
+      }
+    },
+    {
+      "venue": "S2",
+      "month": "2026-11",
+      "opening": "40269686.76",
+      "closing": "14359630.03",
+      "inflow": "-26036077.84",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "15814.36"
+      }
+    },
+    {
+      "venue": "S4",
+      "month": "2026-01",
+      "opening": "332838656.14",
+      "closing": "305426388.32",
+      "inflow": "-28380463.73",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "118566.16"
+      }
+    },
+    {
+      "venue": "S4",
+      "month": "2026-02",
+      "opening": "305426388.32",
+      "closing": "246097994.85",
+      "inflow": "-60001299.34",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "75523.93"
+      }
+    },
+    {
+      "venue": "S4",
+      "month": "2026-03",
+      "opening": "246097994.85",
+      "closing": "252839704.15",
+      "inflow": "5476324.0",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "103890.81",
+        "from_another_cluster_wallet": "584506.05"
+      }
+    },
+    {
+      "venue": "S4",
+      "month": "2026-04",
+      "opening": "252839704.15",
+      "closing": "266184835.47",
+      "inflow": "12726560.41",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "61976.35"
+      }
+    },
+    {
+      "venue": "S4",
+      "month": "2026-05",
+      "opening": "266184835.47",
+      "closing": "266960907.71",
+      "inflow": "189187.65",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "31346.51"
+      }
+    },
+    {
+      "venue": "S4",
+      "month": "2026-06",
+      "opening": "266960907.71",
+      "closing": "270739844.03",
+      "inflow": "3186096.05",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "86208.78"
+      }
+    },
+    {
+      "venue": "S4",
+      "month": "2026-07",
+      "opening": "270739844.03",
+      "closing": "290118376.53",
+      "inflow": "18772137.45",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "60249.05"
+      }
+    },
+    {
+      "venue": "S4",
+      "month": "2026-08",
+      "opening": "290118376.53",
+      "closing": "304282084.34",
+      "inflow": "13531532.13",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "87820.05"
+      }
+    },
+    {
+      "venue": "S4",
+      "month": "2026-09",
+      "opening": "304282084.34",
+      "closing": "273954224.29",
+      "inflow": "-30981689.52",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "65507.13"
+      }
+    },
+    {
+      "venue": "S4",
+      "month": "2026-10",
+      "opening": "273954224.29",
+      "closing": "260648690.02",
+      "inflow": "-13968393.95",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "70417.42"
+      }
+    },
+    {
+      "venue": "S4",
+      "month": "2026-11",
+      "opening": "260648690.02",
+      "closing": "236455348.31",
+      "inflow": "-24957852.74",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "69973.96"
+      }
+    },
+    {
+      "venue": "S5",
+      "month": "2026-01",
+      "opening": "144386807.12",
+      "closing": "99995755.66",
+      "inflow": "-44634368.23",
+      "non_yield": {}
+    },
+    {
+      "venue": "S5",
+      "month": "2026-02",
+      "opening": "99995755.66",
+      "closing": "100000062.96",
+      "inflow": "-320590.53",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "263600.89"
+      }
+    },
+    {
+      "venue": "S5",
+      "month": "2026-03",
+      "opening": "100000062.96",
+      "closing": "100000230.67",
+      "inflow": "-82412.23",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "11145.56"
+      }
+    },
+    {
+      "venue": "S5",
+      "month": "2026-04",
+      "opening": "100000230.67",
+      "closing": "100001095.92",
+      "inflow": "-50523.64",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "4940.64"
+      }
+    },
+    {
+      "venue": "S5",
+      "month": "2026-05",
+      "opening": "100001095.92",
+      "closing": "100000628.58",
+      "inflow": "-31201.37",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "1734.43"
+      }
+    },
+    {
+      "venue": "S5",
+      "month": "2026-06",
+      "opening": "100000628.58",
+      "closing": "100000825.45",
+      "inflow": "-30864.34",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "4297.46"
+      }
+    },
+    {
+      "venue": "S5",
+      "month": "2026-07",
+      "opening": "100000825.45",
+      "closing": "100000226.06",
+      "inflow": "-26181.63",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "2222.08"
+      }
+    },
+    {
+      "venue": "S5",
+      "month": "2026-08",
+      "opening": "100000226.06",
+      "closing": "100000199.88",
+      "inflow": "-48734.37",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "5760.56"
+      }
+    },
+    {
+      "venue": "S5",
+      "month": "2026-09",
+      "opening": "100000199.88",
+      "closing": "143845442.72",
+      "inflow": "43738627.85",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "9404.22"
+      }
+    },
+    {
+      "venue": "S5",
+      "month": "2026-10",
+      "opening": "143845442.72",
+      "closing": "100000029.98",
+      "inflow": "-43940024.59",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "10253.83"
+      }
+    },
+    {
+      "venue": "S5",
+      "month": "2026-11",
+      "opening": "100000029.98",
+      "closing": "100002228.35",
+      "inflow": "-104461.94",
+      "non_yield": {
+        "fee_sweep_from_reserve_treasury_L2": "8180.61"
+      }
+    },
+    {
+      "venue": "S9",
+      "month": "2026-03",
+      "opening": "0.0",
+      "closing": "495610843.87",
+      "inflow": "495436178.47",
+      "non_yield": {}
+    },
+    {
+      "venue": "S9",
+      "month": "2026-04",
+      "opening": "495610843.87",
+      "closing": "5.9",
+      "inflow": "-496088659.06",
+      "non_yield": {}
+    },
+    {
+      "venue": "S9",
+      "month": "2026-05",
+      "opening": "5.9",
+      "closing": "5.91",
+      "inflow": "0.0",
+      "non_yield": {}
+    },
+    {
+      "venue": "S9",
+      "month": "2026-06",
+      "opening": "5.91",
+      "closing": "5.92",
+      "inflow": "0.0",
+      "non_yield": {}
+    },
+    {
+      "venue": "S9",
+      "month": "2026-07",
+      "opening": "5.92",
+      "closing": "5.94",
+      "inflow": "0.0",
+      "non_yield": {}
+    },
+    {
+      "venue": "S9",
+      "month": "2026-08",
+      "opening": "5.94",
+      "closing": "5.95",
+      "inflow": "0.0",
+      "non_yield": {}
+    },
+    {
+      "venue": "S9",
+      "month": "2026-09",
+      "opening": "5.95",
+      "closing": "5.97",
+      "inflow": "0.0",
+      "non_yield": {}
+    },
+    {
+      "venue": "S9",
+      "month": "2026-10",
+      "opening": "5.97",
+      "closing": "5.99",
+      "inflow": "0.0",
+      "non_yield": {}
+    },
+    {
+      "venue": "S9",
+      "month": "2026-11",
+      "opening": "5.99",
+      "closing": "6.01",
+      "inflow": "0.0",
+      "non_yield": {}
+    },
+    {
+      "venue": "S54",
+      "month": "2026-01",
+      "opening": "10000438.06",
+      "closing": "10000965.04",
+      "inflow": "-31020.37",
+      "non_yield": {}
+    },
+    {
+      "venue": "S54",
+      "month": "2026-02",
+      "opening": "10000965.04",
+      "closing": "10000143.51",
+      "inflow": "-20223.9",
+      "non_yield": {}
+    },
+    {
+      "venue": "S54",
+      "month": "2026-03",
+      "opening": "10000143.51",
+      "closing": "10000122.64",
+      "inflow": "-19268.7",
+      "non_yield": {}
+    },
+    {
+      "venue": "S54",
+      "month": "2026-04",
+      "opening": "10000122.64",
+      "closing": "0.15",
+      "inflow": "-10005148.23",
+      "non_yield": {}
+    },
+    {
+      "venue": "S54",
+      "month": "2026-05",
+      "opening": "0.15",
+      "closing": "0.16",
+      "inflow": "0.0",
+      "non_yield": {}
+    },
+    {
+      "venue": "S54",
+      "month": "2026-06",
+      "opening": "0.16",
+      "closing": "0.16",
+      "inflow": "0.0",
+      "non_yield": {}
+    },
+    {
+      "venue": "S54",
+      "month": "2026-07",
+      "opening": "0.16",
+      "closing": "0.16",
+      "inflow": "0.0",
+      "non_yield": {}
+    },
+    {
+      "venue": "S54",
+      "month": "2026-08",
+      "opening": "0.16",
+      "closing": "0.16",
+      "inflow": "0.0",
+      "non_yield": {}
+    },
+    {
+      "venue": "S54",
+      "month": "2026-09",
+      "opening": "0.16",
+      "closing": "0.16",
+      "inflow": "0.0",
+      "non_yield": {}
+    },
+    {
+      "venue": "S54",
+      "month": "2026-10",
+      "opening": "0.16",
+      "closing": "0.16",
+      "inflow": "0.0",
+      "non_yield": {}
+    },
+    {
+      "venue": "S54",
+      "month": "2026-11",
+      "opening": "0.16",
+      "closing": "0.16",
+      "inflow": "0.0",
+      "non_yield": {}
+    },
+    {
+      "venue": "S14",
+      "month": "2026-01",
+      "opening": "300001078.39",
+      "closing": "100000695.17",
+      "inflow": "-200841396.03",
+      "non_yield": {}
+    },
+    {
+      "venue": "S14",
+      "month": "2026-02",
+      "opening": "100000695.17",
+      "closing": "200002608.3",
+      "inflow": "99411656.82",
+      "non_yield": {}
+    },
+    {
+      "venue": "S14",
+      "month": "2026-03",
+      "opening": "200002608.3",
+      "closing": "100002184.04",
+      "inflow": "-100410408.44",
+      "non_yield": {}
+    },
+    {
+      "venue": "S14",
+      "month": "2026-04",
+      "opening": "100002184.04",
+      "closing": "105306218.89",
+      "inflow": "5132490.2",
+      "non_yield": {}
+    },
+    {
+      "venue": "S14",
+      "month": "2026-05",
+      "opening": "105306218.89",
+      "closing": "105300470.34",
+      "inflow": "-429036.01",
+      "non_yield": {}
+    },
+    {
+      "venue": "S14",
+      "month": "2026-06",
+      "opening": "105300470.34",
+      "closing": "105302381.63",
+      "inflow": "-413179.03",
+      "non_yield": {}
+    },
+    {
+      "venue": "S14",
+      "month": "2026-07",
+      "opening": "105302381.63",
+      "closing": "0.0",
+      "inflow": "-105520723.14",
+      "non_yield": {}
+    },
+    {
+      "venue": "S15",
+      "month": "2026-02",
+      "opening": "0.0",
+      "closing": "55000585.04",
+      "inflow": "54895192.5",
+      "non_yield": {}
+    },
+    {
+      "venue": "S15",
+      "month": "2026-03",
+      "opening": "55000585.04",
+      "closing": "100002011.5",
+      "inflow": "44828517.06",
+      "non_yield": {}
+    },
+    {
+      "venue": "S15",
+      "month": "2026-04",
+      "opening": "100002011.5",
+      "closing": "76904877.56",
+      "inflow": "-23311436.24",
+      "non_yield": {}
+    },
+    {
+      "venue": "S15",
+      "month": "2026-05",
+      "opening": "76904877.56",
+      "closing": "0.0",
+      "inflow": "-77023222.05",
+      "non_yield": {}
+    }
+  ],
+  "pyusd": [
+    {
+      "month": "2026-01",
+      "coin": "44873644.72",
+      "cash": "44873644.72"
+    },
+    {
+      "month": "2026-02",
+      "coin": "-89448.1",
+      "cash": "-89448.1"
+    },
+    {
+      "month": "2026-03",
+      "coin": "25146870.15",
+      "cash": "25150553.05"
+    },
+    {
+      "month": "2026-04",
+      "coin": "118579884.86",
+      "cash": "118598840.03"
+    },
+    {
+      "month": "2026-05",
+      "coin": "-417814475.16",
+      "cash": "-417814462.8"
+    },
+    {
+      "month": "2026-06",
+      "coin": "-27772628.37",
+      "cash": "-27772628.37"
+    },
+    {
+      "month": "2026-07",
+      "coin": "24474.12",
+      "cash": "24474.12"
+    },
+    {
+      "month": "2026-08",
+      "coin": "55176.01",
+      "cash": "55176.01"
+    },
+    {
+      "month": "2026-09",
+      "coin": "-43737238.02",
+      "cash": "-43737238.02"
+    },
+    {
+      "month": "2026-10",
+      "coin": "43943567.89",
+      "cash": "43943567.89"
+    },
+    {
+      "month": "2026-11",
+      "coin": "-218034088.69",
+      "cash": "-218033297.81"
+    }
+  ],
+  "curve_sky": {
+    "2026-01": "2023.08",
+    "2026-02": "3733.88",
+    "2026-03": "5964.76",
+    "2026-04": "12598.46",
+    "2026-05": "40550.68",
+    "2026-06": "19891.47",
+    "2026-07": 0,
+    "2026-08": 0,
+    "2026-09": "0.01",
+    "2026-10": 0,
+    "2026-11": 0
+  },
+  "positions": [
+    {
+      "month": "2026-01",
+      "venue": "S10",
+      "opening_value": "10124766.17",
+      "closing_value": "976334.84",
+      "inflow": "-9171283.03"
+    },
+    {
+      "month": "2026-02",
+      "venue": "S10",
+      "opening_value": "976334.84",
+      "closing_value": "977614.68",
+      "inflow": "-1001.47"
+    },
+    {
+      "month": "2026-03",
+      "venue": "S10",
+      "opening_value": "977614.68",
+      "closing_value": "977120.48",
+      "inflow": "-5014.87"
+    },
+    {
+      "month": "2026-04",
+      "venue": "S10",
+      "opening_value": "977120.48",
+      "closing_value": "704091.39",
+      "inflow": "-283801.11"
+    },
+    {
+      "month": "2026-05",
+      "venue": "S10",
+      "opening_value": "704091.39",
+      "closing_value": "3501088.79",
+      "inflow": "2791113.51"
+    },
+    {
+      "month": "2026-06",
+      "venue": "S10",
+      "opening_value": "3501088.79",
+      "closing_value": "640617.39",
+      "inflow": "-2864274.89"
+    },
+    {
+      "month": "2026-07",
+      "venue": "S10",
+      "opening_value": "640617.39",
+      "closing_value": "772031.28",
+      "inflow": "123993.6"
+    },
+    {
+      "month": "2026-08",
+      "venue": "S10",
+      "opening_value": "772031.28",
+      "closing_value": "11021605.54",
+      "inflow": "10237485.07"
+    },
+    {
+      "month": "2026-09",
+      "venue": "S10",
+      "opening_value": "11021605.54",
+      "closing_value": "39487403.87",
+      "inflow": "28433010.74"
+    },
+    {
+      "month": "2026-10",
+      "venue": "S10",
+      "opening_value": "39487403.87",
+      "closing_value": "997427.7",
+      "inflow": "-38533969.92"
+    },
+    {
+      "month": "2026-11",
+      "venue": "S10",
+      "opening_value": "997427.7",
+      "closing_value": "0.71",
+      "inflow": "-1012928.18"
+    },
+    {
+      "month": "2026-03",
+      "venue": "S11",
+      "opening_value": "0.0",
+      "closing_value": "40001.54",
+      "inflow": "39997.77"
+    },
+    {
+      "month": "2026-04",
+      "venue": "S11",
+      "opening_value": "40001.54",
+      "closing_value": "51710588.35",
+      "inflow": "51497292.85"
+    },
+    {
+      "month": "2026-05",
+      "venue": "S11",
+      "opening_value": "51710588.35",
+      "closing_value": "71943531.02",
+      "inflow": "20020149.92"
+    },
+    {
+      "month": "2026-06",
+      "venue": "S11",
+      "opening_value": "71943531.02",
+      "closing_value": "1.75",
+      "inflow": "-71976930.81"
+    },
+    {
+      "month": "2026-07",
+      "venue": "S11",
+      "opening_value": "1.75",
+      "closing_value": "1.76",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-08",
+      "venue": "S11",
+      "opening_value": "1.76",
+      "closing_value": "1.76",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-09",
+      "venue": "S11",
+      "opening_value": "1.76",
+      "closing_value": "1.77",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-10",
+      "venue": "S11",
+      "opening_value": "1.77",
+      "closing_value": "1.77",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-11",
+      "venue": "S11",
+      "opening_value": "1.77",
+      "closing_value": "1.78",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-06",
+      "venue": "S65",
+      "opening_value": "0.0",
+      "closing_value": "45918538.1",
+      "inflow": "45876444.67"
+    },
+    {
+      "month": "2026-07",
+      "venue": "S65",
+      "opening_value": "45918538.1",
+      "closing_value": "60823731.14",
+      "inflow": "14866492.18"
+    },
+    {
+      "month": "2026-08",
+      "venue": "S65",
+      "opening_value": "60823731.14",
+      "closing_value": "32509183.7",
+      "inflow": "-28343324.1"
+    },
+    {
+      "month": "2026-09",
+      "venue": "S65",
+      "opening_value": "32509183.7",
+      "closing_value": "77975881.33",
+      "inflow": "45405593.34"
+    },
+    {
+      "month": "2026-10",
+      "venue": "S65",
+      "opening_value": "77975881.33",
+      "closing_value": "36077574.24",
+      "inflow": "-42070960.24"
+    },
+    {
+      "month": "2026-11",
+      "venue": "S65",
+      "opening_value": "36077574.24",
+      "closing_value": "65387000.92",
+      "inflow": "29210135.72"
+    },
+    {
+      "month": "2026-01",
+      "venue": "S12",
+      "opening_value": "286.49",
+      "closing_value": "332.92",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-02",
+      "venue": "S12",
+      "opening_value": "332.92",
+      "closing_value": "344.96",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-03",
+      "venue": "S12",
+      "opening_value": "344.96",
+      "closing_value": "359.99",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-04",
+      "venue": "S12",
+      "opening_value": "359.99",
+      "closing_value": "458.57",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-05",
+      "venue": "S12",
+      "opening_value": "458.57",
+      "closing_value": "539.87",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-06",
+      "venue": "S12",
+      "opening_value": "539.87",
+      "closing_value": "637.49",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-07",
+      "venue": "S12",
+      "opening_value": "637.49",
+      "closing_value": "725.72",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-08",
+      "venue": "S12",
+      "opening_value": "725.72",
+      "closing_value": "907.54",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-09",
+      "venue": "S12",
+      "opening_value": "907.54",
+      "closing_value": "1091.22",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-10",
+      "venue": "S12",
+      "opening_value": "1091.22",
+      "closing_value": "1318.49",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-11",
+      "venue": "S12",
+      "opening_value": "1318.49",
+      "closing_value": "1719.98",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-01",
+      "venue": "S13",
+      "opening_value": "21.89",
+      "closing_value": "21.91",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-02",
+      "venue": "S13",
+      "opening_value": "21.91",
+      "closing_value": "21.91",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-03",
+      "venue": "S13",
+      "opening_value": "21.91",
+      "closing_value": "21.91",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-04",
+      "venue": "S13",
+      "opening_value": "21.91",
+      "closing_value": "21.91",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-05",
+      "venue": "S13",
+      "opening_value": "21.91",
+      "closing_value": "21.91",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-06",
+      "venue": "S13",
+      "opening_value": "21.91",
+      "closing_value": "21.91",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-07",
+      "venue": "S13",
+      "opening_value": "21.91",
+      "closing_value": "21.94",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-08",
+      "venue": "S13",
+      "opening_value": "21.94",
+      "closing_value": "22.17",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-09",
+      "venue": "S13",
+      "opening_value": "22.17",
+      "closing_value": "22.17",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-10",
+      "venue": "S13",
+      "opening_value": "22.17",
+      "closing_value": "22.17",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-11",
+      "venue": "S13",
+      "opening_value": "22.17",
+      "closing_value": "22.17",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-01",
+      "venue": "S34",
+      "opening_value": "167771867.44",
+      "closing_value": "61.15",
+      "inflow": "-168036538.14"
+    },
+    {
+      "month": "2026-02",
+      "venue": "S34",
+      "opening_value": "61.15",
+      "closing_value": "494.72",
+      "inflow": "-5926.8"
+    },
+    {
+      "month": "2026-03",
+      "venue": "S34",
+      "opening_value": "494.72",
+      "closing_value": "427.9",
+      "inflow": "-5415.21"
+    },
+    {
+      "month": "2026-04",
+      "venue": "S34",
+      "opening_value": "427.9",
+      "closing_value": "224.72",
+      "inflow": "-8850.09"
+    },
+    {
+      "month": "2026-05",
+      "venue": "S34",
+      "opening_value": "224.72",
+      "closing_value": "424.91",
+      "inflow": "-3046.74"
+    },
+    {
+      "month": "2026-06",
+      "venue": "S34",
+      "opening_value": "424.91",
+      "closing_value": "394.31",
+      "inflow": "-4342.2"
+    },
+    {
+      "month": "2026-07",
+      "venue": "S34",
+      "opening_value": "394.31",
+      "closing_value": "193.37",
+      "inflow": "-2866.46"
+    },
+    {
+      "month": "2026-08",
+      "venue": "S34",
+      "opening_value": "193.37",
+      "closing_value": "283341085.74",
+      "inflow": "283001235.57"
+    },
+    {
+      "month": "2026-09",
+      "venue": "S34",
+      "opening_value": "283341085.74",
+      "closing_value": "318369618.63",
+      "inflow": "34015869.0"
+    },
+    {
+      "month": "2026-10",
+      "venue": "S34",
+      "opening_value": "318369618.63",
+      "closing_value": "445000582.93",
+      "inflow": "124937615.52"
+    },
+    {
+      "month": "2026-11",
+      "venue": "S34",
+      "opening_value": "445000582.93",
+      "closing_value": "393.69",
+      "inflow": "-446065053.18"
+    },
+    {
+      "month": "2026-01",
+      "venue": "S32",
+      "opening_value": "529568618.85",
+      "closing_value": "393521575.97",
+      "inflow": "-137781096.62"
+    },
+    {
+      "month": "2026-02",
+      "venue": "S32",
+      "opening_value": "393521575.97",
+      "closing_value": "798615399.44",
+      "inflow": "403389820.6"
+    },
+    {
+      "month": "2026-03",
+      "venue": "S32",
+      "opening_value": "798615399.44",
+      "closing_value": "1371348954.66",
+      "inflow": "569694282.24"
+    },
+    {
+      "month": "2026-04",
+      "venue": "S32",
+      "opening_value": "1371348954.66",
+      "closing_value": "1723240793.74",
+      "inflow": "347994278.67"
+    },
+    {
+      "month": "2026-05",
+      "venue": "S32",
+      "opening_value": "1723240793.74",
+      "closing_value": "1577554266.46",
+      "inflow": "-151343764.24"
+    },
+    {
+      "month": "2026-06",
+      "venue": "S32",
+      "opening_value": "1577554266.46",
+      "closing_value": "1177825995.29",
+      "inflow": "-403629845.37"
+    },
+    {
+      "month": "2026-07",
+      "venue": "S32",
+      "opening_value": "1177825995.29",
+      "closing_value": "574781075.86",
+      "inflow": "-605141015.57"
+    },
+    {
+      "month": "2026-08",
+      "venue": "S32",
+      "opening_value": "574781075.86",
+      "closing_value": "705318334.57",
+      "inflow": "128578579.83"
+    },
+    {
+      "month": "2026-09",
+      "venue": "S32",
+      "opening_value": "705318334.57",
+      "closing_value": "771008383.08",
+      "inflow": "63575935.91"
+    },
+    {
+      "month": "2026-10",
+      "venue": "S32",
+      "opening_value": "771008383.08",
+      "closing_value": "721771471.72",
+      "inflow": "-52139827.92"
+    },
+    {
+      "month": "2026-11",
+      "venue": "S32",
+      "opening_value": "721771471.72",
+      "closing_value": "473023157.75",
+      "inflow": "-250561098.43"
+    },
+    {
+      "month": "2026-01",
+      "venue": "S37",
+      "opening_value": "74829605.8",
+      "closing_value": "75079284.39",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-02",
+      "venue": "S37",
+      "opening_value": "75079284.39",
+      "closing_value": "75305516.52",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-03",
+      "venue": "S37",
+      "opening_value": "75305516.52",
+      "closing_value": "75545660.91",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-04",
+      "venue": "S37",
+      "opening_value": "75545660.91",
+      "closing_value": "75772907.26",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-05",
+      "venue": "S37",
+      "opening_value": "75772907.26",
+      "closing_value": "76003428.3",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-06",
+      "venue": "S37",
+      "opening_value": "76003428.3",
+      "closing_value": "211445951.37",
+      "inflow": "135085883.93"
+    },
+    {
+      "month": "2026-07",
+      "venue": "S37",
+      "opening_value": "211445951.37",
+      "closing_value": "0.0",
+      "inflow": "-211564334.05"
+    },
+    {
+      "month": "2026-01",
+      "venue": "S43",
+      "opening_value": "178950.65",
+      "closing_value": "196264917.55",
+      "inflow": "195822963.41"
+    },
+    {
+      "month": "2026-02",
+      "venue": "S43",
+      "opening_value": "196264917.55",
+      "closing_value": "196856311.43",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-03",
+      "venue": "S43",
+      "opening_value": "196856311.43",
+      "closing_value": "142898719.72",
+      "inflow": "-54443348.53"
+    },
+    {
+      "month": "2026-04",
+      "venue": "S43",
+      "opening_value": "142898719.72",
+      "closing_value": "143328568.53",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-05",
+      "venue": "S43",
+      "opening_value": "143328568.53",
+      "closing_value": "143764611.58",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-06",
+      "venue": "S43",
+      "opening_value": "143764611.58",
+      "closing_value": "144183127.28",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-07",
+      "venue": "S43",
+      "opening_value": "144183127.28",
+      "closing_value": "144614306.62",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-08",
+      "venue": "S43",
+      "opening_value": "144614306.62",
+      "closing_value": "89636603.76",
+      "inflow": "-55251831.99"
+    },
+    {
+      "month": "2026-09",
+      "venue": "S43",
+      "opening_value": "89636603.76",
+      "closing_value": "0.71",
+      "inflow": "-89684658.47"
+    },
+    {
+      "month": "2026-10",
+      "venue": "S43",
+      "opening_value": "0.71",
+      "closing_value": "111477024.45",
+      "inflow": "111448732.45"
+    },
+    {
+      "month": "2026-11",
+      "venue": "S43",
+      "opening_value": "111477024.45",
+      "closing_value": "55909635.95",
+      "inflow": "-55758523.7"
+    },
+    {
+      "month": "2026-01",
+      "venue": "S47",
+      "opening_value": "970178.13",
+      "closing_value": "101106912.91",
+      "inflow": "100000000.0"
+    },
+    {
+      "month": "2026-02",
+      "venue": "S47",
+      "opening_value": "101106912.91",
+      "closing_value": "101411572.6",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-03",
+      "venue": "S47",
+      "opening_value": "101411572.6",
+      "closing_value": "101734967.51",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-04",
+      "venue": "S47",
+      "opening_value": "101734967.51",
+      "closing_value": "102040993.03",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-05",
+      "venue": "S47",
+      "opening_value": "102040993.03",
+      "closing_value": "102351428.46",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-06",
+      "venue": "S47",
+      "opening_value": "102351428.46",
+      "closing_value": "201095497.43",
+      "inflow": "98347507.41"
+    },
+    {
+      "month": "2026-07",
+      "venue": "S47",
+      "opening_value": "201095497.43",
+      "closing_value": "0.0",
+      "inflow": "-201208088.54"
+    },
+    {
+      "month": "2026-11",
+      "venue": "S47",
+      "opening_value": "0.0",
+      "closing_value": "0.0",
+      "inflow": "-20.57"
+    },
+    {
+      "month": "2026-01",
+      "venue": "S51",
+      "opening_value": "970178.13",
+      "closing_value": "973415.25",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-02",
+      "venue": "S51",
+      "opening_value": "973415.25",
+      "closing_value": "976348.39",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-03",
+      "venue": "S51",
+      "opening_value": "976348.39",
+      "closing_value": "979461.9",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-04",
+      "venue": "S51",
+      "opening_value": "979461.9",
+      "closing_value": "982408.19",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-05",
+      "venue": "S51",
+      "opening_value": "982408.19",
+      "closing_value": "985396.93",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-06",
+      "venue": "S51",
+      "opening_value": "985396.93",
+      "closing_value": "104355616.02",
+      "inflow": "103263784.58"
+    },
+    {
+      "month": "2026-07",
+      "venue": "S51",
+      "opening_value": "104355616.02",
+      "closing_value": "0.0",
+      "inflow": "-104414042.69"
+    },
+    {
+      "month": "2026-11",
+      "venue": "S51",
+      "opening_value": "0.0",
+      "closing_value": "0.0",
+      "inflow": "-0.4"
+    },
+    {
+      "month": "2026-06",
+      "venue": "TRANSIT",
+      "opening_value": "0.0",
+      "closing_value": "22030.39",
+      "inflow": "22004.75"
+    },
+    {
+      "month": "2026-07",
+      "venue": "TRANSIT",
+      "opening_value": "22030.39",
+      "closing_value": "-0.0",
+      "inflow": "-383393.81"
+    },
+    {
+      "month": "2026-11",
+      "venue": "TRANSIT",
+      "opening_value": "-0.0",
+      "closing_value": "3528293.3",
+      "inflow": "3525657.79"
+    },
+    {
+      "month": "2026-01",
+      "venue": "S23",
+      "opening_value": "150000000.0",
+      "closing_value": "150000000.0",
+      "inflow": "-891780.0"
+    },
+    {
+      "month": "2026-02",
+      "venue": "S23",
+      "opening_value": "150000000.0",
+      "closing_value": "150000000.0",
+      "inflow": "-891780.0"
+    },
+    {
+      "month": "2026-03",
+      "venue": "S23",
+      "opening_value": "150000000.0",
+      "closing_value": "150000000.0",
+      "inflow": "-671979.0"
+    },
+    {
+      "month": "2026-04",
+      "venue": "S23",
+      "opening_value": "150000000.0",
+      "closing_value": "150000000.0",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-05",
+      "venue": "S23",
+      "opening_value": "150000000.0",
+      "closing_value": "250000000.0",
+      "inflow": "99108228.41"
+    },
+    {
+      "month": "2026-06",
+      "venue": "S23",
+      "opening_value": "250000000.0",
+      "closing_value": "260000000.0",
+      "inflow": "8564035.31"
+    },
+    {
+      "month": "2026-07",
+      "venue": "S23",
+      "opening_value": "260000000.0",
+      "closing_value": "260000000.0",
+      "inflow": "-1235407.0"
+    },
+    {
+      "month": "2026-08",
+      "venue": "S23",
+      "opening_value": "260000000.0",
+      "closing_value": "210000000.0",
+      "inflow": "-51267944.0"
+    },
+    {
+      "month": "2026-09",
+      "venue": "S23",
+      "opening_value": "210000000.0",
+      "closing_value": "210000000.0",
+      "inflow": "-1024271.0"
+    },
+    {
+      "month": "2026-10",
+      "venue": "S23",
+      "opening_value": "210000000.0",
+      "closing_value": "210000000.0",
+      "inflow": "-967807.0"
+    },
+    {
+      "month": "2026-11",
+      "venue": "S23",
+      "opening_value": "210000000.0",
+      "closing_value": "210000000.0",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-01",
+      "venue": "S24",
+      "opening_value": "50000864.48",
+      "closing_value": "49999911.75",
+      "inflow": "-28442.14"
+    },
+    {
+      "month": "2026-02",
+      "venue": "S24",
+      "opening_value": "49999911.75",
+      "closing_value": "50000340.65",
+      "inflow": "-33811.1"
+    },
+    {
+      "month": "2026-03",
+      "venue": "S24",
+      "opening_value": "50000340.65",
+      "closing_value": "50000879.86",
+      "inflow": "-82867.44"
+    },
+    {
+      "month": "2026-04",
+      "venue": "S24",
+      "opening_value": "50000879.86",
+      "closing_value": "50002415.26",
+      "inflow": "-114133.89"
+    },
+    {
+      "month": "2026-05",
+      "venue": "S24",
+      "opening_value": "50002415.26",
+      "closing_value": "48750265.65",
+      "inflow": "-1302711.07"
+    },
+    {
+      "month": "2026-06",
+      "venue": "S24",
+      "opening_value": "48750265.65",
+      "closing_value": "0.82",
+      "inflow": "-48763307.05"
+    },
+    {
+      "month": "2026-07",
+      "venue": "S24",
+      "opening_value": "0.82",
+      "closing_value": "0.82",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-08",
+      "venue": "S24",
+      "opening_value": "0.82",
+      "closing_value": "0.83",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-09",
+      "venue": "S24",
+      "opening_value": "0.83",
+      "closing_value": "0.84",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-10",
+      "venue": "S24",
+      "opening_value": "0.84",
+      "closing_value": "0.84",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-11",
+      "venue": "S24",
+      "opening_value": "0.84",
+      "closing_value": "0.84",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-01",
+      "venue": "S25",
+      "opening_value": "100000415.95",
+      "closing_value": "100000425.55",
+      "inflow": "-7421.81"
+    },
+    {
+      "month": "2026-02",
+      "venue": "S25",
+      "opening_value": "100000425.55",
+      "closing_value": "100000617.74",
+      "inflow": "-12633.68"
+    },
+    {
+      "month": "2026-03",
+      "venue": "S25",
+      "opening_value": "100000617.74",
+      "closing_value": "100000454.45",
+      "inflow": "-9545.57"
+    },
+    {
+      "month": "2026-04",
+      "venue": "S25",
+      "opening_value": "100000454.45",
+      "closing_value": "99998676.75",
+      "inflow": "-11346.35"
+    },
+    {
+      "month": "2026-05",
+      "venue": "S25",
+      "opening_value": "99998676.75",
+      "closing_value": "99999260.91",
+      "inflow": "-5801.66"
+    },
+    {
+      "month": "2026-06",
+      "venue": "S25",
+      "opening_value": "99999260.91",
+      "closing_value": "3.88",
+      "inflow": "-100003333.87"
+    },
+    {
+      "month": "2026-07",
+      "venue": "S25",
+      "opening_value": "3.88",
+      "closing_value": "3.88",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-08",
+      "venue": "S25",
+      "opening_value": "3.88",
+      "closing_value": "3.88",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-09",
+      "venue": "S25",
+      "opening_value": "3.88",
+      "closing_value": "3.88",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-10",
+      "venue": "S25",
+      "opening_value": "3.88",
+      "closing_value": "3.89",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-11",
+      "venue": "S25",
+      "opening_value": "3.89",
+      "closing_value": "3.89",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-02",
+      "venue": "S61",
+      "opening_value": "0.0",
+      "closing_value": "220041.43",
+      "inflow": "219999.99"
+    },
+    {
+      "month": "2026-03",
+      "venue": "S61",
+      "opening_value": "220041.43",
+      "closing_value": "220185.41",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-04",
+      "venue": "S61",
+      "opening_value": "220185.41",
+      "closing_value": "220270.91",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-05",
+      "venue": "S61",
+      "opening_value": "220270.91",
+      "closing_value": "220357.74",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-06",
+      "venue": "S61",
+      "opening_value": "220357.74",
+      "closing_value": "100120606.26",
+      "inflow": "99898284.25"
+    },
+    {
+      "month": "2026-07",
+      "venue": "S61",
+      "opening_value": "100120606.26",
+      "closing_value": "100125786.93",
+      "inflow": "-1561.47"
+    },
+    {
+      "month": "2026-08",
+      "venue": "S61",
+      "opening_value": "100125786.93",
+      "closing_value": "100121485.4",
+      "inflow": "-13586.49"
+    },
+    {
+      "month": "2026-09",
+      "venue": "S61",
+      "opening_value": "100121485.4",
+      "closing_value": "100124256.91",
+      "inflow": "-3120.96"
+    },
+    {
+      "month": "2026-10",
+      "venue": "S61",
+      "opening_value": "100124256.91",
+      "closing_value": "100121359.56",
+      "inflow": "-8470.09"
+    },
+    {
+      "month": "2026-11",
+      "venue": "S61",
+      "opening_value": "100121359.56",
+      "closing_value": "100130126.66",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-08",
+      "venue": "S66",
+      "opening_value": "0.0",
+      "closing_value": "19999810.53",
+      "inflow": "19997304.23"
+    },
+    {
+      "month": "2026-09",
+      "venue": "S66",
+      "opening_value": "19999810.53",
+      "closing_value": "20002452.17",
+      "inflow": "0.0"
+    },
+    {
+      "month": "2026-10",
+      "venue": "S66",
+      "opening_value": "20002452.17",
+      "closing_value": "0.0",
+      "inflow": "-20014458.23"
+    },
+    {
+      "month": "2026-11",
+      "venue": "S66",
+      "opening_value": "0.0",
+      "closing_value": "50005719.37",
+      "inflow": "49999149.95"
+    },
+    {
+      "month": "2026-01",
+      "venue": "PSM3-base",
+      "opening_value": "211382486.61",
+      "closing_value": "215313997.24",
+      "inflow": "3520188.1"
+    },
+    {
+      "month": "2026-02",
+      "venue": "PSM3-base",
+      "opening_value": "215313997.24",
+      "closing_value": "217874274.62",
+      "inflow": "2183654.43"
+    },
+    {
+      "month": "2026-03",
+      "venue": "PSM3-base",
+      "opening_value": "217874274.62",
+      "closing_value": "215573986.36",
+      "inflow": "-2696262.61"
+    },
+    {
+      "month": "2026-04",
+      "venue": "PSM3-base",
+      "opening_value": "215573986.36",
+      "closing_value": "218905035.24",
+      "inflow": "2961602.57"
+    },
+    {
+      "month": "2026-05",
+      "venue": "PSM3-base",
+      "opening_value": "218905035.24",
+      "closing_value": "228244681.95",
+      "inflow": "8950815.71"
+    },
+    {
+      "month": "2026-06",
+      "venue": "PSM3-base",
+      "opening_value": "228244681.95",
+      "closing_value": "1540906.08",
+      "inflow": "-226959721.02"
+    },
+    {
+      "month": "2026-07",
+      "venue": "PSM3-base",
+      "opening_value": "1540906.08",
+      "closing_value": "2370333.29",
+      "inflow": "828280.88"
+    },
+    {
+      "month": "2026-08",
+      "venue": "PSM3-base",
+      "opening_value": "2370333.29",
+      "closing_value": "3339722.33",
+      "inflow": "968101.91"
+    },
+    {
+      "month": "2026-09",
+      "venue": "PSM3-base",
+      "opening_value": "3339722.33",
+      "closing_value": "2588110.84",
+      "inflow": "-755206.91"
+    },
+    {
+      "month": "2026-10",
+      "venue": "PSM3-base",
+      "opening_value": "2588110.84",
+      "closing_value": "2914280.56",
+      "inflow": "322470.9"
+    },
+    {
+      "month": "2026-11",
+      "venue": "PSM3-base",
+      "opening_value": "2914280.56",
+      "closing_value": "6479016.95",
+      "inflow": "3558456.4"
+    },
+    {
+      "month": "2026-01",
+      "venue": "PSM3-arbitrum",
+      "opening_value": "19760293.83",
+      "closing_value": "63253125.02",
+      "inflow": "43440522.22"
+    },
+    {
+      "month": "2026-02",
+      "venue": "PSM3-arbitrum",
+      "opening_value": "63253125.02",
+      "closing_value": "31121632.58",
+      "inflow": "-32222544.28"
+    },
+    {
+      "month": "2026-03",
+      "venue": "PSM3-arbitrum",
+      "opening_value": "31121632.58",
+      "closing_value": "70488583.71",
+      "inflow": "39206633.75"
+    },
+    {
+      "month": "2026-04",
+      "venue": "PSM3-arbitrum",
+      "opening_value": "70488583.71",
+      "closing_value": "89828312.35",
+      "inflow": "19159976.03"
+    },
+    {
+      "month": "2026-05",
+      "venue": "PSM3-arbitrum",
+      "opening_value": "89828312.35",
+      "closing_value": "92336445.77",
+      "inflow": "2295843.6"
+    },
+    {
+      "month": "2026-06",
+      "venue": "PSM3-arbitrum",
+      "opening_value": "92336445.77",
+      "closing_value": "75330880.17",
+      "inflow": "-17203067.34"
+    },
+    {
+      "month": "2026-07",
+      "venue": "PSM3-arbitrum",
+      "opening_value": "75330880.17",
+      "closing_value": "33292127.15",
+      "inflow": "-42151122.43"
+    },
+    {
+      "month": "2026-08",
+      "venue": "PSM3-arbitrum",
+      "opening_value": "33292127.15",
+      "closing_value": "52820175.68",
+      "inflow": "19389891.89"
+    },
+    {
+      "month": "2026-09",
+      "venue": "PSM3-arbitrum",
+      "opening_value": "52820175.68",
+      "closing_value": "49491488.85",
+      "inflow": "-3490436.07"
+    },
+    {
+      "month": "2026-10",
+      "venue": "PSM3-arbitrum",
+      "opening_value": "49491488.85",
+      "closing_value": "36130968.41",
+      "inflow": "-13465485.43"
+    },
+    {
+      "month": "2026-11",
+      "venue": "PSM3-arbitrum",
+      "opening_value": "36130968.41",
+      "closing_value": "95629419.04",
+      "inflow": "59288392.98"
+    },
+    {
+      "month": "2026-01",
+      "venue": "PSM3-optimism",
+      "opening_value": "28633974.99",
+      "closing_value": "67093596.29",
+      "inflow": "38365283.78"
+    },
+    {
+      "month": "2026-02",
+      "venue": "PSM3-optimism",
+      "opening_value": "67093596.29",
+      "closing_value": "91971028.64",
+      "inflow": "24694960.93"
+    },
+    {
+      "month": "2026-03",
+      "venue": "PSM3-optimism",
+      "opening_value": "91971028.64",
+      "closing_value": "100380002.58",
+      "inflow": "8158041.51"
+    },
+    {
+      "month": "2026-04",
+      "venue": "PSM3-optimism",
+      "opening_value": "100380002.58",
+      "closing_value": "111828053.74",
+      "inflow": "11193455.21"
+    },
+    {
+      "month": "2026-05",
+      "venue": "PSM3-optimism",
+      "opening_value": "111828053.74",
+      "closing_value": "113559818.64",
+      "inflow": "1450433.3"
+    },
+    {
+      "month": "2026-06",
+      "venue": "PSM3-optimism",
+      "opening_value": "113559818.64",
+      "closing_value": "1127619.46",
+      "inflow": "-112614616.51"
+    },
+    {
+      "month": "2026-07",
+      "venue": "PSM3-optimism",
+      "opening_value": "1127619.46",
+      "closing_value": "1197363.63",
+      "inflow": "69021.78"
+    },
+    {
+      "month": "2026-08",
+      "venue": "PSM3-optimism",
+      "opening_value": "1197363.63",
+      "closing_value": "1870998.33",
+      "inflow": "671552.91"
+    },
+    {
+      "month": "2026-09",
+      "venue": "PSM3-optimism",
+      "opening_value": "1870998.33",
+      "closing_value": "2085420.98",
+      "inflow": "212112.43"
+    },
+    {
+      "month": "2026-10",
+      "venue": "PSM3-optimism",
+      "opening_value": "2085420.98",
+      "closing_value": "2414393.75",
+      "inflow": "324796.02"
+    },
+    {
+      "month": "2026-11",
+      "venue": "PSM3-optimism",
+      "opening_value": "2414393.75",
+      "closing_value": "6.51",
+      "inflow": "-2418509.07"
+    },
+    {
+      "month": "2026-01",
+      "venue": "PSM3-unichain",
+      "opening_value": "118210026.19",
+      "closing_value": "119899301.16",
+      "inflow": "1360115.98"
+    },
+    {
+      "month": "2026-02",
+      "venue": "PSM3-unichain",
+      "opening_value": "119899301.16",
+      "closing_value": "120953584.04",
+      "inflow": "751701.59"
+    },
+    {
+      "month": "2026-03",
+      "venue": "PSM3-unichain",
+      "opening_value": "120953584.04",
+      "closing_value": "122309310.52",
+      "inflow": "1031589.51"
+    },
+    {
+      "month": "2026-04",
+      "venue": "PSM3-unichain",
+      "opening_value": "122309310.52",
+      "closing_value": "122708761.67",
+      "inflow": "91858.63"
+    },
+    {
+      "month": "2026-05",
+      "venue": "PSM3-unichain",
+      "opening_value": "122708761.67",
+      "closing_value": "123172838.77",
+      "inflow": "151547.15"
+    },
+    {
+      "month": "2026-06",
+      "venue": "PSM3-unichain",
+      "opening_value": "123172838.77",
+      "closing_value": "59503.37",
+      "inflow": "-123309855.98"
+    },
+    {
+      "month": "2026-07",
+      "venue": "PSM3-unichain",
+      "opening_value": "59503.37",
+      "closing_value": "50986.82",
+      "inflow": "-8561.62"
+    },
+    {
+      "month": "2026-08",
+      "venue": "PSM3-unichain",
+      "opening_value": "50986.82",
+      "closing_value": "40474.6",
+      "inflow": "-10548.72"
+    },
+    {
+      "month": "2026-09",
+      "venue": "PSM3-unichain",
+      "opening_value": "40474.6",
+      "closing_value": "65119.81",
+      "inflow": "24631.29"
+    },
+    {
+      "month": "2026-10",
+      "venue": "PSM3-unichain",
+      "opening_value": "65119.81",
+      "closing_value": "89557.82",
+      "inflow": "24321.33"
+    },
+    {
+      "month": "2026-11",
+      "venue": "PSM3-unichain",
+      "opening_value": "89557.82",
+      "closing_value": "0.0",
+      "inflow": "-89722.24"
+    }
+  ],
+  "bridge_opening": "388386.65",
+  "bridge_archived_movements": {
+    "2026-01": "269717.56",
+    "2026-02": "-641894.91",
+    "2026-03": "541036.95",
+    "2026-04": "-557246.36",
+    "2026-05": "24582.83",
+    "2026-06": "5417.17",
+    "2026-07": "0.0",
+    "2026-08": "0.0",
+    "2026-09": "573659.76"
+  }
+}

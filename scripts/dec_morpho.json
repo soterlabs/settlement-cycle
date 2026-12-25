@@ -1,0 +1,18 @@
+{
+  "chain": "base",
+  "token": "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842",
+  "alm": "0x2917956eff0b5eaf030abdb4ef4296df775009ca",
+  "ops": "0x2e1b01adabb8d4981863394bea23a1263cbaedfc",
+  "receipt": "0x9d9da198b576e7c93f34348901d9b74cdb3ca9f17006dd6246998668a8108df8",
+  "receipt_block": 53426308,
+  "forward": "0x6f3cd00d0790ff0ba128ea5b3bcda787bf5e68fc4be106cb3a30fdb51e174fcb",
+  "forward_block": 53431657,
+  "received": 33267114754365975846126,
+  "forwarded": 33267114754365975846126,
+  "opening_ops": 0,
+  "closing_ops": 33267114754365975846126,
+  "opening_alm": 806651623522046613,
+  "closing_alm": 806651623522046613,
+  "closing_block": 64464121,
+  "binance_MORPHOUSDT_1m_close": {"1793641920000":"2.162","1796083140000":"1.558"}
+}

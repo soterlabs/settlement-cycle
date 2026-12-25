@@ -333,5 +333,93 @@
         "xlayer:0xfbb1ef861747d8a3f9ce52f3b73d3bd5b9a0c28f193ab663e72fc582af4189a7:5": 2000000
       }
     }
+  },
+  "2026-10": {
+    "spUSDT (Arbitrum)": {
+      "vault": "0x45d91340b3b7b96985a72b5c678f7d9e8d664b62",
+      "source": "soterlabs/accounting-reference@3f86bfc54904774d03835e06ea25d8b52f607c40/Build/raw/savings_vaults.json",
+      "blocks": [
+        510496864,
+        520129273
+      ],
+      "opening": 83912916597,
+      "closing": 103649602270,
+      "flows": {
+        "outside_deposits": 184609428260,
+        "outside_withdrawals": -165263544871
+      }
+    },
+    "spUSDT (XLayer)": {
+      "vault": "0xc358c90d32375721cb3924320fdc2f8b694347ca",
+      "source": "soterlabs/accounting-reference@3f86bfc54904774d03835e06ea25d8b52f607c40/Build/raw/savings_vaults.json",
+      "blocks": [
+        72043764,
+        74722163
+      ],
+      "opening": 627032428199,
+      "closing": 7248741479694,
+      "flows": {
+        "outside_deposits": 10478363124801,
+        "outside_withdrawals": -3870168028982
+      }
+    },
+    "spUSDC (XLayer)": {
+      "vault": "0xf90e63079d97a0a1f479b2b168457f420caff6ba",
+      "source": "soterlabs/accounting-reference@3f86bfc54904774d03835e06ea25d8b52f607c40/Build/raw/savings_vaults.json",
+      "blocks": [
+        72043764,
+        74722163
+      ],
+      "opening": 1835462769732,
+      "closing": 81022431168818,
+      "flows": {
+        "outside_deposits": 112020719288077,
+        "outside_withdrawals": -33004988395689
+      }
+    }
+  },
+  "2026-11": {
+    "spUSDT (Arbitrum)": {
+      "vault": "0x45d91340b3b7b96985a72b5c678f7d9e8d664b62",
+      "source": "soterlabs/accounting-reference@3f86bfc54904774d03835e06ea25d8b52f607c40/Build/raw/savings_vaults.json",
+      "blocks": [
+        520129274,
+        528989331
+      ],
+      "opening": 103649602270,
+      "closing": 1150361900957,
+      "flows": {
+        "outside_deposits": 1154140796869,
+        "outside_withdrawals": -109759154834
+      }
+    },
+    "spUSDT (XLayer)": {
+      "vault": "0xc358c90d32375721cb3924320fdc2f8b694347ca",
+      "source": "soterlabs/accounting-reference@3f86bfc54904774d03835e06ea25d8b52f607c40/Build/raw/savings_vaults.json",
+      "blocks": [
+        74722164,
+        77314163
+      ],
+      "opening": 7248741479694,
+      "closing": 15493927896007,
+      "flows": {
+        "outside_deposits": 18455838500282,
+        "outside_withdrawals": -10229771172734
+      }
+    },
+    "spUSDC (XLayer)": {
+      "vault": "0xf90e63079d97a0a1f479b2b168457f420caff6ba",
+      "source": "soterlabs/accounting-reference@3f86bfc54904774d03835e06ea25d8b52f607c40/Build/raw/savings_vaults.json",
+      "blocks": [
+        74722164,
+        77314163
+      ],
+      "opening": 81022431168818,
+      "closing": 83869362750472,
+      "flows": {
+        "outside_deposits": 104025735110091,
+        "outside_withdrawals": -101356063027798
+      }
+    }
   }
 }
