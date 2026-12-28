@@ -611,7 +611,8 @@ def base_reward(reports):
         recognition="receipt_in_kind",
         quality="estimate",
     )
-    label = "MORPHO claimed on Base (November)"
+    # The Sheet's row (accounting-reference 3f86bfc5, income statement, Allocation revenue).
+    label = "MORPHO claimed by the ALM Proxies"
     income["lines"].append(dict(id=key, label=label, aggregation="leaf", values=cells, total=total))
     rows = income["statement_rows"]
     pos = next(i for i, r in enumerate(rows) if r["id"] == "rewards.issuer.usdg")

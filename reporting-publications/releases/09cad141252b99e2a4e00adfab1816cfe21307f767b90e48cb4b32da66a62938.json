@@ -1,6 +1,6 @@
 {
   "schema_version": "approved-dashboard-release.v1",
-  "source": "skybase | 2026 closes through November | accounting-reference 3f86bfc5 and reviewed evidence",
+  "source": "spark | 2026 closes through November | accounting-reference 3f86bfc5 and reviewed evidence",
   "statements": [
     {
       "as_of": "2026-12-09",
@@ -142,7 +142,7 @@
       "as_of": "2026-12-09",
       "prime": "spark",
       "published_at": "2026-12-13 12:17:24.401456+00:00",
-      "revision": "2bc297f1e15a8af85e0eb1bb62a22b31d294a92e745582468e6b93777e7ae567",
+      "revision": "5edd731858ea4b79fec4f7209306fa4968e2f4a7dcaa049d507e4a723b871c81",
       "view": "income",
       "year": 2026
     }

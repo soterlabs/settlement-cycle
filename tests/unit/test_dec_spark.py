@@ -4,7 +4,7 @@ from scripts import dec_spark as replay
 from scripts import stage_sheet_december_decisions as st
 
 
-RELEASE = "0d0834fa77a5f8db02acacfb90f244bc336a02b3d516fe91694022dd9a31d649"
+RELEASE = "09cad141252b99e2a4e00adfab1816cfe21307f767b90e48cb4b32da66a62938"
 
 
 def load(release):
@@ -82,3 +82,11 @@ def test_bridge_cash_excludes_susds_and_preserves_archived_closes():
     bad["bridge"]["2026-11"]["sUSDS"] = "100"
     with pytest.raises(ValueError, match="scope"):
         dict(replay.bridge_closes(bad))
+
+
+def test_morpho_claim_row_has_the_sheet_label():
+    income = load(RELEASE)["income"]
+    label = "MORPHO claimed by the ALM Proxies"  # accounting-reference 3f86bfc5, income statement
+    assert st.by_id(income)["rewards.base_morpho"]["label"] == label
+    (row,) = [r for r in income["statement_rows"] if r["id"] == "rewards.base_morpho"]
+    assert row["label"] == label

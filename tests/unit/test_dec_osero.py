@@ -18,7 +18,7 @@ def test_local_osero_reconciliation(tmp_path):
         ) < D(".01")
 
 
-RELEASE = "0d0834fa77a5f8db02acacfb90f244bc336a02b3d516fe91694022dd9a31d649"
+RELEASE = "09cad141252b99e2a4e00adfab1816cfe21307f767b90e48cb4b32da66a62938"
 
 
 def load(release):
