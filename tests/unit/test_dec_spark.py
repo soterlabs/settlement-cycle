@@ -4,7 +4,7 @@ from scripts import dec_spark as replay
 from scripts import stage_sheet_december_decisions as st
 
 
-RELEASE = "25165ac6035e2f4b1b6fdac2551b86e401d392adc1cb597a3ebbc069cf9ab2ef"
+RELEASE = "46a4a6fc8f78869a2701b7639d99af6fc5a3b0ba02e678f882bacdf8ed341112"
 
 
 def load(release):

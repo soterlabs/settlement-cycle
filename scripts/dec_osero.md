@@ -9,7 +9,8 @@ D-277 records 348.799234 of swap costs. Deduct net venue inflows only
 once and price O3 and O4 by convertToAssets on all shares (D-122).
 Roll retained earnings from September with the adjusted monthly income.
 Reclassify the reviewed 217,500 of pre-July funding from retained earnings
-to capital under D-221. The classification is provisional and total equity
+to capital under D-221, shown in Contributed capital > Other contributions
+from July, as on the Sheet (``cc.oth``, D-048). The classification is provisional and total equity
 is unchanged by that reclassification. The August 2.157144 in unidentified
 small transfers is left unresolved. Verify the DevCo perimeter before use.
 

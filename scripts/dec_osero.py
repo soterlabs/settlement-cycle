@@ -114,6 +114,8 @@ def prepare(docs):
 def details(row, m, bs, cf, inc, data, lines):
     prior = row["prior capital reclassified"]
     bs("equity.capital", prior, estimate=True)
+    # Contributed capital > Other contributions, as on the Sheet (cc.oth, D-048).
+    bs("equity.offchain", prior, replace=True, estimate=True)
     bs("equity.retained", row["retained"], replace=True, estimate=True)
     if m not in data["positions"]:
         return

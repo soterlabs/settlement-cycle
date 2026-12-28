@@ -18,7 +18,7 @@ def test_local_osero_reconciliation(tmp_path):
         ) < D(".01")
 
 
-RELEASE = "25165ac6035e2f4b1b6fdac2551b86e401d392adc1cb597a3ebbc069cf9ab2ef"
+RELEASE = "46a4a6fc8f78869a2701b7639d99af6fc5a3b0ba02e678f882bacdf8ed341112"
 
 
 def load(release):
@@ -65,3 +65,23 @@ def test_november_prepayment_sits_in_prepaid_expenses_as_on_the_sheet():
     assert D(nov["reference.balance.oa.other"]) == 0
     ids = [line["id"] for line in report["lines"]]
     assert ids.index("reference.balance.oa.pre") == ids.index("assets.other") + 1
+
+
+def test_reclassified_funding_sits_in_other_contributions_as_on_the_sheet():
+    from scripts import stage_sheet_december_decisions as st
+
+    lines = st.by_id(load(RELEASE)["balance-sheet"])
+
+    def at(key, month):
+        return D(lines[key]["values"][month]["value"])
+
+    # accounting-reference 3f86bfc5, Osero balance sheet: Contributed capital > Other
+    # contributions 217,500 (cc.oth, D-048), and the children add up to their parent.
+    for month in ("2026-07", "2026-08", "2026-09", "2026-10", "2026-11"):
+        assert at("equity.offchain", month) == D("217500")
+    for month in ("2026-07", "2026-08", "2026-09"):
+        children = sum(
+            at(k, month)
+            for k in ("reference.balance.cc.sky", "reference.balance.cc.inv", "equity.offchain")
+        )
+        assert children == at("equity.capital", month)
