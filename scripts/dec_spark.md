@@ -4,14 +4,17 @@ Starting from the parent publication with this branch's scripts and inputs, run
 `PYTHONPATH=src python -m scripts.dec_spark HEAD`. This amends only Spark's
 historical financials. It does not change MSC or calculate a new settlement.
 The evidence includes accounting-reference 3f86bfc5 observations, ALM transfer
-records and closing valuations. The script refuses a different Spark baseline.
+records and closing valuations. The script always starts again from Spark's
+statements in its baseline release, so re-running it replaces its earlier
+output rather than adding to it.
 
 - Separate principal transfers and reserve sweeps from lending and Maple
   income. Remove minted fees before adding back the self-fee portion.
 - Recognize PYUSD and RLUSD conversion results separately. Price WETH
   interest at close. Include outside depositor accruals and separate
   provisional wstETH compensation from cash and SPK.
-- Keep the Ethena share owed to Grove in January payables. Reverse 3F income
+- Keep the Ethena share owed to Grove in January's Other payables, on its
+  own row (D-255, D-212), as the Sheet does. Reverse 3F income
   only once. Keep the actual SKY staking receipt.
 - D-196 provisionally nets the 133,500 USDC Anchorage funding against March
   receipts. The two April outflows to external recipients do not establish

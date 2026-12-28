@@ -10,22 +10,37 @@ from scripts import stage_sheet_december_decisions as st
 from scripts.dec_entity_control import ROOT, run
 
 
-def stage_prime(prime, baseline, amend, base):
+def stage_prime(prime, baseline, amend, base, *, replay=False):
+    """Amend one prime's statements and stage them in a new release.
+
+    By default the prime's current statements must still be the baseline's. With ``replay`` the
+    amendments start again from the baseline's statements, replacing the current ones: a script
+    that already staged its amendments can then re-stage a corrected version of them, never on
+    top of its own earlier output.
+    """
     root = st.approved.ROOT
     entries = list(st.retained_statements(root, st.approved.SCOPES))
     pinned = {
-        m["view"]: m["revision"]
+        m["view"]: m
         for m in st.approved.release_manifest(root, baseline)["statements"]
         if m["prime"] == prime
     }
-    current = {m["view"]: m["revision"] for m, _ in entries if m["prime"] == prime}
-    if current != pinned:
-        raise ValueError("Recheck changed prime inputs before applying historical amendments")
-    docs = {
-        m["view"]: st.approved.validate_statement(body, m)
-        for m, body in entries
-        if m["prime"] == prime
-    }
+    if replay:
+        docs = {
+            view: st.approved.validate_statement(
+                (root / "statements" / f"{m['revision']}.json").read_bytes(), m
+            )
+            for view, m in pinned.items()
+        }
+    else:
+        current = {m["view"]: m["revision"] for m, _ in entries if m["prime"] == prime}
+        if current != {view: m["revision"] for view, m in pinned.items()}:
+            raise ValueError("Recheck changed prime inputs before applying historical amendments")
+        docs = {
+            m["view"]: st.approved.validate_statement(body, m)
+            for m, body in entries
+            if m["prime"] == prime
+        }
     with localcontext() as ctx:
         ctx.prec = 100
         amend(docs)
