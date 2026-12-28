@@ -468,12 +468,6 @@ def presentation(statement):
         host = next(row for row in rows if row.get("metric_id") == "statement.family.maple")
         rows.insert(rows.index(host) + 1, dict(id=maple_direct, label="Maple payments to the ALM",
             parent=host["id"], depth=host["depth"] + 1, kind=None, metric_id=maple_direct))
-    from .spark_rlusd_conversion import METRIC as rlusd_conversion
-
-    if any(row["id"] == rlusd_conversion for row in statement["lines"]):
-        host = next(row for row in rows if row.get("metric_id") == "statement.interest")
-        rows.insert(rows.index(host) + 1, dict(id=rlusd_conversion, label="RLUSD conversion result",
-            parent=host["id"], depth=host["depth"] + 1, kind=None, metric_id=rlusd_conversion))
     from .spark_susds_evidence import TRANSIT
 
     if any(row["id"] == TRANSIT for row in statement["lines"]):
@@ -484,3 +478,52 @@ def presentation(statement):
     if any(r['id'] == 'expenses.launch_liquidity' for r in statement['lines']):
         rows.append(dict(id='launch-liquidity', label='Launch liquidity (net of returns)', parent='other-expenses', depth=2, kind=None, metric_id='expenses.launch_liquidity'))
     statement['statement_rows'] = rows
+    sheet_token_rows(statement)
+
+
+# The Sheet's rows under Allocation revenue for issuer rewards (accounting-reference 3f86bfc5, Spark
+# income statement, L7.RLUSD.S64 and L7.PYUSD.S28): each token's row holds its issuer incentive and
+# its conversion result (D-277), and no group row repeats the rewards that already have rows.
+SHEET_TOKEN_ROWS = (
+    ("rewards.issuer.rlusd", "investment.venue.rlusd_conversion", "statement.allocation.rlusd", "RLUSD"),
+    ("rewards.issuer.pyusd", "investment.venue.pyusd_conversion", "statement.allocation.pyusd", "PYUSD"),
+)
+REPEATED_REWARDS_GROUP = "statement.family.allocation_rewards"
+
+
+def sheet_token_rows(statement):
+    """Lay out the issuer-reward rows as the Sheet does. Display only: no line's amount changes,
+    and Allocation revenue keeps its components."""
+    from .financial import metric
+    from .statement_rollups import combine
+
+    lines = {line["id"]: line for line in statement["lines"]}
+    rows = statement.get("statement_rows") or []
+    drop = {row["id"] for row in rows
+            if REPEATED_REWARDS_GROUP in (row["id"], row.get("metric_id"))}
+    while True:
+        children = {row["id"] for row in rows if row.get("parent") in drop}
+        if children <= drop:
+            break
+        drop |= children
+    for issuer, conversion, combined, label in SHEET_TOKEN_ROWS:
+        if issuer not in lines or conversion not in lines or combined in lines:
+            continue
+        parts = [issuer, conversion]
+        values = {}
+        for period in statement["periods"]:
+            month = period["key"]
+            if period["state"] == "future":
+                values[month] = {**metric(reason="future_period"), "status": "future"}
+            else:
+                cells = [(key, 1, lines[key]["values"][month]) for key in parts]
+                values[month] = {**combine(cells), "component_ids": parts}
+        line = dict(id=combined, label=label, aggregation="subtotal",
+                    components=[{"id": key, "sign": 1} for key in parts], values=values,
+                    total=combine([(key, 1, lines[key]["total"]) for key in parts]))
+        statement["lines"].append(line)
+        drop |= {row["id"] for row in rows if row.get("metric_id") == conversion}
+        for row in rows:
+            if row.get("metric_id") == issuer:
+                row["metric_id"] = combined
+    statement["statement_rows"] = [row for row in rows if row["id"] not in drop]

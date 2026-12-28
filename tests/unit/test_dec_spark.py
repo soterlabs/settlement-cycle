@@ -4,7 +4,7 @@ from scripts import dec_spark as replay
 from scripts import stage_sheet_december_decisions as st
 
 
-RELEASE = "90ef82bd586473071f02ed11e24fa5d6a619fb73c2a4e91a89320d85edf540c7"
+RELEASE = "6c80034bc0a83637e80a89016c1dfbb1a33cb210a5bd207ebd56738dcda3fd6a"
 
 
 def load(release):
@@ -107,3 +107,31 @@ def test_anchorage_row_has_the_sheet_label():
     (row,) = [r for r in income["statement_rows"] if r["id"] == "allocation.anchorage"]
     assert row["label"] == "Anchorage"
     assert row["metric_id"] == "investment.anchorage"
+
+
+def test_issuer_reward_rows_follow_the_sheet():
+    from decimal import Decimal
+
+    income = load(RELEASE)["income"]
+    lines = st.by_id(income)
+    rows = {r["id"]: r for r in income["statement_rows"]}
+
+    def nov(key):
+        cell = lines[key]["values"]["2026-11"]
+        return Decimal(cell["value"] if cell["value"] is not None else cell["known_value"])
+
+    # accounting-reference 3f86bfc5, Spark income statement, Allocation revenue, November 2026:
+    # RLUSD (L7.RLUSD.S64) 2,346,422.78 and PYUSD (L7.PYUSD.S28) 1,086,825.26, each holding its
+    # conversion result; no "Allocation-linked incentives and rewards" group.
+    assert rows["rewards.issuer.rlusd"]["metric_id"] == "statement.allocation.rlusd"
+    assert rows["rewards.issuer.pyusd"]["metric_id"] == "statement.allocation.pyusd"
+    assert round(nov("statement.allocation.rlusd"), 2) == Decimal("2346422.78")
+    assert round(nov("statement.allocation.pyusd"), 2) == Decimal("1086825.26")
+    parts = nov("rewards.issuer.rlusd") + nov("investment.venue.rlusd_conversion")
+    assert abs(nov("statement.allocation.rlusd") - parts) < Decimal("1e-20")
+    for gone in ("statement.family.allocation_rewards", "investment.venue.rlusd_conversion",
+                 "investment.venue.pyusd_conversion"):
+        assert gone not in rows
+    # Allocation revenue keeps its components: the new lines are display rows only.
+    assert {"statement.allocation.rlusd", "statement.allocation.pyusd"}.isdisjoint(
+        c["id"] for c in lines["statement.interest"]["components"])

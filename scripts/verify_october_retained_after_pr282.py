@@ -1071,6 +1071,12 @@ def replay(wallet_inputs=None):
     reporting_sources.update({
         'src/settle/revenue/spark_statement_layout.json': '364b32b19d11907174151a35f992be62cd6ff20da0c0c75cb1e6ff69bfe16e1b',
     })
+    # Spark's issuer-reward rows as on the Sheet (accounting-reference 3f86bfc5, L7.RLUSD.S64, L7.PYUSD.S28):
+    # conversion results inside RLUSD and PYUSD, no repeated rewards group. Display only; October's
+    # settlement figures do not move.
+    reporting_sources.update({
+        'src/settle/revenue/financial_spark_review.py': '5a74865e2b005f989e7ea7080a2aed50f143e39445c60b7aa93b638eaa1ae7c8',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

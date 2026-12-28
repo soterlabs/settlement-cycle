@@ -711,6 +711,11 @@ def sheet_labels(reports):
             row["label"] = SHEET_LABELS[row["id"]]
             if row["id"] in lines:
                 lines[row["id"]]["label"] = SHEET_LABELS[row["id"]]
+    # The issuer-reward rows as on the Sheet: conversion results inside RLUSD and PYUSD, and no
+    # group row repeating them (financial_spark_review.sheet_token_rows, shared with live builds).
+    from settle.revenue.financial_spark_review import sheet_token_rows
+
+    sheet_token_rows(income)
 
 
 def amend(docs):
