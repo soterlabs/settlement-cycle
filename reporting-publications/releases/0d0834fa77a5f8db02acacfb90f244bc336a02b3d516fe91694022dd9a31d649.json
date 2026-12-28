@@ -1,6 +1,6 @@
 {
   "schema_version": "approved-dashboard-release.v1",
-  "source": "osero | 2026 closes through November | accounting-reference 3f86bfc5 and reviewed evidence",
+  "source": "skybase | 2026 closes through November | accounting-reference 3f86bfc5 and reviewed evidence",
   "statements": [
     {
       "as_of": "2026-12-09",
@@ -102,7 +102,7 @@
       "as_of": "2026-12-09",
       "prime": "skybase",
       "published_at": "2026-12-10T19:52:33.065587+00:00",
-      "revision": "ef0762fdefffe39a405a265413a8a8fdba776f1373b4464e60073aca4155ad2e",
+      "revision": "5cc134dcbe8943e9db8280cdd8ca5c9924d74cec0228a613b3ae717da7eb0daf",
       "view": "balance-sheet",
       "year": 2026
     },
