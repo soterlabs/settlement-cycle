@@ -716,6 +716,36 @@ def sheet_payables(reports):
     stage.move(cash, changes, "accounting-reference:D-145,D-148 (outside Expenses booked and paid)")
 
 
+def sky_direct_legs(record):
+    """Spark's own deposits into (negative) and withdrawals from (positive) the Sky-direct legs, net: the
+    Sheet's designated venue lines, less the USDT swapped for sUSDS through the Curve pool, which stays an
+    allocation (accounting-reference assemble_statements.py, SDLIQ)."""
+    return sum(
+        (D(received) - D(paid) for key, (received, paid) in record["venues"].items()
+         if key.startswith("SD ") and "swapped for sUSDS" not in key),
+        D(0),
+    )
+
+
+def sheet_sky_direct(reports):
+    """Spark's Sky-direct legs netted in Net change in USDS drawn, as on the Sheet (cash flow rows 21 and
+    26; D-043, D-172): out of Net change in allocations and Cash deployed on behalf of Sky, which falls to
+    nil; cash_flow/build.py does the same for live builds. Investing falls and financing rises by the
+    same amount: net cash and the gap do not move."""
+    cash = reports["spark", "cash-flow"]
+    cf = stage.by_id(cash)
+    changes = {}
+    for m, record in DATA["spark_cash"].items():
+        cell = cf["sky-direct-deployments"]["values"][m]
+        ours = D(cell["value"] if cell["value"] is not None else cell["known_value"] or 0)
+        legs = sky_direct_legs(record)
+        stage.cash_delta(cash, changes, "allocation-changes", m, ours - legs)
+        stage.cash_delta(cash, changes, "sky-direct-deployments", m, -ours)
+        stage.cash_delta(cash, changes, "usds-drawn", m, legs)
+        changes["gross-allocation-cash", m] = ours - legs
+    stage.move(cash, changes, SOURCE + "net_change_in_allocations.json (D-043, D-172)")
+
+
 # The Sheet's labels (accounting-reference 3f86bfc5, Spark income statement) for rows the retained
 # statements name differently. Labels only: ids and figures stay.
 SHEET_LABELS = {
@@ -748,6 +778,7 @@ def amend(docs):
     bridge_cash(reports)
     base_reward(reports)
     sheet_payables(reports)
+    sheet_sky_direct(reports)
     sheet_labels(reports)
 
 

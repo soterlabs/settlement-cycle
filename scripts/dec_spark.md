@@ -30,6 +30,12 @@ output rather than adding to it.
   `PYTHONPATH=src python -m scripts.dec_bridge_review reporting-publications /tmp/control.csv`.
   The method adds 10,046.09 to November measured cash movement and 10,044.97
   to closing assets. No income or MSC adjustment is made for bridge transfers.
+- Net Spark's own deposits into and withdrawals from the Sky-direct legs in
+  Net change in USDS drawn, as the Sheet does (D-043, D-172): the reference's
+  designated venue lines, mostly PSM3 USDC outside Ethereum, less the USDT
+  swapped for sUSDS through the Curve pool, which stays an allocation. Cash
+  deployed on behalf of Sky falls to nil. Investing falls and financing rises
+  by the same amount (Sep 82,601,722.09); net cash does not move.
 
 Deploy reporting-dashboard #85 first. Do not also apply overlapping Spark
 adjustments from older PRs without comparing the affected transactions.

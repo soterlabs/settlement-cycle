@@ -8,6 +8,7 @@ import json
 from collections import defaultdict
 from datetime import UTC, datetime
 from decimal import Decimal, localcontext
+from functools import cache
 from importlib.resources import files
 
 from ...domain.config import load_prime_by_id
@@ -63,6 +64,30 @@ def is_cash(config, chain, token, owner):
             meta["cash"]
             or (meta["symbol"] in ("PYUSD", "USDG") and role["role"] in ("savings_idle", "intents"))
         )
+    )
+
+
+@cache
+def psm3_sky_direct_windows():
+    """Spark's Sky-direct designation of PSM3 USDC outside Ethereum, from the same table the settlement uses."""
+    from ...domain.sde import load_sde_table
+
+    return tuple(
+        e for e in load_sde_table().entries
+        if e.prime_id == "spark" and e.kind == "pattern" and e.pattern == "psm3_usdc_non_ethereum"
+    )
+
+
+def psm3_sky_direct(chain, symbol, owner_label, rule, day):
+    """A USDC leg between a Spark ALM Proxy and PSM3 outside Ethereum, inside the designation: Sky-direct
+    (accounting-reference D-043, D-172), so it is netted in Net change in USDS drawn, not an allocation."""
+    return (
+        chain != "ethereum"
+        and rule.get("kind") == "allocation"
+        and rule.get("label") == "PSM3"
+        and symbol == "USDC"
+        and owner_label.startswith("Spark ALM Proxy")
+        and any(e.is_active_on(day) for e in psm3_sky_direct_windows())
     )
 
 
@@ -624,6 +649,10 @@ def collect_ledger(evidence, *, config=None, disposals=(), sde_principal=(), inc
                            reason="Observed cash movement on behalf of Sky; funding attribution pending" if active
                            else "AMM cash movement; authenticated LP principal is reclassified separately" if rule.get("principal_only")
                            else "Observed allocation movement outside historical SDE period")
+                elif psm3_sky_direct(chain, meta["symbol"], wallets[owner]["label"], rule, day):
+                    append(e, "sky-direct-deployments", value * sign,
+                           reason="PSM3 USDC outside Ethereum, Sky-direct (config/sky_direct_exposures.yaml); "
+                                  "netted in Net change in USDS drawn (accounting-reference D-043, D-172)")
                 elif rule.get("kind") in (
                     "allocation",
                     "amm",

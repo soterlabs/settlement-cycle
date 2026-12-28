@@ -1083,6 +1083,14 @@ def replay(wallet_inputs=None):
     reporting_sources.update({
         'src/settle/revenue/cash_flow/build.py': '0e6a3255ad2edb0158b52dbfa9be495bf7d48610cb407fc6aeff84557382c0d2',
     })
+    # Spark's Sky-direct legs, PSM3 USDC outside Ethereum included (config/sky_direct_exposures.yaml),
+    # netted in Net change in USDS drawn as on the Sheet (cash flow rows 21 and 26; D-043, D-172).
+    # Investing falls and financing rises by the same amount; net cash does not move. October's
+    # settlement figures do not move.
+    reporting_sources.update({
+        'src/settle/revenue/cash_flow/build.py': '16a6944c5993c77ba33486565013db8380d1415f2080a3c88883139f467b2e0b',
+        'src/settle/revenue/cash_flow/classify.py': '0b2088e0d79c0f7d82e9febc95a63ed7a0adc03cc2bdb612dca69917f211e100',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)
