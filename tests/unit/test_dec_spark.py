@@ -4,7 +4,7 @@ from scripts import dec_spark as replay
 from scripts import stage_sheet_december_decisions as st
 
 
-RELEASE = "09cad141252b99e2a4e00adfab1816cfe21307f767b90e48cb4b32da66a62938"
+RELEASE = "cde7b241d8c7f73aa94c4562017da1e6528b6f9e63d97397c897a466c12d5f09"
 
 
 def load(release):
@@ -89,4 +89,13 @@ def test_morpho_claim_row_has_the_sheet_label():
     label = "MORPHO claimed by the ALM Proxies"  # accounting-reference 3f86bfc5, income statement
     assert st.by_id(income)["rewards.base_morpho"]["label"] == label
     (row,) = [r for r in income["statement_rows"] if r["id"] == "rewards.base_morpho"]
+    assert row["label"] == label
+
+
+def test_susds_transit_row_has_the_sheet_label():
+    income = load(RELEASE)["income"]
+    # accounting-reference 3f86bfc5, Spark income statement, row L7.sUSDS.TRANSIT.
+    label = "sUSDS in transit between ALM Proxies"
+    assert st.by_id(income)["investment.susds.transit"]["label"] == label
+    (row,) = [r for r in income["statement_rows"] if r["id"] == "investment.susds.transit"]
     assert row["label"] == label

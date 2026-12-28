@@ -18,7 +18,7 @@ def test_local_skybase_reconciliation(tmp_path):
         ) < D(".01")
 
 
-RELEASE = "09cad141252b99e2a4e00adfab1816cfe21307f767b90e48cb4b32da66a62938"
+RELEASE = "cde7b241d8c7f73aa94c4562017da1e6528b6f9e63d97397c897a466c12d5f09"
 
 
 def load(release):

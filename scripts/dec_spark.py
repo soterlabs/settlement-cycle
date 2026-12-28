@@ -694,6 +694,23 @@ def replay(reports):
     stage.close_totals(balance, touched | {extra["id"]})
 
 
+# The Sheet's labels (accounting-reference 3f86bfc5, Spark income statement) for rows the retained
+# statements name differently. Labels only: ids and figures stay.
+SHEET_LABELS = {
+    "investment.susds.transit": "sUSDS in transit between ALM Proxies",
+}
+
+
+def sheet_labels(reports):
+    income = reports["spark", "income"]
+    lines = stage.by_id(income)
+    for row in income["statement_rows"]:
+        if row["id"] in SHEET_LABELS:
+            row["label"] = SHEET_LABELS[row["id"]]
+            if row["id"] in lines:
+                lines[row["id"]]["label"] = SHEET_LABELS[row["id"]]
+
+
 def amend(docs):
     reports = {("spark", k): v for k, v in docs.items()}
     replay(reports)
@@ -702,6 +719,7 @@ def amend(docs):
     prior_share_payable(reports)
     bridge_cash(reports)
     base_reward(reports)
+    sheet_labels(reports)
 
 
 if __name__ == "__main__":
