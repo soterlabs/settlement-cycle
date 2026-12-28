@@ -4,7 +4,7 @@ from scripts import dec_spark as replay
 from scripts import stage_sheet_december_decisions as st
 
 
-RELEASE = "cde7b241d8c7f73aa94c4562017da1e6528b6f9e63d97397c897a466c12d5f09"
+RELEASE = "90ef82bd586473071f02ed11e24fa5d6a619fb73c2a4e91a89320d85edf540c7"
 
 
 def load(release):
@@ -99,3 +99,11 @@ def test_susds_transit_row_has_the_sheet_label():
     assert st.by_id(income)["investment.susds.transit"]["label"] == label
     (row,) = [r for r in income["statement_rows"] if r["id"] == "investment.susds.transit"]
     assert row["label"] == label
+
+
+def test_anchorage_row_has_the_sheet_label():
+    income = load(RELEASE)["income"]
+    # accounting-reference 3f86bfc5, Spark income statement, row L7.Anchorage.S23.
+    (row,) = [r for r in income["statement_rows"] if r["id"] == "allocation.anchorage"]
+    assert row["label"] == "Anchorage"
+    assert row["metric_id"] == "investment.anchorage"

@@ -698,6 +698,7 @@ def replay(reports):
 # statements name differently. Labels only: ids and figures stay.
 SHEET_LABELS = {
     "investment.susds.transit": "sUSDS in transit between ALM Proxies",
+    "allocation.anchorage": "Anchorage",
 }
 
 
