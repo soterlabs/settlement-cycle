@@ -1,6 +1,6 @@
 {
   "schema_version": "approved-dashboard-release.v1",
-  "source": "spark | 2026 closes through November | accounting-reference 3f86bfc5 and reviewed evidence",
+  "source": "osero | 2026 closes through November | accounting-reference 3f86bfc5 and reviewed evidence",
   "statements": [
     {
       "as_of": "2026-12-09",
@@ -78,7 +78,7 @@
       "as_of": "2026-12-09",
       "prime": "osero",
       "published_at": "2026-12-10 13:53:39.111302+00:00",
-      "revision": "2772264680269aa8ffc28e22ef09cd3639a047168ae3d461582a1293dd0d5c89",
+      "revision": "30838b3dda1d71d84545885ec005488500553c9ed7bfb4e2d63172ed2c3547db",
       "view": "balance-sheet",
       "year": 2026
     },

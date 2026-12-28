@@ -68,12 +68,18 @@ def number(cell):
     return D(v) if v is not None else None
 
 
-def entity(prime, calculate, details, base, extra=None):
+def entity_amend(prime, calculate, details, extra=None, prepare=None, output=ROOT):
+    """The amendment an entity script makes to its prime's baseline statements.
+
+    ``prepare(docs)`` runs first, for rows the script adds; ``details`` then runs once a month.
+    """
     data = json.loads((ROOT / f"dec_{prime}_evidence.json").read_text(), parse_float=D)
-    rows = run(prime, calculate)
+    rows = run(prime, calculate, output)
     source = data["reference"] + " and scripts/dec_" + prime + "_evidence.json"
 
     def amend(docs):
+        if prepare:
+            prepare(docs)
         lines = {v: st.by_id(r) for v, r in docs.items()}
         for row in rows:
             m = row["month"]
@@ -144,4 +150,10 @@ def entity(prime, calculate, details, base, extra=None):
         if extra:
             extra(docs["income"], {r["month"]: r for r in rows})
 
-    stage_prime(prime, data["release"], amend, base)
+    return amend, data
+
+
+def entity(prime, calculate, details, base, extra=None, prepare=None):
+    """Stage an entity script's amendment, replayed from its baseline release."""
+    amend, data = entity_amend(prime, calculate, details, extra, prepare)
+    stage_prime(prime, data["release"], amend, base, replay=True)
