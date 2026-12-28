@@ -1077,6 +1077,12 @@ def replay(wallet_inputs=None):
     reporting_sources.update({
         'src/settle/revenue/financial_spark_review.py': '5a74865e2b005f989e7ea7080a2aed50f143e39445c60b7aa93b638eaa1ae7c8',
     })
+    # Spark's stablecoin incentives (D-145) and launch liquidity (D-148) outside Expenses booked and Expenses
+    # paid, as on the Sheet (cash flow rows 16 and 17). Equal and opposite moves; operating cash does not
+    # move. October's settlement figures do not move.
+    reporting_sources.update({
+        'src/settle/revenue/cash_flow/build.py': '777c21169c6557fea5b89afb26d802543f5b03baba2fe79d3f23c771d6159099',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

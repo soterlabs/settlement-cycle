@@ -4,7 +4,7 @@ from scripts import dec_spark as replay
 from scripts import stage_sheet_december_decisions as st
 
 
-RELEASE = "6c80034bc0a83637e80a89016c1dfbb1a33cb210a5bd207ebd56738dcda3fd6a"
+RELEASE = "2efbc7b53767fe6ceac815c28550d1f6dcfe4444b7f229fe560c002e4e2623c7"
 
 
 def load(release):
@@ -135,3 +135,26 @@ def test_issuer_reward_rows_follow_the_sheet():
     # Allocation revenue keeps its components: the new lines are display rows only.
     assert {"statement.allocation.rlusd", "statement.allocation.pyusd"}.isdisjoint(
         c["id"] for c in lines["statement.interest"]["components"])
+
+
+def test_incentives_and_launch_liquidity_sit_outside_expenses_booked_and_paid():
+    from decimal import Decimal
+
+    cash = st.by_id(load(RELEASE)["cash-flow"])
+
+    def at(key, month):
+        cell = cash[key]["values"][month]
+        return round(Decimal(cell["value"] if cell["value"] is not None else cell["known_value"]), 2)
+
+    # accounting-reference 3f86bfc5, Spark cash flow, Change in payables: Expenses booked (tab row 17)
+    # and Expenses paid (tab row 18).
+    sheet = {
+        "2026-04": ("1421410.00", "-1164160.63"),
+        "2026-06": ("1003097.00", "-979732.11"),
+        "2026-07": ("1275282.00", "-2365201.75"),
+        "2026-11": ("928282.00", "-738889.72"),
+    }
+    for month, (booked, paid) in sheet.items():
+        assert at("expenses-booked", month) == Decimal(booked)
+        assert at("expenses-paid", month) == Decimal(paid)
+    assert at("expenses-booked", "2026-08") == Decimal("1275282.00")

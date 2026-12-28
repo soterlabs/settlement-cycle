@@ -695,6 +695,27 @@ def replay(reports):
     stage.close_totals(balance, touched | {extra["id"]})
 
 
+def sheet_payables(reports):
+    """Stablecoin incentives (D-145) and launch liquidity (D-148) outside Expenses booked and Expenses
+    paid, as on the Sheet (cash flow rows 16 and 17); cash_flow/build.py does the same for live builds.
+    Equal and opposite moves: Change in payables, operating cash and the gap do not move."""
+    income, cash = reports["spark", "income"], reports["spark", "cash-flow"]
+    snapshot = {r["id"]: r for r in income["shared_expense_input"]["snapshot"]["lines"]}
+    incentives = snapshot["expenses.stablecoin"]["values"]
+    launch = stage.by_id(income).get("expenses.launch_liquidity")
+    changes = {}
+    for m in stage.elapsed(cash):
+        outside = D(incentives[m]) if incentives.get(m) is not None else D(0)
+        if launch:
+            cell = launch["values"][m]
+            known = cell.get("value") if cell.get("value") is not None else cell.get("known_value")
+            outside += D(known) if known is not None else D(0)
+        if outside:
+            stage.cash_delta(cash, changes, "expenses-booked", m, -outside)
+            stage.cash_delta(cash, changes, "expenses-paid", m, outside)
+    stage.move(cash, changes, "accounting-reference:D-145,D-148 (outside Expenses booked and paid)")
+
+
 # The Sheet's labels (accounting-reference 3f86bfc5, Spark income statement) for rows the retained
 # statements name differently. Labels only: ids and figures stay.
 SHEET_LABELS = {
@@ -726,6 +747,7 @@ def amend(docs):
     prior_share_payable(reports)
     bridge_cash(reports)
     base_reward(reports)
+    sheet_payables(reports)
     sheet_labels(reports)
 
 
