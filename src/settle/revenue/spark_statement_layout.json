@@ -64,7 +64,7 @@
   {"id": "investment.maple_syrup_usdc", "label": "syrupUSDC", "parent": "statement.family.maple", "depth": 3, "kind": null, "metric_id": "investment.maple_syrup_usdc"},
   {"id": "investment.maple_syrup_usdt", "label": "syrupUSDT", "parent": "statement.family.maple", "depth": 3, "kind": null, "metric_id": "investment.maple_syrup_usdt"},
   {"id": "investment.arkis.usdc", "label": "Arkis Spark Prime USDC 1", "parent": "interest", "depth": 2, "kind": null, "metric_id": "investment.arkis.usdc"},
-  {"id": "allocation.anchorage", "label": "Anchorage · interest received", "parent": "interest", "depth": 2, "kind": null, "metric_id": "investment.anchorage"},
+  {"id": "allocation.anchorage", "label": "Anchorage", "parent": "interest", "depth": 2, "kind": null, "metric_id": "investment.anchorage"},
   {"id": "rewards.issuer.pyusd", "label": "PYUSD", "parent": "interest", "depth": 2, "kind": null, "metric_id": "rewards.issuer.pyusd"},
   {"id": "rewards.issuer.rlusd", "label": "RLUSD", "parent": "interest", "depth": 2, "kind": null, "metric_id": "rewards.issuer.rlusd"},
   {"id": "investment.susds", "label": "sUSDS", "parent": "interest", "depth": 2, "kind": null, "metric_id": "investment.susds"},

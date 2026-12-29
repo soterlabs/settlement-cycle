@@ -1061,6 +1061,16 @@ def replay(wallet_inputs=None):
     reporting_sources.update({
         'src/settle/revenue/spark_stable_scope.json': 'e396a2cc5febab556379fb0079c6c99c3fca2c1c9d8f46a9a3501327453988e1',
     })
+    # The Sheet's label for Spark's sUSDS in transit row (accounting-reference 3f86bfc5); label only,
+    # no figure moves. October's settlement figures do not move.
+    reporting_sources.update({
+        'src/settle/revenue/financial_spark_review.py': 'ac677f40a78bcfe5b42dca03fccde23aa430f24898cb2a1e2aacee44f61ba41e',
+    })
+    # The Sheet's label for Spark's Anchorage row (accounting-reference 3f86bfc5); label only, no figure
+    # moves. October's settlement figures do not move.
+    reporting_sources.update({
+        'src/settle/revenue/spark_statement_layout.json': '364b32b19d11907174151a35f992be62cd6ff20da0c0c75cb1e6ff69bfe16e1b',
+    })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
     for path in removed_accounting_artifacts:
         check(not (ROOT / path).exists(), "Imported accounting artifact reintroduced: " + path)

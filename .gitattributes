@@ -2,3 +2,5 @@
 reconciliation/2026-10/retained-close/grove/summary.md whitespace=-blank-at-eof
 # Byte-for-byte hash-bound release payloads: never let EOL conversion touch them.
 reporting-publications/** -text
+# Hash-bound replay inputs: scripts/dec_spark.py hashes these bytes into the approved statements.
+scripts/dec_rlusd.csv -text

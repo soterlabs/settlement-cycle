@@ -203,7 +203,7 @@ def attach_susds_evidence(statement, lookup, supplements):
 
     if not any(s and s["document"].get("susds_evidence") for s in supplements):
         return
-    transit = dict(id=TRANSIT, label="sUSDS yield in transit", family="sUSDS", aggregation="leaf", values={})
+    transit = dict(id=TRANSIT, label="sUSDS in transit between ALM Proxies", family="sUSDS", aggregation="leaf", values={})
     ethereum = lookup["investment.susds.ethereum"]
     total = lookup["investment.susds"]
     total["components"].append(dict(id=TRANSIT, sign=1))
@@ -478,7 +478,7 @@ def presentation(statement):
 
     if any(row["id"] == TRANSIT for row in statement["lines"]):
         host = next(row for row in rows if row.get("metric_id") == "investment.susds")
-        rows.insert(rows.index(host) + 1, dict(id=TRANSIT, label="sUSDS yield in transit",
+        rows.insert(rows.index(host) + 1, dict(id=TRANSIT, label="sUSDS in transit between ALM Proxies",
             parent=host["id"], depth=host["depth"] + 1, kind=None, metric_id=TRANSIT))
     sheet_allocation_rows(statement, rows)
     if any(r['id'] == 'expenses.launch_liquidity' for r in statement['lines']):

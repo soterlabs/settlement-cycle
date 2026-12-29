@@ -87,13 +87,35 @@ def calculate(m, bs, cf, inc, data):
     }
 
 
-if __name__ == "__main__":
-    run("osero", calculate)
+PREPAID = "reference.balance.oa.pre"
+
+
+def prepare(docs):
+    """Prepaid expenses, the first row under Other assets, as on the Sheet (D-215, ``oa.pre``).
+
+    Other assets has no row for it, so the November prepayment would otherwise sit in "Other".
+    """
+    from copy import deepcopy
+
+    bs = docs["balance-sheet"]
+    lines = {line["id"]: line for line in bs["lines"]}
+    if PREPAID in lines:
+        raise ValueError("Osero already has a Prepaid expenses row")
+    other = lines["reference.balance.oa.other"]
+    row = deepcopy(other)
+    row.update(id=PREPAID, label="Prepaid expenses", reference_id="oa.pre")
+    bs["lines"].insert(bs["lines"].index(other), row)
+    for cell in lines["assets.other"]["values"].values():
+        missing = cell.get("missing_components")
+        if missing and "reference.balance.oa.other" in missing:
+            missing.insert(missing.index("reference.balance.oa.other"), PREPAID)
 
 
 def details(row, m, bs, cf, inc, data, lines):
     prior = row["prior capital reclassified"]
     bs("equity.capital", prior, estimate=True)
+    # Contributed capital > Other contributions, as on the Sheet (cc.oth, D-048).
+    bs("equity.offchain", prior, replace=True, estimate=True)
     bs("equity.retained", row["retained"], replace=True, estimate=True)
     if m not in data["positions"]:
         return
@@ -109,8 +131,11 @@ def details(row, m, bs, cf, inc, data, lines):
         estimate=True,
     )
     if row["prepaid"]:
-        for k in ("assets.other", "reference.balance.oa.other"):
+        for k in ("assets.other", PREPAID):
             bs(k, row["prepaid"], replace=True, estimate=True)
+        # The prepayment is all Osero holds in Other assets this month.
+        bs("reference.balance.oa.other", 0, replace=True)
+        lines["balance-sheet"]["assets.other"]["values"][m]["missing_components"] = []
     delta = row["income change"]
     if m == "2026-10":
         opening = lines["balance-sheet"]["assets.allocations"]["values"]["2026-09"]
@@ -169,3 +194,18 @@ def details(row, m, bs, cf, inc, data, lines):
     cf("expenses-paid", row["operating payments reviewed"], replace=True, estimate=True)
     cf("external-receipts", 0, replace=True)
     cf("allocation-changes", row["investing change"])
+
+
+def stage(base):
+    from scripts.dec_release import entity
+
+    entity("osero", calculate, details, base, prepare=prepare)
+
+
+if __name__ == "__main__":
+    from sys import argv
+
+    if len(argv) > 1:
+        stage(argv[1])
+    else:
+        run("osero", calculate)

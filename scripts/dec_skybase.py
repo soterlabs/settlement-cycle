@@ -66,10 +66,6 @@ def calculate(m, bs, cf, inc, data):
     }
 
 
-if __name__ == "__main__":
-    run("skybase", calculate)
-
-
 def details(row, m, bs, cf, inc, data, lines):
     conversion = row["net conversion"]
     reward = row["PENDLE receipt"]
@@ -108,7 +104,10 @@ def details(row, m, bs, cf, inc, data, lines):
     cf("non-cash", -reward - gains)
     cf("expenses-booked", spend, estimate=True)
     cf("investments", row["investing change"])
-    stock = reward + gains if m == "2026-11" else 0
+    # November's second Pendle market, at its closing value: what was paid for it (the investment
+    # cash, negative) plus its gain since and the PENDLE it earned. Prepaid expenses keeps only the
+    # change in spending (Sheet: Pendle sUSDS positions, oa.pendle; Prepaid expenses, oa.pre).
+    stock = reward + gains - row["investment cash"] if m == "2026-11" else 0
     bs("assets.treasury", stock, estimate=True)
     bs("assets.prepaid_expenses", row["asset change"] - stock, estimate=True)
     bs("assets.other", row["asset change"], estimate=True)
@@ -158,3 +157,18 @@ def other_income(report, data):
         report["lines"].append(line)
         rows.insert(rows.index(template) + 1, dict(template, id=key, label=label, metric_id=key))
         lines["statement.other_income"]["components"].append(dict(id=key, sign=1))
+
+
+def stage(base):
+    from scripts.dec_release import entity
+
+    entity("skybase", calculate, details, base, extra=other_income)
+
+
+if __name__ == "__main__":
+    from sys import argv
+
+    if len(argv) > 1:
+        stage(argv[1])
+    else:
+        run("skybase", calculate)

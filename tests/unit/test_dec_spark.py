@@ -4,25 +4,45 @@ from scripts import dec_spark as replay
 from scripts import stage_sheet_december_decisions as st
 
 
-def test_spark_replay_reproduces_reviewed_statements():
+RELEASE = "90ef82bd586473071f02ed11e24fa5d6a619fb73c2a4e91a89320d85edf540c7"
+
+
+def load(release):
     root = st.approved.ROOT
+    return {
+        r["view"]: st.approved.validate_statement(
+            (root / "statements" / (r["revision"] + ".json")).read_bytes(), r
+        )
+        for r in st.approved.release_manifest(root, release)["statements"]
+        if r["prime"] == "spark"
+    }
 
-    def load(release):
-        return {
-            r["view"]: st.approved.validate_statement(
-                (root / "statements" / (r["revision"] + ".json")).read_bytes(), r
-            )
-            for r in st.approved.release_manifest(root, release)["statements"]
-            if r["prime"] == "spark"
-        }
 
+def test_spark_replay_reproduces_reviewed_statements():
     docs = load(replay.BASE)
     with localcontext() as ctx:
         ctx.prec = 100
         replay.amend(docs)
     for doc in docs.values():
         st.statement_layout.rehash(doc)
-    assert docs == load("c916bc63601c645a916bdd5a3011a8c2450b5739771e89c08d3e91f2d95d44be")
+    assert docs == load(RELEASE)
+
+
+def test_grove_share_sits_in_other_payables_as_on_the_sheet():
+    from decimal import Decimal
+
+    lines = st.by_id(load(RELEASE)["balance-sheet"])
+
+    def jan(key):
+        cell = lines[key]["values"]["2026-01"]
+        return Decimal(cell["value"] if cell["value"] is not None else cell["known_value"])
+
+    # accounting-reference 3f86bfc5, Spark balance sheet, 31 Jan 2026 (D-255, D-212).
+    assert lines["payables"]["label"] == "Expenses accrued, not yet paid"
+    assert round(jan("payables"), 2) == Decimal("935781.21")
+    assert jan("reward_advances") == jan("other_payables.grove_share") == Decimal("78394")
+    assert lines["other_payables.grove_share"]["parent"] == "reward_advances"
+    assert {"id": "other_payables.grove_share", "sign": 1} in lines["reward_advances"]["components"]
 
 
 def test_escrow_and_cash_control():
@@ -62,3 +82,28 @@ def test_bridge_cash_excludes_susds_and_preserves_archived_closes():
     bad["bridge"]["2026-11"]["sUSDS"] = "100"
     with pytest.raises(ValueError, match="scope"):
         dict(replay.bridge_closes(bad))
+
+
+def test_morpho_claim_row_has_the_sheet_label():
+    income = load(RELEASE)["income"]
+    label = "MORPHO claimed by the ALM Proxies"  # accounting-reference 3f86bfc5, income statement
+    assert st.by_id(income)["rewards.base_morpho"]["label"] == label
+    (row,) = [r for r in income["statement_rows"] if r["id"] == "rewards.base_morpho"]
+    assert row["label"] == label
+
+
+def test_susds_transit_row_has_the_sheet_label():
+    income = load(RELEASE)["income"]
+    # accounting-reference 3f86bfc5, Spark income statement, row L7.sUSDS.TRANSIT.
+    label = "sUSDS in transit between ALM Proxies"
+    assert st.by_id(income)["investment.susds.transit"]["label"] == label
+    (row,) = [r for r in income["statement_rows"] if r["id"] == "investment.susds.transit"]
+    assert row["label"] == label
+
+
+def test_anchorage_row_has_the_sheet_label():
+    income = load(RELEASE)["income"]
+    # accounting-reference 3f86bfc5, Spark income statement, row L7.Anchorage.S23.
+    (row,) = [r for r in income["statement_rows"] if r["id"] == "allocation.anchorage"]
+    assert row["label"] == "Anchorage"
+    assert row["metric_id"] == "investment.anchorage"

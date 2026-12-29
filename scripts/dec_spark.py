@@ -13,6 +13,7 @@ from scripts import stage_sheet_december_decisions as stage
 from settle.revenue import spark_stable_scope
 from settle.revenue.financial import metric
 
+PREDECESSOR = "c916bc63601c645a916bdd5a3011a8c2450b5739771e89c08d3e91f2d95d44be"
 BASE = "373bc48825c6dcd6f597f449eca447dc0f2057ac05d3febf86d9aeb20cb2394f"
 DATA = json.loads(Path(__file__).with_name("dec_spark_reconciliation_evidence.json").read_text())
 SOURCE = DATA["source"]
@@ -468,21 +469,49 @@ def otc(reports):
 
 
 def prior_share_payable(reports):
-    """D-255. October 2025 Ethena share cleared in February, outside operating costs."""
+    """D-255. October 2025 Ethena share owed to Grove at January's close, cleared in February.
+
+    It is owed to another Prime Agent, outside operating costs, so it sits in Other payables
+    (D-212) on a row of its own, as on the Sheet. Expenses accrued, not yet paid keeps its label
+    and holds the operating accrual only.
+    """
+    from settle.revenue.balance_sheet import stock as closing
+
     bs = reports["spark", "balance-sheet"]
-    row = stage.by_id(bs)["payables"]
     payment = OBS["grove_share"]
     if payment["month"] != "2026-02":
         raise ValueError("Check prior-year share settlement")
+    lines = stage.by_id(bs)
+    parent = lines["reward_advances"]
+    if parent["label"] != "Other payables":
+        raise ValueError("Check Spark's Other payables row")
+    leaf = dict(
+        id="other_payables.grove_share",
+        label="Revenue share owed to Grove",
+        parent=parent["id"],
+        depth=parent["depth"] + 1,
+        kind=None,
+        components=[],
+        aggregation="last",
+        values={m: closing("0") for m in parent["values"]},
+    )
+    # Each month's nil is backed by the same closing snapshot as the issuer-reward rows beside it.
+    sibling = lines[parent["components"][0]["id"]]
+    for m, cell in leaf["values"].items():
+        cell["source_refs"] = list(sibling["values"][m].get("source_refs", []))
+    last_child = lines[parent["components"][-1]["id"]]
+    bs["lines"].insert(bs["lines"].index(last_child) + 1, leaf)
+    term = {"id": leaf["id"], "sign": 1}
+    parent["components"].append(term)
+    for cell in [*parent["values"].values(), parent.get("total") or {}]:
+        if "components" in cell:
+            cell["components"].append(dict(term))
     changes = {}
     source = "ethereum:" + payment["tx"]
-    stage.push(changes, "payables", "2026-01", D(payment["amount"]), stage.component_parents(bs))
+    stage.push(changes, leaf["id"], "2026-01", D(payment["amount"]), stage.component_parents(bs))
     stage.move(bs, changes, source, aggregation="last")
-    row["label"] = "Accrued expenses and partner payables"
-    row["values"]["2026-01"].update(
-        basis="operating_accrual_plus_unpaid_Grove_share_D255",
-        partner_payable_usd=str(payment["amount"]),
-    )
+    leaf["values"]["2026-01"]["basis"] = "unpaid_Grove_revenue_share_D255"
+    leaf["total"] = dict(leaf["values"][stage.elapsed(bs)[-1]])
 
 
 def bridge_closes(obs):
@@ -583,7 +612,8 @@ def base_reward(reports):
         recognition="receipt_in_kind",
         quality="estimate",
     )
-    label = "MORPHO claimed on Base (November)"
+    # The Sheet's row (accounting-reference 3f86bfc5, income statement, Allocation revenue).
+    label = "MORPHO claimed by the ALM Proxies"
     income["lines"].append(dict(id=key, label=label, aggregation="leaf", values=cells, total=total))
     rows = income["statement_rows"]
     pos = next(i for i, r in enumerate(rows) if r["id"] == "rewards.issuer.usdg")
@@ -665,6 +695,24 @@ def replay(reports):
     stage.close_totals(balance, touched | {extra["id"]})
 
 
+# The Sheet's labels (accounting-reference 3f86bfc5, Spark income statement) for rows the retained
+# statements name differently. Labels only: ids and figures stay.
+SHEET_LABELS = {
+    "investment.susds.transit": "sUSDS in transit between ALM Proxies",
+    "allocation.anchorage": "Anchorage",
+}
+
+
+def sheet_labels(reports):
+    income = reports["spark", "income"]
+    lines = stage.by_id(income)
+    for row in income["statement_rows"]:
+        if row["id"] in SHEET_LABELS:
+            row["label"] = SHEET_LABELS[row["id"]]
+            if row["id"] in lines:
+                lines[row["id"]]["label"] = SHEET_LABELS[row["id"]]
+
+
 def amend(docs):
     reports = {("spark", k): v for k, v in docs.items()}
     replay(reports)
@@ -673,9 +721,11 @@ def amend(docs):
     prior_share_payable(reports)
     bridge_cash(reports)
     base_reward(reports)
+    sheet_labels(reports)
 
 
 if __name__ == "__main__":
     from scripts.dec_release import stage_prime
 
-    stage_prime("spark", BASE, amend, argv[1])
+    # Replay from BASE: the current statements already carry these amendments.
+    stage_prime("spark", BASE, amend, argv[1], replay_from=PREDECESSOR)
