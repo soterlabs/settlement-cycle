@@ -10,13 +10,16 @@ from scripts import stage_sheet_december_decisions as st
 from scripts.dec_entity_control import ROOT, run
 
 
-def stage_prime(prime, baseline, amend, base, *, replay=False):
+# The reviewed predecessor for each December amendment. Compare only this
+# prime so unrelated releases can advance independently.
+ENTITY_PREDECESSOR = "c916bc63601c645a916bdd5a3011a8c2450b5739771e89c08d3e91f2d95d44be"
+
+
+def stage_prime(prime, baseline, amend, base, *, replay_from=None):
     """Amend one prime's statements and stage them in a new release.
 
-    By default the prime's current statements must still be the baseline's. With ``replay`` the
-    amendments start again from the baseline's statements, replacing the current ones: a script
-    that already staged its amendments can then re-stage a corrected version of them, never on
-    top of its own earlier output.
+    A replay rebuilds from the baseline but may replace only the reviewed
+    predecessor's views. Reproducing the current views is always a no-op.
     """
     root = st.approved.ROOT
     entries = list(st.retained_statements(root, st.approved.SCOPES))
@@ -25,7 +28,8 @@ def stage_prime(prime, baseline, amend, base, *, replay=False):
         for m in st.approved.release_manifest(root, baseline)["statements"]
         if m["prime"] == prime
     }
-    if replay:
+    current = {m["view"]: m["revision"] for m, _ in entries if m["prime"] == prime}
+    if replay_from is not None:
         docs = {
             view: st.approved.validate_statement(
                 (root / "statements" / f"{m['revision']}.json").read_bytes(), m
@@ -33,7 +37,6 @@ def stage_prime(prime, baseline, amend, base, *, replay=False):
             for view, m in pinned.items()
         }
     else:
-        current = {m["view"]: m["revision"] for m, _ in entries if m["prime"] == prime}
         if current != {view: m["revision"] for view, m in pinned.items()}:
             raise ValueError("Recheck changed prime inputs before applying historical amendments")
         docs = {
@@ -55,6 +58,17 @@ def stage_prime(prime, baseline, amend, base, *, replay=False):
             body = gzip.decompress(blob)
             meta = dict(meta, revision=rev)
         updated.append((meta, body))
+    if replay_from is not None:
+        rebuilt = {m["view"]: m["revision"] for m, _ in updated if m["prime"] == prime}
+        if current == rebuilt:
+            return
+        expected = {
+            m["view"]: m["revision"]
+            for m in st.approved.release_manifest(root, replay_from)["statements"]
+            if m["prime"] == prime
+        }
+        if current != expected:
+            raise ValueError(f"Recheck changed {prime} statements before replaying historical amendments")
     st.write_release(
         root,
         updated,
@@ -156,4 +170,4 @@ def entity_amend(prime, calculate, details, extra=None, prepare=None, output=ROO
 def entity(prime, calculate, details, base, extra=None, prepare=None):
     """Stage an entity script's amendment, replayed from its baseline release."""
     amend, data = entity_amend(prime, calculate, details, extra, prepare)
-    stage_prime(prime, data["release"], amend, base, replay=True)
+    stage_prime(prime, data["release"], amend, base, replay_from=ENTITY_PREDECESSOR)
