@@ -121,7 +121,8 @@ def income_metrics(metrics, income, cutoff, *, config, reviewed):
         return c
 
     all_costs, cash_costs, spk, expense_revision = expense_inputs(month, reviewed=reviewed)
-    if cutoff.day != calendar.monthrange(cutoff.year, cutoff.month)[1]:
+    month_end = cutoff.day == calendar.monthrange(cutoff.year, cutoff.month)[1]
+    if not month_end:
         # The supplied expenses are full-month provisional figures, not daily
         # observations. Never pair them with an MTD cash/income interval.
         all_costs = cash_costs = spk = None
@@ -173,23 +174,19 @@ def income_metrics(metrics, income, cutoff, *, config, reviewed):
             ("net_income_before_contributor_SPK", 1, base),
             ("contributor-spk", -1, metrics["contributor-spk"]),
         ], reason="Contributor SPK compensation awaits updated expense sheet")
-    if 'expenses.launch_liquidity' in income_lines:
-        launch = source('expenses.launch_liquidity')
-        metrics['net-income'] = total([('before-launch',1,metrics['net-income']), ('launch',-1,launch)])
-        metrics['expenses-booked'] = total([('before-launch',1,metrics['expenses-booked']), ('launch',1,launch)])
-    # The Sheet keeps stablecoin incentives (D-145) and launch liquidity (D-148) out of Expenses booked
-    # and Expenses paid (cash flow rows 16 and 17): each is paid as it is booked and leaves no payable.
-    # Take both out of the two rows; Change in payables and operating cash do not move.
-    outside = Decimal(0)
-    incentive = stablecoin_incentives(month, reviewed=reviewed)
-    if incentive is not None:
-        outside += incentive
-    if 'expenses.launch_liquidity' in income_lines and amount(source('expenses.launch_liquidity')) is not None:
-        outside += amount(source('expenses.launch_liquidity'))
-    if outside:
-        ref = "accounting-reference:D-145,D-148 (outside Expenses booked and paid)"
-        metrics['expenses-booked'] = shifted(metrics['expenses-booked'], -outside, ref)
-        metrics['expenses-paid'] = shifted(metrics['expenses-paid'], outside, ref)
+    # D-145 and D-148 leave no payable. Only move matching full-month
+    # amounts on both sides, otherwise the adjustment changes operating cash.
+    if month_end and period.get("actual_cutoff") == str(cutoff) and cash_costs is not None:
+        outside = stablecoin_incentives(month, reviewed=reviewed) or Decimal(0)
+        if "expenses.launch_liquidity" in income_lines:
+            launch = source("expenses.launch_liquidity")
+            metrics["net-income"] = total([("before-launch", 1, metrics["net-income"]), ("launch", -1, launch)])
+            metrics["expenses-booked"] = total([("before-launch", 1, metrics["expenses-booked"]), ("launch", 1, launch)])
+            outside += amount(launch) or Decimal(0)
+        if outside:
+            ref = "accounting-reference:D-145,D-148 (outside Expenses booked and paid)"
+            metrics["expenses-booked"] = shifted(metrics["expenses-booked"], -outside, ref)
+            metrics["expenses-paid"] = shifted(metrics["expenses-paid"], outside, ref)
     issuer_earned = total([(key, 1, source(key)) for key in (
         "rewards.issuer.rlusd", "rewards.issuer.pyusd", "rewards.issuer.usdg")])
     metrics["issuer-rewards-noncash"] = metric(
