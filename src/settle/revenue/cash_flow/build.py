@@ -93,6 +93,29 @@ def shifted(cell, delta, ref):
     return cell
 
 
+SKY_DIRECT_NETTED = "accounting-reference:D-043,D-172 (Sky-direct legs netted in Net change in USDS drawn)"
+
+
+def sky_direct_in_usds_drawn(metrics):
+    """The Sheet nets Spark's own deposits into and withdrawals from Sky-direct legs in Net change in USDS
+    drawn (cash flow row 26; D-043, D-172): Sky funds them. Move the month's Sky-direct cash there and leave
+    the investing row at zero. Investing falls and financing rises by the same amount; net cash does not move."""
+    sky = metrics.get("sky-direct-deployments")
+    if sky is None:
+        return
+    drawn = metrics["usds-drawn"]
+    merged = total([("usds-drawn", 1, drawn), ("sky-direct-deployments", 1, sky)], reason=drawn.get("reason"))
+    merged.pop("components")
+    merged.pop("missing_components")
+    merged["source_paths"] = sorted({*merged["source_paths"], SKY_DIRECT_NETTED})
+    merged["event_count"] = drawn.get("event_count", 0) + sky.get("event_count", 0)
+    merged["estimate_components"] = drawn.get("estimate_components", []) + sky.get("estimate_components", [])
+    metrics["usds-drawn"] = merged
+    metrics["sky-direct-deployments"] = metric(
+        Decimal(0), reason="Netted in Net change in USDS drawn (accounting-reference D-043, D-172)",
+        refs=[SKY_DIRECT_NETTED])
+
+
 def income_metrics(metrics, income, cutoff, *, config, reviewed):
     """Income- and expense-sourced accruals of one month, before the bridge.
 
@@ -315,6 +338,7 @@ def build(evidence, income, *, config=None):
         observed = [e for e in ledger["entries"] if e["line_id"] == "sky-direct-deployments"]
         metrics["sky-direct-deployments"] = metric(sum((Decimal(e["amount_usd"]) for e in observed), Decimal(0)) if observed else None,
             complete=False, quality="estimate", reason="SDE principal evidence is incomplete; missing is not zero")
+    sky_direct_in_usds_drawn(metrics)
     accruals = income_metrics(metrics, income, cutoff, config=config, reviewed=reviewed)
     source, period = accruals["source"], accruals["period"]
     expense_revision = accruals["expense_revision"]

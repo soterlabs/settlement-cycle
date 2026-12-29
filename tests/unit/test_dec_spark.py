@@ -4,7 +4,7 @@ from scripts import dec_spark as replay
 from scripts import stage_sheet_december_decisions as st
 
 
-RELEASE = "2efbc7b53767fe6ceac815c28550d1f6dcfe4444b7f229fe560c002e4e2623c7"
+RELEASE = "a9ce80327ea278e09ca4961b496731302b9d306a22445d7ebb3bd957ab817827"
 
 
 def load(release):
@@ -158,3 +158,31 @@ def test_incentives_and_launch_liquidity_sit_outside_expenses_booked_and_paid():
         assert at("expenses-booked", month) == Decimal(booked)
         assert at("expenses-paid", month) == Decimal(paid)
     assert at("expenses-booked", "2026-08") == Decimal("1275282.00")
+
+
+def test_sky_direct_legs_are_netted_in_usds_drawn():
+    from decimal import Decimal
+
+    cash = st.by_id(load(RELEASE)["cash-flow"])
+
+    def at(key, month):
+        cell = cash[key]["values"][month]
+        return round(Decimal(cell["value"] if cell["value"] is not None else cell["known_value"]), 2)
+
+    # accounting-reference 3f86bfc5, Spark cash flow: Net change in allocations (row 21) and Net change
+    # in USDS drawn (row 26), with Spark's own Sky-direct legs in row 26 (D-043, D-172). July to
+    # September is PSM3 USDC on Arbitrum; November also the Uniswap USDT leg.
+    sheet = {
+        "2026-01": ("-65224539.56", "202335447.42"),
+        "2026-07": ("1087549982.19", "-1124508434.18"),
+        "2026-08": ("-524139437.66", "529245063.56"),
+        "2026-09": ("-849227620.70", "818996511.10"),
+        "2026-11": ("1502478849.18", "-1298722854.80"),
+    }
+    for month, (allocations, drawn) in sheet.items():
+        assert at("allocation-changes", month) == Decimal(allocations)
+        assert at("usds-drawn", month) == Decimal(drawn)
+        assert at("sky-direct-deployments", month) == 0
+    # The legs come from the Sheet's own venue lines; the Curve USDT swapped for sUSDS stays an allocation.
+    assert round(replay.sky_direct_legs(replay.DATA["spark_cash"]["2026-09"]), 2) == Decimal("82601722.09")
+    assert round(replay.sky_direct_legs(replay.DATA["spark_cash"]["2026-01"]), 2) == Decimal("-32485200.96")
