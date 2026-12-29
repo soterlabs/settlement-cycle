@@ -435,3 +435,27 @@ def test_msc_receivable_does_not_infer_an_entitlement_from_mixed_bridge_without_
 def test_legacy_msc_projection_does_not_advertise_a_changed_basis():
     report=annual("spark",2026,date(2026,1,31),[publication("2026-01-31")])
     assert "msc_receivable_basis" not in report["methodology"]
+
+
+@pytest.mark.parametrize("cutoff,actual,adjustment", [
+    ("2026-04-01", "2026-04-01", 0),
+    ("2026-04-30", "2026-04-29", 0),
+    ("2026-04-30", "2026-04-30", 500000),
+    ("2026-06-15", "2026-06-15", 0),
+    ("2026-06-30", "2026-06-30", 650424 - 860000),
+])
+def test_expense_reclassification_requires_matching_month_end(cutoff, actual, adjustment):
+    from settle.revenue.cash_flow.build import income_metrics
+
+    month = cutoff[:7]
+    income = {
+        "lines": [{"id": "expenses.launch_liquidity",
+                   "values": {month: metric("-860000" if month == "2026-06" else "0")}}],
+        "periods": [{"key": month, "actual_cutoff": actual}],
+        "report_hash": "a" * 64,
+    }
+    metrics = {"expenses-paid": metric("-1200000")}
+    income_metrics(metrics, income, date.fromisoformat(cutoff), config=load(review=True), reviewed=True)
+    assert Decimal(metrics["expenses-paid"]["value"]) == -1200000 + adjustment
+    if cutoff.endswith("-01") or cutoff.endswith("-15"):
+        assert metrics["expenses-booked"]["status"] == "unavailable"

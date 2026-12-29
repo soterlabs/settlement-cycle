@@ -13,7 +13,7 @@ from scripts import stage_sheet_december_decisions as stage
 from settle.revenue import spark_stable_scope
 from settle.revenue.financial import metric
 
-PREDECESSOR = "c916bc63601c645a916bdd5a3011a8c2450b5739771e89c08d3e91f2d95d44be"
+PREDECESSOR = "90ef82bd586473071f02ed11e24fa5d6a619fb73c2a4e91a89320d85edf540c7"
 BASE = "373bc48825c6dcd6f597f449eca447dc0f2057ac05d3febf86d9aeb20cb2394f"
 DATA = json.loads(Path(__file__).with_name("dec_spark_reconciliation_evidence.json").read_text())
 SOURCE = DATA["source"]
@@ -695,6 +695,27 @@ def replay(reports):
     stage.close_totals(balance, touched | {extra["id"]})
 
 
+def sheet_payables(reports):
+    """Stablecoin incentives (D-145) and launch liquidity (D-148) outside Expenses booked and Expenses
+    paid, as on the Sheet (cash flow rows 16 and 17); cash_flow/build.py does the same for live builds.
+    Equal and opposite moves: Change in payables, operating cash and the gap do not move."""
+    income, cash = reports["spark", "income"], reports["spark", "cash-flow"]
+    snapshot = {r["id"]: r for r in income["shared_expense_input"]["snapshot"]["lines"]}
+    incentives = snapshot["expenses.stablecoin"]["values"]
+    launch = stage.by_id(income).get("expenses.launch_liquidity")
+    changes = {}
+    for m in stage.elapsed(cash):
+        outside = D(incentives[m]) if incentives.get(m) is not None else D(0)
+        if launch:
+            cell = launch["values"][m]
+            known = cell.get("value") if cell.get("value") is not None else cell.get("known_value")
+            outside += D(known) if known is not None else D(0)
+        if outside:
+            stage.cash_delta(cash, changes, "expenses-booked", m, -outside)
+            stage.cash_delta(cash, changes, "expenses-paid", m, outside)
+    stage.move(cash, changes, "accounting-reference:D-145,D-148 (outside Expenses booked and paid)")
+
+
 # The Sheet's labels (accounting-reference 3f86bfc5, Spark income statement) for rows the retained
 # statements name differently. Labels only: ids and figures stay.
 SHEET_LABELS = {
@@ -711,6 +732,11 @@ def sheet_labels(reports):
             row["label"] = SHEET_LABELS[row["id"]]
             if row["id"] in lines:
                 lines[row["id"]]["label"] = SHEET_LABELS[row["id"]]
+    # The issuer-reward rows as on the Sheet: conversion results inside RLUSD and PYUSD, and no
+    # group row repeating them (financial_spark_review.sheet_token_rows, shared with live builds).
+    from settle.revenue.financial_spark_review import sheet_token_rows
+
+    sheet_token_rows(income)
 
 
 def amend(docs):
@@ -721,6 +747,7 @@ def amend(docs):
     prior_share_payable(reports)
     bridge_cash(reports)
     base_reward(reports)
+    sheet_payables(reports)
     sheet_labels(reports)
 
 
