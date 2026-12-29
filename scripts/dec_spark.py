@@ -13,7 +13,7 @@ from scripts import stage_sheet_december_decisions as stage
 from settle.revenue import spark_stable_scope
 from settle.revenue.financial import metric
 
-PREDECESSOR = "90ef82bd586473071f02ed11e24fa5d6a619fb73c2a4e91a89320d85edf540c7"
+PREDECESSOR = "2efbc7b53767fe6ceac815c28550d1f6dcfe4444b7f229fe560c002e4e2623c7"
 BASE = "373bc48825c6dcd6f597f449eca447dc0f2057ac05d3febf86d9aeb20cb2394f"
 DATA = json.loads(Path(__file__).with_name("dec_spark_reconciliation_evidence.json").read_text())
 SOURCE = DATA["source"]

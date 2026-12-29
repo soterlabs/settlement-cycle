@@ -1088,7 +1088,7 @@ def replay(wallet_inputs=None):
     # Investing falls and financing rises by the same amount; net cash does not move. October's
     # settlement figures do not move.
     reporting_sources.update({
-        'src/settle/revenue/cash_flow/build.py': '16a6944c5993c77ba33486565013db8380d1415f2080a3c88883139f467b2e0b',
+        'src/settle/revenue/cash_flow/build.py': 'a76ad790d07d341f9b99426263235de793346f35916c8a694dd0be7d8e2bf718',
         'src/settle/revenue/cash_flow/classify.py': '0b2088e0d79c0f7d82e9febc95a63ed7a0adc03cc2bdb612dca69917f211e100',
     })
     removed_accounting_artifacts = ('src/settle/revenue/entity/reference.py', 'src/settle/revenue/entity/reference_data/grove-0fa4450.json', 'src/settle/revenue/entity/reference_data/keel-6f937d8.json', 'src/settle/revenue/entity/reference_data/keel-workbook-check.json', 'src/settle/revenue/entity/reference_data/obex-6f937d8.json', 'src/settle/revenue/entity/reference_data/obex-workbook-check.json', 'src/settle/revenue/entity/reference_data/osero-6f937d8.json', 'src/settle/revenue/entity/reference_data/osero-workbook-check.json', 'src/settle/revenue/entity/reference_data/skybase-6f937d8.json', 'src/settle/revenue/entity/reference_data/skybase-workbook-check.json', 'src/settle/revenue/entity/skybase-dr-earned.v1.json')
